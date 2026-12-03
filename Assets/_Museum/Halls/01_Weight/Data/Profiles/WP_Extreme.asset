@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7e06095a5ea04b72b720c24516159c2, type: 3}
+  m_Name: WP_Extreme
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightProfile
+  weightClass: 3
+  useMovementGain: 1
+  useLiftResistance: 1
+  useSpeedLimit: 1
+  useInertia: 1
+  movementGain: 0.12
+  liftResistanceDistance: 0.12
+  maxFollowSpeed: 0.4
+  acceleration: 1.6
+  deceleration: 2
+  inertiaStrength: 0.7
+  rotationFollow: 3
+  maxHandOffset: 0.22
+  twoHandMultiplier: 3.5
+  oneHandDragOnly: 1
+  dragResistance: 0.6
+  hapticAmplitude: 0.7
+  hapticDuration: 0.1
+  impactAudioClip: {fileID: 8300000, guid: c15c4be3c5e644aa68bbf10269a33d5d, type: 3}
+  grabAudioClip: {fileID: 8300000, guid: dfea9dea2b0c74940b6a42bc8b9360ef, type: 3}
+  impactPitch: 0.7
+  impactVolume: 1
+  platformSink: 0.028
+  benchImpact: 0.009

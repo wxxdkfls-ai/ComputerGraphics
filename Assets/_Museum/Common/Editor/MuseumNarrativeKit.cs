@@ -170,7 +170,7 @@ namespace MuseumOfLies.EditorTools
             TMP_Text T(string n, TMP_FontAsset f, float size, Color c, float x, float y, float w, float h, bool wrap = false)
             { var t = MuseumUIBuilder.Text(n, root, f, size, c, TextAlignmentOptions.TopLeft, ""); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); t.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; return t; }
             ep.department = T("Department", MuseumUIBuilder.Numeric, 28, MuseumPalette.Charcoal, P, 46, 600, 40);
-            ep.code = T("Code", MuseumUIBuilder.EnBold, 92, MuseumPalette.Weight, P, 86, 700, 110);
+            ep.code = T("Code", MuseumUIBuilder.EnBold, 92, MuseumPalette.Weight, P, 86, W - 2 * P, 110);
             ep.titleKr = T("TitleKr", MuseumUIBuilder.KrBold, 52, MuseumPalette.Black, P, 196, W - 2 * P, 70);
             ep.deptName = T("DeptName", MuseumUIBuilder.EnBold, 24, MuseumPalette.Charcoal, P, 272, W - 2 * P, 36);
             var rule = MuseumUIBuilder.Img("Rule", root, MuseumPalette.Black); MuseumUIBuilder.TopLeft(rule.rectTransform, P, 324, W - 2 * P, 3);

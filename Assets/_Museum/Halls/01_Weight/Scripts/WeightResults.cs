@@ -17,6 +17,9 @@ namespace MuseumOfLies.Weight
         public string label, condition;
         public bool inspected;
         public int gainLimitHits, resetCount;
+        public string profile, weightClass;
+        public float handPath, objectPath, liftSeconds, twoHandSeconds, dragDistance;
+        public bool twoHanded;
     }
 
     [Serializable]
@@ -42,7 +45,7 @@ namespace MuseumOfLies.Weight
         public int totalOrders, deliveries, scaleChecks;
         public float workingSeconds;
         public bool completed;
-        public string completionStatus = "in_progress", experienceDifference = "미응답", experienceFeeling = "미응답";
+        public string completionStatus = "in_progress", experienceDifference = "미응답", experienceFeeling = "미응답", experienceMagnitude = "미응답", experienceNatural = "미응답", experienceBugLike = "미응답";
         public int productsInspected, totalLifts, resets;
         public List<WeightOrderResult> orders = new();
     }

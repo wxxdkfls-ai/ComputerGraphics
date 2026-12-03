@@ -62,3 +62,9 @@ Quest 3의 실제 그립/트리거/메뉴 버튼, 이동·스냅 회전·멀미,
 - 빌드 경고 349건: 패키지 Sentis/Vulkan 셰이더 최적화 경고, Unity 스플래시 압축 폴백, Meta 입력 지연 권장 설정 및 디버그 심벌 안내 등. 빌드 성공과 경고 없음은 구분한다.
 
 - 최종 배포에는 조기 종료/재도전 미측정 처리와 큐브 정리 복구가 포함된다. 생성 한도, 잡은 큐브/조립 큐브 보존, 복구 후 재생성을 에디터에서 검증했다.
+
+## 공개 타이틀 · WEIGHT 체감 무게 — 2026-12-04
+- 공개 제목은 `MuseumExhibitions`(titleKr/titleEn/tagline)에서 관리: 무게를 팝니다 WEIGHT FOR SALE / 신체를 대여합니다 BODY RENTAL / 재능을 보증합니다 TALENT GUARANTEE / 잠시만 기다려 주십시오 PLEASE WAIT. 중앙 홀 문 사인·안내판, 미완성 전시대 슬롯, 공통 입장 패널에 적용. id·code·씬·클래스·기록 키는 그대로.
+- 진실의 방 패널 제목과 본문 첫 줄에서 실제 주제(감각 SENSATION / 신체 BODY / 능력 ABILITY / 의지 WILL)를 공개.
+- 전시실 내부의 규칙·안전 안내(입장 패널 HOW TO PLAY, M.O.L. 대사)는 그대로 명확하게 유지.
+- WEIGHT 체감 무게 시스템: `Assets/_Museum/Halls/01_Weight/README.md` › 체감 무게 시스템. 에디터 검증 결과 `Docs/Validation/WEIGHT_PROFILE_EDITOR_RESULTS.txt`(가상 물체 이동량만, 착용 체감 아님).

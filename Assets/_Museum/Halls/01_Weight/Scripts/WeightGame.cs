@@ -23,8 +23,13 @@ namespace MuseumOfLies.Weight
 
         [Header("Orders (Tutorial, Basic, Standard ×2, Special, Final)")]
         public WeightOrderData[] orders;
-        [Tooltip("Research mode: identical-product positions are counterbalanced and logged; visitor mode randomizes")]
+        [Tooltip("GAME MODE(false, 위치 무작위): 시각·청각·햅틱·관성·환경 반응을 모두 적용. RESEARCH MODE(true, 위치 역균형): 시각·청각·햅틱·관성·환경 반응을 모두 적용. RESEARCH MODE(true): 기준 프로필의 단서를 모두 동일하게 두고 한 변수만 바꾼다")]
         public bool researchMode;
+        public WeightProfile researchBaseline;
+        public WeightResearchVariable researchVariable = WeightResearchVariable.MovementGain;
+        [Header("Environment reaction")]
+        [Tooltip("작업대 상판·검사대 — 무거운 상품을 내려놓으면 미세하게 흔들린다 (카메라는 움직이지 않음)")]
+        public Transform[] benchParts;
         [Min(0)] public int shuffleSeed;
         [Min(0.1f)] public float orderTransition = 1.6f;
         public float exitHoldSeconds = 2f;
@@ -78,9 +83,11 @@ namespace MuseumOfLies.Weight
         ExperimentLogger logger;
         InputAction exitAction;
 
-        struct ExperienceLog { public string difference, feeling; }
+        struct ExperienceLog { public string difference, feeling, magnitude, natural, buglike; }
 
         static readonly string[] DifferenceOptions = { "느꼈다", "조금 느꼈다", "느끼지 못했다" };
+        static readonly string[] ScaleOptions = { "1", "2", "3", "4", "5" };
+        static readonly string[] BugOptions = { "그렇다", "조금 그렇다", "아니다" };
         static readonly string[] FeelingOptions = { "무겁거나 저항감이 느껴졌다", "움직임이 느리거나 어색하게 느껴졌다", "별다른 차이를 느끼지 못했다", "기타 / 응답하지 않음" };
 
         WeightOrderData Order => orders[orderIndex];
@@ -107,6 +114,7 @@ namespace MuseumOfLies.Weight
             if (rightVisual) rightAtRest = rightVisual.localPosition;
             if (shippingBox) boxRest = shippingBox.localPosition;
             if (boxLid) lidRest = boxLid.localRotation;
+            benchRest = benchParts == null ? new Vector3[0] : benchParts.Select(b => b ? b.localPosition : Vector3.zero).ToArray();
             if (intro && intro.primaryButton) intro.primaryButton.Button.onClick.AddListener(StartShift);
             inboundButton.Pressed += OnInbound;
             inspectButton.Pressed += OnInspectConfirm;
@@ -228,11 +236,12 @@ namespace MuseumOfLies.Weight
                 var cube = Instantiate(item.prefab, stock);
                 cube.transform.position = fromOutlet && inboundOutlet ? inboundOutlet.position + Vector3.up * cube.halfSize.y : homes[slot].transform.position + Vector3.up * (cube.halfSize.y + 0.05f);
                 string label = Stage == WeightStage.Tutorial ? "PRACTICE" : letters[slot];
-                cube.Initialize(this, $"{Order.orderId}_{label}", 0, item.movementRatio, homes[slot], true);
+                var profile = ResolveProfile(item);
+                cube.Initialize(this, $"{Order.orderId}_{label}", 0, profile, homes[slot], true);
                 cube.Label = label;
                 AttachLabel(cube, label);
                 products.Add(cube);
-                placement[slot] = $"{label}:{item.objectId}:{item.movementRatio:0.00}";
+                placement[slot] = $"{label}:{item.objectId}:{profile.name}:{profile.Gain:0.00}";
             }
             record.initialPlacement = placement.Where(x => x != null).ToArray();
             Write("inbound", JsonUtility.ToJson(record));
@@ -263,6 +272,48 @@ namespace MuseumOfLies.Weight
             }
             if (Stage == WeightStage.Basic && cube.Slot == inspectSlot) Play(scanClip);
             UpdateReadiness();
+        }
+
+        /// <summary>GAME: the product's own profile. RESEARCH: the baseline with ONE variable taken from it.</summary>
+        WeightProfile ResolveProfile(WeightOrderData.Product item)
+        {
+            var p = item.profile ? item.profile : WeightProfile.FromLegacyRatio(item.movementRatio);
+            return researchMode && researchBaseline ? WeightProfile.ResearchVariant(researchBaseline, p, researchVariable) : p;
+        }
+
+        /// <summary>Called by a product when it lands (dock or drop). Bench tremble only for products on the inspection bench.</summary>
+        internal void OnImpact(WeightCube cube, float strength)
+        {
+            if (!cube.Profile || cube.Profile.benchImpact <= 0f || benchParts == null || benchParts.Length == 0) return;
+            if (cube.Slot && cube.Slot.transform.IsChildOf(shippingBox)) return;   // the shipping platform reacts instead
+            benchAmp = Mathf.Max(benchAmp * Mathf.Exp(-benchT * 14f), cube.Profile.benchImpact * strength);
+            benchT = 0f;
+            Write("impact", $"{{\"product\":\"{cube.ObjectId}\",\"class\":\"{cube.Profile.weightClass}\",\"strength\":{strength:0.00}}}");
+        }
+
+        Vector3[] benchRest;
+        float benchAmp, benchT, boxSink, boxSinkVel;
+
+        /// <summary>Bench tremble (damped, ≤ 0.5 s) and shipping-platform press (spring toward the summed sink of products in the box).</summary>
+        void UpdateEnvironment()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            if (dt <= 0f) return;
+            if (benchAmp > 0f && benchParts != null)
+            {
+                benchT += dt;
+                float y = benchT > 0.5f ? 0f : -benchAmp * Mathf.Exp(-benchT * 14f) * Mathf.Cos(benchT * 55f);
+                for (int i = 0; i < benchParts.Length; i++) if (benchParts[i]) benchParts[i].localPosition = benchRest[i] + Vector3.up * y;
+                if (benchT > 0.5f) benchAmp = 0f;
+            }
+            if (!shippingBox || !Grabbable) { boxSink = boxSinkVel = 0f; return; }
+            float target = 0f;
+            foreach (var slot in rankSlots.Append(shipSlot))
+                if (slot && slot.gameObject.activeInHierarchy && slot.Product && slot.Product.Settled && slot.Product.Profile) target += slot.Product.Profile.platformSink;
+            target = Mathf.Min(target, 0.04f);
+            boxSinkVel += ((target - boxSink) * 420f - boxSinkVel * 16f) * dt;
+            boxSink += boxSinkVel * dt;
+            shippingBox.localPosition = boxRest + Vector3.down * boxSink;
         }
 
         internal void OnInspected(WeightCube cube)
@@ -420,13 +471,25 @@ namespace MuseumOfLies.Weight
         void AskExperience()
         {
             if (!choice) { IssueRecord(); return; }
-            choice.Ask("WEIGHT — 짧은 확인 1/2", "외형이 동일한 상품들 사이에서 무게 차이를 느꼈습니까?", DifferenceOptions, i =>
+            choice.Ask("WEIGHT — 짧은 확인 1/5", "외형이 동일한 상품들 사이에서 무게 차이를 느꼈습니까?", DifferenceOptions, i =>
             {
                 experience.difference = i < 0 ? "미응답" : DifferenceOptions[i];
-                choice.Ask("WEIGHT — 짧은 확인 2/2", "상품을 들어 올리는 과정에서 어떤 느낌을 받았습니까?", FeelingOptions, j =>
+                choice.Ask("WEIGHT — 짧은 확인 2/5", "상품을 들어 올리는 과정에서 어떤 느낌을 받았습니까?", FeelingOptions, j =>
                 {
                     experience.feeling = j < 0 ? "미응답" : FeelingOptions[j];
-                    IssueRecord();
+                    choice.Ask("WEIGHT — 짧은 확인 3/5", "외형이 같은 상품들 사이의 무게 차이는 어느 정도로 느껴졌습니까?\n1 거의 같다 — 5 매우 크다", ScaleOptions, k =>
+                    {
+                        experience.magnitude = k < 0 ? "미응답" : ScaleOptions[k];
+                        choice.Ask("WEIGHT — 짧은 확인 4/5", "상품을 잡고 옮기는 조작은 얼마나 자연스러웠습니까?\n1 매우 부자연스럽다 — 5 매우 자연스럽다", ScaleOptions, n =>
+                        {
+                            experience.natural = n < 0 ? "미응답" : ScaleOptions[n];
+                            choice.Ask("WEIGHT — 짧은 확인 5/5", "무거운 상품의 움직임이 입력 지연이나 오류처럼 느껴졌습니까?", BugOptions, b =>
+                            {
+                                experience.buglike = b < 0 ? "미응답" : BugOptions[b];
+                                IssueRecord();
+                            });
+                        });
+                    });
                 });
             });
         }
@@ -436,6 +499,9 @@ namespace MuseumOfLies.Weight
             CurrentState = State.RecordIssued;
             session.experienceDifference = experience.difference ?? "미응답";
             session.experienceFeeling = experience.feeling ?? "미응답";
+            session.experienceMagnitude = experience.magnitude ?? "미응답";
+            session.experienceNatural = experience.natural ?? "미응답";
+            session.experienceBugLike = experience.buglike ?? "미응답";
             var allProducts = session.orders.Where(o => o.products != null).SelectMany(o => o.products).ToArray();
             session.productsInspected = allProducts.Count(p => p.inspected);
             session.totalLifts = allProducts.Sum(p => p.liftCount);
@@ -470,17 +536,24 @@ namespace MuseumOfLies.Weight
             var special = session.orders.FirstOrDefault(o => o.stage == nameof(WeightStage.Special));
             if (special != null)
             {
-                Rec("special_products", string.Join("|", special.products.Select(p => $"{p.label}:{p.movementRatio:0.00}:raw{p.rawHandDisplacement:0.000}:obj{p.objectDisplacement:0.000}:lifts{p.liftCount}")));
+                Rec("special_products", string.Join("|", special.products.Select(p => $"{p.label}:{p.profile}:gain{p.movementRatio:0.00}:hand{p.handPath:0.00}m:obj{p.objectPath:0.00}m:lifts{p.liftCount}")));
                 Rec("special_selected", $"{special.selectedProducts?[0]}:{special.selectedGains?[0]:0.00}");
             }
             var final = session.orders.FirstOrDefault(o => o.stage == nameof(WeightStage.Final));
             if (final != null && final.perceivedOrder != null)
             {
-                Rec("final_products", string.Join("|", final.products.Select(p => $"{p.label}:{p.movementRatio:0.00}:raw{p.rawHandDisplacement:0.000}:obj{p.objectDisplacement:0.000}:lifts{p.liftCount}")));
+                Rec("final_products", string.Join("|", final.products.Select(p => $"{p.label}:{p.profile}:gain{p.movementRatio:0.00}:hand{p.handPath:0.00}m:obj{p.objectPath:0.00}m:lifts{p.liftCount}")));
                 Rec("final_order_light_to_heavy", string.Join(">", final.perceivedOrder.Select((id, i) => $"{id.Split('_').Last()}({final.perceivedOrderGains[i]:0.00})")));
             }
             Rec("experience_difference", session.experienceDifference);
             Rec("experience_feeling", session.experienceFeeling);
+            Rec("experience_magnitude", session.experienceMagnitude);
+            Rec("experience_natural", session.experienceNatural);
+            Rec("experience_buglike", session.experienceBugLike);
+            Rec("mode", researchMode ? $"research:{researchVariable}" : "game");
+            var all = session.orders.Where(o => o.products != null).SelectMany(o => o.products).ToArray();
+            var twoHand = all.Where(p => p.twoHanded).Select(p => $"{p.objectId}({p.profile})").ToArray();
+            Rec("two_hand_products", twoHand.Length > 0 ? string.Join("|", twoHand) : "없음");
             Rec("gain_limit_hits", session.orders.Where(o => o.products != null).SelectMany(o => o.products).Sum(p => p.gainLimitHits));
         }
 
@@ -558,6 +631,7 @@ namespace MuseumOfLies.Weight
         void Update()
         {
             if (!ready) return;
+            UpdateEnvironment();
             if (leftVisual && (!leftAligned || !correctHandVisuals))
                 leftVisual.localPosition = Vector3.Lerp(leftVisual.localPosition, leftAtRest, visualReturnSpeed * Time.unscaledDeltaTime);
             if (rightVisual && (!rightAligned || !correctHandVisuals))
@@ -694,12 +768,15 @@ namespace MuseumOfLies.Weight
         WeightProductResult[] Snapshot() => products.Select(x => new WeightProductResult
         {
             objectId = x.ObjectId, label = x.Label, objectCondition = x.productType,
-            condition = $"{x.productType}@{x.movementRatio:0.00}",
+            condition = $"{x.productType}@{(x.Profile ? x.Profile.name : "")}:{x.movementRatio:0.00}",
             movementRatio = x.movementRatio, spawnPosition = x.SpawnPosition,
             grabCount = x.GrabCount, liftCount = x.LiftCount, inspected = x.Inspected,
             rawHandDisplacement = x.PeakHandLift, objectDisplacement = x.PeakObjectLift,
             maxHandGap = x.PeakGap, heldSeconds = x.HeldSeconds, trackingValid = x.TrackingValid,
-            gainLimitHits = x.GainLimitHits, resetCount = x.ResetCount
+            gainLimitHits = x.GainLimitHits, resetCount = x.ResetCount,
+            profile = x.Profile ? x.Profile.name : "", weightClass = x.Profile ? x.Profile.weightClass.ToString() : "",
+            handPath = x.HandPath, objectPath = x.ObjectPath, liftSeconds = x.LiftSeconds,
+            twoHanded = x.UsedTwoHands, twoHandSeconds = x.TwoHandSeconds, dragDistance = x.DragDistance
         }).ToArray();
 
         void Say(AudioClip c) { if (pa && c) { pa.Stop(); pa.clip = c; pa.Play(); } }

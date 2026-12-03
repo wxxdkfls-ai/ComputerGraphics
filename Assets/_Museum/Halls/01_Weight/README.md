@@ -35,3 +35,49 @@ CSV `ExperimentLogs/Weight_*.csv` (detail = JSON): `shift_start`, `inbound`(위�
 
 ## 실기 확인 필요
 이동 비율 체감(1.00/0.65, 1.00/0.80/0.60), 최대 시각 차이 10cm, 감별 기준(8cm·0.5초), 버튼 손 누름, 상품 크기·잡기 반경, 작업대 높이, 스틱 이동 중 잡기.
+
+## 체감 무게 시스템 (2026-12-04)
+
+### 분석 (변경 전)
+- 상품은 `XRGrabInteractable`이 아니라 `XRSimpleInteractable` 기반 `WeightCube`가 직접 위치를 쓴다. Rigidbody는 잡는 동안 kinematic이라 질량이 체감에 영향을 주지 않는다.
+- 연습·기본·일반 주문 상품의 이동 비율이 모두 1.0이었다 → 무게 차이가 아예 없었다. 특수/최종 주문만 세로 방향 비율(0.65–0.8)이 있었고, 그 차이도 최대 10 cm로 잘렸다.
+
+### 구조
+- `Scripts/WeightProfile.cs` (ScriptableObject, `Data/Profiles/WP_*.asset`): WeightClass, MovementGain, LiftResistanceDistance, MaxFollowSpeed, Acceleration, Deceleration, InertiaStrength(방향 전환 저항), RotationFollow, MaxHandOffset, TwoHandMultiplier, OneHandDragOnly, DragResistance, HapticAmplitude/Duration, Impact/Grab AudioClip·Pitch·Volume, PlatformSink, BenchImpact. 이동 비율·들기 저항·속도 제한·관성은 각각 켜고 끌 수 있다.
+- `WeightCube`: 잡은 시점의 실제 손 위치(XR Origin 기준)를 기준점으로 변위 × 비율 → 들기 저항 → 속도/가속 제한 → 작업대 지지 → 손 차이 상한 순서로 가상 물체만 움직이고, 가상 손 모델을 잡기 지점에 붙인다. 실제 추적 컨트롤러·HMD·카메라는 수정하지 않는다. 손을 놓으면 가상 손은 `visualReturnSpeed`로 실제 위치에 복귀한다.
+- 양손: 두 번째 손으로 같은 상품을 잡으면 두 손의 중점을 기준점으로 다시 잡고, 이동 비율·속도는 ×TwoHandMultiplier, 들기 저항은 ÷, 손 차이 상한은 ÷√배율.
+- 초중량(EXTREME): 한 손으로는 들리지 않고 작업대 위에서 끌린다. 한 손으로 무리하게 들어 올리면 상품이 손에서 미끄러져 작업대에 남는다(가상 손을 더 늘이지 않음).
+- 피드백: 잡기/들기 저항 중 짧은 펄스(잡기당 최대 2.5초)/바닥에서 떨어지는 순간/끌기/내려놓기 충격 — `MuseumHaptics.Weight`(0.2초 이하). 내려놓기 소리는 등급별 클립·피치·음량. 무거운 상품을 작업대에 놓으면 상판·검사대가 최대 9 mm, 0.5초 이하로 흔들리고, 배송 상자는 담긴 상품의 무게만큼 눌렸다가 스프링처럼 돌아온다. 카메라는 움직이지 않는다.
+- 모든 시간 계산은 `Time.deltaTime` 기반. 안전 메뉴로 일시정지하면 상품도 멈춘다.
+
+### 초기 프로필 (과장된 프로토타입 값 — Quest 3 실기 조정 필요)
+| | Gain | 들기 저항 | 최대 속도 | 가속/감속 | 방향 전환 저항 | 손 차이 상한 | 양손 배율 | 배송대 눌림 | 작업대 흔들림 |
+|---|---|---|---|---|---|---|---|---|---|
+| LIGHT | 1.0 | 0 m | 4 m/s | 40/40 | 0 | 3 cm | ×1 | 2 mm | 0 |
+| MEDIUM | 0.6 | 0.03 m | 2 m/s | 12/14 | 0.2 | 9 cm | ×1.4 | 7 mm | 2 mm |
+| HEAVY | 0.25 | 0.08 m | 0.8 m/s | 3.5/4 | 0.5 | 16 cm | ×2.2 | 16 mm | 5 mm |
+| EXTREME | 0.12 | 0.12 m | 0.4 m/s | 1.6/2 | 0.7 | 22 cm | ×3.5, 한 손 끌기 | 28 mm | 9 mm |
+
+빌더는 프로필 에셋이 이미 있으면 덮어쓰지 않는다(실기 튜닝 보존).
+
+### 특수 주문 통합 (기존 6단계 흐름 유지)
+| 단계 | 주문 | 상품 |
+|---|---|---|
+| 연습 | TRAINING | MEDIUM |
+| 기본 감별 | BASIC INSPECTION | 작은 금속 HEAVY / 큰 플라스틱 LIGHT |
+| 일반 001 | ORDER 02 · DON'T JUDGE BY SIZE (크기에 속지 마십시오) | 작은 상품 HEAVY / 큰 상품 LIGHT |
+| 일반 002 | ORDER 03 · HANDLE WITH CARE (취급 주의) | EXTREME(양손 또는 끌기) / MEDIUM |
+| 특수 003 | ORDER 01 · TWIN PRODUCTS (쌍둥이 상품) | 동일 외형 LIGHT / HEAVY |
+| 최종 004 | ORDER 04 · WEIGHTLESS WEIGHT (무게 없는 무게) | 동일 외형 LIGHT / MEDIUM / HEAVY 정렬 |
+
+동일 외형 상품은 색·크기·라벨 위치가 같다(무게 등급을 색으로 암시하지 않음). 기존 주문 에셋은 `specVersion` 2로 제자리 갱신(GUID 유지).
+
+### GAME / RESEARCH 모드
+- `WeightGame.researchMode = false`(기본, GAME): 각 상품 프로필의 시각·청각·햅틱·관성·환경 반응을 모두 적용.
+- `researchMode = true`: 모든 상품에 `WP_ResearchBase`(같은 소리·햅틱·관성·환경 반응)를 쓰고 `researchVariable`(MovementGain / LiftResistance / MaxFollowSpeed) 하나만 상품 프로필 값으로 바꾼다. 동일 상품 위치는 역균형.
+
+### 기록 (실제 플레이에서만)
+상품별 CSV/JSON: 상품 ID, 적용 프로필·등급, 이동 비율, 실제 손 이동 거리, 가상 물체 이동 거리, 최고 들기 높이(손/물체), 손–잡기 지점 최대 차이, 첫 들기까지 시간, 양손 사용 여부·시간, 끌기 거리, 잡기/들기 횟수, 선택한 상품. 업무 종료 후 질문 5개(차이 여부, 느낌, 체감 무게 차이 1–5, 조작 자연스러움 1–5, 지연·오류처럼 느껴졌는지) — 모두 건너뛰기 가능, 미응답은 "미응답"으로 남긴다. 체감 차이를 임의로 판정하거나 생성하지 않는다.
+
+### 에디터 검증
+메뉴 **Museum ▸ Validate ▸ 01 Weight Profiles (Play mode)** → `Docs/Validation/WEIGHT_PROFILE_EDITOR_RESULTS.txt`. 컨트롤러 추적을 끄고 같은 손 경로를 스크립트로 재생해 가상 물체의 이동량만 잰다. 체감 결과가 아니다.

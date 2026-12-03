@@ -18,8 +18,13 @@ namespace MuseumOfLies.Weight
             public string objectId;
             public WeightCube prefab;
             [Min(0)] public int units;
+            [Tooltip("체감 무게 프로필 (없으면 movementRatio만 쓰는 기존 방식)")]
+            public WeightProfile profile;
             [Range(0.1f, 1f)] public float movementRatio = 1f;
         }
+
+        [Tooltip("데이터 버전 — 빌더가 이전 버전 주문을 새 특수 주문 구성으로 갱신할 때 사용")]
+        public int specVersion;
 
         [Header("Spec stage (기획서 01)")]
         public WeightStage stage = WeightStage.Standard;

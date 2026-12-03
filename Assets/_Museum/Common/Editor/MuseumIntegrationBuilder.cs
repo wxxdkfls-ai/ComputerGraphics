@@ -80,7 +80,7 @@ namespace MuseumOfLies.EditorTools
                 bool left=i<2; float z= i%2==0 ? 0.8f:4.8f;
                 var p=Panel("Record_"+info.id,new Vector3(left?-4.5f:4.5f,1.65f,z),left?-90:90,1650,1600);
                 var band=MuseumUIBuilder.Img("Accent",p,info.Color);MuseumUIBuilder.TopLeft(band.rectTransform,0,0,1650,18);
-                Text(p,"Title",info.Number+"  "+info.code+" / "+info.moduleKr,55,65,55,1520,85);
+                Text(p,"Title",info.Number+"  "+info.themeEn+" · "+info.themeKr+"  /  "+info.titleKr,55,65,55,1520,85);   // 진실의 방: 실제 주제 공개
                 controller.recordText[i]=Text(p,"ActualRecords","실제 기록을 불러옵니다.",31,65,165,1520,1160);
                 controller.inspectButtons[i]=Button(p,"기록 관람 / 안내 듣기",65,1430,1500);
                 if(info.id=="Body") {

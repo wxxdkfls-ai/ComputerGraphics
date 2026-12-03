@@ -39,8 +39,8 @@ namespace MuseumOfLies.CentralHall
             if (band && hallMaterials[i]) band.sharedMaterial = hallMaterials[i];
             if (accentStrip && hallMaterials[i]) accentStrip.sharedMaterial = hallMaterials[i];
             var info = Common.MuseumExhibitions.Get(hallId);
-            if (gateLabel) gateLabel.text = info != null ? $"{GateNumber:00}  {info.code}" : $"GATE {GateNumber:00}";
-            if (placardTitle && info != null) placardTitle.text = $"<size=24>DEPARTMENT {GateNumber:00}</size>\n<b>{info.titleKr}</b>\n<size=22>{info.deptKr}</size>";
+            if (gateLabel) gateLabel.text = info != null ? $"{GateNumber:00}  {info.titleEn}" : $"GATE {GateNumber:00}";
+            if (placardTitle && info != null) placardTitle.text = $"<size=24>DEPARTMENT {GateNumber:00}</size>\n<b>{info.titleKr}</b>\n<size=22>{info.tagline}</size>";
         }
 
         public bool Completed { get; private set; }

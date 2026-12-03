@@ -251,7 +251,6 @@ MonoBehaviour:
   productType: 2
   objectName: P_MetalSmall
   movementRatio: 1
-  maxVisualGap: 0.1
   inspectLift: 0.08
   inspectHold: 0.5
   grabReach: 0.24

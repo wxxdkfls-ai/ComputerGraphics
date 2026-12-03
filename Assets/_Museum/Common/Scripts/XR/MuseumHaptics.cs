@@ -15,6 +15,7 @@ namespace MuseumOfLies.Common
     ///  신체 접촉      몸에 무언가 닿음(바퀴벌레 발)  작고 불규칙 (0.08–0.22, 20 ms)       닿은 손만
     ///  잡기           손에 물체가 잡힘(3관 공)       단단한 한 번 (0.45, 45 ms)           잡은 손만
     ///  환경 진동      땅이 흔들림(바닥 붕괴)         길고 낮게 (0.35, 1.2 s)             양손
+    ///  무게(1관)      들기 저항·들림·내려놓기 충격    무게 프로필 진폭, 짧게 (≤0.2 s)      잡은 손만
     ///  ─────────────────────────────────────────────────────────────────────────────────
     ///  금지: 물체에 hover/근접만 했을 때 (유혹 물체의 단서가 됨), 자동문 등 몸에 닿지 않는 환경 이벤트 (소리로만)
     /// </summary>
@@ -48,6 +49,12 @@ namespace MuseumOfLies.Common
         public static void Contact(Transform hand) { if (Rig) Rig.Haptic(hand, Random.Range(0.08f, 0.22f), 0.02f); }
 
         public static void Catch(Transform hand) { if (Rig) Rig.Haptic(hand, 0.45f, 0.045f); }
+
+        /// <summary>1관 체감 무게: 프로필이 정한 짧은 펄스. 길이는 0.2초로 제한한다.</summary>
+        public static void Weight(Transform hand, float amplitude, float duration)
+        {
+            if (Rig && hand && amplitude > 0f) Rig.Haptic(hand, Mathf.Clamp01(amplitude), Mathf.Min(duration, 0.2f));
+        }
 
         public static void Rumble() { if (Rig) Rig.HapticBoth(0.35f, 1.2f); }
     }

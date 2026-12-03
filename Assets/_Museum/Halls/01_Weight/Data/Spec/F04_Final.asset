@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: F04_Final
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 4
   shipCount: 3
   identical: 1
   orderId: 004
-  title: FINAL ORDER
-  request: "\uC138 \uC0C1\uD488\uC744 \uAC00\uBCBC\uC6B4 \uC21C\uC11C\uBD80\uD130
-    \uBB34\uAC70\uC6B4 \uC21C\uC11C\uAE4C\uC9C0 \uC815\uB82C\uD558\uC5EC \uBC30\uC1A1\uD574
-    \uC8FC\uC2ED\uC2DC\uC624."
+  title: WEIGHTLESS WEIGHT
+  request: "\uC678\uD615\uC774 \uAC19\uC740 \uC138 \uC0C1\uD488\uC744 \uB290\uB080
+    \uBB34\uAC8C\uB300\uB85C\n\uAC00\uBCBC\uC6B4 \uAC83\uBD80\uD130 \uBB34\uAC70\uC6B4
+    \uAC83\uAE4C\uC9C0 \uC815\uB82C\uD574 \uBC30\uC1A1\uD574 \uC8FC\uC2ED\uC2DC\uC624."
   goal: 
   rule: 1
   minimumItems: 3
@@ -28,15 +29,18 @@ MonoBehaviour:
   shuffle: 1
   showEmptyGraphic: 0
   products:
-  - objectId: FINAL_GAIN_100
+  - objectId: WEIGHTLESS_LIGHT
     prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
     units: 0
+    profile: {fileID: 11400000, guid: b38747a875a604f4f9566e0db9b5f7ec, type: 2}
     movementRatio: 1
-  - objectId: FINAL_GAIN_080
+  - objectId: WEIGHTLESS_MEDIUM
     prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
     units: 0
-    movementRatio: 0.8
-  - objectId: FINAL_GAIN_060
-    prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
-    units: 0
+    profile: {fileID: 11400000, guid: da35fc16aafb04c77a1a78fdbaadcce7, type: 2}
     movementRatio: 0.6
+  - objectId: WEIGHTLESS_HEAVY
+    prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
+    units: 0
+    profile: {fileID: 11400000, guid: 2e8491a6f1e1444f6b6ef7e1220fa5ae, type: 2}
+    movementRatio: 0.25

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: T00_Tutorial
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 0
   shipCount: 1
   identical: 0
@@ -30,4 +31,5 @@ MonoBehaviour:
   - objectId: PRACTICE
     prefab: {fileID: 5807077277675047626, guid: 62726fdfc8851414c831be99674078c1, type: 3}
     units: 0
-    movementRatio: 1
+    profile: {fileID: 11400000, guid: da35fc16aafb04c77a1a78fdbaadcce7, type: 2}
+    movementRatio: 0.6

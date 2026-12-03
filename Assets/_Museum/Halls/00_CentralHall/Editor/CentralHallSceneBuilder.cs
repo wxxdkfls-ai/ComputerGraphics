@@ -254,8 +254,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere); lamp.name = "Lamp" + info.number; Object.DestroyImmediate(lamp.GetComponent<Collider>());
                 lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(x, 1.04f, 0.12f); lamp.transform.localScale = Vector3.one * 0.025f;
                 lamp.GetComponent<Renderer>().sharedMaterial = charcoal; ex.slotLamps[i] = lamp.GetComponent<Renderer>();
-                var n = WorldText("SlotNo" + info.number, root, new Vector3(x, 1.036f, -0.17f), 200, 60, MuseumUIBuilder.Numeric, 40, MuseumPalette.Ivory, TextAlignmentOptions.Center, $"{info.Number} {info.code}");
-                n.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0); n.fontSize = 26;
+                var n = WorldText("SlotNo" + info.number, root, new Vector3(x, 1.036f, -0.17f), 200, 60, MuseumUIBuilder.Numeric, 40, MuseumPalette.Ivory, TextAlignmentOptions.Center, $"{info.Number} {info.titleEn}");
+                n.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0); n.fontSize = 20;
             }
             ex.lampOff = charcoal; ex.lampOn = MuseumInteractionKit.LampOn();
             ex.modulePrefab = MuseumNarrativeKit.Prefab("PF_RecordModule").GetComponent<RecordModule>();

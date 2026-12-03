@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: X03_Special
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 3
   shipCount: 1
   identical: 1
   orderId: 003
-  title: SPECIAL STOCK
-  request: "\uC678\uD615\uC774 \uB3D9\uC77C\uD55C \uC0C1\uD488 \uC911 \uB354 \uBB34\uAC81\uAC8C
-    \uB290\uAEF4\uC9C0\uB294 \uC0C1\uD488\uC744 \uBCF4\uB0B4 \uC8FC\uC138\uC694."
+  title: TWIN PRODUCTS
+  request: "\uC678\uD615\uC774 \uC644\uC804\uD788 \uAC19\uC740 \uB450 \uC0C1\uD488\uC785\uB2C8\uB2E4.\n\uB354
+    \uBB34\uAC81\uAC8C \uB290\uAEF4\uC9C0\uB294 \uC0C1\uD488\uC744 \uBCF4\uB0B4 \uC8FC\uC138\uC694."
   goal: 
   rule: 2
   minimumItems: 1
@@ -27,11 +28,13 @@ MonoBehaviour:
   shuffle: 1
   showEmptyGraphic: 0
   products:
-  - objectId: SPECIAL_GAIN_100
+  - objectId: TWIN_LIGHT
     prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
     units: 0
+    profile: {fileID: 11400000, guid: b38747a875a604f4f9566e0db9b5f7ec, type: 2}
     movementRatio: 1
-  - objectId: SPECIAL_GAIN_065
+  - objectId: TWIN_HEAVY
     prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
     units: 0
-    movementRatio: 0.65
+    profile: {fileID: 11400000, guid: 2e8491a6f1e1444f6b6ef7e1220fa5ae, type: 2}
+    movementRatio: 0.25

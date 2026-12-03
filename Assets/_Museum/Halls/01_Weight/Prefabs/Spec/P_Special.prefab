@@ -139,7 +139,6 @@ MonoBehaviour:
   productType: 8
   objectName: P_Special
   movementRatio: 1
-  maxVisualGap: 0.1
   inspectLift: 0.08
   inspectHold: 0.5
   grabReach: 0.24

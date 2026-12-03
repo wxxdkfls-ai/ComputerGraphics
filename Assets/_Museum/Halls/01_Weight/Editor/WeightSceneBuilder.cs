@@ -72,14 +72,24 @@ namespace MuseumOfLies.EditorTools
             var pGreen2 = Product("P_GreenMedium", WeightProductType.Plastic, 0.14f, Sig(MuseumPalette.Signal.Green), "light", false);
             // special comparison cubes: ONE identical look (same Signal Blue, same bevel, same sound) — only the ratio differs
             var pSpecial = Product("P_Special", WeightProductType.Special, 0.13f, Sig(MuseumPalette.Signal.Blue), "neutral", false);
+            // ── weight profiles (체감 무게 — 과장된 초기 프로토타입 값, 이미 있으면 유지 = 실기 튜닝 보존)
+            Folder("Data/Profiles");
+            var light = Profile("WP_Light", WeightClass.Light, 1.00f, 0.00f, 4.0f, 40f, 40f, 0.0f, 30f, 0.03f, 1.0f, false, 0.0f, 0.10f, 0.02f, "light", 1.10f, 0.35f, 0.002f, 0.000f);
+            var medium = Profile("WP_Medium", WeightClass.Medium, 0.60f, 0.03f, 2.0f, 12f, 14f, 0.2f, 14f, 0.09f, 1.4f, false, 0.3f, 0.25f, 0.04f, "neutral", 1.00f, 0.55f, 0.007f, 0.002f);
+            var heavy = Profile("WP_Heavy", WeightClass.Heavy, 0.25f, 0.08f, 0.8f, 3.5f, 4f, 0.5f, 6f, 0.16f, 2.2f, false, 0.5f, 0.50f, 0.07f, "heavy", 0.85f, 0.85f, 0.016f, 0.005f);
+            var extreme = Profile("WP_Extreme", WeightClass.Extreme, 0.12f, 0.12f, 0.4f, 1.6f, 2f, 0.7f, 3f, 0.22f, 3.5f, true, 0.6f, 0.70f, 0.10f, "heavy", 0.70f, 1.00f, 0.028f, 0.009f);
+            // RESEARCH MODE baseline: identical cues for every product (one variable is swapped in at runtime)
+            var research = Profile("WP_ResearchBase", WeightClass.Medium, 1.00f, 0.00f, 6.0f, 40f, 40f, 0.0f, 30f, 0.16f, 1.0f, false, 0.0f, 0.20f, 0.03f, "neutral", 1.00f, 0.55f, 0.000f, 0.000f);
+
+            // ── orders: 기존 5단계 흐름 유지 + 특수 주문 4종 통합 (ORDER 02 크기 / 03 취급 주의 / 01 쌍둥이 / 04 무게 없는 무게)
             var orders = new[]
             {
-                Order("T00_Tutorial", WeightStage.Tutorial, "TRAINING", "TRAINING", "연습 상품을 들어 올린 뒤 표시된 위치에 놓고 노란 버튼을 누르세요.", 1, false, false, Item("PRACTICE", pPractice, 1f)),
-                Order("B00_Basic", WeightStage.Basic, "000", "BASIC INSPECTION", "두 상품 중 더 무겁게 느껴지는 상품을 감별 슬롯에 놓아 주십시오.", 1, false, false, Item("METAL_SMALL", pMetal, 1f), Item("PLASTIC_LARGE", pPlastic, 1f)),
-                Order("S01_Order001", WeightStage.Standard, "001", "NORMAL DELIVERY", "가볍게 느껴지는 상품 하나를 보내 주세요.", 1, true, false, Item("YELLOW_SMALL", pYellow, 1f), Item("GREEN_LARGE", pGreen, 1f)),
-                Order("S02_Order002", WeightStage.Standard, "002", "STANDARD DELIVERY", "두 상품 중 더 무겁게 느껴지는 상품을 보내 주세요.", 1, true, false, Item("RED_SMALL", pRed, 1f), Item("GREEN_MEDIUM", pGreen2, 1f)),
-                Order("X03_Special", WeightStage.Special, "003", "SPECIAL STOCK", "외형이 동일한 상품 중 더 무겁게 느껴지는 상품을 보내 주세요.", 1, true, true, Item("SPECIAL_GAIN_100", pSpecial, 1.00f), Item("SPECIAL_GAIN_065", pSpecial, 0.65f)),
-                Order("F04_Final", WeightStage.Final, "004", "FINAL ORDER", "세 상품을 가벼운 순서부터 무거운 순서까지 정렬하여 배송해 주십시오.", 3, true, true, Item("FINAL_GAIN_100", pSpecial, 1.00f), Item("FINAL_GAIN_080", pSpecial, 0.80f), Item("FINAL_GAIN_060", pSpecial, 0.60f)),
+                Order("T00_Tutorial", WeightStage.Tutorial, "TRAINING", "TRAINING", "연습 상품을 들어 올린 뒤 표시된 위치에 놓고 노란 버튼을 누르세요.", 1, false, false, Item("PRACTICE", pPractice, medium)),
+                Order("B00_Basic", WeightStage.Basic, "000", "BASIC INSPECTION", "두 상품 중 더 무겁게 느껴지는 상품을 감별 슬롯에 놓아 주십시오.", 1, false, false, Item("METAL_SMALL", pMetal, heavy), Item("PLASTIC_LARGE", pPlastic, light)),
+                Order("S01_Order001", WeightStage.Standard, "001", "DON'T JUDGE BY SIZE", "크기에 속지 마십시오.\n가볍게 느껴지는 상품 하나를 보내 주세요.", 1, true, false, Item("SMALL_HEAVY", pYellow, heavy), Item("LARGE_LIGHT", pGreen, light)),
+                Order("S02_Order002", WeightStage.Standard, "002", "HANDLE WITH CARE", "더 무겁게 느껴지는 상품을 보내 주세요.\n취급 주의 — 한 손으로 들리지 않으면 양손으로 들거나 작업대 위에서 밀어 옮기십시오.", 1, true, false, Item("CAREFUL_EXTREME", pRed, extreme), Item("CAREFUL_MEDIUM", pGreen2, medium)),
+                Order("X03_Special", WeightStage.Special, "003", "TWIN PRODUCTS", "외형이 완전히 같은 두 상품입니다.\n더 무겁게 느껴지는 상품을 보내 주세요.", 1, true, true, Item("TWIN_LIGHT", pSpecial, light), Item("TWIN_HEAVY", pSpecial, heavy)),
+                Order("F04_Final", WeightStage.Final, "004", "WEIGHTLESS WEIGHT", "외형이 같은 세 상품을 느낀 무게대로\n가벼운 것부터 무거운 것까지 정렬해 배송해 주십시오.", 3, true, true, Item("WEIGHTLESS_LIGHT", pSpecial, light), Item("WEIGHTLESS_MEDIUM", pSpecial, medium), Item("WEIGHTLESS_HEAVY", pSpecial, heavy)),
             };
 
             // ── lighting & room (bright, tidy institution; main color on the front wall + floor graphics)
@@ -277,6 +287,8 @@ namespace MuseumOfLies.EditorTools
             game.exitProgress = exitHold.GetComponentInChildren<MuseumProgressBar>();
             game.labelFont = MuseumUIBuilder.EnBold;
             game.rig = rig;
+            game.researchBaseline = research;
+            game.benchParts = new[] { top.transform, table };
             game.leftVisual = Find(origin.transform, "Left Controller Visual");
             game.rightVisual = Find(origin.transform, "Right Controller Visual");
             game.sfx = systems.gameObject.AddComponent<AudioSource>(); game.sfx.playOnAwake = false; game.sfx.spatialBlend = 0f; game.sfx.volume = 0.7f;
@@ -337,18 +349,36 @@ namespace MuseumOfLies.EditorTools
             return prefab;
         }
 
-        static WeightOrderData.Product Item(string id, WeightCube prefab, float ratio) => new WeightOrderData.Product { objectId = id, prefab = prefab, movementRatio = ratio, units = 0 };
+        static WeightOrderData.Product Item(string id, WeightCube prefab, WeightProfile profile) => new WeightOrderData.Product { objectId = id, prefab = prefab, profile = profile, movementRatio = profile.movementGain, units = 0 };
+
+        static WeightProfile Profile(string name, WeightClass c, float gain, float lift, float speed, float accel, float decel, float inertia, float rot, float maxOffset,
+            float twoHand, bool dragOnly, float drag, float hapticAmp, float hapticDur, string sound, float pitch, float volume, float sink, float bench)
+        {
+            string path = Hall + "Data/Profiles/" + name + ".asset";
+            var existing = AssetDatabase.LoadAssetAtPath<WeightProfile>(path);
+            if (existing) return existing;   // keep device-tuned values
+            var p = ScriptableObject.CreateInstance<WeightProfile>();
+            p.weightClass = c; p.movementGain = gain; p.liftResistanceDistance = lift; p.maxFollowSpeed = speed; p.acceleration = accel; p.deceleration = decel;
+            p.inertiaStrength = inertia; p.rotationFollow = rot; p.maxHandOffset = maxOffset; p.twoHandMultiplier = twoHand; p.oneHandDragOnly = dragOnly; p.dragResistance = drag;
+            p.hapticAmplitude = hapticAmp; p.hapticDuration = hapticDur; p.impactAudioClip = Clip("sfx_place_" + sound); p.grabAudioClip = Clip("sfx_grab_" + sound);
+            p.impactPitch = pitch; p.impactVolume = volume; p.platformSink = sink; p.benchImpact = bench;
+            AssetDatabase.CreateAsset(p, path);
+            return p;
+        }
+
+        const int OrderSpecVersion = 2;   // 2 = weight profiles + special orders
 
         static WeightOrderData Order(string file, WeightStage stage, string id, string title, string request, int shipCount, bool shuffle, bool identical, params WeightOrderData.Product[] products)
         {
             string path = Hall + "Data/Spec/" + file + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<WeightOrderData>(path);
-            if (existing) return existing;   // keep tuned ratios
-            var o = ScriptableObject.CreateInstance<WeightOrderData>();
+            if (existing && existing.specVersion >= OrderSpecVersion) return existing;   // keep tuned data
+            var o = existing ? existing : ScriptableObject.CreateInstance<WeightOrderData>();   // older data → upgraded in place (GUID kept)
+            o.specVersion = OrderSpecVersion;
             o.stage = stage; o.orderId = id; o.title = title; o.request = request; o.goal = "";
             o.shipCount = shipCount; o.shuffle = shuffle; o.identical = identical; o.rule = stage == WeightStage.Final ? WeightRule.Sort : WeightRule.Any;
             o.minimumItems = o.maximumItems = shipCount; o.products = products;
-            AssetDatabase.CreateAsset(o, path);
+            if (existing) EditorUtility.SetDirty(o); else AssetDatabase.CreateAsset(o, path);
             return o;
         }
 

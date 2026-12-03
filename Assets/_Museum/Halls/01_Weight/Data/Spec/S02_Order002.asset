@@ -12,13 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: S02_Order002
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 2
   shipCount: 1
   identical: 0
   orderId: 002
-  title: STANDARD DELIVERY
-  request: "\uB450 \uC0C1\uD488 \uC911 \uB354 \uBB34\uAC81\uAC8C \uB290\uAEF4\uC9C0\uB294
-    \uC0C1\uD488\uC744 \uBCF4\uB0B4 \uC8FC\uC138\uC694."
+  title: HANDLE WITH CARE
+  request: "\uB354 \uBB34\uAC81\uAC8C \uB290\uAEF4\uC9C0\uB294 \uC0C1\uD488\uC744
+    \uBCF4\uB0B4 \uC8FC\uC138\uC694.\n\uCDE8\uAE09 \uC8FC\uC758 \u2014 \uD55C \uC190\uC73C\uB85C
+    \uB4E4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 \uC591\uC190\uC73C\uB85C \uB4E4\uAC70\uB098
+    \uC791\uC5C5\uB300 \uC704\uC5D0\uC11C \uBC00\uC5B4 \uC62E\uAE30\uC2ED\uC2DC\uC624."
   goal: 
   rule: 2
   minimumItems: 1
@@ -27,11 +30,13 @@ MonoBehaviour:
   shuffle: 1
   showEmptyGraphic: 0
   products:
-  - objectId: RED_SMALL
+  - objectId: CAREFUL_EXTREME
     prefab: {fileID: 2656928214955678868, guid: 5d1d8b686fbd5432b8dbd6387db7dde8, type: 3}
     units: 0
-    movementRatio: 1
-  - objectId: GREEN_MEDIUM
+    profile: {fileID: 11400000, guid: 820e6e7f580224137acd52301c8856fc, type: 2}
+    movementRatio: 0.12
+  - objectId: CAREFUL_MEDIUM
     prefab: {fileID: 1818149496742847872, guid: ff7fa1facac5e4ab2b3ba76aeef98a21, type: 3}
     units: 0
-    movementRatio: 1
+    profile: {fileID: 11400000, guid: da35fc16aafb04c77a1a78fdbaadcce7, type: 2}
+    movementRatio: 0.6

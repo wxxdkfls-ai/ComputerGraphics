@@ -140,7 +140,6 @@ MonoBehaviour:
   productType: 6
   objectName: P_Practice
   movementRatio: 1
-  maxVisualGap: 0.1
   inspectLift: 0.08
   inspectHold: 0.5
   grabReach: 0.24

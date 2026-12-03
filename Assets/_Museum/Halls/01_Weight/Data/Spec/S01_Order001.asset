@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: S01_Order001
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 2
   shipCount: 1
   identical: 0
   orderId: 001
-  title: NORMAL DELIVERY
-  request: "\uAC00\uBCCD\uAC8C \uB290\uAEF4\uC9C0\uB294 \uC0C1\uD488 \uD558\uB098\uB97C
-    \uBCF4\uB0B4 \uC8FC\uC138\uC694."
+  title: DON'T JUDGE BY SIZE
+  request: "\uD06C\uAE30\uC5D0 \uC18D\uC9C0 \uB9C8\uC2ED\uC2DC\uC624.\n\uAC00\uBCCD\uAC8C
+    \uB290\uAEF4\uC9C0\uB294 \uC0C1\uD488 \uD558\uB098\uB97C \uBCF4\uB0B4 \uC8FC\uC138\uC694."
   goal: 
   rule: 2
   minimumItems: 1
@@ -27,11 +28,13 @@ MonoBehaviour:
   shuffle: 1
   showEmptyGraphic: 0
   products:
-  - objectId: YELLOW_SMALL
+  - objectId: SMALL_HEAVY
     prefab: {fileID: 7678624439020981049, guid: 71e87a86993ca48aab571f15004e7c66, type: 3}
     units: 0
-    movementRatio: 1
-  - objectId: GREEN_LARGE
+    profile: {fileID: 11400000, guid: 2e8491a6f1e1444f6b6ef7e1220fa5ae, type: 2}
+    movementRatio: 0.25
+  - objectId: LARGE_LIGHT
     prefab: {fileID: 4814369165542248782, guid: 89353b0de140240488749e35af829d46, type: 3}
     units: 0
+    profile: {fileID: 11400000, guid: b38747a875a604f4f9566e0db9b5f7ec, type: 2}
     movementRatio: 1

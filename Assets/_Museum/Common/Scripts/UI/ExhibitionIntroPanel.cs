@@ -26,8 +26,8 @@ namespace MuseumOfLies.Common
             if (topBar) topBar.color = c;
             if (accentBar) accentBar.color = c;
             if (department) department.text = $"DEPARTMENT {info.Number}";
-            if (code) { code.text = info.code; code.color = c; }
-            if (titleKr) titleKr.text = info.titleKr;
+            if (code) { code.text = info.titleEn; code.color = c; code.enableAutoSizing = true; code.fontSizeMin = 40f; code.fontSizeMax = 92f; }
+            if (titleKr) titleKr.text = $"{info.titleKr}<size=55%>   {info.tagline}</size>";
             if (deptName) deptName.text = $"{info.deptEn}  ·  {info.deptKr}";
             if (role) role.text = info.role;
             if (task) task.text = info.task;

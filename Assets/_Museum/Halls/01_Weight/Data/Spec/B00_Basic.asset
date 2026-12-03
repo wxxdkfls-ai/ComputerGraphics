@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
   m_Name: B00_Basic
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 2
   stage: 1
   shipCount: 1
   identical: 0
@@ -30,8 +31,10 @@ MonoBehaviour:
   - objectId: METAL_SMALL
     prefab: {fileID: 3883731615118602807, guid: f851914c83d8849e4ae842f888c60c3d, type: 3}
     units: 0
-    movementRatio: 1
+    profile: {fileID: 11400000, guid: 2e8491a6f1e1444f6b6ef7e1220fa5ae, type: 2}
+    movementRatio: 0.25
   - objectId: PLASTIC_LARGE
     prefab: {fileID: 4998956062802528402, guid: 575b2d8f4b55047c7a4cef33799a9230, type: 3}
     units: 0
+    profile: {fileID: 11400000, guid: b38747a875a604f4f9566e0db9b5f7ec, type: 2}
     movementRatio: 1

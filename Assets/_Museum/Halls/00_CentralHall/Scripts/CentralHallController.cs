@@ -36,10 +36,7 @@ namespace MuseumOfLies.CentralHall
         {
             { "Weight", "Weight" }, { "Body", "Body" }, { "Ability", "Ability" }, { "DoNothing", "DoNothing" }
         };
-        public static readonly Dictionary<string, string> HallName = new Dictionary<string, string>
-        {
-            { "Weight", "무게를 팝니다" }, { "Body", "내 몸은 몇 개까지 가능할까?" }, { "Ability", "내 손이 먼저 알고 있었다" }, { "DoNothing", "아무것도 하지 않는 게임" }
-        };
+        public static string HallName(string id) => MuseumExhibitions.Get(id)?.titleKr ?? id;   // public title (공통 설정 MuseumExhibitions)
 
         ExperimentLogger _log;
         float _t0;

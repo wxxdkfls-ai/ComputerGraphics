@@ -29,8 +29,8 @@ namespace MuseumOfLies.TruthRoom
             string[] keys; string condition, question;
             switch(id)
             {
-                case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
-                    keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","experience_difference","experience_feeling"}; break;
+                case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율·들어 올리기 저항·속도 제한 (실제 무게는 모두 같음)"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
+                    keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","two_hand_products","experience_difference","experience_magnitude","experience_natural","experience_buglike"}; break;
                 case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
                     keys=new[]{"status","max_hands","hand3_control","hand4_control","agency","ownership","before_after"}; break;
                 case "Ability": condition="가상 손 위치에 대한 제한적 보정 (실제 추적 손은 변경하지 않음)"; question="그 성공은 어디까지 자신의 능력이었을까요?";
@@ -39,7 +39,9 @@ namespace MuseumOfLies.TruthRoom
                     keys=new[]{"status","goal","best","resets","first_reset","events_reacted","wanted","reason"}; break;
             }
             var lines = keys.Select(k => Label(k) + ": " + Value(id+"."+k));
-            return "박물관이 제공한 조건\n"+condition+"\n\n당신의 실제 기록\n"+string.Join("\n",lines)+"\n\n"+question;
+            var info = MuseumExhibitions.Get(id);
+            string reveal = info != null ? $"공개 제목 「{info.titleKr}」 — 실제 전시 주제: {info.themeKr} {info.themeEn}\n\n" : "";
+            return reveal + "박물관이 제공한 조건\n"+condition+"\n\n당신의 실제 기록\n"+string.Join("\n",lines)+"\n\n"+question;
         }
         static string Label(string k)
         {
@@ -54,7 +56,7 @@ namespace MuseumOfLies.TruthRoom
                 case "goal": return "목표(초)"; case "best": return "최고 연속 기록(초)"; case "resets": return "초기화 횟수";
                 case "first_reset": return "첫 초기화까지(초, -1은 발생 없음)"; case "events_reacted": return "자극별 반응";
                 case "wanted": return "확인하고 싶었던 것"; case "reason": return "행동 이유";
-                case "experience_difference": return "체감 차이 응답"; case "experience_feeling": return "느낌 응답";
+                case "experience_difference": return "체감 차이 응답"; case "experience_magnitude": return "체감 무게 차이(1–5)"; case "experience_natural": return "조작 자연스러움(1–5)"; case "experience_buglike": return "지연·오류처럼 느낌"; case "two_hand_products": return "양손으로 든 상품"; case "experience_feeling": return "느낌 응답";
                 default: return k;
             }
         }
