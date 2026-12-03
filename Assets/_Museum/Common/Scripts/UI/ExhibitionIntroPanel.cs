@@ -12,6 +12,9 @@ namespace MuseumOfLies.Common
     {
         public Image topBar;
         public TMP_Text department, code, titleKr, deptName, role, task, howTo;
+        [Tooltip("Collection-style header: hall-colour number tile + tagline under the Korean title")]
+        public Image numberTile;
+        public TMP_Text numberText, tagline;
 
         public override void SetContent(string eyebrowText, string titleText, string bodyText, Color accent, string buttonText = null)
         {
@@ -26,8 +29,11 @@ namespace MuseumOfLies.Common
             if (topBar) topBar.color = c;
             if (accentBar) accentBar.color = c;
             if (department) department.text = $"DEPARTMENT {info.Number}";
-            if (code) { code.text = info.titleEn; code.color = c; code.enableAutoSizing = true; code.fontSizeMin = 40f; code.fontSizeMax = 92f; }
-            if (titleKr) titleKr.text = $"{info.titleKr}<size=55%>   {info.tagline}</size>";
+            if (numberTile) numberTile.color = c;
+            if (numberText) numberText.text = info.Number;
+            if (code) code.text = info.titleEn;
+            if (titleKr) titleKr.text = tagline ? info.titleKr : $"{info.titleKr}<size=55%>   {info.tagline}</size>";
+            if (tagline) tagline.text = info.tagline;
             if (deptName) deptName.text = $"{info.deptEn}  ·  {info.deptKr}";
             if (role) role.text = info.role;
             if (task) task.text = info.task;

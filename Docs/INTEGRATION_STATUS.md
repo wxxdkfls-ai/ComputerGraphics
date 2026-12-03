@@ -68,3 +68,11 @@ Quest 3의 실제 그립/트리거/메뉴 버튼, 이동·스냅 회전·멀미,
 - 진실의 방 패널 제목과 본문 첫 줄에서 실제 주제(감각 SENSATION / 신체 BODY / 능력 ABILITY / 의지 WILL)를 공개.
 - 전시실 내부의 규칙·안전 안내(입장 패널 HOW TO PLAY, M.O.L. 대사)는 그대로 명확하게 유지.
 - WEIGHT 체감 무게 시스템: `Assets/_Museum/Halls/01_Weight/README.md` › 체감 무게 시스템. 에디터 검증 결과 `Docs/Validation/WEIGHT_PROFILE_EDITOR_RESULTS.txt`(가상 물체 이동량만, 착용 체감 아님).
+
+### 2026-12-04 — 중앙홀 출입문·안내 문구 레퍼런스 반영
+- 출입문: 쿨그레이 문 둘레 패널 → 슬레이트 문틀 → 흰 선형 조명 바 → Ivory 사인 `DEPT. 0N / 영문 공개 제목` → 전시실 색 양문(안쪽 테두리 선 + 두 문짝에 나뉜 큰 번호) → 오른쪽 호출 패널(장식). 색·번호·제목은 런타임 `Gate.ApplyHall`에서 배정된 전시실 기준.
+- 문 옆 안내판: 한글 공개 제목 + 안내 문구 + 상태.
+- 입구 옆 `THE MUSEUM OF LIES / COLLECTION` 안내판(번호 타일·영문·한글 제목·안내 문구) 추가.
+- 공통 입장 패널(UI_ExhibitionIntro): 번호 타일 + 영문(작게) + 한글 제목(크게) + 안내 문구 위계로 변경.
+- 머티리얼: `00_CentralHall/Materials/Gate_Frame·Gate_Surround·Gate_Line_*` (팔레트 토큰에서 생성).
+- 검증: 컴파일 오류 0, 24가지 방문 순서 PASS, 에디터 렌더 확인. 헤드셋 가독성 미확인.

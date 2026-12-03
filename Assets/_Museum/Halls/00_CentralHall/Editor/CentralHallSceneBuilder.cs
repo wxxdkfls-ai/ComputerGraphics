@@ -127,6 +127,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
             Placard(guide.transform.parent, 0.66f, 0.32f);
             MuseumEnvironmentKit.WorldBox("HowToStand", room, new Vector3(-2.3f, 0.55f, -8.55f), new Vector3(0.06f, 1.1f, 0.06f), M("Charcoal"), 1f, true);
 
+            // ── collection directory (reference: number tile · English name · Korean title · tagline), mirrors the how-to placard
+            BuildCollectionBoard(room, new Vector3(2.3f, 0, -8.6f), 25f);
+
             // ── XR rig & systems
             var origin = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(XROriginPrefab));
             var spawn = new GameObject("Spawn_Entrance").transform;
@@ -281,30 +284,63 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var gate = root.gameObject.AddComponent<Gate>();
             gate.index = index; gate.positionLabel = label;
 
-            // frame (dark concrete jambs + head) and the light line every gate shares
-            MuseumEnvironmentKit.WorldBox("Jamb_L", root, new Vector3(-DoorW / 2 - 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), M("Charcoal"), CT);
-            MuseumEnvironmentKit.WorldBox("Jamb_R", root, new Vector3(DoorW / 2 + 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), M("Charcoal"), CT);
-            MuseumEnvironmentKit.WorldBox("Head", root, new Vector3(0, DoorH + 0.05f, 0.2f), new Vector3(DoorW + 0.2f, 0.1f, 0.42f), M("Charcoal"), CT);
+            // ── reference design (2026-12-04): light gray surround → slate frame → white light bar → Ivory "DEPT. 0N / TITLE" sign
+            //    → double door painted in the hall colour with an inset line and a big split number → call panel on the right.
+            var frameMat = HallMaterial("Gate_Frame", MuseumPalette.WaitingFrame, 0.25f, 0f);
+            var surroundMat = HallMaterial("Gate_Surround", MuseumPalette.WaitingWall, 0.2f, 0f);
+            const float SurW = 3.5f, SurTop = 4.5f, FrameOut = DoorW / 2 + 0.1f;
+            float sideW = SurW / 2 - FrameOut;
+            MuseumEnvironmentKit.WorldBox("Surround_L", root, new Vector3(-(FrameOut + sideW / 2), SurTop / 2, -0.01f), new Vector3(sideW, SurTop, 0.02f), surroundMat, 1f);
+            MuseumEnvironmentKit.WorldBox("Surround_R", root, new Vector3(FrameOut + sideW / 2, SurTop / 2, -0.01f), new Vector3(sideW, SurTop, 0.02f), surroundMat, 1f);
+            MuseumEnvironmentKit.WorldBox("Surround_Top", root, new Vector3(0, (DoorH + 0.1f + SurTop) / 2, -0.01f), new Vector3(FrameOut * 2, SurTop - DoorH - 0.1f, 0.02f), surroundMat, 1f);
 
-            // gate sign (design: colour band "GATE 0N" → white line → thin colour strip → light gray double door)
-            float sw = DoorW + 0.2f, fz = -0.215f;
-            var strip = MuseumEnvironmentKit.WorldBox("Sign_AccentStrip", root, new Vector3(0, DoorH + 0.05f, fz), new Vector3(sw, 0.1f, 0.03f), M("Charcoal"), 1f);
-            MuseumEnvironmentKit.WorldBox("Sign_WhiteLine", root, new Vector3(0, DoorH + 0.125f, fz), new Vector3(sw, 0.05f, 0.03f), M("Ivory"), 1f);
-            var band = MuseumEnvironmentKit.WorldBox("Sign_Band", root, new Vector3(0, DoorH + 0.4f, fz), new Vector3(sw, 0.5f, 0.03f), M("Charcoal"), 1f);
-            var lab = WorldText("Sign_Label", root, new Vector3(0, DoorH + 0.4f, fz - 0.02f), 2400, 500, MuseumUIBuilder.EnBold, 300, MuseumPalette.Black, TextAlignmentOptions.Center, "00");
-            lab.textWrappingMode = TextWrappingModes.NoWrap; lab.fontSize = 250;
-            gate.band = band.GetComponent<Renderer>();
-            gate.accentStrip = strip.GetComponent<Renderer>();
+            MuseumEnvironmentKit.WorldBox("Jamb_L", root, new Vector3(-DoorW / 2 - 0.04f, DoorH / 2, 0.185f), new Vector3(0.1f, DoorH, 0.45f), frameMat, 1f);
+            MuseumEnvironmentKit.WorldBox("Jamb_R", root, new Vector3(DoorW / 2 + 0.04f, DoorH / 2, 0.185f), new Vector3(0.1f, DoorH, 0.45f), frameMat, 1f);
+            MuseumEnvironmentKit.WorldBox("Head", root, new Vector3(0, DoorH + 0.04f, 0.185f), new Vector3(DoorW + 0.2f, 0.1f, 0.45f), frameMat, 1f);
+            var bar = MuseumEnvironmentKit.WorldBox("LightBar", root, new Vector3(0, DoorH + 0.13f, -0.03f), new Vector3(1.1f, 0.04f, 0.02f), Env("LightStrip"), 1f);
+            Object.DestroyImmediate(bar.GetComponent<Collider>());
+
+            float signH = 0.9f, signY = DoorH + 0.2f + signH / 2;
+            var board = MuseumEnvironmentKit.WorldBox("Sign_Board", root, new Vector3(0, signY, -0.03f), new Vector3(2.95f, signH, 0.02f), M("Ivory"), 1f);
+            Object.DestroyImmediate(board.GetComponent<Collider>());
+            var lab = WorldText("Sign_Label", root, new Vector3(0, signY, -0.045f), 2950, 900, MuseumUIBuilder.EnBold, 200, MuseumPalette.Black, TextAlignmentOptions.MidlineLeft, "DEPT. 00\nEXHIBITION");
+            lab.textWrappingMode = TextWrappingModes.NoWrap; lab.margin = new Vector4(190, 0, 120, 0);
+            lab.characterSpacing = 4; lab.lineSpacing = 24;
+            lab.fontSize = 210;
+            gate.band = null; gate.accentStrip = null;
             gate.gateLabel = lab;
             gate.hallMaterials = new[] { M("Weight"), M("Body"), M("Ability"), M("DoNothing") };
+            gate.lineMaterials = new[] { LineMat("Weight", MuseumPalette.Weight), LineMat("Body", MuseumPalette.Body), LineMat("Ability", MuseumPalette.Ability), LineMat("DoNothing", MuseumPalette.DoNothing) };
 
-            // sliding leaves
+            // call panel (decorative — the door opens by standing in front of it)
+            var call = MuseumEnvironmentKit.WorldBox("CallPanel", root, new Vector3(FrameOut + sideW / 2 - 0.02f, 1.25f, -0.035f), new Vector3(0.13f, 0.28f, 0.03f), M("Charcoal"), 1f);
+            Object.DestroyImmediate(call.GetComponent<Collider>());
+            var dot = Prim(PrimitiveType.Sphere, "CallDot", call.transform, new Vector3(0, 0.07f, -0.016f), new Vector3(0.04f, 0.04f, 0.012f), M("Ivory"));
+            Object.DestroyImmediate(dot.GetComponent<Collider>());
+
+            // sliding leaves (hall colour applied at runtime) — each carries half of the inset line and one digit of the number
             var door = root.gameObject.AddComponent<AutoDoor>();
-            // light gray leaves that close fully (no light leak); the centre seam is a thin charcoal line riding on the left leaf
             var l = MuseumEnvironmentKit.WorldBox("Leaf_L", root, new Vector3(-DoorW / 4, DoorH / 2, 0.2f), new Vector3(DoorW / 2, DoorH, 0.06f), M("LightGray"), 1f, true, false);
             var r = MuseumEnvironmentKit.WorldBox("Leaf_R", root, new Vector3(DoorW / 4, DoorH / 2, 0.2f), new Vector3(DoorW / 2, DoorH, 0.06f), M("LightGray"), 1f, true, false);
-            var seam = MuseumEnvironmentKit.WorldBox("Seam", l.transform, new Vector3(DoorW / 4 - 0.004f, 0, -0.032f), new Vector3(0.006f, DoorH, 0.004f), M("Charcoal"), 1f, false, false);
+            var seam = MuseumEnvironmentKit.WorldBox("Seam", l.transform, new Vector3(DoorW / 4 - 0.004f, 0, -0.032f), new Vector3(0.008f, DoorH, 0.004f), frameMat, 1f, false, false);
             Object.DestroyImmediate(seam.GetComponent<BoxCollider>());
+            const float inset = 0.12f, lw = 0.02f; float half = DoorW / 4;
+            var lines = new List<Renderer>();
+            foreach (var (leaf, s) in new[] { (l.transform, -1f), (r.transform, 1f) })
+            {
+                float vx = s * (half - inset), lvh = DoorH - inset;
+                var lv = MuseumEnvironmentKit.WorldBox("Line_V", leaf, new Vector3(vx, lvh / 2 - DoorH / 2, -0.032f), new Vector3(lw, lvh, 0.004f), M("LightGray"), 1f, false, false);
+                var hlen = half * 2 - inset;
+                var h = MuseumEnvironmentKit.WorldBox("Line_H", leaf, new Vector3(s * (half - inset - hlen / 2 + lw / 2) , DoorH / 2 - inset, -0.032f), new Vector3(hlen, lw, 0.004f), M("LightGray"), 1f, false, false);
+                foreach (var go in new[] { lv, h }) { Object.DestroyImmediate(go.GetComponent<BoxCollider>()); lines.Add(go.GetComponent<Renderer>()); }
+            }
+            var digitL = WorldText("Digit", l.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 860, MuseumPalette.Ivory, TextAlignmentOptions.MidlineRight, "0");
+            digitL.margin = new Vector4(0, 0, 28, 0); digitL.textWrappingMode = TextWrappingModes.NoWrap;
+            var digitR = WorldText("Digit", r.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 860, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, "0");
+            digitR.margin = new Vector4(28, 0, 0, 0); digitR.textWrappingMode = TextWrappingModes.NoWrap;
+            gate.leaves = new[] { l.GetComponent<Renderer>(), r.GetComponent<Renderer>() };
+            gate.leafLines = lines.ToArray();
+            gate.doorDigits = new TMP_Text[] { digitL, digitR };
             door.leafLeft = l.transform; door.leafRight = r.transform; door.slide = DoorW / 2 - 0.04f;
             var a = root.gameObject.AddComponent<AudioSource>();
             a.playOnAwake = false; a.spatialBlend = 1f; a.minDistance = 1f; a.maxDistance = 15f; a.volume = 0.8f;
@@ -334,14 +370,12 @@ namespace MuseumOfLies.CentralHall.EditorTools
             MuseumEnvironmentKit.WorldBox("Mat_Outer", root, new Vector3(0, 0.003f, -1.1f), new Vector3(1.8f, 0.006f, 1.2f), M("Charcoal"), 1f);
             MuseumEnvironmentKit.WorldBox("Mat_Inner", root, new Vector3(0, 0.004f, -1.1f), new Vector3(1.72f, 0.006f, 1.12f), Env("GalleryFloor"), MuseumEnvironmentKit.FloorTile);
 
-            // identical placard beside the door on the atrium side (no number, no colour, no name)
-            var plc = WorldText("Placard", root, new Vector3(DoorW / 2 + 0.75f, 1.45f, -0.215f), 460, 220, MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
-                "<size=24>EXHIBITION</size>\n<b>전시실</b>\n<size=26>전시 관람 가능</size>");
-            Placard(plc.transform.parent, 0.48f, 0.24f);
-            plc.text = "";
+            // Korean title + tagline + state beside the gate (reference: Korean title under the English sign)
+            var plc = WorldText("Placard", root, new Vector3(SurW / 2 + 0.4f, 1.45f, -0.045f), 640, 280, MuseumUIBuilder.KrRegular, 26, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            Placard(plc.transform.parent, 0.66f, 0.3f);
             gate.placardTitle = plc;
-            var status = MuseumUIBuilder.Text("Status", plc.transform.parent, MuseumUIBuilder.KrBold, 26, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "전시 관람 가능");
-            MuseumUIBuilder.TopLeft(status.rectTransform, 22, 160, 430, 44); status.fontSize = 20; status.textWrappingMode = TextWrappingModes.NoWrap;
+            var status = MuseumUIBuilder.Text("Status", plc.transform.parent, MuseumUIBuilder.KrBold, 24, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "전시 관람 가능");
+            MuseumUIBuilder.TopLeft(status.rectTransform, 22, 214, 600, 44); status.textWrappingMode = TextWrappingModes.NoWrap;
             gate.placardStatus = status;
 
             // where you stand when you come back out of this gate (2 m into the atrium, facing it)
@@ -350,6 +384,43 @@ namespace MuseumOfLies.CentralHall.EditorTools
             ret.localRotation = Quaternion.Euler(0, 180, 0);
             gate.returnSpawn = ret;
             return gate;
+        }
+
+        /// <summary>"THE MUSEUM OF LIES / COLLECTION" board: 01–04 rows with a hall-colour number tile, English name, Korean title and tagline.</summary>
+        static void BuildCollectionBoard(Transform room, Vector3 pos, float yaw)
+        {
+            const float W = 1000, RowH = 210, Top = 100, P = 40, Tile = 150;
+            float Hh = Top + RowH * 4 + 20;
+            var root = MuseumUIBuilder.WorldCanvas("CollectionBoard", W, Hh, false);
+            root.SetParent(room, false);
+            root.localPosition = pos + Vector3.up * (0.55f + Hh * 0.0005f);
+            root.localRotation = Quaternion.Euler(0, yaw, 0);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Background", root, MuseumPalette.Ivory).rectTransform);
+            var head = MuseumUIBuilder.Text("Header", root, MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "THE MUSEUM OF LIES / COLLECTION");
+            MuseumUIBuilder.TopLeft(head.rectTransform, P, 40, W - 2 * P, 40); head.textWrappingMode = TextWrappingModes.NoWrap;
+            for (int i = 0; i < 4; i++)
+            {
+                var info = MuseumExhibitions.All[i];
+                float y = Top + i * RowH;
+                if (i > 0) MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule" + info.number, root, MuseumPalette.LightGray).rectTransform, P, y - 24, W - 2 * P, 2);
+                var tile = MuseumUIBuilder.Img("Tile" + info.number, root, info.Color);
+                MuseumUIBuilder.TopLeft(tile.rectTransform, P, y, Tile, Tile);
+                var num = MuseumUIBuilder.Text("No", tile.transform, MuseumUIBuilder.EnBold, 80, MuseumPalette.Ivory, TextAlignmentOptions.Center, info.Number);
+                MuseumUIBuilder.Stretch(num.rectTransform);
+                float tx = P + Tile + 36, tw = W - tx - P;
+                var en = MuseumUIBuilder.Text("En" + info.number, root, MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, info.titleEn);
+                MuseumUIBuilder.TopLeft(en.rectTransform, tx, y - 2, tw, 36);
+                var kr = MuseumUIBuilder.Text("Kr" + info.number, root, MuseumUIBuilder.KrBold, 58, MuseumPalette.Black, TextAlignmentOptions.TopLeft, info.titleKr);
+                MuseumUIBuilder.TopLeft(kr.rectTransform, tx, y + 36, tw, 72);
+                var tg = MuseumUIBuilder.Text("Tag" + info.number, root, MuseumUIBuilder.KrRegular, 24, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, info.tagline);
+                MuseumUIBuilder.TopLeft(tg.rectTransform, tx, y + 116, tw, 34);
+                foreach (var t in new[] { en, kr, tg }) t.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+            // thin board + stand behind the canvas
+            var b = MuseumEnvironmentKit.WorldBox("CollectionBoard_Back", room, Vector3.zero, new Vector3(W * 0.001f + 0.02f, Hh * 0.001f + 0.02f, 0.02f), M("Ivory"), 1f);
+            b.transform.localPosition = root.localPosition + root.localRotation * new Vector3(0, 0, 0.012f); b.transform.localRotation = root.localRotation;
+            Object.DestroyImmediate(b.GetComponent<Collider>());
+            MuseumEnvironmentKit.WorldBox("CollectionStand", room, pos + root.localRotation * new Vector3(0, 0, 0.05f) + Vector3.up * 0.3f, new Vector3(0.06f, 0.6f, 0.06f), M("Charcoal"), 1f, true);
         }
 
         static EntrySurvey BuildEntrySurvey(Vector3 pos)
@@ -440,6 +511,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
             if (mat) go.GetComponent<Renderer>().sharedMaterial = mat;
             return go;
         }
+
+        /// <summary>Inset line on the door leaf: the hall colour lifted toward Ivory (tokens only, no HEX).</summary>
+        static Material LineMat(string hall, Color accent) => HallMaterial("Gate_Line_" + hall, Color.Lerp(accent, MuseumPalette.Ivory, 0.35f), 0.3f, 0f);
 
         static Material HallMaterial(string name, Color c, float smooth, float metal)
         {

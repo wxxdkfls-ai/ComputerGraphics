@@ -27,6 +27,11 @@ namespace MuseumOfLies.CentralHall
         public TMP_Text placardTitle;              // "01  WEIGHT" + Korean title
         [Tooltip("Accent materials in MuseumSession.HallIds order: Weight, Body, Ability, DoNothing")]
         public Material[] hallMaterials = new Material[4];
+        [Tooltip("Lighter inset-line materials, same order as hallMaterials")]
+        public Material[] lineMaterials = new Material[4];
+        public Renderer[] leaves;                  // door leaves painted in the hall colour (공통 기획 A-03)
+        public Renderer[] leafLines;               // inset line on the leaves
+        public TMP_Text[] doorDigits;              // big number split across the two leaves ("0" | "1")
 
         public int GateNumber { get; private set; }
 
@@ -38,9 +43,19 @@ namespace MuseumOfLies.CentralHall
             GateNumber = i + 1;
             if (band && hallMaterials[i]) band.sharedMaterial = hallMaterials[i];
             if (accentStrip && hallMaterials[i]) accentStrip.sharedMaterial = hallMaterials[i];
+            if (leaves != null && hallMaterials[i]) foreach (var r in leaves) if (r) r.sharedMaterial = hallMaterials[i];
+            if (leafLines != null && lineMaterials != null && i < lineMaterials.Length && lineMaterials[i]) foreach (var r in leafLines) if (r) r.sharedMaterial = lineMaterials[i];
             var info = Common.MuseumExhibitions.Get(hallId);
-            if (gateLabel) gateLabel.text = info != null ? $"{GateNumber:00}  {info.titleEn}" : $"GATE {GateNumber:00}";
-            if (placardTitle && info != null) placardTitle.text = $"<size=24>DEPARTMENT {GateNumber:00}</size>\n<b>{info.titleKr}</b>\n<size=22>{info.tagline}</size>";
+            string n = GateNumber.ToString("00");
+            if (doorDigits != null)
+                for (int d = 0; d < doorDigits.Length && d < n.Length; d++)
+                    if (doorDigits[d])
+                    {
+                        doorDigits[d].text = n[d].ToString();
+                        if (info != null) doorDigits[d].color = Color.Lerp(info.Color, Common.MuseumPalette.Ivory, 0.85f);
+                    }
+            if (gateLabel) gateLabel.text = info != null ? $"DEPT. {n}\n{info.titleEn}" : $"DEPT. {n}";
+            if (placardTitle && info != null) placardTitle.text = $"<size=50><b>{info.titleKr}</b></size>\n<size=26>{info.tagline}</size>";
         }
 
         public bool Completed { get; private set; }

@@ -170,9 +170,13 @@ namespace MuseumOfLies.EditorTools
             TMP_Text T(string n, TMP_FontAsset f, float size, Color c, float x, float y, float w, float h, bool wrap = false)
             { var t = MuseumUIBuilder.Text(n, root, f, size, c, TextAlignmentOptions.TopLeft, ""); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); t.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; return t; }
             ep.department = T("Department", MuseumUIBuilder.Numeric, 28, MuseumPalette.Charcoal, P, 46, 600, 40);
-            ep.code = T("Code", MuseumUIBuilder.EnBold, 92, MuseumPalette.Weight, P, 86, W - 2 * P, 110);
-            ep.titleKr = T("TitleKr", MuseumUIBuilder.KrBold, 52, MuseumPalette.Black, P, 196, W - 2 * P, 70);
-            ep.deptName = T("DeptName", MuseumUIBuilder.EnBold, 24, MuseumPalette.Charcoal, P, 272, W - 2 * P, 36);
+            ep.numberTile = MuseumUIBuilder.Img("NumberTile", root, MuseumPalette.Weight); MuseumUIBuilder.TopLeft(ep.numberTile.rectTransform, P, 92, 150, 150);
+            ep.numberText = MuseumUIBuilder.Text("No", ep.numberTile.transform, MuseumUIBuilder.EnBold, 80, MuseumPalette.Ivory, TextAlignmentOptions.Center, "01"); MuseumUIBuilder.Stretch(ep.numberText.rectTransform);
+            const float TX = P + 186;
+            ep.code = T("Code", MuseumUIBuilder.EnRegular, 30, MuseumPalette.Charcoal, TX, 88, W - TX - P, 40);
+            ep.titleKr = T("TitleKr", MuseumUIBuilder.KrBold, 72, MuseumPalette.Black, TX, 126, W - TX - P, 88);
+            ep.tagline = T("Tagline", MuseumUIBuilder.KrRegular, 28, MuseumPalette.Charcoal, TX, 214, W - TX - P, 36);
+            ep.deptName = T("DeptName", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 270, W - 2 * P, 34);
             var rule = MuseumUIBuilder.Img("Rule", root, MuseumPalette.Black); MuseumUIBuilder.TopLeft(rule.rectTransform, P, 324, W - 2 * P, 3);
             T("RoleLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 348, 400, 30).text = "ASSIGNED ROLE";
             ep.role = T("Role", MuseumUIBuilder.KrBold, 38, MuseumPalette.Black, P, 380, W - 2 * P, 54);
