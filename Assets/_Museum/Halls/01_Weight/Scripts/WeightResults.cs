@@ -4,80 +4,48 @@ using UnityEngine;
 
 namespace MuseumOfLies.Weight
 {
-    public enum WeightChoice { None, Left, Similar, Right }
-
     [Serializable]
-    public struct WeightCubeResult
+    public struct WeightProductResult
     {
-        public bool present;
-        public float verticalRatio;
-        public int grabs;
-        public float peakHandLiftMeters;
-        public float peakCubeLiftMeters;
-
-        public WeightCubeResult(WeightCube cube)
-        {
-            present = cube != null;
-            verticalRatio = present ? cube.verticalRatio : 0;
-            grabs = present ? cube.GrabCount : 0;
-            peakHandLiftMeters = present ? cube.PeakHandLift : 0;
-            peakCubeLiftMeters = present ? cube.PeakCubeLift : 0;
-        }
+        public string objectId;
+        public WeightProductType objectCondition;
+        public float movementRatio;
+        public int assignedWeightUnit, grabCount, liftCount;
+        public Vector3 spawnPosition;
+        public float rawHandDisplacement, objectDisplacement, maxHandGap, heldSeconds;
+        public bool trackingValid;
     }
 
     [Serializable]
-    public struct WeightStageResult
+    public sealed class WeightOrderResult
     {
-        public string museumVisitId;
-        public string runId;
-        public int stage;
-        public WeightCubeResult left;
-        public WeightCubeResult right;
-        public WeightChoice prediction;
-        public WeightChoice choice;
-        public int confidence;
-        public float predictionSeconds;
-        public float decisionSeconds;
+        public string participantId, orderId, firstSelectedObject;
+        public string[] initialPlacement, firstSortOrder, finalSortOrder, deliveredObjectIds;
+        public WeightProductResult[] products;
+        public float decisionTime, orderSeconds;
+        public int scaleCheckCount, sortingCheckCount;
+        public bool orderCompleted, interrupted;
     }
 
-    // Gallery-to-Truth-Room API for the current museum visit. CSV retains previous runs.
+    [Serializable]
+    public sealed class WeightSessionResult
+    {
+        public string participantId, museumVisitId, mode;
+        public int totalOrders, deliveries, scaleChecks;
+        public float workingSeconds;
+        public bool completed;
+        public List<WeightOrderResult> orders = new();
+    }
+
     public static class WeightResults
     {
-        static readonly List<WeightStageResult> stages = new();
-        static readonly IReadOnlyList<WeightStageResult> view = stages.AsReadOnly();
-        static string visitId;
+        static WeightSessionResult latest;
+        public static WeightSessionResult Latest =>
+            latest != null && latest.museumVisitId == Common.MuseumSession.VisitId ? latest : null;
 
-        public static IReadOnlyList<WeightStageResult> Stages
-        {
-            get { SyncVisit(); return view; }
-        }
-
-        public static bool TryGetFinal(out WeightStageResult result)
-        {
-            SyncVisit();
-            if (stages.Count > 0 && stages[stages.Count - 1].stage == 3)
-            {
-                result = stages[stages.Count - 1];
-                return true;
-            }
-            result = default;
-            return false;
-        }
-
-        internal static void BeginRun()
-        {
-            visitId = Common.MuseumSession.VisitId;
-            stages.Clear();
-        }
-
-        internal static void Store(WeightStageResult result) => stages.Add(result);
-
-        static void SyncVisit()
-        {
-            if (visitId != Common.MuseumSession.VisitId) BeginRun();
-        }
+        internal static void Publish(WeightSessionResult session) => latest = session;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() => BeginRun();
+        static void Reset() => latest = null;
     }
 }

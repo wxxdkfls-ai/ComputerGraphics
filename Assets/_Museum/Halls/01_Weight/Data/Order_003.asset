@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: Order_003
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  orderId: 003
+  title: IDENTICAL DELIVERY
+  request: "\uC0C1\uD488\uC744 \uAC00\uBCBC\uC6B4 \uAC83\uBD80\uD130 \uBB34\uAC70\uC6B4
+    \uAC83 \uC21C\uC11C\uB85C \uC815\uB82C\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: "LIGHT \u2192 MEDIUM \u2192 HEAVY"
+  rule: 1
+  minimumItems: 3
+  maximumItems: 3
+  targetUnits: 0
+  shuffle: 1
+  showEmptyGraphic: 0
+  products:
+  - objectId: UNKNOWN_A
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 1
+    movementRatio: 1
+  - objectId: UNKNOWN_B
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 3
+    movementRatio: 0.85
+  - objectId: UNKNOWN_C
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 5
+    movementRatio: 0.7
