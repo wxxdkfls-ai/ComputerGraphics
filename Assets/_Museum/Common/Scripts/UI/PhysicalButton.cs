@@ -26,6 +26,11 @@ namespace MuseumOfLies.Common
         public AudioSource source;
         public AudioClip click, deny;
         public bool interactable = true;
+        [Header("Interaction color (MAT_Interaction_*) — set in the prefab instance")]
+        public MuseumPalette.Signal signal = MuseumPalette.Signal.Red;
+        public Material[] signalMats = new Material[4], signalOffMats = new Material[4];
+        [Tooltip("Latching switch: the cap stays down while true")]
+        public bool holdDown;
         public UnityEvent onPressed = new UnityEvent();
         public event System.Action Pressed, Denied;
 
@@ -36,6 +41,7 @@ namespace MuseumOfLies.Common
 
         void Awake()
         {
+            ApplySignal();
             if (cap) _rest = cap.localPosition;
             _ray = GetComponentInChildren<XRSimpleInteractable>();
             if (_ray) _ray.selectEntered.AddListener(_ => { _anim = 0.18f; Fire(); });
@@ -56,6 +62,18 @@ namespace MuseumOfLies.Common
                 }
                 pokers = list.ToArray();
             }
+        }
+
+        void OnValidate() => ApplySignal();
+
+        /// <summary>Applies the chosen Signal color (keeps custom materials if the palette arrays are empty).</summary>
+        public void ApplySignal()
+        {
+            int i = (int)signal;
+            if (signalMats == null || signalMats.Length < 4 || !signalMats[i]) return;
+            activeMat = signalMats[i];
+            if (signalOffMats != null && signalOffMats.Length > i && signalOffMats[i]) disabledMat = signalOffMats[i];
+            if (capRenderer) capRenderer.sharedMaterial = interactable ? activeMat : disabledMat;
         }
 
         public void SetInteractable(bool on)
@@ -83,7 +101,7 @@ namespace MuseumOfLies.Common
                     if (below > 0f && below < 0.1f) push = Mathf.Max(push, below);
                 }
             }
-            if (cap) cap.localPosition = _rest - Vector3.up * Mathf.Clamp(Mathf.Max(push, _anim > 0f ? pressDepth : 0f), 0f, pressDepth);
+            if (cap) cap.localPosition = _rest - Vector3.up * Mathf.Clamp(Mathf.Max(push, _anim > 0f ? pressDepth : 0f, holdDown ? pressDepth * 0.6f : 0f), 0f, pressDepth);
             bool down = push >= pressDepth * 0.75f;
             if (down && !_down) Fire();
             if (down) _down = true; else if (push < pressDepth * 0.3f) _down = false;

@@ -34,47 +34,78 @@ namespace MuseumOfLies.EditorTools
             return m;
         }
 
-        /// <summary>
-        /// Round physical button. The root's local +Y is the press axis; local -Z points toward the player (label side).
-        /// </summary>
+        /// <summary>Round physical button (legacy color-name overload → Signal).</summary>
         public static PhysicalButton RoundButton(Transform parent, string name, Vector3 localPos, Quaternion localRot, Color color, string colorName,
             string label, string icon, AudioClip click, AudioClip deny, float diameter = 0.09f)
+        {
+            var sig = colorName == "Red" ? MuseumPalette.Signal.Red : colorName == "Yellow" ? MuseumPalette.Signal.Yellow : colorName == "Green" ? MuseumPalette.Signal.Green : MuseumPalette.Signal.Blue;
+            return RoundButton(parent, name, localPos, localRot, sig, label, icon, click, deny, diameter);
+        }
+
+        /// <summary>
+        /// Physical button with an Interaction Color cap (MAT_Interaction_*): colored top, dark ring, light base, icon + function label.
+        /// The root's local +Y is the press axis; local -Z points toward the player (label side). square = rounded-square (bevel) cap.
+        /// </summary>
+        public static PhysicalButton RoundButton(Transform parent, string name, Vector3 localPos, Quaternion localRot, MuseumPalette.Signal signal,
+            string label, string icon, AudioClip click, AudioClip deny, float diameter = 0.09f, bool square = false)
         {
             var root = new GameObject(name).transform;
             root.SetParent(parent, false);
             root.localPosition = localPos; root.localRotation = localRot;
-            var active = Plastic("Signal_" + colorName, color);
-            var disabled = Plastic("Signal_" + colorName + "_Off", MuseumPalette.Desaturate(color, 0.75f), 0.3f);
-            var ringMat = Plastic("Signal_Ring", MuseumPalette.Charcoal, 0.4f);
-            var ringLit = Unlit("Signal_RingLit", MuseumPalette.LightCoolWhite);
-            var baseMat = Plastic("Signal_Base", MuseumPalette.LightGray, 0.3f);
+            var mats = MuseumInteractionKit.InteractionSet();
+            var offs = MuseumInteractionKit.InteractionOffSet();
+            var ringMat = MuseumInteractionKit.Base("Charcoal");
+            var ringLit = MuseumInteractionKit.LampOn();
+            var baseMat = MuseumInteractionKit.Base("LightGray");
 
-            var plate = Cyl("Base", root, new Vector3(0, 0.004f, 0), new Vector3(diameter * 1.5f, 0.004f, diameter * 1.5f), baseMat);
-            var ring = Cyl("Ring", root, new Vector3(0, 0.01f, 0), new Vector3(diameter * 1.18f, 0.008f, diameter * 1.18f), ringMat);
+            Shape(square, "Base", root, new Vector3(0, 0.004f, 0), new Vector3(diameter * 1.5f, 0.008f, diameter * 1.5f), baseMat);
+            var ring = Shape(square, "Ring", root, new Vector3(0, 0.012f, 0), new Vector3(diameter * 1.18f, 0.012f, diameter * 1.18f), ringMat);
             var pivot = new GameObject("CapPivot").transform; pivot.SetParent(root, false); pivot.localPosition = new Vector3(0, 0.026f, 0);
-            var cap = Cyl("Cap", pivot, Vector3.zero, new Vector3(diameter, 0.012f, diameter), active);
-            Object.DestroyImmediate(cap.GetComponent<Collider>());
-            var col = pivot.gameObject.AddComponent<CapsuleCollider>(); col.radius = diameter / 2f; col.height = 0.03f;
+            var cap = Shape(square, "Cap", pivot, Vector3.zero, new Vector3(diameter, 0.018f, diameter), mats[(int)signal]);
+            var col = pivot.gameObject.AddComponent<BoxCollider>(); col.size = new Vector3(diameter, 0.03f, diameter);
             pivot.gameObject.AddComponent<XRSimpleInteractable>();
-            // icon on the cap
             var iconCanvas = MuseumUIBuilder.WorldCanvas("Icon", 80, 80, false); iconCanvas.SetParent(pivot, false);
-            iconCanvas.localPosition = new Vector3(0, 0.0125f, 0); iconCanvas.localRotation = Quaternion.Euler(90f, 0, 0);
+            iconCanvas.localPosition = new Vector3(0, 0.0095f, 0); iconCanvas.localRotation = Quaternion.Euler(90f, 0, 0);
+            iconCanvas.localScale = Vector3.one * (diameter / 0.09f) * 0.001f;
             var it = MuseumUIBuilder.Text("Glyph", iconCanvas, MuseumUIBuilder.KrBold, 46, MuseumPalette.Ivory, TextAlignmentOptions.Center, icon);
             MuseumUIBuilder.Stretch(it.rectTransform);
-            // label on the plate, toward the player
             var lc = MuseumUIBuilder.WorldCanvas("Label", 220, 50, false); lc.SetParent(root, false);
             lc.localPosition = new Vector3(0, 0.002f, -(diameter * 0.75f + 0.03f)); lc.localRotation = Quaternion.Euler(90f, 0, 0);
-            var lt = MuseumUIBuilder.Text("Text", lc, MuseumUIBuilder.EnBold, 30, MuseumPalette.Charcoal, TextAlignmentOptions.Center, label);
+            var lt = MuseumUIBuilder.Text("Text", lc, MuseumUIBuilder.KrBold, 30, MuseumPalette.Charcoal, TextAlignmentOptions.Center, label);
             MuseumUIBuilder.Stretch(lt.rectTransform); lt.characterSpacing = 4;
 
             var pb = root.gameObject.AddComponent<PhysicalButton>();
-            pb.cap = pivot; pb.capHalfHeight = 0.006f; pb.radius = diameter * 0.6f;
-            pb.capRenderer = cap.GetComponent<Renderer>(); pb.activeMat = active; pb.disabledMat = disabled;
+            pb.cap = pivot; pb.capHalfHeight = 0.009f; pb.radius = diameter * 0.6f;
+            pb.capRenderer = cap.GetComponent<Renderer>();
+            pb.signal = signal; pb.signalMats = mats; pb.signalOffMats = offs;
+            pb.activeMat = mats[(int)signal]; pb.disabledMat = offs[(int)signal];
             pb.ring = ring.GetComponent<Renderer>(); pb.ringNormal = ringMat; pb.ringLit = ringLit;
             pb.label = lt;
             pb.source = root.gameObject.AddComponent<AudioSource>(); pb.source.playOnAwake = false; pb.source.spatialBlend = 1f; pb.source.minDistance = 0.4f; pb.source.maxDistance = 6f;
             pb.click = click; pb.deny = deny;
             return pb;
+        }
+
+        static GameObject Shape(bool square, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
+        {
+            GameObject go;
+            if (square)
+            {
+                go = new GameObject(name);
+                go.AddComponent<MeshFilter>().sharedMesh = MuseumInteractionKit.BevelCubeMesh();
+                go.AddComponent<MeshRenderer>();
+            }
+            else
+            {
+                go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                go.name = name;
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                scale = new Vector3(scale.x, scale.y / 2f, scale.z);   // cylinder height is 2 units
+            }
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos; go.transform.localScale = scale;
+            var r = go.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.On;
+            return go;
         }
 
         static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)

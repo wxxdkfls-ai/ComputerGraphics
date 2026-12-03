@@ -31,8 +31,8 @@ Material:
     - _ShadeSoft: 0.05
     - _ShadeStep: 0.42
     m_Colors:
-    - _BaseColor: {r: 0.9490196, g: 0.94509804, b: 0.92941177, a: 1}
+    - _BaseColor: {r: 0.92156863, g: 0.77254903, b: 0.18431373, a: 1}
     - _OutlineColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
-    - _ShadeColor: {r: 0.81078434, g: 0.8245098, b: 0.84411764, a: 1}
+    - _ShadeColor: {r: 0.7052549, g: 0.59796077, b: 0.17443138, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

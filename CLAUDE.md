@@ -11,6 +11,7 @@
 ## 디자인 (필수)
 - 박물관 내부: 체험관 = 노출 콘크리트 갤러리(발광 천장 격자, 폴리싱 바닥), 중앙 홀 = 문이 늘어선 쿨그레이 복도. 가이드라인 › Space & Environment 참고.
 - **모든 디자인/UI/머티리얼 작업 전에 `Docs/DESIGN_GUIDELINES.md`를 읽고 따른다.**
+- **색 위계:** 공간 정체성 = Exhibition 색(`MuseumPalette.Weight/Body/Ability/DoNothing`, `MAT_Exhibition_*`) / 직접 조작하는 게임 오브젝트 = Interaction 원색(`Signal*`, `MAT_Interaction_*`, `PF_Interaction*`) / 기계·시설 = Base / 상태 = Semantic. 전시실 색을 게임 버튼·오브젝트에 쓰지 않는다. 가이드라인 › Interaction Color System.
 - 색상은 HEX 하드코딩 금지 → `MuseumPalette` 토큰(`Assets/_Museum/Common/Scripts/Design/MuseumPalette.cs`) 또는 `Assets/_Museum/Common/Materials/M_*.mat` 사용.
 - 공통 UI(버튼, 패널, 타이머 등)는 `Assets/_Museum/Common/Prefabs/UI/`의 프리팹을 재사용하고, 새로 필요하면 그곳에 공용으로 만든다.
 - 점멸, 강제 카메라 이동/회전, 과도한 전환 효과 금지.
@@ -28,6 +29,7 @@
 
 ## 빌더 메뉴 (재생성 가능)
 - `Museum ▸ Build Environment Materials` → `Assets/_Museum/Common/Editor/MuseumEnvironmentKit.cs` (콘크리트/천장/바닥/문 머티리얼·텍스처. 새 방은 `WorldBox`, `Door`, `ApplyGalleryLighting`, `BakeProbe`로 만든다)
+- `Museum ▸ Build Interaction Kit` → `Assets/_Museum/Common/Editor/MuseumInteractionKit.cs` (MAT_Interaction/Base/Exhibition, 베벨 큐브 메시, PF_Interaction* 프리팹)
 - `Museum ▸ Build Common UI Prefabs` → `Assets/_Museum/Common/Editor/MuseumUIBuilder.cs` (공통 UI 프리팹 재생성, GUID 유지)
 - `Museum ▸ Build Scene ▸ 00 Central Hall` → `Assets/_Museum/Halls/00_CentralHall/Editor/CentralHallSceneBuilder.cs` (앱 시작 씬, 빌드 0번 유지)
 - 전시 간 이동은 `MuseumSession`(문↔전시 무작위 배정·방문 순서) + `SceneTransition.Load()`만 사용. 게이트 색·번호(GATE 01 무게 주황 … 04 DO NOTHING 빨강)는 `Gate.ApplyHall`로 런타임에 칠한다 — 위치에 하드코딩하지 말 것. 전시 이름은 문에 표시하지 않는다.
