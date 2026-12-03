@@ -13,6 +13,7 @@ namespace MuseumOfLies.Common
     ///  규칙: 실패     타이머 초기화                 묵직한 한 번 (0.6, 150 ms)          양손
     ///  규칙: 성공     도전 성공                     밝게 세 번 (0.3, 0.4, 0.5 × 60 ms)   양손
     ///  신체 접촉      몸에 무언가 닿음(바퀴벌레 발)  작고 불규칙 (0.08–0.22, 20 ms)       닿은 손만
+    ///  잡기           손에 물체가 잡힘(3관 공)       단단한 한 번 (0.45, 45 ms)           잡은 손만
     ///  환경 진동      땅이 흔들림(바닥 붕괴)         길고 낮게 (0.35, 1.2 s)             양손
     ///  ─────────────────────────────────────────────────────────────────────────────────
     ///  금지: 물체에 hover/근접만 했을 때 (유혹 물체의 단서가 됨), 자동문 등 몸에 닿지 않는 환경 이벤트 (소리로만)
@@ -45,6 +46,8 @@ namespace MuseumOfLies.Common
         }
 
         public static void Contact(Transform hand) { if (Rig) Rig.Haptic(hand, Random.Range(0.08f, 0.22f), 0.02f); }
+
+        public static void Catch(Transform hand) { if (Rig) Rig.Haptic(hand, 0.45f, 0.045f); }
 
         public static void Rumble() { if (Rig) Rig.HapticBoth(0.35f, 1.2f); }
     }

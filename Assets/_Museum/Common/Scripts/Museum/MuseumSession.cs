@@ -21,12 +21,15 @@ namespace MuseumOfLies.Common
         public static int EntryConfidence = -1;                                    // 1..7, -1 = not answered
         public static int LastGate = -1;
         public static string CurrentHall;
+        /// <summary>Per-hall results for the Truth Room, e.g. "Ability.r1" = "6". Cleared on Begin.</summary>
+        public static readonly Dictionary<string, string> Records = new Dictionary<string, string>();
+        public static void SetRecord(string key, object value) { Records[key] = value == null ? "" : value.ToString(); }
 
         public static void Begin(bool randomize, int seed = 0)
         {
             Started = true;
             VisitId = System.DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear();
+            VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear(); Records.Clear();
             EntryConfidence = -1; LastGate = -1; CurrentHall = null;
             var halls = new List<string>(HallIds);
             if (randomize)
