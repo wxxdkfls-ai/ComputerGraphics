@@ -255,7 +255,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var instr = Place<InstructionPanel>("UI_InstructionPanel", ui, new Vector3(0, 1.45f, 1.6f), Quaternion.identity);
             var result = Place<ResultPanel>("UI_ResultPanel", ui, new Vector3(0, 1.45f, 1.6f), Quaternion.identity);
             result.gameObject.SetActive(false);
-            var choice = BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.6f));
+            var choice = MuseumUIBuilder.BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.6f), MuseumPalette.DoNothing);
             choice.gameObject.SetActive(false);
             var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.42f, 0.95f, 0.95f), Quaternion.Euler(25f, -25f, 0f));
 
@@ -304,37 +304,6 @@ namespace MuseumOfLies.DoNothing.EditorTools
             d.message = MuseumUIBuilder.Text("Message", root, MuseumUIBuilder.KrRegular, 66, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
             MuseumUIBuilder.TopLeft(d.message.rectTransform, P, 995, W - 2 * P, 440);
             return d;
-        }
-
-        static ChoicePanel BuildChoicePanel(Transform parent, Vector3 pos)
-        {
-            const float W = 1200, H = 860, P = 64;
-            var root = MuseumUIBuilder.WorldCanvas("UI_ChoicePanel", W, H, true);
-            root.SetParent(parent, false);
-            root.localPosition = pos;
-            var bg = MuseumUIBuilder.Img("Background", root, MuseumPalette.Ivory, true);
-            MuseumUIBuilder.Stretch(bg.rectTransform);
-            var bar = MuseumUIBuilder.Img("AccentBar", root, MuseumPalette.DoNothing);
-            MuseumUIBuilder.TopLeft(bar.rectTransform, 0, 0, 12, H);
-            var cp = root.gameObject.AddComponent<ChoicePanel>();
-            cp.eyebrow = MuseumUIBuilder.Text("Eyebrow", root, MuseumUIBuilder.KrBold, MuseumTypeScale.Caption, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
-            MuseumUIBuilder.TopLeft(cp.eyebrow.rectTransform, P, 48, W - 2 * P, 40);
-            cp.title = MuseumUIBuilder.Text("Title", root, MuseumUIBuilder.KrBold, 46, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "");
-            MuseumUIBuilder.TopLeft(cp.title.rectTransform, P, 92, W - 2 * P, 130);
-            const float bw = 520, bh = 84, gx = 32, gy = 18;
-            for (int i = 0; i < 8; i++)
-            {
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Secondary"), root);
-                go.name = $"Option{i}";
-                MuseumUIBuilder.TopLeft((RectTransform)go.transform, P + (i % 2) * (bw + gx), 240 + (i / 2) * (bh + gy), bw, bh);
-                var mb = go.GetComponent<MuseumButton>(); mb.icon = ""; mb.SetText("—");
-                cp.options.Add(mb);
-            }
-            var skip = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Exit"), root);
-            skip.name = "Skip";
-            MuseumUIBuilder.TopLeft((RectTransform)skip.transform, W - P - 300, H - P - 84, 300, 84);
-            cp.skipButton = skip.GetComponent<MuseumButton>(); cp.skipButton.SetText("건너뛰기", "");
-            return cp;
         }
 
         static AnnouncementEvent Ann(Transform parent, string id, string name, float t, bool minimal, AudioClip clip, string text)

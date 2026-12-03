@@ -1,11 +1,10 @@
 using System.Collections.Generic;
-using MuseumOfLies.Common;
 using TMPro;
 using UnityEngine;
 
-namespace MuseumOfLies.DoNothing
+namespace MuseumOfLies.Common
 {
-    /// <summary>짧은 경험 질문 (기획서 04 §17). 보기 하나를 고르거나 건너뛴다 (-1).</summary>
+    /// <summary>공용 짧은 질문 패널: 보기(최대 8개) 하나를 고르거나 건너뛴다 (-1). 생성: MuseumUIBuilder.ChoicePanel().</summary>
     public class ChoicePanel : MonoBehaviour
     {
         public TMP_Text eyebrow;

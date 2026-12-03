@@ -13,9 +13,9 @@ namespace MuseumOfLies.Ability.EditorTools
 {
     /// <summary>
     /// Menu: Museum ▸ Build Scene ▸ 03 Ability
-    /// 무드 레퍼런스(사용자 제공): 하얀 공간 + 검은 외곽선 라인 드로잉, 둥근 흰 기계, 원색 버튼, 하얀 손.
-    /// → 다른 체험관(노출 콘크리트)과 달리 이 방만 "하얀 라인 드로잉 실험실". 색은 모두 MuseumPalette 토큰.
-    /// Player stands at origin facing +Z. Launcher 4.2 m ahead. Desk with the start button 0.6 m ahead.
+    /// THE ABILITY DEPARTMENT (기획서 03). 무드: 하얀 라인 드로잉 실험실(레퍼런스) + 메인 컬러 #648E79 색면(정면 벽, 기계 프레임, 바닥 검정 구역, 사인).
+    /// ZONE A 반응 검정(책상 콘솔의 빨강·노랑·초록·파랑 버튼 + 목표 표시) / ZONE B 공 잡기(정면 발사 장치 + 검은 점수판) / ZONE C 기록표(결과 패널).
+    /// 한 검정 위치에서 순차적으로 진행 (기획서 §4.3 대안). Player stands at origin facing +Z.
     /// </summary>
     public static class AbilitySceneBuilder
     {
@@ -53,7 +53,6 @@ namespace MuseumOfLies.Ability.EditorTools
             var mPanel = ToonMat("M_AB_PanelGray", PanelGray, Color.Lerp(PanelGray, Line, 0.3f), 0.45f, 0.01f, true);
             var mHole = ToonMat("M_AB_Hole", Line, Line, 0.5f, 0f, false);
             var mHand = ToonMat("M_AB_Hand", White, WhiteShade, 0.42f, 0.0028f, false);
-            var mButtonBase = ToonMat("M_AB_ButtonBase", MuseumPalette.LightGray, Color.Lerp(MuseumPalette.LightGray, Line, 0.2f), 0.45f, 0.004f, false);
             var accents = new[] { MuseumPalette.Weight, MuseumPalette.Body, MuseumPalette.Ability, MuseumPalette.DoNothing };
             var accentNames = new[] { "Orange", "Blue", "Green", "Red" };
             var mBall = new Material[4]; var mRing = new Material[4];
@@ -62,7 +61,17 @@ namespace MuseumOfLies.Ability.EditorTools
                 mBall[i] = ToonMat("M_AB_Ball_" + accentNames[i], accents[i], Color.Lerp(accents[i], Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
                 mRing[i] = ToonMat("M_AB_Ring_" + accentNames[i], accents[i], Color.Lerp(accents[i], Line, 0.25f), 0.45f, 0.004f, false, 0.4f);
             }
-            var mStart = ToonMat("M_AB_StartButton", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
+            var mGreen = ToonMat("M_AB_Green", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.25f), 0.45f, 0.01f, true);
+            var mGreenFlat = ToonMat("M_AB_GreenFlat", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.15f), 0.3f, 0f, false);
+            var mDisplay = ToonMat("M_AB_Display", MuseumPalette.Black, MuseumPalette.Black, 0.5f, 0.006f, true);
+            var btnColors = new[] { MuseumPalette.Error, MuseumPalette.Warning, MuseumPalette.Success, MuseumPalette.Body };
+            var btnNames = new[] { "Red", "Yellow", "Green", "Blue" };
+            var mBtn = new Material[4];
+            for (int i = 0; i < 4; i++) mBtn[i] = ToonMat("M_AB_Button_" + btnNames[i], btnColors[i], Color.Lerp(btnColors[i], Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
+            var mRingDark = ToonMat("M_AB_ButtonRing", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.5f, 0.003f, false);
+            var mRingLit = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "M_AB_ButtonRingLit.mat");
+            if (mRingLit == null) { mRingLit = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(mRingLit, MatDir + "M_AB_ButtonRingLit.mat"); }
+            mRingLit.SetColor("_BaseColor", MuseumPalette.LightCoolWhite);
 
             // ── lighting: soft top-left key for clear 2-tone shading (toon shader ignores intensity)
             var sun = MuseumEnvironmentKit.ApplyGalleryLighting();
@@ -97,26 +106,34 @@ namespace MuseumOfLies.Ability.EditorTools
             for (float x = -3.6f; x <= 3.61f; x += 1.2f) Strip(grid, new Vector3(x, 0.001f, cz), new Vector3(0.012f, 0.002f, depth), mGrid);
             for (float z = BackZ + 0.8f; z < FrontZ; z += 1.2f) Strip(grid, new Vector3(0, 0.001f, z), new Vector3(RoomW, 0.002f, 0.012f), mGrid);
             // stand circle
-            var standOuter = Prim(PrimitiveType.Cylinder, "StandRing", room, new Vector3(0, 0.003f, 0), new Vector3(0.8f, 0.002f, 0.8f), mLine, false);
-            Prim(PrimitiveType.Cylinder, "StandRing_Inner", room, new Vector3(0, 0.005f, 0), new Vector3(0.76f, 0.002f, 0.76f), mFloor, false);
             // entrance door behind
             var door = new GameObject("EntranceDoor").transform; door.SetParent(room, false);
             Box("Door_Leaf", door, new Vector3(0, 1.075f, BackZ + 0.02f), new Vector3(1.0f, 2.15f, 0.04f), mObj, false);
 
-            // hall label (front wall, top-left) — Black text on white, accent underline
-            var hallLabel = WorldText("HallLabel", room, new Vector3(-3.75f + 1.2f, 3.15f, FrontZ - 0.01f), 2400, 200,
-                MuseumUIBuilder.KrBold, 140, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "03  내 손이 먼저 알고 있었다");
-            WorldText("HallSub", room, new Vector3(-3.75f + 1.2f, 2.95f, FrontZ - 0.01f), 2400, 90,
-                MuseumUIBuilder.KrRegular, 60, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "능력 — 당신의 손은 얼마나 빠를까?");
-            Box("HallLabel_Line", room, new Vector3(-3.75f + 0.3f, 2.8f, FrontZ - 0.012f), new Vector3(0.6f, 0.016f, 0.006f), ToonMat("M_AB_AccentLine", MuseumPalette.Ability, MuseumPalette.Ability, 0.5f, 0f, false), false);
+            // main color fields (기획서 03 §4.2): front wall panel behind the test machines + floor test zone
+            NoColBox("FrontPanel", room, new Vector3(0, 1.85f, FrontZ - 0.02f), new Vector3(6.6f, 3.0f, 0.03f), mGreenFlat);
+            var dept = WorldText("Dept", room, new Vector3(-2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.EnBold, 104, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE ABILITY\nDEPARTMENT");
+            dept.characterSpacing = 4;
+            WorldText("DeptSub", room, new Vector3(-2.25f, 2.66f, FrontZ - 0.04f), 1900, 160, MuseumUIBuilder.KrRegular, 50, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "능력 검정 부서\nHOW MUCH OF YOUR ABILITY IS YOURS?");
+            WorldText("DeptNo", room, new Vector3(2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.Numeric, 150, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "AD-03");
+            float zs = 1.1f, zt = 0.05f;
+            NoColBox("Zone_F", room, new Vector3(0, 0.004f, zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
+            NoColBox("Zone_B", room, new Vector3(0, 0.004f, -zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
+            NoColBox("Zone_L", room, new Vector3(-zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
+            NoColBox("Zone_R", room, new Vector3(zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
+            var zoneLabel = WorldText("ZoneLabel", room, new Vector3(0, 0.008f, -0.42f), 900, 120, MuseumUIBuilder.EnBold, 64, MuseumPalette.Ability, TextAlignmentOptions.Center, "TEST AREA · 03");
+            zoneLabel.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
 
             // ── ball machine (white rounded console with 4 colored ports)
             var machine = new GameObject("BallMachine").transform; machine.SetParent(room, false);
             Box("Plinth", machine, new Vector3(0, 0.36f, LauncherFaceZ + 0.4f), new Vector3(2.2f, 0.72f, 0.7f), mObj, true);
             Box("Body", machine, new Vector3(0, 1.38f, LauncherFaceZ + 0.35f), new Vector3(2.5f, 1.3f, 0.7f), mObj, true);
             Box("Body_Top", machine, new Vector3(0, 2.08f, LauncherFaceZ + 0.45f), new Vector3(2.3f, 0.1f, 0.5f), mObj, true);
+            Box("Frame_L", machine, new Vector3(-1.3f, 1.38f, LauncherFaceZ + 0.35f), new Vector3(0.1f, 1.4f, 0.74f), mGreen, true);
+            Box("Frame_R", machine, new Vector3(1.3f, 1.38f, LauncherFaceZ + 0.35f), new Vector3(0.1f, 1.4f, 0.74f), mGreen, true);
+            Box("Plinth_Band", machine, new Vector3(0, 0.66f, LauncherFaceZ + 0.04f), new Vector3(2.2f, 0.08f, 0.02f), mGreen, false);
             var machineLabel = WorldText("MachineLabel", machine, new Vector3(-1.1f + 0.22f, 1.93f, LauncherFaceZ - 0.003f), 600, 60,
-                MuseumUIBuilder.EnBold, 40, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "BALL MACHINE");
+                MuseumUIBuilder.EnBold, 40, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "CATCH TEST · LAUNCHER 03");
             machineLabel.characterSpacing = 6;
             machineLabel.transform.parent.localRotation = Quaternion.identity;
             var ports = new Transform[4];
@@ -134,55 +151,81 @@ namespace MuseumOfLies.Ability.EditorTools
                 ports[i] = mouth;
             }
 
-            // ── scoreboard (gray window with corner brackets, colored dots — like the reference indicator)
+            // ── scoreboard: black display with corner brackets (검정 진행 UI)
             var board = new GameObject("Scoreboard").transform; board.SetParent(room, false);
             var boardZ = LauncherFaceZ + 0.5f;
-            Box("Board_Back", board, new Vector3(0, 2.72f, boardZ), new Vector3(2.1f, 0.95f, 0.08f), mObj, false);
-            Box("Board_Window", board, new Vector3(0, 2.72f, boardZ - 0.05f), new Vector3(1.8f, 0.72f, 0.02f), mPanel, false);
-            float bx = 0.9f, by = 0.36f, bl = 0.12f, bt = 0.022f, bz = boardZ - 0.065f;
+            Box("Board_Back", board, new Vector3(0, 2.66f, boardZ), new Vector3(2.3f, 1.0f, 0.08f), mObj, false);
+            Box("Board_Window", board, new Vector3(0, 2.66f, boardZ - 0.05f), new Vector3(2.04f, 0.8f, 0.02f), mDisplay, false);
+            float bx = 1.02f, by = 0.4f, bl = 0.12f, bt = 0.022f, bz = boardZ - 0.065f;
             foreach (int sx in new[] { -1, 1 })
             foreach (int sy in new[] { -1, 1 })
             {
-                Box("Bracket_H", board, new Vector3(sx * (bx - bl / 2), 2.72f + sy * by, bz), new Vector3(bl, bt, 0.01f), mLine, false);
-                Box("Bracket_V", board, new Vector3(sx * bx, 2.72f + sy * (by - bl / 2), bz), new Vector3(bt, bl, 0.01f), mLine, false);
+                Box("Bracket_H", board, new Vector3(sx * (bx - bl / 2), 2.66f + sy * by, bz), new Vector3(bl, bt, 0.01f), mGreen, false);
+                Box("Bracket_V", board, new Vector3(sx * bx, 2.66f + sy * (by - bl / 2), bz), new Vector3(bt, bl, 0.01f), mGreen, false);
             }
-            var sbCanvas = MuseumUIBuilder.WorldCanvas("ScoreCanvas", 1760, 700, false);
+            var sbCanvas = MuseumUIBuilder.WorldCanvas("ScoreCanvas", 2000, 780, false);
             sbCanvas.SetParent(board, false);
-            sbCanvas.localPosition = new Vector3(0, 2.72f, boardZ - 0.07f);
+            sbCanvas.localPosition = new Vector3(0, 2.66f, boardZ - 0.07f);
             sbCanvas.localRotation = Quaternion.identity;
             var sb = sbCanvas.gameObject.AddComponent<Scoreboard>();
-            sb.roundText = MuseumUIBuilder.Text("Round", sbCanvas, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "ROUND 1");
-            MuseumUIBuilder.TopLeft(sb.roundText.rectTransform, 90, 50, 760, 120);
-            sb.roundText.characterSpacing = 6;
-            sb.scoreText = MuseumUIBuilder.Text("Score", sbCanvas, MuseumUIBuilder.Numeric, 250, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "00 / 10");
-            MuseumUIBuilder.TopLeft(sb.scoreText.rectTransform, 820, 10, 860, 300);
-            sb.statusText = MuseumUIBuilder.Text("Status", sbCanvas, MuseumUIBuilder.KrBold, 78, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "");
-            MuseumUIBuilder.TopLeft(sb.statusText.rectTransform, 90, 190, 1000, 120);
+            TMPro.TextMeshProUGUI T(string n, TMP_FontAsset f, float size, Color c, TextAlignmentOptions al, float x, float y, float w, float h)
+            { var t = MuseumUIBuilder.Text(n, sbCanvas, f, size, c, al, ""); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); return t; }
+            sb.testName = T("TestName", MuseumUIBuilder.EnBold, 84, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 50, 1100, 110); sb.testName.characterSpacing = 6;
+            sb.stageText = T("Stage", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ability, TextAlignmentOptions.TopLeft, 80, 160, 700, 90);
+            sb.timeText = T("Time", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 700, 160, 400, 90);
+            sb.scoreText = T("Score", MuseumUIBuilder.Numeric, 230, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 1060, 20, 860, 260);
+            sb.comboText = T("Combo", MuseumUIBuilder.EnBold, 70, MuseumPalette.Warning, TextAlignmentOptions.TopRight, 1060, 280, 860, 90);
+            sb.countText = T("Count", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 260, 700, 90);
+            sb.statusText = T("Status", MuseumUIBuilder.KrBold, 70, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 380, 1840, 100);
+            sb.popupText = T("Popup", MuseumUIBuilder.EnBold, 110, MuseumPalette.Warning, TextAlignmentOptions.Center, 600, 370, 800, 130);
+            sb.devText = T("Dev", MuseumUIBuilder.Numeric, 34, MuseumPalette.Warning, TextAlignmentOptions.BottomLeft, 80, 720, 1840, 50);
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             for (int i = 0; i < 10; i++)
             {
                 var dot = MuseumUIBuilder.Img($"Dot{i}", sbCanvas, PanelGray);
                 dot.sprite = knob;
-                MuseumUIBuilder.TopLeft(dot.rectTransform, 0, 0, 120, 120);
+                MuseumUIBuilder.TopLeft(dot.rectTransform, 0, 0, 110, 110);
                 dot.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                dot.rectTransform.anchoredPosition = new Vector2(150 + i * 162, -480);
+                dot.rectTransform.anchoredPosition = new Vector2(190 + i * 180, -590);
                 sb.dots.Add(dot);
             }
 
-            // ── desk console with the start button (poke with the visible hand)
+            // ── ZONE A: desk console — 4 color buttons (red·yellow·green·blue, numbered) + target display
             var desk = new GameObject("Console").transform; desk.SetParent(room, false);
             desk.localPosition = new Vector3(0, 0, 0.62f);
-            Box("Pedestal", desk, new Vector3(0, 0.36f, 0), new Vector3(0.62f, 0.72f, 0.36f), mObj, true);
+            Box("Pedestal", desk, new Vector3(0, 0.36f, 0), new Vector3(0.66f, 0.72f, 0.36f), mObj, true);
+            Box("Pedestal_Side_L", desk, new Vector3(-0.34f, 0.36f, 0), new Vector3(0.03f, 0.72f, 0.36f), mGreen, true);
+            Box("Pedestal_Side_R", desk, new Vector3(0.34f, 0.36f, 0), new Vector3(0.03f, 0.72f, 0.36f), mGreen, true);
             var top = new GameObject("Top").transform; top.SetParent(desk, false);
             top.localPosition = new Vector3(0, 0.76f, -0.02f);
             top.localRotation = Quaternion.Euler(-18f, 0, 0); // tilted toward the player
-            Box("TopPlate", top, Vector3.zero, new Vector3(0.74f, 0.05f, 0.46f), mObj, true);
-            var btnRoot = new GameObject("StartButton").transform; btnRoot.SetParent(top, false);
-            btnRoot.localPosition = new Vector3(0.1f, 0.025f, 0.02f);
-            Prim(PrimitiveType.Cylinder, "Base", btnRoot, new Vector3(0, 0.008f, 0), new Vector3(0.2f, 0.008f, 0.2f), mButtonBase, true);
-            var cap = Prim(PrimitiveType.Cylinder, "Cap", btnRoot, new Vector3(0, 0.035f, 0), new Vector3(0.15f, 0.022f, 0.15f), mStart, true);
-            var deskLabel = WorldText("Label", top, new Vector3(-0.2f, 0.026f, 0.02f), 260, 200, MuseumUIBuilder.EnBold, 44, MuseumPalette.Black, TextAlignmentOptions.Center, "READY\n<size=60%>눌러서 시작</size>");
-            deskLabel.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
+            Box("TopPlate", top, Vector3.zero, new Vector3(0.78f, 0.05f, 0.46f), mObj, true);
+            var colorButtons = new ConsoleButton[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var root = new GameObject($"Button{i + 1}_{btnNames[i]}").transform; root.SetParent(top, false);
+                root.localPosition = new Vector3(-0.27f + i * 0.18f, 0.025f, 0.03f);
+                var ring = Prim(PrimitiveType.Cylinder, "Ring", root, new Vector3(0, 0.006f, 0), new Vector3(0.15f, 0.006f, 0.15f), mRingDark, true);
+                var capGo = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0, 0.03f, 0), new Vector3(0.12f, 0.02f, 0.12f), mBtn[i], true);
+                var num = WorldText("Number", root, new Vector3(0, 0.002f, -0.115f), 80, 60, MuseumUIBuilder.EnBold, 44, MuseumPalette.Black, TextAlignmentOptions.Center, (i + 1).ToString());
+                num.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
+                var cb = root.gameObject.AddComponent<ConsoleButton>();
+                cb.index = i; cb.cap = capGo.transform; cb.ring = ring.GetComponent<Renderer>(); cb.ringNormal = mRingDark; cb.ringLit = mRingLit;
+                colorButtons[i] = cb;
+            }
+            // target display: small black screen standing at the back of the console
+            Box("TargetScreen", desk, new Vector3(0, 0.95f, 0.2f), new Vector3(0.62f, 0.22f, 0.04f), mDisplay, true);
+            var tdCanvas = MuseumUIBuilder.WorldCanvas("TargetCanvas", 600, 200, false);
+            tdCanvas.SetParent(desk, false);
+            tdCanvas.localPosition = new Vector3(0, 0.95f, 0.178f);
+            var td = tdCanvas.gameObject.AddComponent<TargetDisplay>();
+            td.swatch = MuseumUIBuilder.Img("Swatch", tdCanvas, MuseumPalette.Error);
+            td.swatch.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            MuseumUIBuilder.TopLeft(td.swatch.rectTransform, 30, 25, 150, 150);
+            td.number = MuseumUIBuilder.Text("Number", tdCanvas, MuseumUIBuilder.Numeric, 140, MuseumPalette.Ivory, TextAlignmentOptions.Center, "");
+            MuseumUIBuilder.TopLeft(td.number.rectTransform, 190, 10, 140, 180);
+            td.caption = MuseumUIBuilder.Text("Caption", tdCanvas, MuseumUIBuilder.KrBold, 34, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, "");
+            MuseumUIBuilder.TopLeft(td.caption.rectTransform, 340, 20, 250, 160);
 
             // ── XR rig + virtual hands
             var origin = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(XROriginPrefab));
@@ -197,9 +240,7 @@ namespace MuseumOfLies.Ability.EditorTools
             var left = BuildHand(handsRoot, true, rig.leftHand, mHand);
             var right = BuildHand(handsRoot, false, rig.rightHand, mHand);
 
-            var button = btnRoot.gameObject.AddComponent<ConsoleButton>();
-            button.cap = cap.transform;
-            button.hands = new[] { left, right };
+            foreach (var cb in colorButtons) cb.hands = new[] { left, right };
 
             // ── balls (pool)
             var ballsRoot = new GameObject("Balls").transform;
@@ -220,23 +261,29 @@ namespace MuseumOfLies.Ability.EditorTools
             var launcherAudio = launcherGo.AddComponent<AudioSource>();
             launcherAudio.playOnAwake = false; launcherAudio.spatialBlend = 1f; launcherAudio.rolloffMode = AudioRolloffMode.Linear;
             launcherAudio.minDistance = 1f; launcherAudio.maxDistance = 14f;
+            var paGo = new GameObject("PA_Speaker"); paGo.transform.position = new Vector3(0, 3.3f, 1.8f);
+            var pa = paGo.AddComponent<AudioSource>();
+            pa.playOnAwake = false; pa.spatialBlend = 0.4f; pa.rolloffMode = AudioRolloffMode.Linear; pa.minDistance = 3f; pa.maxDistance = 14f;
 
             // ── UI
             var ui = new GameObject("UI").transform;
             var instr = Place<InstructionPanel>("UI_InstructionPanel", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
             var result = Place<ResultPanel>("UI_ResultPanel", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
             result.gameObject.SetActive(false);
-            var scale = BuildScalePanel(ui, new Vector3(0, 1.45f, 1.45f));
-            scale.gameObject.SetActive(false);
+            var choice = MuseumUIBuilder.BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.45f), MuseumPalette.Ability);
+            choice.gameObject.SetActive(false);
             var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.72f, 0.95f, 1.0f), Quaternion.Euler(25f, -30f, 0f));
 
             // ── game
             var game = systems.AddComponent<AbilityGame>();
-            game.rig = rig; game.leftHand = left; game.rightHand = right; game.consoleButton = button;
+            game.rig = rig; game.leftHand = left; game.rightHand = right;
+            game.colorButtons = colorButtons; game.colorButtonColors = btnColors; game.targetDisplay = td;
             game.ports = ports; game.ballMaterials = mBall; game.ballColors = accents; game.balls = balls.ToArray();
-            game.scoreboard = sb; game.instructionPanel = instr; game.resultPanel = result; game.scalePanel = scale;
+            game.scoreboard = sb; game.instructionPanel = instr; game.resultPanel = result; game.choicePanel = choice;
             game.exitProgress = exitHold.GetComponentInChildren<MuseumProgressBar>();
-            game.uiAudio = uiAudio; game.launcherAudio = launcherAudio;
+            game.uiAudio = uiAudio; game.launcherAudio = launcherAudio; game.paAudio = pa;
+            AudioClip C(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(HallDir + "Audio/" + n + ".wav");
+            game.welcomeClip = C("ab_welcome"); game.comboClip = C("ab_combo"); game.recordClip = C("ab_record"); game.nextClip = C("ab_next"); game.completeClip = C("ab_complete");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
@@ -319,49 +366,6 @@ namespace MuseumOfLies.Ability.EditorTools
             r.shadowCastingMode = ShadowCastingMode.On;
         }
 
-        // ───────────── question panel ─────────────
-
-        static ScalePanel BuildScalePanel(Transform parent, Vector3 pos)
-        {
-            const float W = 1200, H = 640, P = 64;
-            var root = MuseumUIBuilder.WorldCanvas("UI_ScalePanel", W, H, true);
-            root.SetParent(parent, false);
-            root.localPosition = pos;
-            var bg = MuseumUIBuilder.Img("Background", root, MuseumPalette.Ivory, true);
-            MuseumUIBuilder.Stretch(bg.rectTransform);
-            var sp = root.gameObject.AddComponent<ScalePanel>();
-            sp.accentBar = MuseumUIBuilder.Img("AccentBar", root, MuseumPalette.Ability);
-            MuseumUIBuilder.TopLeft(sp.accentBar.rectTransform, 0, 0, 12, H);
-            sp.eyebrow = MuseumUIBuilder.Text("Eyebrow", root, MuseumUIBuilder.KrBold, MuseumTypeScale.Caption, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "03 — 예측");
-            MuseumUIBuilder.TopLeft(sp.eyebrow.rectTransform, P, 52, W - 2 * P, 40);
-            sp.title = MuseumUIBuilder.Text("Title", root, MuseumUIBuilder.KrBold, 52, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "질문");
-            MuseumUIBuilder.TopLeft(sp.title.rectTransform, P, 100, W - 2 * P, 140);
-            sp.body = MuseumUIBuilder.Text("Body", root, MuseumUIBuilder.KrRegular, MuseumTypeScale.Body, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
-            MuseumUIBuilder.TopLeft(sp.body.rectTransform, P, 240, W - 2 * P, 60);
-            const float bw = 88, gap = 10;
-            float total = 11 * bw + 10 * gap, x0 = (W - total) / 2;
-            for (int i = 0; i < 11; i++)
-            {
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Secondary"), root);
-                go.name = $"Option{i}";
-                MuseumUIBuilder.TopLeft((RectTransform)go.transform, x0 + i * (bw + gap), 330, bw, bw);
-                var mb = go.GetComponent<MuseumButton>();
-                mb.icon = "";
-                mb.SetText(i.ToString());
-                sp.buttons.Add(mb);
-            }
-            sp.minLabel = MuseumUIBuilder.Text("MinLabel", root, MuseumUIBuilder.KrRegular, MuseumTypeScale.Caption, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
-            MuseumUIBuilder.TopLeft(sp.minLabel.rectTransform, x0, 430, 400, 40);
-            sp.maxLabel = MuseumUIBuilder.Text("MaxLabel", root, MuseumUIBuilder.KrRegular, MuseumTypeScale.Caption, MuseumPalette.Charcoal, TextAlignmentOptions.TopRight, "");
-            MuseumUIBuilder.TopLeft(sp.maxLabel.rectTransform, W - x0 - 400, 430, 400, 40);
-            var confirm = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Primary"), root);
-            confirm.name = "Confirm";
-            MuseumUIBuilder.TopLeft((RectTransform)confirm.transform, W - P - 360, H - P - 96, 360, 96);
-            sp.confirmButton = confirm.GetComponent<MuseumButton>();
-            sp.confirmButton.SetText("확인", "→");
-            return sp;
-        }
-
         // ───────────── helpers ─────────────
 
         static Material ToonMat(string name, Color baseC, Color shade, float step, float outline, bool boxOutline, float highlight = 0f)
@@ -384,6 +388,12 @@ namespace MuseumOfLies.Ability.EditorTools
             m.enableInstancing = true;
             if (isNew) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
             return m;
+        }
+
+        static void NoColBox(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
+        {
+            var go = MuseumEnvironmentKit.WorldBox(name, parent, pos, size, mat, 1f);
+            Object.DestroyImmediate(go.GetComponent<BoxCollider>());
         }
 
         static void Strip(Transform parent, Vector3 pos, Vector3 size, Material mat)

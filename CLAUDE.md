@@ -38,6 +38,8 @@
 ## 알려진 문제
 - OpenXR 1.19 버그: Project Settings 창이 열려 있고 선택된 빌드 타깃이 Android가 아니면 MetaQuestFeature NullReference가 반복 → Play 중 Error Pause로 멈춤. 창을 닫거나 `EditorUserBuildSettings.selectedBuildTargetGroup = Android`.
 - 시뮬레이터 Play 중 Game 뷰가 뿌옇게 보이는 것은 시뮬레이터 오버레이 UI 때문 (헤드셋에서는 정상).
+- 에디터 Play 중 XRI Starter 리그의 `BaseAsyncAffordanceStateReceiver` NullReference가 반복될 수 있음 — XRI 샘플 자체 문제, 게임 로직과 무관.
+- Play 중 스크립트가 재컴파일되면 런타임 상태(로거·클립)가 사라짐 → Preferences ▸ General ▸ Script Changes While Playing = **Recompile After Finished Playing** 권장.
 
 ## GitHub 동기화 (필수)
 - 원격: `cg` = https://github.com/wxxdkfls-ai/ComputerGraphics (팀 공용), `origin` = 개인 백업 저장소.
@@ -54,4 +56,4 @@
 ## 기획 규칙
 - 네 체험관의 원안 규칙을 임의로 바꾸지 않는다. 새 제안은 [새 제안]으로 구분한다.
   - 3관: 공 궤적/판정이 아니라 **가상 손 위치 보정**이 원안.
-  - 4관: 실패 시 3분 타이머 **무제한 초기화**가 원안.
+  - 4관: 실패 시 타이머 **무제한 초기화**가 원안. 대기 시간은 공통 기획 A-06에 따라 **60초**(설정값).

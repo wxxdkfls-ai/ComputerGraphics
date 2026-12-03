@@ -101,6 +101,38 @@ namespace MuseumOfLies.EditorTools
             return rt;
         }
 
+        /// <summary>Short-question panel (up to 8 choices + skip), placed in a scene. Shared by halls.</summary>
+        public static ChoicePanel BuildChoicePanel(Transform parent, Vector3 pos, Color accent)
+        {
+            const float W = 1200, H = 860, P = 64;
+            var root = WorldCanvas("UI_ChoicePanel", W, H, true);
+            root.SetParent(parent, false);
+            root.localPosition = pos;
+            var bg = Img("Background", root, MuseumPalette.Ivory, true);
+            Stretch(bg.rectTransform);
+            var bar = Img("AccentBar", root, accent);
+            TopLeft(bar.rectTransform, 0, 0, 12, H);
+            var cp = root.gameObject.AddComponent<ChoicePanel>();
+            cp.eyebrow = Text("Eyebrow", root, KrBold, MuseumTypeScale.Caption, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            TopLeft(cp.eyebrow.rectTransform, P, 48, W - 2 * P, 40);
+            cp.title = Text("Title", root, KrBold, 46, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "");
+            TopLeft(cp.title.rectTransform, P, 92, W - 2 * P, 130);
+            const float bw = 520, bh = 84, gx = 32, gy = 18;
+            for (int i = 0; i < 8; i++)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(Load("UI_Button_Secondary"), root);
+                go.name = $"Option{i}";
+                TopLeft((RectTransform)go.transform, P + (i % 2) * (bw + gx), 240 + (i / 2) * (bh + gy), bw, bh);
+                var mb = go.GetComponent<MuseumButton>(); mb.icon = ""; mb.SetText("—");
+                cp.options.Add(mb);
+            }
+            var skip = (GameObject)PrefabUtility.InstantiatePrefab(Load("UI_Button_Exit"), root);
+            skip.name = "Skip";
+            TopLeft((RectTransform)skip.transform, W - P - 300, H - P - 84, 300, 84);
+            cp.skipButton = skip.GetComponent<MuseumButton>(); cp.skipButton.SetText("건너뛰기", "");
+            return cp;
+        }
+
         static GameObject Save(GameObject root, string name)
         {
             var path = Dir + name + ".prefab";

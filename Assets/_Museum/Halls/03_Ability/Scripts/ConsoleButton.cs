@@ -2,45 +2,50 @@ using UnityEngine;
 
 namespace MuseumOfLies.Ability
 {
-    /// <summary>책상 위 큰 아케이드 버튼. 보이는 손(가상 손) 검지 끝으로 누른다.</summary>
+    /// <summary>
+    /// 실제로 눌리는 버튼 (PhysicalButton). 보이는 손(가상 손)의 검지 끝으로 누른다.
+    /// 눌림은 손가락을 떼었다가 다시 눌러야 한 번 더 인정된다. 정답 시 테두리 점등(Flash).
+    /// </summary>
     public class ConsoleButton : MonoBehaviour
     {
-        public Transform cap;                 // moves down when pressed
-        public float pressDepth = 0.018f;
-        public float radius = 0.08f;
-        [Tooltip("Cap half height (top surface above the cap pivot)")] public float capHalfHeight = 0.022f;
+        public int index;
+        public Transform cap;
+        public float pressDepth = 0.016f;
+        public float radius = 0.07f;
+        [Tooltip("Cap half height (top surface above the cap pivot)")] public float capHalfHeight = 0.02f;
         public VirtualHand[] hands;
-        public System.Action Pressed;
+        public Renderer ring;
+        public Material ringNormal, ringLit;
+        public System.Action<ConsoleButton> Pressed;
         public bool armed;
 
         Vector3 _capRest;
-        float _cooldown;
+        bool _down;
+        float _flash;
 
         void Awake() { if (cap) _capRest = cap.localPosition; }
 
+        public void Flash(float seconds = 0.3f) { _flash = seconds; if (ring && ringLit) ring.sharedMaterial = ringLit; }
+
         void Update()
         {
-            if (_cooldown > 0f) _cooldown -= Time.deltaTime;
+            if (_flash > 0f) { _flash -= Time.deltaTime; if (_flash <= 0f && ring && ringNormal) ring.sharedMaterial = ringNormal; }
             float push = 0f;
             Vector3 top = cap ? cap.parent.TransformPoint(_capRest + Vector3.up * capHalfHeight) : transform.position;
+            var topLocal = transform.InverseTransformPoint(top);
             foreach (var h in hands)
             {
                 if (h == null || h.indexTip == null) continue;
                 var local = transform.InverseTransformPoint(h.indexTip.position);
-                var topLocal = transform.InverseTransformPoint(top);
-                float horiz = new Vector2(local.x - topLocal.x, local.z - topLocal.z).magnitude;
-                if (horiz > radius) continue;
-                float below = topLocal.y + 0.01f - local.y;
+                if (new Vector2(local.x - topLocal.x, local.z - topLocal.z).magnitude > radius) continue;
+                float below = topLocal.y + 0.008f - local.y;
                 if (below > 0f && below < 0.12f) push = Mathf.Max(push, below);
             }
-            float d = Mathf.Clamp(push, 0f, pressDepth);
-            if (cap) cap.localPosition = _capRest - Vector3.up * d;
-            if (armed && push >= pressDepth * 0.8f && _cooldown <= 0f)
-            {
-                _cooldown = 1f;
-                armed = false;
-                Pressed?.Invoke();
-            }
+            if (cap) cap.localPosition = _capRest - Vector3.up * Mathf.Clamp(push, 0f, pressDepth);
+            bool down = push >= pressDepth * 0.75f;
+            if (down && !_down && armed) Pressed?.Invoke(this);
+            if (!down && push < pressDepth * 0.3f) _down = false;
+            else if (down) _down = true;
         }
     }
 }

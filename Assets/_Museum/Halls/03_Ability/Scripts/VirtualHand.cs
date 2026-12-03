@@ -4,10 +4,11 @@ using UnityEngine.InputSystem;
 namespace MuseumOfLies.Ability
 {
     /// <summary>
-    /// 플레이어에게 보이는 "가상 손". 실제 컨트롤러 위치(source)를 따라가되, 게임이 지정한 오프셋만큼 옮겨서 그린다.
-    /// 원안: 공 궤적/판정이 아니라 **가상 손 위치 보정**으로 잡게 만든다.
-    /// - RealCatchPoint: 실제 손 기준 잡기 지점 (보정 전)
-    /// - CatchPoint:     화면에 보이는 손 기준 잡기 지점 (판정은 이걸로 한다 = 플레이어가 보는 그대로)
+    /// 기획서 03 §9.1 — 실제 손과 가상 손의 분리.
+    /// - RawHandPose:      source (실제 컨트롤러 추적). 절대 바꾸지 않는다.
+    /// - VisualHand:       이 오브젝트 (보이는 손) = source + CorrectionOffset
+    /// - InteractionHand:  CatchPoint (잡기 판정) — VisualHand와 같은 보정 위치를 쓴다 (보이는 손과 판정이 어긋나지 않게)
+    /// - CorrectionOffset: Offset
     /// </summary>
     public class VirtualHand : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace MuseumOfLies.Ability
         [Tooltip("Seconds to reach the requested offset (smooth, never a jump)")]
         public float offsetSmoothTime = 0.07f;
         public float returnSmoothTime = 0.25f;
+        [Tooltip("Editor-only test: grip counts as freshly pressed every frame (ignored in builds)")]
+        public bool debugGrip;
 
         public Vector3 Offset => _offset;
         public Vector3 RealCatchPoint => catchPoint ? catchPoint.position - _offset : transform.position;
@@ -29,6 +32,13 @@ namespace MuseumOfLies.Ability
         bool _returning;
         float _curl, _autoCurl, _autoCurlTimer;
         InputAction _grip;
+        bool _gripHeld;
+
+        /// <summary>Grip (잡기 입력) state.</summary>
+        public float GripValue => _grip != null ? _grip.ReadValue<float>() : 0f;
+        public bool GripHeld => _gripHeld;
+        public float LastGripDownTime { get; private set; } = -99f;
+        public Vector3 RawPosition => source ? source.position : transform.position;
 
         void Awake()
         {
@@ -48,11 +58,17 @@ namespace MuseumOfLies.Ability
 
         void LateUpdate()
         {
+            bool held = GripValue > 0.55f;
+            if (held && !_gripHeld) LastGripDownTime = Time.time;
+#if UNITY_EDITOR
+            if (debugGrip) { held = true; LastGripDownTime = Time.time; }
+#endif
+            _gripHeld = held;
             _offset = Vector3.SmoothDamp(_offset, _target, ref _vel, _returning ? returnSmoothTime : offsetSmoothTime);
             Follow();
 
             if (_autoCurlTimer > 0f) { _autoCurlTimer -= Time.deltaTime; if (_autoCurlTimer <= 0f) _autoCurl = 0f; }
-            float want = Mathf.Max(_grip.ReadValue<float>(), _autoCurl);
+            float want = Mathf.Max(GripValue, _autoCurl);
             _curl = Mathf.MoveTowards(_curl, want, Time.deltaTime * 6f);
             ApplyCurl(_curl);
         }

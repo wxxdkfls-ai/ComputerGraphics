@@ -42,6 +42,25 @@ namespace MuseumOfLies.Ability
         public static AudioClip Click() => Make("ab_click", 0.08f, t =>
             (Noise() * 0.5f + Mathf.Sin(2f * Mathf.PI * 1800f * t) * 0.4f) * Mathf.Exp(-t * 90f));
 
+        /// <summary>Correct answer: two rising notes.</summary>
+        public static AudioClip Correct() => Make("ab_correct", 0.25f, t =>
+            Mathf.Sin(2f * Mathf.PI * (t < 0.1f ? 988f : 1319f) * t) * Mathf.Min(1f, t * 300f) * Mathf.Exp(-t * 10f) * 0.4f);
+
+        /// <summary>Wrong answer: short low buzz (not loud).</summary>
+        public static AudioClip Wrong() => Make("ab_wrong", 0.28f, t =>
+            Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 180f * t)) * Mathf.Min(1f, t * 200f) * Mathf.Exp(-t * 9f) * 0.18f);
+
+        /// <summary>Combo: quick arpeggio.</summary>
+        public static AudioClip Combo() => Make("ab_combo_sfx", 0.45f, t =>
+        {
+            float f = t < 0.1f ? 784f : t < 0.2f ? 988f : 1175f;
+            return Mathf.Sin(2f * Mathf.PI * f * t) * Mathf.Exp(-(t % 0.1f) * 12f) * 0.35f;
+        });
+
+        /// <summary>Stage transition chime.</summary>
+        public static AudioClip Stage() => Make("ab_stage", 0.6f, t =>
+            (Mathf.Sin(2f * Mathf.PI * 523f * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * 784f * t) * 0.3f) * Mathf.Exp(-t * 5f) * 0.4f);
+
         /// <summary>Countdown beep (pitch: 0 = low, 1 = go).</summary>
         public static AudioClip Beep(bool go) => Make(go ? "ab_go" : "ab_beep", go ? 0.35f : 0.15f, t =>
             Mathf.Sin(2f * Mathf.PI * (go ? 880f : 660f) * t) * Mathf.Min(1f, t * 200f) * Mathf.Exp(-t * (go ? 6f : 14f)) * 0.45f);
