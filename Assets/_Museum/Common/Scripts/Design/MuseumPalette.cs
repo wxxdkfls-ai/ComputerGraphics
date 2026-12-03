@@ -36,6 +36,12 @@ namespace MuseumOfLies.Common
         public static readonly Color DoorSteel       = Hex("#A7AAAE");
         public static readonly Color LightCoolWhite  = Hex("#F4F7FF"); // ~6500K
 
+        // 04 DO NOTHING — THE WAITING DEPARTMENT (기획서 04 §6.2)
+        public static readonly Color WaitingWall   = Hex("#D9DFDF"); // 벽 기본색
+        public static readonly Color WaitingFloor  = Hex("#929FA3"); // 바닥
+        public static readonly Color WaitingFrame  = Hex("#344249"); // 문·설비 프레임
+        public static readonly Color TemptationRed = Hex("#E5322D"); // 유혹 버튼 — 메인 컬러/오류색과 구분되는 고채도 빨강
+
         public enum Exhibition { Weight, Body, Ability, DoNothing }
 
         public static Color Accent(Exhibition e)
