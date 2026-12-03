@@ -118,6 +118,16 @@ namespace MuseumOfLies.Common
             m.smoothTurnEnabled = false; // snap turn only
         }
 
+        /// <summary>Temporarily stop/allow stick walking & turning (e.g. DO NOTHING while an attempt runs). Exit input is never affected.</summary>
+        public void SetLocomotionActive(bool on)
+        {
+            if (origin == null || locomotion == LocomotionMode.None) return;
+            var loco = origin.Find("Locomotion");
+            if (loco != null)
+                foreach (var b in loco.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>(true))
+                    b.enabled = on;
+        }
+
         public void DisableLocomotion()
         {
             if (origin == null) return;

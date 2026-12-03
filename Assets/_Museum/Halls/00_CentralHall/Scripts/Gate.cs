@@ -4,8 +4,8 @@ using UnityEngine;
 namespace MuseumOfLies.CentralHall
 {
     /// <summary>
-    /// One of the four identical exhibition gates. Which hall is behind it is decided at runtime
-    /// (MuseumSession.GateToHall) — the gate itself carries no hint.
+    /// One of the four exhibition gates (마스터 §16): number + name + exhibition color + state
+    /// (AVAILABLE / COMPLETED ✓ / REVISIT / 준비 중). Same structure for every door — no door is bigger or brighter.
     /// The player "enters" when the head passes `enterDepth` metres into the vestibule behind the door.
     /// </summary>
     public class Gate : MonoBehaviour
@@ -24,6 +24,7 @@ namespace MuseumOfLies.CentralHall
         public Renderer band;                      // big colour band with "GATE 0N"
         public Renderer accentStrip;               // thin colour strip under the white line
         public TMP_Text gateLabel;
+        public TMP_Text placardTitle;              // "01  WEIGHT" + Korean title
         [Tooltip("Accent materials in MuseumSession.HallIds order: Weight, Body, Ability, DoNothing")]
         public Material[] hallMaterials = new Material[4];
 
@@ -37,19 +38,22 @@ namespace MuseumOfLies.CentralHall
             GateNumber = i + 1;
             if (band && hallMaterials[i]) band.sharedMaterial = hallMaterials[i];
             if (accentStrip && hallMaterials[i]) accentStrip.sharedMaterial = hallMaterials[i];
-            if (gateLabel) gateLabel.text = $"GATE {GateNumber:00}";
+            var info = Common.MuseumExhibitions.Get(hallId);
+            if (gateLabel) gateLabel.text = info != null ? $"{GateNumber:00}  {info.code}" : $"GATE {GateNumber:00}";
+            if (placardTitle && info != null) placardTitle.text = $"<size=24>DEPARTMENT {GateNumber:00}</size>\n<b>{info.titleKr}</b>\n<size=22>{info.deptKr}</size>";
         }
 
         public bool Completed { get; private set; }
 
-        public void SetCompleted(bool done)
+        public void SetCompleted(bool done) => SetState(done, true);
+
+        /// <summary>COMPLETED ✓ · REVISIT / AVAILABLE / 준비 중 — always text + icon, never color alone.</summary>
+        public void SetState(bool done, bool available)
         {
             Completed = done;
-            if (placardStatus)
-            {
-                placardStatus.text = done ? "✓  관람 완료" : "전시 관람 가능";
-                placardStatus.color = done ? Common.MuseumPalette.Success : Common.MuseumPalette.Charcoal;
-            }
+            if (!placardStatus) return;
+            placardStatus.text = !available ? "■  준비 중  ·  COMING SOON" : done ? "✓  COMPLETED  ·  재입장 가능 REVISIT" : "●  AVAILABLE  ·  입장 가능";
+            placardStatus.color = !available ? Common.MuseumPalette.Charcoal : done ? Common.MuseumPalette.Success : Common.MuseumPalette.Charcoal;
         }
 
         /// <summary>How far the head is past the door plane into the vestibule (m). Gate forward points INTO the hall.</summary>

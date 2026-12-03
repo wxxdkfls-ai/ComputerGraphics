@@ -1,60 +1,209 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace MuseumOfLies.Common
 {
     /// <summary>
-    /// One museum visit, kept across scene loads (static).
-    /// - Which hall is behind which gate (shuffled per visit so a "first choice" reflects the door, not the content)
-    /// - Visit order, completed halls, entry confidence answer, the gate the player last used
+    /// One museum visit (마스터 기획서 §43–45). Static so it survives scene loads.
+    /// - Visitor/session ids, initial & final confidence (5-point), visit order, first choice, stay times
+    /// - Unique completion per exhibition (re-visits never double count) → final exhibition unlock
+    /// - Collected record modules (data is separate from the module GameObject — losing the object never blocks progress)
+    /// - Records["Weight./Body./Ability./DoNothing.*"] for the Truth Room, JSON export
+    /// - Common events so halls never reference the central hall directly
     /// </summary>
     public static class MuseumSession
     {
         public static readonly string[] HallIds = { "Weight", "Body", "Ability", "DoNothing" };
+        public const int ConfidenceScale = 5;
 
         public static bool Started { get; private set; }
-        public static string VisitId { get; private set; }
-        public static string[] GateToHall { get; private set; } = new string[4];   // index = gate (0..3)
-        public static readonly List<string> VisitOrder = new List<string>();      // hall ids in entry order
-        public static readonly List<int> GateOrder = new List<int>();              // gate indices in entry order
+        public static string VisitId { get; private set; }      // = SessionId (kept for older callers)
+        public static string SessionId => VisitId;
+        public static string VisitorId { get; private set; }
+        public static DateTime StartTime { get; private set; }
+        public static DateTime EndTime { get; private set; }
+        public static bool Registered { get; private set; }
+
+        public static string[] GateToHall { get; private set; } = (string[])HallIds.Clone();   // fixed (master §16): gate i = hall i
+        public static readonly List<string> VisitOrder = new List<string>();
+        public static readonly List<int> GateOrder = new List<int>();
         public static readonly HashSet<string> Completed = new HashSet<string>();
-        public static int EntryConfidence = -1;                                    // 1..7, -1 = not answered
+        public static readonly HashSet<string> CollectedModules = new HashSet<string>();
+        public static readonly HashSet<string> SuccessfulTasks = new HashSet<string>();   // game success ≠ visit completion
+        public static readonly Dictionary<string, float> StaySeconds = new Dictionary<string, float>();
+        public static readonly Dictionary<string, int> EntryCount = new Dictionary<string, int>();
+        public static readonly Dictionary<string, int> DialogueCounts = new Dictionary<string, int>();
+        public static readonly Dictionary<string, string> Records = new Dictionary<string, string>();
+        public static string FirstExhibition;
+        public static float FirstChoiceSeconds = -1f;
+        public static int InitialConfidence = -1;   // 1..5, -1 = not answered
+        public static int FinalConfidence = -1;
         public static int LastGate = -1;
         public static string CurrentHall;
-        /// <summary>Per-hall results for the Truth Room, e.g. "Ability.r1" = "6". Cleared on Begin.</summary>
-        public static readonly Dictionary<string, string> Records = new Dictionary<string, string>();
-        public static void SetRecord(string key, object value) { Records[key] = value == null ? "" : value.ToString(); }
+        public static int AnnouncedProgress = -1;   // central-hall progress line already played for this count
+        static float _enterTime, _registeredAt;
 
-        public static void Begin(bool randomize, int seed = 0)
+        /// <summary>Kept for older code: the entry question (now 5-point).</summary>
+        public static int EntryConfidence { get => InitialConfidence; set => InitialConfidence = value; }
+
+        public static event Action VisitorRegistered, ProgressChanged, AllExhibitionsCompleted, FinalReflectionCompleted, MuseumCompleted;
+        public static event Action<string> ExhibitionEntered, ExhibitionCompleted, RecordModuleCollected;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
         {
+            Started = Registered = false; VisitId = VisitorId = null; CurrentHall = null;
+            VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear(); CollectedModules.Clear(); SuccessfulTasks.Clear();
+            StaySeconds.Clear(); EntryCount.Clear(); DialogueCounts.Clear(); Records.Clear();
+            InitialConfidence = FinalConfidence = -1; LastGate = -1; AnnouncedProgress = -1; FirstExhibition = null; FirstChoiceSeconds = -1f;
+            VisitorRegistered = ProgressChanged = AllExhibitionsCompleted = FinalReflectionCompleted = MuseumCompleted = null;
+            ExhibitionEntered = ExhibitionCompleted = RecordModuleCollected = null;
+        }
+
+        /// <summary>Starts a new visit (new session — never overwrites previous logs). `randomize` is ignored: gates are fixed (master §16).</summary>
+        public static void Begin(bool randomize = false, int seed = 0)
+        {
+            ResetStatics();
             Started = true;
-            VisitId = System.DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear(); Records.Clear();
-            EntryConfidence = -1; LastGate = -1; CurrentHall = null;
-            var halls = new List<string>(HallIds);
-            if (randomize)
+            StartTime = DateTime.Now;
+            VisitId = StartTime.ToString("yyyyMMdd_HHmmss");
+            VisitorId = "V-" + UnityEngine.Random.Range(1000, 9999);
+            GateToHall = (string[])HallIds.Clone();
+        }
+
+        public static void EnsureStarted() { if (!Started) Begin(); }
+
+        /// <summary>Visitor registration at the entrance (master §13). confidence 1..5.</summary>
+        public static void Register(int confidence)
+        {
+            EnsureStarted();
+            InitialConfidence = confidence;
+            Registered = true;
+            _registeredAt = Time.realtimeSinceStartup;
+            VisitorRegistered?.Invoke();
+        }
+
+        public static void Enter(int gate) { LastGate = gate; EnterExhibition(GateToHall[gate]); GateOrder.Add(gate); }
+
+        public static void EnterExhibition(string hallId)
+        {
+            EnsureStarted();
+            CurrentHall = hallId;
+            VisitOrder.Add(hallId);
+            EntryCount[hallId] = EntryCount.TryGetValue(hallId, out int n) ? n + 1 : 1;
+            if (FirstExhibition == null)
             {
-                var rng = seed == 0 ? new System.Random() : new System.Random(seed);
-                for (int i = halls.Count - 1; i > 0; i--) { int j = rng.Next(i + 1); (halls[i], halls[j]) = (halls[j], halls[i]); }
+                FirstExhibition = hallId;
+                FirstChoiceSeconds = Registered ? Time.realtimeSinceStartup - _registeredAt : -1f;
             }
-            GateToHall = halls.ToArray();
+            _enterTime = Time.realtimeSinceStartup;
+            ExhibitionEntered?.Invoke(hallId);
         }
 
-        public static void Enter(int gate)
+        /// <summary>
+        /// The exhibition's record was issued → visit completed (success OR early exit both count, master §43).
+        /// Unique: completing the same hall again never raises the count.
+        /// </summary>
+        public static void CompleteExhibition(string hallId, bool taskSucceeded = true)
         {
-            LastGate = gate;
-            CurrentHall = GateToHall[gate];
-            VisitOrder.Add(CurrentHall);
-            GateOrder.Add(gate);
+            EnsureStarted();
+            if (taskSucceeded) SuccessfulTasks.Add(hallId);
+            if (CurrentHall == hallId && _enterTime > 0f)
+                StaySeconds[hallId] = (StaySeconds.TryGetValue(hallId, out float s) ? s : 0f) + Time.realtimeSinceStartup - _enterTime;
+            CollectModule(hallId);
+            if (!Completed.Add(hallId)) return;
+            ExhibitionCompleted?.Invoke(hallId);
+            ProgressChanged?.Invoke();
+            if (FinalUnlocked) AllExhibitionsCompleted?.Invoke();
+            Export();
         }
 
-        /// <summary>Called by a hall when its visit is complete (success or quit both count).</summary>
-        public static void CompleteCurrentHall()
+        public static void CompleteCurrentHall() { if (!string.IsNullOrEmpty(CurrentHall)) CompleteExhibition(CurrentHall); }
+
+        public static void CollectModule(string hallId)
         {
-            if (!string.IsNullOrEmpty(CurrentHall)) Completed.Add(CurrentHall);
+            if (CollectedModules.Add(hallId)) RecordModuleCollected?.Invoke(hallId);
         }
 
-        public static bool AllCompleted => Completed.Count >= HallIds.Length;
+        public static int CompletedCount => Completed.Count(h => HallIds.Contains(h));
+
+        /// <summary>
+        /// While a hall's scene is not in the build yet (e.g. BODY), allow the final exhibition to open without it.
+        /// Turn off once all four halls exist.
+        /// </summary>
+        public static bool AllowUnbuiltHalls = true;
+        public static IEnumerable<string> RequiredHalls => HallIds.Where(h => !AllowUnbuiltHalls || SceneTransition.CanLoad(SceneOf(h)));
+        public static int RequiredCount => RequiredHalls.Count();
+        public static bool FinalUnlocked => RequiredHalls.All(Completed.Contains);
+        public static bool AllCompleted => FinalUnlocked;
         public static string MappingString => string.Join("|", GateToHall);
+
+        public static string SceneOf(string hallId) => hallId;   // scene names = hall ids (Weight, Body, Ability, DoNothing)
+
+        public static void SetRecord(string key, object value) { Records[key] = value == null ? "" : value.ToString(); }
+        public static string Record(string key) => Records.TryGetValue(key, out var v) ? v : null;
+
+        public static bool CanPlayDialogue(string id, int maxPlays) => maxPlays <= 0 || !DialogueCounts.TryGetValue(id, out int n) || n < maxPlays;
+        public static void MarkDialogue(string id) { DialogueCounts[id] = DialogueCounts.TryGetValue(id, out int n) ? n + 1 : 1; }
+
+        public static void SetFinalConfidence(int v) { FinalConfidence = v; FinalReflectionCompleted?.Invoke(); Export(); }
+
+        public static void FinishMuseum()
+        {
+            EndTime = DateTime.Now;
+            Export();
+            MuseumCompleted?.Invoke();
+        }
+
+        // ───────────── export (master §44, §48) ─────────────
+
+        [Serializable] class KV { public string key, value; public KV(string k, string v) { key = k; value = v; } }
+        [Serializable]
+        class Snapshot
+        {
+            public string sessionId, visitorId, sessionStartTime, sessionEndTime, firstExhibition;
+            public int initialConfidence, finalConfidence, confidenceScale, completedExhibitionCount, requiredCount;
+            public float firstChoiceSeconds;
+            public bool finalExhibitionUnlocked;
+            public string[] visitOrder, completedExhibitionIds, collectedRecordModules, successfulTasks;
+            public KV[] staySeconds, exhibitionRecords;
+        }
+
+        public static string ToJson()
+        {
+            var s = new Snapshot
+            {
+                sessionId = VisitId, visitorId = VisitorId,
+                sessionStartTime = StartTime.ToString("s"), sessionEndTime = EndTime == default ? "" : EndTime.ToString("s"),
+                firstExhibition = FirstExhibition ?? "", firstChoiceSeconds = FirstChoiceSeconds,
+                initialConfidence = InitialConfidence, finalConfidence = FinalConfidence, confidenceScale = ConfidenceScale,
+                completedExhibitionCount = CompletedCount, requiredCount = RequiredCount, finalExhibitionUnlocked = FinalUnlocked,
+                visitOrder = VisitOrder.ToArray(), completedExhibitionIds = Completed.ToArray(), collectedRecordModules = CollectedModules.ToArray(),
+                successfulTasks = SuccessfulTasks.ToArray(),
+                staySeconds = StaySeconds.Select(kv => new KV(kv.Key, kv.Value.ToString("F1"))).ToArray(),
+                exhibitionRecords = Records.Select(kv => new KV(kv.Key, kv.Value)).ToArray()
+            };
+            return JsonUtility.ToJson(s, true);
+        }
+
+        /// <summary>Writes ExperimentLogs/Session_<id>.json (project folder in the editor, persistentDataPath on Quest). One file per session.</summary>
+        public static void Export()
+        {
+            if (!Started) return;
+            try
+            {
+#if UNITY_EDITOR
+                string dir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ExperimentLogs");
+#else
+                string dir = Path.Combine(Application.persistentDataPath, "ExperimentLogs");
+#endif
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, $"Session_{VisitId}.json"), ToJson());
+            }
+            catch (Exception e) { Debug.LogWarning("[Museum] session export failed: " + e.Message); }
+        }
     }
 }

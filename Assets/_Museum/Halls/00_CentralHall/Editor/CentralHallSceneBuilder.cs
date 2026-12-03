@@ -80,7 +80,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 }
 
             // ── grand staircase → landing → Truth Room door (locked)
-            BuildStairs(room, concrete, dark);
+            var truth = BuildStairs(room, concrete, dark);
 
             // ── title wall
             var title = WorldText("Title", room, new Vector3(0, 9.0f, HalfD - 0.02f), 12000, 1000, MuseumUIBuilder.EnBold, 760, MuseumPalette.Black, TextAlignmentOptions.Center, "THE MUSEUM OF LIES");
@@ -91,7 +91,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             // ── museum furniture: bench + two empty plinths (the exhibits "haven't arrived" — foreshadowing)
             var furn = new GameObject("Furniture").transform; furn.SetParent(room, false);
             MuseumEnvironmentKit.WorldBox("Bench", furn, new Vector3(0, 0.22f, -3.2f), new Vector3(2.2f, 0.44f, 0.55f), M("Charcoal"), 1f, true);
-            foreach (float side in new[] { -1f, 1f })
+            foreach (float side in new float[0])
             {
                 var pp = new Vector3(side * 2.9f, 0, -0.6f);
                 MuseumEnvironmentKit.WorldBox($"Plinth_{(side < 0 ? "W" : "E")}", furn, pp + Vector3.up * 0.5f, new Vector3(0.6f, 1f, 0.6f), M("Ivory"), 1f, true);
@@ -143,21 +143,27 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
             var ctrl = systems.AddComponent<CentralHallController>();
             ctrl.rig = rig; ctrl.gates = gates; ctrl.defaultSpawn = spawn; ctrl.roomTone = tone;
-            ctrl.entrySurvey = BuildEntrySurvey(new Vector3(0, 1.45f, -7.9f));
+            ctrl.truthDoor = truth.door; ctrl.truthDoorPlane = truth.plane; ctrl.truthBarriers = truth.barriers.ToArray();
+            ctrl.truthLight = truth.light; ctrl.truthLightOff = M("Charcoal"); ctrl.truthLightOn = MuseumInteractionKit.LampOn(); ctrl.truthPlacard = truth.placard;
+            if (MuseumNarrativeKit.Prefab("PF_DialogueSystem") == null) MuseumNarrativeKit.BuildAll();
+            MuseumNarrativeKit.AddDialogueSystem();
+            ctrl.exhibit = BuildUnfinishedExhibit(room, new Vector3(0, 0, -0.4f));
+            MuseumNarrativeKit.AddTerminal(room, new Vector3(1.9f, 0, -0.9f), -20f);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, H / 2, 0), new Vector3(HalfW * 2, H, HalfD * 2), HallDir + "CentralHall_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == ScenePath);
-            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            int entIdx = list.FindIndex(s => s.path.Contains("00_Entrance"));
+            list.Insert(entIdx >= 0 ? entIdx + 1 : 0, new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
             Debug.Log("[Museum] Central Hall built: " + ScenePath);
         }
 
         // ───────────────────────── parts ─────────────────────────
 
-        static void BuildStairs(Transform room, Material concrete, Material dark)
+        static TruthRefs BuildStairs(Transform room, Material concrete, Material dark)
         {
             var st = new GameObject("GrandStaircase").transform; st.SetParent(room, false);
             for (int i = 0; i < Steps; i++)
@@ -176,21 +182,32 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var door = new GameObject("TruthRoomDoor").transform; door.SetParent(st, false);
             door.localPosition = new Vector3(0, landY, HalfD - 0.01f);
             door.localRotation = Quaternion.Euler(0, 180, 0);
-            MuseumEnvironmentKit.WorldBox("Leaf_L", door, new Vector3(-0.55f, 1.6f, 0.03f), new Vector3(1.08f, 3.2f, 0.06f), Env("Door"), 1f);
-            MuseumEnvironmentKit.WorldBox("Leaf_R", door, new Vector3(0.55f, 1.6f, 0.03f), new Vector3(1.08f, 3.2f, 0.06f), Env("Door"), 1f);
-            MuseumEnvironmentKit.WorldBox("LightLine", door, new Vector3(0, 3.32f, 0.03f), new Vector3(2.2f, 0.03f, 0.03f), Env("LightStrip"), 1f);
+            var tl = MuseumEnvironmentKit.WorldBox("Leaf_L", door, new Vector3(-0.55f, 1.6f, 0.03f), new Vector3(1.08f, 3.2f, 0.06f), Env("Door"), 1f, true, false);
+            var trr = MuseumEnvironmentKit.WorldBox("Leaf_R", door, new Vector3(0.55f, 1.6f, 0.03f), new Vector3(1.08f, 3.2f, 0.06f), Env("Door"), 1f, true, false);
+            var tlight = MuseumEnvironmentKit.WorldBox("LightLine", door, new Vector3(0, 3.32f, 0.03f), new Vector3(2.2f, 0.03f, 0.03f), M("Charcoal"), 1f);
+            var voidBox = MuseumEnvironmentKit.WorldBox("DoorwayVoid", door, new Vector3(0, 1.6f, 0.005f), new Vector3(2.16f, 3.2f, 0.004f), MuseumInteractionKit.Base("Black"), 1f);
+            Object.DestroyImmediate(voidBox.GetComponent<Collider>());
+            var tad = door.gameObject.AddComponent<AutoDoor>();
+            tad.leafLeft = tl.transform; tad.leafRight = trr.transform; tad.slide = 1.06f; tad.locked = true; tad.openDistance = 2.4f; tad.closeDistance = 3.2f;
+            tad.audioSource = door.gameObject.AddComponent<AudioSource>(); tad.audioSource.playOnAwake = false; tad.audioSource.spatialBlend = 1f;
+            // the Truth Room door faces the atrium (rotated 180) → plane +Z must point INTO the room behind it
+            var plane = new GameObject("TruthDoorPlane").transform; plane.SetParent(st, false);
+            plane.localPosition = new Vector3(0, landY, HalfD - 0.01f);
             var tr = WorldText("TruthPlacard", st, new Vector3(1.55f, landY + 1.5f, HalfD - 0.02f), 500, 260, MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
                 "<size=24>05 — THE TRUTH ROOM</size>\n<b>진실의 방</b>\n<size=24>네 개의 전시를 모두 관람한 뒤 열립니다.</size>");
             Placard(tr.transform.parent, 0.52f, 0.28f);
+            var refs = new TruthRefs { door = tad, plane = plane, light = tlight.GetComponent<Renderer>(), placard = tr };
 
             // invisible blocker across the whole stair foot (walking is on; the Truth Room stays closed)
             var blocker = new GameObject("StairBlocker"); blocker.transform.SetParent(st, false);
             blocker.transform.localPosition = new Vector3(0, 1.5f, StairZ0 - 0.4f);
             blocker.AddComponent<BoxCollider>().size = new Vector3(StairW + 0.8f, 3f, 0.3f);
+            refs.barriers.Add(blocker);
 
             // velvet rope at the foot of the stairs (classic museum barrier)
             var ropeMat = HallMaterial("M_CH_Velvet", new Color(0.43f, 0.12f, 0.14f), 0.35f, 0f);
             var rope = new GameObject("Stanchions").transform; rope.SetParent(st, false);
+            refs.barriers.Add(rope.gameObject);
             float rz = StairZ0 - 0.6f;
             float[] xs = { -2.6f, -0.9f, 0.9f, 2.6f };
             foreach (var x in xs)
@@ -206,6 +223,51 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 r.GetComponent<Renderer>().sharedMaterial = ropeMat;
                 r.transform.localRotation = Quaternion.Euler(0, 0, 90);
             }
+            return refs;
+        }
+
+        class TruthRefs { public AutoDoor door; public Transform plane; public Renderer light; public TMP_Text placard; public List<GameObject> barriers = new List<GameObject>(); }
+
+        /// <summary>미완성 전시대: 받침대 + 유리 케이스 느낌의 얇은 프레임 + 슬롯 4개(번호·전시 색 테두리·표시등) + 상태 표시.</summary>
+        static UnfinishedExhibit BuildUnfinishedExhibit(Transform room, Vector3 pos)
+        {
+            var root = new GameObject("UnfinishedExhibit").transform; root.SetParent(room, false); root.localPosition = pos;
+            var ex = root.gameObject.AddComponent<UnfinishedExhibit>();
+            var ivory = MuseumInteractionKit.Base("Ivory"); var charcoal = MuseumInteractionKit.Base("Charcoal"); var gray = MuseumInteractionKit.Base("LightGray");
+            MuseumEnvironmentKit.WorldBox("Plinth", root, new Vector3(0, 0.5f, 0), new Vector3(1.4f, 1.0f, 0.8f), ivory, 1f, true);
+            MuseumEnvironmentKit.WorldBox("Top", root, new Vector3(0, 1.015f, 0), new Vector3(1.46f, 0.03f, 0.86f), charcoal, 1f, true);
+            var core = MuseumEnvironmentKit.WorldBox("Core", root, new Vector3(0, 1.032f, 0.28f), new Vector3(1.2f, 0.004f, 0.06f), charcoal, 1f);
+            ex.coreGlow = core.GetComponent<Renderer>(); ex.coreIdle = charcoal; ex.coreActive = MuseumInteractionKit.LampOn();
+            foreach (var (p, sz) in new[] { (new Vector3(-0.72f, 1.45f, -0.42f), new Vector3(0.012f, 0.86f, 0.012f)), (new Vector3(0.72f, 1.45f, -0.42f), new Vector3(0.012f, 0.86f, 0.012f)), (new Vector3(-0.72f, 1.45f, 0.42f), new Vector3(0.012f, 0.86f, 0.012f)), (new Vector3(0.72f, 1.45f, 0.42f), new Vector3(0.012f, 0.86f, 0.012f)), (new Vector3(0, 1.88f, -0.42f), new Vector3(1.45f, 0.012f, 0.012f)), (new Vector3(0, 1.88f, 0.42f), new Vector3(1.45f, 0.012f, 0.012f)), (new Vector3(-0.72f, 1.88f, 0), new Vector3(0.012f, 0.012f, 0.85f)), (new Vector3(0.72f, 1.88f, 0), new Vector3(0.012f, 0.012f, 0.85f)) })
+            { var f = MuseumEnvironmentKit.WorldBox("CaseFrame", root, p, sz, charcoal, 1f); Object.DestroyImmediate(f.GetComponent<Collider>()); }
+            for (int i = 0; i < 4; i++)
+            {
+                var info = MuseumExhibitions.All[i];
+                float x = -0.48f + i * 0.32f;
+                var rim = MuseumEnvironmentKit.WorldBox("SlotRim" + info.number, root, new Vector3(x, 1.034f, -0.04f), new Vector3(0.22f, 0.006f, 0.15f), MuseumInteractionKit.Exhibition(info.exhibition), 1f);
+                Object.DestroyImmediate(rim.GetComponent<Collider>());
+                var well = MuseumEnvironmentKit.WorldBox("SlotWell" + info.number, root, new Vector3(x, 1.036f, -0.04f), new Vector3(0.18f, 0.006f, 0.11f), gray, 1f);
+                Object.DestroyImmediate(well.GetComponent<Collider>());
+                var slot = new GameObject("Slot" + info.number).transform; slot.SetParent(root, false); slot.localPosition = new Vector3(x, 1.067f, -0.04f);
+                ex.slots[i] = slot;
+                var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere); lamp.name = "Lamp" + info.number; Object.DestroyImmediate(lamp.GetComponent<Collider>());
+                lamp.transform.SetParent(root, false); lamp.transform.localPosition = new Vector3(x, 1.04f, 0.12f); lamp.transform.localScale = Vector3.one * 0.025f;
+                lamp.GetComponent<Renderer>().sharedMaterial = charcoal; ex.slotLamps[i] = lamp.GetComponent<Renderer>();
+                var n = WorldText("SlotNo" + info.number, root, new Vector3(x, 1.036f, -0.17f), 200, 60, MuseumUIBuilder.Numeric, 40, MuseumPalette.Ivory, TextAlignmentOptions.Center, $"{info.Number} {info.code}");
+                n.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0); n.fontSize = 26;
+            }
+            ex.lampOff = charcoal; ex.lampOn = MuseumInteractionKit.LampOn();
+            ex.modulePrefab = MuseumNarrativeKit.Prefab("PF_RecordModule").GetComponent<RecordModule>();
+            var label = WorldText("Status", root, new Vector3(0, 0.62f, -0.402f), 1300, 760, MuseumUIBuilder.EnBold, 56, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "");
+            label.margin = new Vector4(40, 30, 40, 0); label.textWrappingMode = TextWrappingModes.Normal;
+            ex.title = label;
+            var c = WorldText("Collected", root, new Vector3(0, 0.36f, -0.402f), 1300, 200, MuseumUIBuilder.Numeric, 40, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            c.margin = new Vector4(40, 0, 40, 0); ex.collected = c;
+            var f2 = WorldText("Final", root, new Vector3(0, 0.15f, -0.402f), 1300, 80, MuseumUIBuilder.Numeric, 40, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            f2.margin = new Vector4(40, 0, 40, 0); ex.finalState = f2;
+            ex.source = root.gameObject.AddComponent<AudioSource>(); ex.source.playOnAwake = false; ex.source.spatialBlend = 1f;
+            ex.registerClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Museum/Halls/01_Weight/Audio/sfx_scan.wav");
+            return ex;
         }
 
         static Gate BuildGate(Transform parent, int index, string label, float side, float z)
@@ -228,8 +290,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var strip = MuseumEnvironmentKit.WorldBox("Sign_AccentStrip", root, new Vector3(0, DoorH + 0.05f, fz), new Vector3(sw, 0.1f, 0.03f), M("Charcoal"), 1f);
             MuseumEnvironmentKit.WorldBox("Sign_WhiteLine", root, new Vector3(0, DoorH + 0.125f, fz), new Vector3(sw, 0.05f, 0.03f), M("Ivory"), 1f);
             var band = MuseumEnvironmentKit.WorldBox("Sign_Band", root, new Vector3(0, DoorH + 0.4f, fz), new Vector3(sw, 0.5f, 0.03f), M("Charcoal"), 1f);
-            var lab = WorldText("Sign_Label", root, new Vector3(0, DoorH + 0.4f, fz - 0.02f), 2400, 500, MuseumUIBuilder.EnBold, 300, MuseumPalette.Black, TextAlignmentOptions.Center, "GATE 00");
-            lab.textWrappingMode = TextWrappingModes.NoWrap;
+            var lab = WorldText("Sign_Label", root, new Vector3(0, DoorH + 0.4f, fz - 0.02f), 2400, 500, MuseumUIBuilder.EnBold, 300, MuseumPalette.Black, TextAlignmentOptions.Center, "00");
+            lab.textWrappingMode = TextWrappingModes.NoWrap; lab.fontSize = 250;
             gate.band = band.GetComponent<Renderer>();
             gate.accentStrip = strip.GetComponent<Renderer>();
             gate.gateLabel = lab;
@@ -275,9 +337,10 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var plc = WorldText("Placard", root, new Vector3(DoorW / 2 + 0.75f, 1.45f, -0.215f), 460, 220, MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
                 "<size=24>EXHIBITION</size>\n<b>전시실</b>\n<size=26>전시 관람 가능</size>");
             Placard(plc.transform.parent, 0.48f, 0.24f);
-            plc.text = "<size=24>EXHIBITION</size>\n<b>전시실</b>";
+            plc.text = "";
+            gate.placardTitle = plc;
             var status = MuseumUIBuilder.Text("Status", plc.transform.parent, MuseumUIBuilder.KrBold, 26, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "전시 관람 가능");
-            MuseumUIBuilder.TopLeft(status.rectTransform, 22, 150, 416, 44);
+            MuseumUIBuilder.TopLeft(status.rectTransform, 22, 160, 430, 44); status.fontSize = 20; status.textWrappingMode = TextWrappingModes.NoWrap;
             gate.placardStatus = status;
 
             // where you stand when you come back out of this gate (2 m into the atrium, facing it)

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: weight_intro
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: weight_intro
+  speaker: M.O.L.
+  kind: 1
+  priority: 2
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uBB34\uAC8C \uC720\uD1B5 \uBD80\uC11C\uC5D0 \uC624\uC2E0 \uAC83\uC744
+      \uD658\uC601\uD569\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 8b32cfda98e6c40f997713c7b2d190e6, type: 3}
+  - text: "\uC800\uD76C\uB294 \uC138\uC0C1\uC758 \uBAA8\uB4E0 \uBB3C\uCCB4\uC758
+      \uBB34\uAC8C\uB97C \uACC4\uC0B0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 3d3b6559455b14b56b4d0280608fe1db, type: 3}
+  - text: "\uD558\uC9C0\uB9CC \uADF8\uAC83\uC774 \uC5BC\uB9C8\uB098 \uBB34\uAC81\uAC8C
+      \uB290\uAEF4\uC9C0\uB294\uC9C0\uB294 \uC54C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: e21480080b81946ae831937637a33667, type: 3}
+  - text: "\uC778\uAC04\uC5D0\uAC8C\uB294 \uADF8 \uB2A5\uB825\uC774 \uC788\uB2E4\uACE0
+      \uB4E4\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: c4f5821939c5246288bd16aaeb83c2dd, type: 3}
+  - text: "\uC7A0\uC2DC \uBE4C\uB824\uC8FC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+    clip: {fileID: 8300000, guid: 39a2f07dfb8494ad6ae0833b1fac16b9, type: 3}
+  - text: "\uC624\uB298\uC758 \uC784\uC2DC \uAC10\uBCC4 \uC9C1\uC6D0\uC73C\uB85C
+      \uB4F1\uB85D\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: cba20dddaf8b04f3c827d1fe2b27a148, type: 3}

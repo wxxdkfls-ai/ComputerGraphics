@@ -6,21 +6,29 @@ using UnityEngine;
 namespace MuseumOfLies.CentralHall
 {
     /// <summary>
-    /// 중앙 홀: 네 개의 똑같은 자동문. 어느 문 뒤에 어떤 전시가 있는지는 방문마다 무작위 (MuseumSession).
-    /// 기록: 입장 질문, 문이 열린 순서, 실제로 들어간 문(위치)과 전시, 첫 선택까지 시간,
-    ///       첫 선택 전 각 문을 바라본 시간(gaze dwell — 머리 방향 기준).
+    /// 중앙 전시홀 (마스터 §15–19, §28). 네 출입문은 고정 배치·번호·제목·상태 공개.
+    /// 메인 스토리는 방문 순서가 아니라 "고유 완료 개수"로 진행: 복귀할 때마다 미완성 전시대에 기록 모듈이 등록되고,
+    /// 진행도별 M.O.L. 대사는 같은 상태에서 다시 재생하지 않는다. 모든 기록이 모이면 최종 전시실 문이 열린다(강제 이동 없음).
+    /// 기록: 첫 선택 전시실·선택까지 시간·문별 응시 시간·방문 순서·재입장 (제목이 공개되어 있으므로 선호도 단일 지표로 해석하지 않는다).
     /// </summary>
     public class CentralHallController : MonoBehaviour
     {
         public XRRig rig;
         public List<Gate> gates = new List<Gate>();
-        public EntrySurvey entrySurvey;
+        public EntrySurvey entrySurvey;          // legacy (moved to the entrance) — unused when null
         public Transform defaultSpawn;
         public AudioSource roomTone;
+        public UnfinishedExhibit exhibit;
+
+        [Header("Final exhibition (Truth Room)")]
+        public AutoDoor truthDoor;
+        public Transform truthDoorPlane;         // +Z points into the Truth Room
+        public GameObject[] truthBarriers;       // velvet rope, stair blocker
+        public Renderer truthLight;
+        public Material truthLightOff, truthLightOn;
+        public TMPro.TMP_Text truthPlacard;
 
         [Header("Experiment")]
-        [Tooltip("Shuffle which hall is behind which door for each visit (recommended)")]
-        public bool randomizeMapping = true;
         [Tooltip("Head-direction cone (deg) that counts as looking at a door")]
         public float gazeConeDeg = 12f;
 
@@ -43,25 +51,26 @@ namespace MuseumOfLies.CentralHall
         void Start()
         {
             if (rig == null) rig = FindFirstObjectByType<XRRig>();
-            bool returning = MuseumSession.Started;
-            if (!returning) MuseumSession.Begin(randomizeMapping);
+            bool returning = MuseumSession.Started && MuseumSession.VisitOrder.Count > 0;
+            MuseumSession.EnsureStarted();   // launched directly (dev) → a session without registration
 
-            _log = new ExperimentLogger("CentralHall", randomizeMapping ? "random_mapping" : "fixed_mapping");
+            _log = new ExperimentLogger("CentralHall", "fixed_doors");
             _t0 = Time.time;
-            _choiceMade = MuseumSession.GateOrder.Count > 0;
+            _choiceMade = MuseumSession.FirstExhibition != null;
             _log.Log(0, 0f, returning ? "return" : "visit_start",
-                $"visit={MuseumSession.VisitId};mapping={MuseumSession.MappingString};completed={string.Join("|", MuseumSession.Completed)};last_gate={MuseumSession.LastGate}");
+                $"session={MuseumSession.SessionId};visitor={MuseumSession.VisitorId};completed={string.Join("|", MuseumSession.Completed)};count={MuseumSession.CompletedCount}/{MuseumSession.RequiredCount};last={MuseumSession.CurrentHall}");
 
             foreach (var g in gates)
             {
-                g.ApplyHall(MuseumSession.GateToHall[g.index]);
-                g.SetCompleted(MuseumSession.Completed.Contains(MuseumSession.GateToHall[g.index]));
+                string hall = MuseumSession.GateToHall[g.index];
+                g.ApplyHall(hall);
+                g.SetState(MuseumSession.Completed.Contains(hall), SceneTransition.CanLoad(HallScene[hall]));
                 g.ShowComingSoon(false);
                 var gate = g;
-                g.door.Opened += () => _log.Log(MuseumSession.GateOrder.Count, Time.time - _t0, "door_open", $"gate={gate.positionLabel};gate_no={gate.GateNumber:00}");
+                g.door.Opened += () => _log.Log(MuseumSession.VisitOrder.Count, Time.time - _t0, "door_open", $"gate={gate.positionLabel};hall={MuseumSession.GateToHall[gate.index]}");
             }
 
-            // spawn: in front of the gate you came out of, otherwise the entrance
+            // spawn in front of the door you came out of, otherwise at the entrance side
             Transform spawn = defaultSpawn;
             if (returning && MuseumSession.LastGate >= 0)
             {
@@ -69,14 +78,32 @@ namespace MuseumOfLies.CentralHall
                 if (g && g.returnSpawn) spawn = g.returnSpawn;
             }
             if (spawn && rig && rig.origin) rig.origin.SetPositionAndRotation(spawn.position, spawn.rotation);
+            if (entrySurvey) entrySurvey.gameObject.SetActive(false);
 
-            if (entrySurvey)
+            // arriving modules + progress line (by unique completed count; each state's line plays once)
+            string arrived = returning && MuseumSession.Completed.Contains(MuseumSession.CurrentHall) ? MuseumSession.CurrentHall : null;
+            if (exhibit) exhibit.Refresh(arrived);
+            ApplyFinalDoor();
+            int state = MuseumSession.FinalUnlocked ? 4 : Mathf.Min(MuseumSession.CompletedCount, 3);
+            if (MuseumSession.AnnouncedProgress != state)
             {
-                bool ask = MuseumSession.EntryConfidence < 0;
-                entrySurvey.gameObject.SetActive(ask);
-                entrySurvey.Answered += v => _log.Log(0, Time.time - _t0, "entry_confidence", v.ToString());
+                MuseumSession.AnnouncedProgress = state;
+                DialogueManager.Play("hall_state_" + state);
+                _log.Log(0, Time.time - _t0, "progress_state", $"{state}");
             }
+            MuseumSession.CurrentHall = null;
             if (roomTone) { roomTone.clip = ProceduralSfx.RoomTone(); roomTone.loop = true; roomTone.Play(); }
+        }
+
+        void ApplyFinalDoor()
+        {
+            bool open = MuseumSession.FinalUnlocked;
+            if (truthDoor) truthDoor.locked = !open;
+            if (truthBarriers != null) foreach (var b in truthBarriers) if (b) b.SetActive(!open);
+            if (truthLight && truthLightOn && truthLightOff) truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
+            if (truthPlacard) truthPlacard.text = open
+                ? "<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>AVAILABLE — 계단을 올라 입장하십시오.</size>"
+                : $"<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>LOCKED — 기록 {MuseumSession.CompletedCount} / 4</size>";
         }
 
         void Update()
@@ -84,7 +111,6 @@ namespace MuseumOfLies.CentralHall
             if (rig == null || rig.head == null || _entering) return;
             Vector3 head = rig.head.position;
 
-            // gaze dwell before the very first choice
             if (!_choiceMade)
                 foreach (var g in gates)
                 {
@@ -97,6 +123,12 @@ namespace MuseumOfLies.CentralHall
                 if (!g.door.IsOpen) continue;
                 if (g.DepthInside(head) > g.enterDepth) { Enter(g); break; }
             }
+
+            if (MuseumSession.FinalUnlocked && truthDoor && truthDoor.IsOpen && truthDoorPlane)
+            {
+                var local = truthDoorPlane.InverseTransformPoint(head);
+                if (Mathf.Abs(local.x) < 1.2f && local.z > -0.9f && local.z < 0.5f) EnterTruthRoom();   // step up to the open door
+            }
         }
 
         void Enter(Gate g)
@@ -106,17 +138,26 @@ namespace MuseumOfLies.CentralHall
             bool available = SceneTransition.CanLoad(scene);
             if (!available && _unavailableShown.Contains(g.index)) return;
             if (!available) _unavailableShown.Add(g.index);
-            int order = MuseumSession.GateOrder.Count + 1;
-            string gaze = _choiceMade ? "" : ";gaze=" + string.Join("|", gates.OrderBy(x => x.index).Select(x => $"{x.positionLabel}/G{x.GateNumber:00}:{_gaze[x.index]:F1}"));
+            int order = MuseumSession.VisitOrder.Count + 1;
+            bool revisit = MuseumSession.Completed.Contains(hall);
+            string gaze = _choiceMade ? "" : ";gaze=" + string.Join("|", gates.OrderBy(x => x.index).Select(x => $"{MuseumSession.GateToHall[x.index]}:{_gaze[x.index]:F1}"));
             _log.Log(order, Time.time - _t0, available ? "gate_enter" : "gate_enter_unavailable",
-                $"gate={g.positionLabel};gate_no={g.GateNumber:00};hall={hall};order={order};first_choice={(!_choiceMade)}{gaze}");
-
-            if (!available) { g.ShowComingSoon(true); return; }  // hall not built yet → message at the vestibule end
+                $"gate={g.positionLabel};hall={hall};order={order};first_choice={(!_choiceMade)};revisit={revisit}{gaze}");
+            if (!available) { g.ShowComingSoon(true); return; }
             _entering = true;
             _choiceMade = true;
             MuseumSession.Enter(g.index);
             _log.Close();
             SceneTransition.Load(scene);
+        }
+
+        void EnterTruthRoom()
+        {
+            if (!SceneTransition.CanLoad("TruthRoom")) return;
+            _entering = true;
+            _log.Log(0, Time.time - _t0, "truth_room_enter", $"count={MuseumSession.CompletedCount}");
+            _log.Close();
+            SceneTransition.Load("TruthRoom");
         }
 
         void OnDestroy() { _log?.Close(); }
