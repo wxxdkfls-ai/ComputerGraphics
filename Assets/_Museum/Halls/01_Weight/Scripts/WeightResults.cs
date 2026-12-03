@@ -14,6 +14,9 @@ namespace MuseumOfLies.Weight
         public Vector3 spawnPosition;
         public float rawHandDisplacement, objectDisplacement, maxHandGap, heldSeconds;
         public bool trackingValid;
+        public string label, condition;
+        public bool inspected;
+        public int gainLimitHits, resetCount;
     }
 
     [Serializable]
@@ -25,6 +28,11 @@ namespace MuseumOfLies.Weight
         public float decisionTime, orderSeconds;
         public int scaleCheckCount, sortingCheckCount;
         public bool orderCompleted, interrupted;
+        public string stage;
+        public string[] selectedProducts, perceivedOrder;
+        public float[] selectedGains, perceivedOrderGains;
+        public float inspectionSeconds;
+        public int resetCount;
     }
 
     [Serializable]
@@ -34,6 +42,8 @@ namespace MuseumOfLies.Weight
         public int totalOrders, deliveries, scaleChecks;
         public float workingSeconds;
         public bool completed;
+        public string completionStatus = "in_progress", experienceDifference = "미응답", experienceFeeling = "미응답";
+        public int productsInspected, totalLifts, resets;
         public List<WeightOrderResult> orders = new();
     }
 

@@ -48,6 +48,12 @@ namespace MuseumOfLies.Common
         public static readonly Color ButtonGreen  = Hex("#49B74E"); // 사각형
         public static readonly Color ButtonBlue   = Hex("#367BD9"); // 마름모
 
+        // 공통 인터랙션 원색 (기획서 01 §5.3): 물리 버튼·일반 상품·배송 슬롯 식별. 항상 라벨/기호와 함께.
+        public static readonly Color SignalRed    = Hex("#E53935");
+        public static readonly Color SignalYellow = Hex("#EBC52F");
+        public static readonly Color SignalGreen  = Hex("#45B34A");
+        public static readonly Color SignalBlue   = Hex("#3478CE");
+
         public enum Exhibition { Weight, Body, Ability, DoNothing }
 
         public static Color Accent(Exhibition e)

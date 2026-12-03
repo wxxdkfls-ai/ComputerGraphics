@@ -13,7 +13,10 @@ namespace MuseumOfLies.Weight
         public WeightProductType productType;
         public string objectName;
         [Range(0.1f, 1f)] public float movementRatio = 1f;
-        [Range(0.05f, 0.10f)] public float maxVisualGap = 0.08f;
+        [Range(0.05f, 0.12f)] public float maxVisualGap = 0.10f;
+        [Header("Inspection (기획서 01 §15) — a lift counts when the REAL hand rises this far and holds")]
+        [Min(0.02f)] public float inspectLift = 0.08f;
+        [Min(0.1f)] public float inspectHold = 0.5f;
         [Min(0.03f)] public float grabReach = 0.24f;
         [Min(0.02f)] public float minimumLift = 0.06f;
         [Min(0.3f)] public float maxTravel = 1.15f;
@@ -49,6 +52,14 @@ namespace MuseumOfLies.Weight
         public float PeakGap { get; private set; }
         public float HeldSeconds { get; private set; }
         public bool TrackingValid { get; private set; } = true;
+        /// <summary>Met the inspection rule at least once (grab + real-hand lift ≥ inspectLift held ≥ inspectHold).</summary>
+        public bool Inspected { get; private set; }
+        /// <summary>Times the visual-gap safety limit clipped the ratio (기획서 §14.8 — recorded).</summary>
+        public int GainLimitHits { get; private set; }
+        public int ResetCount { get; internal set; }
+        public string Label { get; internal set; }
+        Transform originSpace;
+        bool limitedThisGrab;
 
         protected override void Awake()
         {
@@ -100,7 +111,9 @@ namespace MuseumOfLies.Weight
             holder = args.interactorObject;
             hand = TrackedHand(holder);
             driver = hand.GetComponent<TrackedPoseDriver>();
-            startHand = hand.position;
+            originSpace = game && game.rig && game.rig.origin ? game.rig.origin : null;
+            startHand = HandLocal();
+            limitedThisGrab = false;
             startHandRotation = hand.rotation;
             startObject = transform.position;
             startRotation = transform.rotation;
@@ -151,7 +164,8 @@ namespace MuseumOfLies.Weight
 
             if (Held)
             {
-                var delta = hand ? hand.position - startHand : Vector3.zero;
+                // origin-local: walking/turning with the stick moves the XR Origin, not the arm — never counted as lift
+                var delta = hand ? HandLocal() - startHand : Vector3.zero;
                 var trackingAction = driver ? driver.trackingStateInput.action : null;
                 bool hasTrackingControl = trackingAction?.activeControl != null;
                 observedTrackedControl |= hasTrackingControl;
@@ -168,7 +182,9 @@ namespace MuseumOfLies.Weight
                 var natural = hand.position - rotation * localGrip;
                 // Preserve the grip through rotation, then offset only the translation on world Y.
                 var target = natural;
-                target.y -= Mathf.Clamp(delta.y * (1f - movementRatio), -maxVisualGap, maxVisualGap);
+                float wanted = delta.y * (1f - movementRatio);
+                if (Mathf.Abs(wanted) > maxVisualGap && !limitedThisGrab) { limitedThisGrab = true; GainLimitHits++; }
+                target.y -= Mathf.Clamp(wanted, -maxVisualGap, maxVisualGap);
                 var extent = Extents(rotation);
                 target.y = Mathf.Max(target.y, game.SupportHeight(target, extent) + extent.y);
                 float gap = Vector3.Distance(target, natural);
@@ -185,6 +201,11 @@ namespace MuseumOfLies.Weight
                 {
                     LiftCount++;
                     countedLift = true;
+                }
+                if (!Inspected && delta.y >= inspectLift && Time.unscaledTime - heldAt >= inspectHold)
+                {
+                    Inspected = true;
+                    game.OnInspected(this);
                 }
                 game.AlignVisual(hand, transform.TransformPoint(localGrip) - hand.position);
                 return;
@@ -212,6 +233,8 @@ namespace MuseumOfLies.Weight
                     game.Recover(this);
             }
         }
+
+        Vector3 HandLocal() => originSpace ? originSpace.InverseTransformPoint(hand.position) : hand.position;
 
         internal float Bottom => transform.position.y - Extents(transform.rotation).y;
 

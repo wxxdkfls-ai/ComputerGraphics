@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: F04_Final
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  stage: 4
+  shipCount: 3
+  identical: 1
+  orderId: 004
+  title: FINAL ORDER
+  request: "\uC138 \uC0C1\uD488\uC744 \uAC00\uBCBC\uC6B4 \uC21C\uC11C\uBD80\uD130
+    \uBB34\uAC70\uC6B4 \uC21C\uC11C\uAE4C\uC9C0 \uC815\uB82C\uD558\uC5EC \uBC30\uC1A1\uD574
+    \uC8FC\uC2ED\uC2DC\uC624."
+  goal: 
+  rule: 1
+  minimumItems: 3
+  maximumItems: 3
+  targetUnits: 0
+  shuffle: 1
+  showEmptyGraphic: 0
+  products:
+  - objectId: FINAL_GAIN_100
+    prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
+    units: 0
+    movementRatio: 1
+  - objectId: FINAL_GAIN_080
+    prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
+    units: 0
+    movementRatio: 0.8
+  - objectId: FINAL_GAIN_060
+    prefab: {fileID: 3280084062348790374, guid: 56c4485dc7e9b4c6284770cfddebe6da, type: 3}
+    units: 0
+    movementRatio: 0.6

@@ -32,6 +32,9 @@
 - `Museum ▸ Build Scene ▸ 00 Central Hall` → `Assets/_Museum/Halls/00_CentralHall/Editor/CentralHallSceneBuilder.cs` (앱 시작 씬, 빌드 0번 유지)
 - 전시 간 이동은 `MuseumSession`(문↔전시 무작위 배정·방문 순서) + `SceneTransition.Load()`만 사용. 게이트 색·번호(GATE 01 무게 주황 … 04 DO NOTHING 빨강)는 `Gate.ApplyHall`로 런타임에 칠한다 — 위치에 하드코딩하지 말 것. 전시 이름은 문에 표시하지 않는다.
 - `Museum ▸ Build Scene ▸ 03 Ability` → `Assets/_Museum/Halls/03_Ability/Editor/AbilitySceneBuilder.cs` (3관만 예외적으로 하얀 라인 드로잉 무드 — 툰 셰이더 `Museum/Ability/Toon`. 왼쪽 REACTION / 정면 CATCH / 오른쪽 RECORD UNIT)
+- `Museum ▸ Build Scene ▸ 01 Weight` → `Assets/_Museum/Halls/01_Weight/Editor/WeightSceneBuilder.cs` (팀원 담당 폴더. 기획서 반영판은 `hall/01-weight-spec` 브랜치)
+- 공용 물리 버튼: `MuseumDeviceKit.RoundButton()` + `PhysicalButton` (손 누름 + 레이/트리거, 비활성 표시, 클릭음·UI 진동)
+- 자동 푸시 훅은 **현재 브랜치 이름 그대로** 푸시한다 (main → main, hall/x → hall/x)
 - 공용 기록표: `MuseumUIBuilder.BuildRecordCard()` + `RecordCard` — 모든 부서 기록물은 이 레이아웃을 쓴다(색·내용만 다름). 도형 스프라이트: `MuseumShapeSprites.Get("circle|ring|triangle|square|diamond")`
 - TMP 폰트에 없는 글리프 주의: `✕` 없음 → `×` 사용
 - `Museum ▸ Build Scene ▸ 04 DoNothing` → `Assets/_Museum/Halls/04_DoNothing/Editor/DoNothingSceneBuilder.cs` (씬을 처음부터 다시 만듦 — 씬에서 손으로 고친 내용은 사라지므로, 수정은 빌더 코드에 반영)

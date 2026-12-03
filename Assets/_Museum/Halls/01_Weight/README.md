@@ -1,26 +1,34 @@
-# WEIGHT Distribution Service
+# WEIGHT — THE WEIGHT DEPARTMENT (기획서 01 반영판, 브랜치 `hall/01-weight-spec`)
 
-`Weight.unity`을 열고 Play → 근무 시작. 중앙 홀에서 입장해도 같은 씬을 사용한다. 공용 XR Origin을 사용하며 이동은 실제 몸 움직임으로만 한다. 컨트롤러 그립으로 상품을 잡아 받침 위에서 놓고, 레이와 트리거로 검수·포장·배송 버튼을 누른다.
+> 팀원 프로토타입(`hall/01-weight`, 5주문 물류 게임)의 **상품 메커니즘은 그대로** 쓰고, 진행·공간·장치를 기획서 01에 맞춰 재구성했다.
+> 유지: `WeightCube`(수직 이동 비율 = pseudo-haptics, 최대 시각 차이 제한, 실제 추적 보존, 들어 올리기/이동량 기록, 추적 손실 처리), `WeightSlot` 도킹, `WeightResults` API, 팀원 프리팹·주문 에셋(Data/Order_00x, Prefabs/*.prefab — 그대로 남아 있음).
 
-- 001/002: 상품 하나를 저울 플랫폼에 놓고 검수한다. 맞는 상품만 포장 베드로 옮긴다.
-- 003: 같은 외형의 상품 세 개를 LIGHT/MEDIUM/HEAVY 트레이에 하나씩 놓아 검수한다. 성공한 세 상품을 포장 베드로 옮긴다.
-- 004: 저울 플랫폼을 여러 칸 써서 2개 이상을 합산한다. 6 UNIT을 만드는 배치를 모두 허용한다.
-- 005: 열린 빈 상자를 저울에 놓고 검수 후 포장한다.
-- 각 주문에서 포장 버튼을 누른 뒤 배출된 상자를 배송구에 놓고 배송한다.
+`Weight.unity`를 열고 Play → 업무 시작. 빌더: `Museum ▸ Build Scene ▸ 01 Weight` (Data/Spec, Prefabs/Spec 에셋은 있으면 유지 → 튜닝값 보존).
 
-## 구성 및 설정
+## 진행 (기획서 §8)
+| 단계 | 내용 | 이동 비율 |
+|---|---|---|
+| 직원 등록 | 안내 패널(역할·행동 지침·조작·안전 안내) → 업무 시작 | — |
+| TUTORIAL | 연습 상품 들기 → 노란 표시 위치 → 노란 INSPECT 버튼 (기록은 본 데이터와 분리) | 1.00 |
+| BASIC 000 | 작은 금속 / 큰 플라스틱 — 더 무거운 쪽을 감별 슬롯 → INSPECT. 들어 보지 않으면 "상품을 직접 확인해 주십시오." | 1.00 / 1.00 |
+| ORDER 001 | "가볍게 느껴지는 상품 하나" (노랑 작음 / 초록 큼) | 1.00 / 1.00 |
+| ORDER 002 | "더 무겁게 느껴지는 상품" (빨강 작음 / 초록 중간) | 1.00 / 1.00 |
+| ORDER 003 SPECIAL | 외형·크기·색·소리·질량 동일한 파란 큐브 2개 | 1.00 / 0.65 (위치 무작위) |
+| ORDER 004 FINAL | 동일 큐브 3개 → LIGHT·MEDIUM·HEAVY 칸 | 1.00 / 0.80 / 0.60 (위치 무작위) |
+| 영업 종료 | 짧은 확인 2문항 → UNIT 05에서 기록표 출력 → 관람 완료 버튼 | |
 
-- `Weight Systems` → `WeightGame`: 주문 배열, Visitor/Research, 셔플 시드, 시작 주문, 전환 시간, 안내음, 선택적 모델 보정.
-- `Data/Order_001–005.asset`: 상품 프리팹과 ID, UNIT, 이동 비율, 목표량·개수·검수 규칙. 이동 비율은 주문 항목에서 프리팹 기본값을 덮어쓴다.
-- `Prefabs` → `WeightCube`: 잡기 범위, 최대 시각 차이(기본 0.08m), 들어 올리기 기준(기본 0.06m), 복귀 시간, 소리. 물리 질량은 모든 상품에 1kg을 사용한다.
-- `WeightSlot`: 놓기 반경과 높이. 범위 안에서 해제하면 슬롯으로 정렬되고 정렬이 끝난 뒤에만 검수된다.
-- Play Mode에서 `WeightGame` 메뉴의 **Reset Shift** 또는 **Start at Developer Order** 사용.
-- 빌더 `Museum > Build Scene > 01 Weight`는 씬 배치를 재생성한다. 기존 주문 에셋과 상품 프리팹은 유지한다.
+- 주문 흐름: 파란 **INBOUND**(입고, 중복 생성 없음) → A·B·C에 도착 → 직접 들어 보기(**감별 인정: 실제 손 8cm 이상 상승 + 0.5초 유지**, 주문 단말기에 ✓) → 배송 상자 칸에 놓기 → 초록 **SHIP**(조건 충족 시에만 활성) → 뚜껑 닫힘 + 배송 장치 안으로 이동. 빨강 **RESET** = 상품을 A·B·C로 복구(주문은 유지, 횟수 기록).
+- 판정은 업무 조건(수량·슬롯·감별 완료)만 확인. 어떤 상품을 골라도 정상 처리. 무게 수치·정답은 표시하지 않음.
+- 조작: 왼쪽 스틱 이동(1.3 m/s, 벽·작업대 충돌) · 오른쪽 스냅 회전 · 그립 = 잡기 · 버튼은 손(컨트롤러 끝)으로 누르거나 레이+트리거 · B/Y 2초 = 종료(기록 발급 후 관람 완료).
+- 스틱 이동·회전은 XR Origin 기준 손 이동량으로 계산해 들어 올리기 측정에 섞이지 않는다.
+- 상품을 드는 동안 컨트롤러 모델(렌더 전용)이 상품 쪽으로 같이 옮겨져 손과 상품이 떨어져 보이지 않는다. 놓으면 부드럽게 복귀. 실제 추적은 그대로.
 
-## 연구 기록 기준
+## 공간 (기획서 §5–6) — 긴 작업대 하나
+UNIT 01 입고 장치(왼쪽, 컨베이어) · UNIT 02 감별 작업대(A·B·C + 노란 감별 슬롯) · UNIT 03 주문 단말기(영수증, 작업대 뒤) · UNIT 04 배송 장치(LIGHT/MEDIUM/HEAVY 칸 상자 + 배송 장치) · UNIT 05 기록 발급기(오른쪽). 정면 벽 #C98E43 색면 + 영업 상태 디스플레이(SHIFT STATUS / CURRENT ORDER / ORDERS PROCESSED / 현재 할 일 한 문장). 바닥 A~E 구역 표시. 버튼 색: 파랑 INBOUND · 노랑 INSPECT · 초록 SHIP · 빨강 RESET (라벨·아이콘 병기, 공통 `PhysicalButton`).
 
-최초 판단 시간은 입고 상품이 모두 정렬된 시점부터 최초 저울 배치 완료(001/002/004/005) 또는 최초 분류 검수(003)까지의 실제 경과 초다. 이후 검수는 별도 이벤트다. 한 번 잡는 동안 원본 컨트롤러의 수직 상승이 설정 기준에 처음 도달하면 한 번 들어 올린 것으로 센다. 수직 이동량은 각 잡기 시작점 기준으로 가장 크게 올라간 거리(m)다. 손은 원본 추적, 상품은 비율·시각 차이 제한·바닥 충돌 제약 후 위치를 사용한다. 실제 트래킹 상태 값을 받은 컨트롤러에서 추적 손실을 감지하면 상품을 복귀시키고 `trackingValid`를 false로 저장한다.
+## 기록
+CSV `ExperimentLogs/Weight_*.csv` (detail = JSON): `shift_start`, `inbound`(위치↔조건), `inspected`, `product_reset`, `order_completed`(stage, selectedProducts/Gains, perceivedOrder/Gains, inspectionSeconds, 상품별 movementRatio·rawHandDisplacement·objectDisplacement·grab/lift·inspected·gainLimitHits·resetCount·trackingValid), `tutorial_complete`(본 데이터와 분리), `order_interrupted`, `shift_completed/interrupted`(경험 응답, 완료 상태), `visit_complete`.
+진실의 방: `WeightResults.Latest` + `MuseumSession.Records["Weight.*"]` (special_products, special_selected, final_products, final_order_light_to_heavy, experience_*, gain_limit_hits 등). 기록표에는 착각 결과를 표시하지 않는다.
 
-공용 CSV 로거의 `detail`에 주문·상품별 JSON을 기록한다. Editor는 프로젝트 `ExperimentLogs`, Quest는 `Application.persistentDataPath/ExperimentLogs`를 사용한다. 세션마다 임의의 익명 ID를 발급한다. `WeightResults.Latest`는 현재 박물관 방문의 최신 교대 기록을 제공하며 중앙 홀로 돌아가도 조회할 수 있다. 진실의 방 UI는 이 API를 사용할 수 있다.
-
-Research 모드는 외형·소리·진동 조건이 같은 003의 배치를 섞고 연구 모드임을 기록한다. 재현 가능한 셔플은 0이 아닌 시드를 사용한다. 이동 비율은 주문 에셋으로 설정한다. 참가자 자기보고는 이 버전에 포함하지 않았다. 선택적 모델 보정은 기본 꺼짐이며, 켤 때는 추적 대상 대신 렌더 전용 자식 Transform을 할당한다.
+## 실기 확인 필요
+이동 비율 체감(1.00/0.65, 1.00/0.80/0.60), 최대 시각 차이 10cm, 감별 기준(8cm·0.5초), 버튼 손 누름, 상품 크기·잡기 반경, 작업대 높이, 스틱 이동 중 잡기.

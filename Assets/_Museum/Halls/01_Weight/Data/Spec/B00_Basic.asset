@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: B00_Basic
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  stage: 1
+  shipCount: 1
+  identical: 0
+  orderId: 000
+  title: BASIC INSPECTION
+  request: "\uB450 \uC0C1\uD488 \uC911 \uB354 \uBB34\uAC81\uAC8C \uB290\uAEF4\uC9C0\uB294
+    \uC0C1\uD488\uC744 \uAC10\uBCC4 \uC2AC\uB86F\uC5D0 \uB193\uC544 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: 
+  rule: 2
+  minimumItems: 1
+  maximumItems: 1
+  targetUnits: 0
+  shuffle: 0
+  showEmptyGraphic: 0
+  products:
+  - objectId: METAL_SMALL
+    prefab: {fileID: 3883731615118602807, guid: f851914c83d8849e4ae842f888c60c3d, type: 3}
+    units: 0
+    movementRatio: 1
+  - objectId: PLASTIC_LARGE
+    prefab: {fileID: 4998956062802528402, guid: 575b2d8f4b55047c7a4cef33799a9230, type: 3}
+    units: 0
+    movementRatio: 1

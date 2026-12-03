@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MuseumOfLies.Weight
 {
-    public enum WeightStation { Incoming, Scale, Sort, Pack, Delivery }
+    public enum WeightStation { Incoming, Scale, Sort, Pack, Delivery, Inspect, Ship }
 
     public sealed class WeightSlot : MonoBehaviour
     {
