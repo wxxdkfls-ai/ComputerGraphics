@@ -9,27 +9,26 @@ using UnityEngine.XR;
 namespace MuseumOfLies.Ability
 {
     /// <summary>
-    /// 03. 내 손이 먼저 알고 있었다 — THE ABILITY DEPARTMENT (기획서 03)
-    /// TEST 01 반응 검정(컬러 버튼) → 02 기본 공 잡기 → 03 능력 향상(가상 손 제한 보정) → 자기평가 → 04 최종 검정(보정 없음) → 기록표.
-    /// 원안 규칙: 공의 궤적·크기·판정 범위·점수는 모든 단계에서 같다. 바뀌는 것은 "보이는 손(=잡기 판정 손)"의 위치뿐.
-    /// 보정은 실제 손이 이미 공 가까이 와 있고, 잡으려는 움직임/입력이 있을 때만, 최대 수 cm 이내로, 부드럽게.
-    /// 보정 사실은 체험 중 공개하지 않는다 (진실의 방에서 공개).
+    /// 03. 내 손이 먼저 알고 있었다 — THE ABILITY DEPARTMENT (기획서 03 + 상세 명세)
+    /// ZONE A REACTION UNIT(왼쪽) → ZONE B CATCH UNIT(정면): 기본 → 능력 향상(보정) → 자기평가 → 최종 → 확인 질문 → ZONE C RECORD UNIT(오른쪽) 기록표 발급.
+    /// 원안 규칙: 공의 궤적·크기·판정 범위·점수·피드백은 모든 단계에서 같다. 바뀌는 것은 보이는 손(=잡기 판정 손)의 위치뿐.
+    /// 실제 컨트롤러 추적, HMD, XR Origin은 절대 바꾸지 않는다. 보정 사실은 진실의 방에서만 공개.
     /// </summary>
     public class AbilityGame : MonoBehaviour
     {
-        public enum State { Intro, StageIntro, Reaction, Catch, Questions, Result }
+        public enum State { Intro, StageIntro, Reaction, Catch, Questions, Record, Done }
         public enum StageKind { Reaction, Basic, Boost, Final }
         public enum Mode { Exhibit, Research }
 
         [Header("Mode")]
         [Tooltip("Exhibit: Basic → Boost → Final. Research: Basic/Boost order counterbalanced at random (logged)")]
         public Mode mode = Mode.Exhibit;
-        [Tooltip("Developer test: show correction state on the display")]
-        public bool devMode = false;
 
-        [Header("TEST 01 Reaction")]
+        [Header("TEST 01 Reaction (상세 §8.3)")]
         public float reactionSeconds = 20f;
         public int scorePerCorrect = 100;
+        [Tooltip("Sequences per level before the next level: L1 single, L2 double, L3 three-or-four")]
+        public int sequencesPerLevel = 3;
 
         [Header("Catch tests — 초기값 (실기 테스트로 조정)")]
         public int ballsPerStage = 10;
@@ -46,16 +45,21 @@ namespace MuseumOfLies.Ability
         public float gripWindow = 0.4f;
         public int scorePerCatch = 100;
 
-        [Header("Hand correction (TEST 03 only) — 기획서 §9.2 초기 제안")]
+        [Header("Hand correction — 상세 §9.5 초기 제안 (TEST 03만)")]
+        public bool correctionEnabled = true;
         [Tooltip("Correction only when the ball's predicted closest approach to the REAL hand is within this (m)")]
-        public float activationDistance = 0.14f;
+        public float activationDistance = 0.15f;
         [Tooltip("Max visible-hand offset (m)")]
-        public float maxCorrection = 0.045f;
-        [Range(0f, 1f)] public float correctionStrength = 1f;
+        public float maxCorrection = 0.04f;
+        [Tooltip("Offset = min(distance × strength, max)")]
+        [Range(0f, 1f)] public float correctionStrength = 0.5f;
         [Tooltip("Look-ahead for the closest approach (s)")]
         public float lookAhead = 0.3f;
         [Tooltip("Hand speed toward the ball that counts as a reaching movement (m/s)")]
         public float approachSpeed = 0.05f;
+
+        [Header("Developer test mode (§9.8) — never on in exhibit builds")]
+        public bool devMode = false;
 
         [Header("Flow")]
         public float stageIntroSeconds = 3f;
@@ -64,20 +68,22 @@ namespace MuseumOfLies.Ability
         [Header("Refs")]
         public XRRig rig;
         public VirtualHand leftHand, rightHand;
-        public ConsoleButton[] colorButtons;      // 0 red, 1 yellow, 2 green, 3 blue
+        public ConsoleButton[] colorButtons;      // 0 red ●, 1 yellow ▲, 2 green ■, 3 blue ◆
         public Color[] colorButtonColors;
-        public TargetDisplay targetDisplay;
+        public Sprite[] buttonSymbols;
+        public ReactionDisplay reactionDisplay;
         public Transform[] ports;
-        public Material[] ballMaterials;
-        public Color[] ballColors;
+        public Renderer[] portLamps;
+        public Material lampOff, lampOn;
+        public Material ballMaterial;
         public AbilityBall[] balls;
         public Scoreboard scoreboard;
+        public RecordUnit recordUnit;
         public InstructionPanel instructionPanel;
-        public ResultPanel resultPanel;
         public ChoicePanel choicePanel;
         public MuseumProgressBar exitProgress;
         public AudioSource uiAudio, launcherAudio, paAudio;
-        public AudioClip welcomeClip, comboClip, recordClip, nextClip, completeClip;
+        public AudioClip welcomeClip, reactionGuideClip, catchGuideClip, comboClip, recordClip, nextClip, issueClip, completeClip;
 
         [Header("Events")]
         public UnityEvent onVisitComplete;
@@ -89,7 +95,8 @@ namespace MuseumOfLies.Ability
         {
             public AbilityBall ball; public int port, index; public float spawnTime; public Vector3 target;
             public float rawMin = 99f, visMin = 99f, maxOffset, offsetAtCatch; public bool correctionOccurred, catchInput;
-            public bool resolved, caught, voided; public string hand = ""; public Vector3 rawAtClosest, visAtClosest;
+            public bool resolved, caught; public string hand = ""; public Vector3 rawAtClosest, visAtClosest;
+            public VirtualHand locked; public Vector3 predicted;
         }
 
         class StageResult { public StageKind kind; public int caught, thrown, score, maxCombo, corrected, correctedCatches; public float maxOffset, offsetSum; }
@@ -99,32 +106,38 @@ namespace MuseumOfLies.Ability
         StageKind Stage => _order[_stageIndex];
         readonly List<StageResult> _results = new List<StageResult>();
         StageResult _cur;
+        bool _completed;
 
         ExperimentLogger _log;
         float _stageTime, _introT, _sessionStart, _exitHold, _nextBallAt;
         int _thrown, _combo, _bestCombo, _totalScore, _lastIntroCount;
         bool _paused;
         readonly List<Shot> _shots = new List<Shot>();
+        Shot _active;
         Vector3 _headAtStart, _prevL, _prevR;
+        float[] _lampT = new float[0];
         // reaction
-        int _target = -1, _rxCorrect, _rxWrong, _rxScore, _rxBestCombo, _rxCombo; float _rxShownAt, _rxRtSum, _rxNextAt = -1f;
-        string _selfAssessment = "—", _awareness = "—";
+        int[] _seq; int _seqPos, _seqCount, _rxCorrect, _rxWrong, _rxScore, _rxBestCombo, _rxCombo; float _rxShownAt, _rxRtSum, _rxNextAt = -1f;
+        string _selfAssessment = "미응답", _awareness = "미응답";
         InputAction _exitAction;
-        AudioClip _launch, _catchClip, _beep, _go, _correct, _wrong, _comboSfx, _stageSfx, _issue;
+        AudioClip _launch, _catchClip, _beep, _go, _correct, _wrong, _comboSfx, _stageSfx, _click;
+        // dev overlay
+        LineRenderer[] _devLines; Transform[] _devRaw, _devVis; Transform _devTarget;
 
         static readonly string[] SelfOptions = { "많이 좋아졌다", "조금 좋아졌다", "비슷하다", "조금 나빠졌다", "많이 나빠졌다" };
         static readonly string[] AwareOptions = { "예", "아니오", "잘 모르겠다" };
-        static readonly string[] ColorNames = { "빨강", "노랑", "초록", "파랑" };
+        static readonly string[] ButtonNames = { "RED ●", "YELLOW ▲", "GREEN ■", "BLUE ◆" };
 
         void Awake()
         {
             if (rig == null) rig = FindFirstObjectByType<XRRig>();
             _launch = AbilitySfx.Launch(); _catchClip = AbilitySfx.Catch(); _beep = AbilitySfx.Beep(false); _go = AbilitySfx.Beep(true);
-            _correct = AbilitySfx.Correct(); _wrong = AbilitySfx.Wrong(); _comboSfx = AbilitySfx.Combo(); _stageSfx = AbilitySfx.Stage(); _issue = ProceduralSfx.Success();
+            _correct = AbilitySfx.Correct(); _wrong = AbilitySfx.Wrong(); _comboSfx = AbilitySfx.Combo(); _stageSfx = AbilitySfx.Stage(); _click = AbilitySfx.Click();
             _exitAction = new InputAction("Exit", InputActionType.Button);
             _exitAction.AddBinding("<XRController>{LeftHand}/secondaryButton");
             _exitAction.AddBinding("<XRController>{RightHand}/secondaryButton");
             _exitAction.AddBinding("<Keyboard>/escape");
+            _lampT = new float[portLamps != null ? portLamps.Length : 0];
         }
         void OnEnable() { _exitAction.Enable(); }
         void OnDisable() { _exitAction.Disable(); }
@@ -134,13 +147,10 @@ namespace MuseumOfLies.Ability
         {
             HideControllerModels();
             if (instructionPanel && instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(BeginSession);
-            if (resultPanel)
-            {
-                if (resultPanel.secondaryButton) resultPanel.secondaryButton.Button.onClick.AddListener(Retry);
-                if (resultPanel.primaryButton) resultPanel.primaryButton.Button.onClick.AddListener(FinishVisit);
-            }
             foreach (var b in colorButtons) b.Pressed += OnColorButton;
+            if (recordUnit) { recordUnit.Done += FinishVisit; recordUnit.Retry += Retry; recordUnit.Printed += () => Say(completeClip); }
             foreach (var b in balls) b.Hide();
+            if (devMode) BuildDevOverlay();
             EnterIntro(true);
         }
 
@@ -153,26 +163,30 @@ namespace MuseumOfLies.Ability
             CurrentState = State.Intro;
             SetRays(true);
             SetButtonsArmed(false);
-            if (resultPanel) resultPanel.Show(false);
             if (choicePanel) choicePanel.Hide();
+            if (recordUnit) recordUnit.Idle();
             if (instructionPanel)
             {
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
                     "THE MUSEUM OF LIES · EXHIBITION 03 / ABILITY",
                     "THE ABILITY DEPARTMENT\n귀하의 능력을 검정합니다",
-                    "•  TEST 01  반응 검정 — 화면에 나온 색·번호의 버튼을 손가락으로 누르세요.\n" +
-                    "•  TEST 02–04  공 잡기 검정 — 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
-                    "•  연속 성공하면 콤보가 쌓입니다. 점수와 관계없이 모든 검정을 완료할 수 있습니다.\n" +
+                    "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
+                    "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
+                    "•  모든 검정이 끝나면 오른쪽 기록 발급기에서 능력 검정 기록표를 받습니다.\n" +
                     "•  언제든 B 또는 Y 버튼을 2초간 누르면 나갈 수 있습니다.",
                     Accent, "검정 시작");
             }
             if (scoreboard)
             {
                 scoreboard.SetTest("ABILITY TEST", 0, 4); scoreboard.SetTime(-1f); scoreboard.SetScore(0); scoreboard.SetCombo(0);
-                scoreboard.SetCount(""); scoreboard.SetStatus("검정 접수 대기"); scoreboard.ResetDots(0); scoreboard.SetDev("");
+                scoreboard.SetCaught(0, 0); scoreboard.SetStatus("검정 접수 대기"); scoreboard.SetProgress(0f); scoreboard.SetDev("");
             }
-            if (targetDisplay) targetDisplay.Clear("REACTION TEST");
+            if (reactionDisplay)
+            {
+                reactionDisplay.Clear(); reactionDisplay.SetStage("TEST 01 / 04"); reactionDisplay.SetLevel(""); reactionDisplay.SetTime(reactionSeconds);
+                reactionDisplay.SetScore(0); reactionDisplay.SetCombo(0); reactionDisplay.SetBest(0); reactionDisplay.SetStatus("검정 대기"); reactionDisplay.SetProgress(0f);
+            }
             if (first) Say(welcomeClip);
             SetExitProgress(0f);
         }
@@ -187,15 +201,17 @@ namespace MuseumOfLies.Ability
             _order.AddRange(boostFirst ? new[] { StageKind.Boost, StageKind.Basic } : new[] { StageKind.Basic, StageKind.Boost });
             _order.Add(StageKind.Final);
             _log = new ExperimentLogger("Ability", mode == Mode.Research ? (boostFirst ? "Research_BA" : "Research_AB") : "Exhibit");
-            _results.Clear(); _totalScore = 0; _bestCombo = 0; _selfAssessment = _awareness = "—";
+            _results.Clear(); _totalScore = 0; _bestCombo = 0; _selfAssessment = _awareness = "미응답"; _completed = false;
             _rxCorrect = _rxWrong = _rxScore = _rxBestCombo = 0; _rxRtSum = 0f;
             _sessionStart = Time.time;
             if (instructionPanel) instructionPanel.Show(false);
-            string pid = MuseumSession.Started ? MuseumSession.VisitId : _log.SessionId;
-            _log.Log(0, 0f, "session_start", $"participant={pid};mode={mode};order={string.Join(">", _order)};catchRadius={catchRadius};gripWindow={gripWindow};activation={activationDistance};maxCorrection={maxCorrection};strength={correctionStrength}");
+            _log.Log(0, 0f, "session_start", $"visitor={VisitorId()};mode={mode};order={string.Join(">", _order)};catchRadius={catchRadius};gripWindow={gripWindow};" +
+                $"correction={(correctionEnabled ? 1 : 0)};activation={activationDistance};max={maxCorrection};strength={correctionStrength}");
             _stageIndex = -1;
             NextStage();
         }
+
+        string VisitorId() => "V-" + (MuseumSession.Started ? MuseumSession.VisitId : (_log != null ? _log.SessionId : "LOCAL"));
 
         void NextStage()
         {
@@ -206,20 +222,28 @@ namespace MuseumOfLies.Ability
             SetRays(false);
             SetButtonsArmed(false);
             if (uiAudio) uiAudio.PlayOneShot(_stageSfx);
-            if (_stageIndex > 0) Say(nextClip);
             var k = Stage;
+            bool firstCatch = k != StageKind.Reaction && _results.All(r => r.kind == StageKind.Reaction);
+            Say(k == StageKind.Reaction ? reactionGuideClip : firstCatch ? catchGuideClip : nextClip);
             _cur = new StageResult { kind = k };
             _combo = 0;
+            float progress = _stageIndex / (float)_order.Count;
             if (scoreboard)
             {
                 scoreboard.SetTest(k == StageKind.Reaction ? "REACTION TEST" : "CATCH TEST", _stageIndex + 1, _order.Count);
-                scoreboard.SetTime(k == StageKind.Reaction ? reactionSeconds : ballsPerStage * ballInterval);
+                scoreboard.SetTime(k == StageKind.Reaction ? -1f : ballsPerStage * ballInterval);
                 scoreboard.SetScore(_totalScore); scoreboard.SetCombo(0);
-                scoreboard.SetCount(k == StageKind.Reaction ? "" : $"0 / {ballsPerStage}");
-                scoreboard.ResetDots(k == StageKind.Reaction ? 0 : ballsPerStage);
-                scoreboard.SetDev(devMode ? $"[DEV] stage={k} correction={(k == StageKind.Boost ? "ON" : "OFF")}" : "");
+                scoreboard.SetCaught(0, k == StageKind.Reaction ? 0 : ballsPerStage);
+                scoreboard.SetProgress(progress);
+                scoreboard.SetStatus(k == StageKind.Reaction ? "← 왼쪽 REACTION UNIT" : "정면을 바라봐 주세요");
+                scoreboard.SetDev(devMode ? $"[DEV] stage={k} correction={(k == StageKind.Boost && correctionEnabled ? "ON" : "OFF")}" : "");
             }
-            if (targetDisplay) targetDisplay.Clear(k == StageKind.Reaction ? "곧 시작합니다" : "");
+            if (reactionDisplay)
+            {
+                reactionDisplay.SetProgress(progress);
+                if (k == StageKind.Reaction) { reactionDisplay.SetStatus("곧 시작합니다"); reactionDisplay.SetTime(reactionSeconds); }
+                else { reactionDisplay.Clear(); reactionDisplay.SetStatus("TEST 01 완료 — 정면 CATCH UNIT으로"); reactionDisplay.SetTime(-1f); }
+            }
         }
 
         // ───────────────────────── Update ─────────────────────────
@@ -233,7 +257,13 @@ namespace MuseumOfLies.Ability
                 case State.Catch: TickCatch(); break;
             }
             TickExit();
-            if (rig) { if (rig.leftHand) _prevL = leftHand.RealCatchPoint; if (rig.rightHand) _prevR = rightHand.RealCatchPoint; }
+            TickLamps();
+        }
+
+        void LateUpdate()
+        {
+            _prevL = leftHand.RealCatchPoint; _prevR = rightHand.RealCatchPoint;
+            if (devMode) UpdateDevOverlay();
         }
 
         void TickStageIntro()
@@ -243,8 +273,9 @@ namespace MuseumOfLies.Ability
             if (n != _lastIntroCount && n > 0)
             {
                 _lastIntroCount = n;
-                if (n <= 3 && uiAudio) uiAudio.PlayOneShot(_beep);
-                if (scoreboard) scoreboard.SetStatus(n.ToString());
+                if (uiAudio) uiAudio.PlayOneShot(_beep);
+                if (Stage == StageKind.Reaction) { if (reactionDisplay) reactionDisplay.SetStatus(n.ToString()); }
+                else if (scoreboard) scoreboard.SetStatus(n.ToString());
             }
             if (_introT > 0f) return;
             if (uiAudio) uiAudio.PlayOneShot(_go);
@@ -255,59 +286,79 @@ namespace MuseumOfLies.Ability
             {
                 CurrentState = State.Reaction;
                 SetButtonsArmed(true);
-                if (scoreboard) scoreboard.SetStatus("표시된 버튼을 누르세요");
-                NewTarget();
+                _seqCount = 0; _rxCombo = 0;
+                if (reactionDisplay) reactionDisplay.SetStatus("화면의 순서대로 누르세요");
+                NewSequence();
             }
             else
             {
                 CurrentState = State.Catch;
-                _thrown = 0; _shots.Clear(); _nextBallAt = 0.3f;
-                if (scoreboard) scoreboard.SetStatus("공을 잡으세요 — 손을 대고 그립");
+                _thrown = 0; _shots.Clear(); _active = null; _nextBallAt = 0.3f;
+                // 1순위: 수행 목표 (짧게)
+                if (scoreboard) scoreboard.SetStatus("공에 손을 대고 그립");
             }
         }
 
-        // ───────────────────────── TEST 01 Reaction ─────────────────────────
+        // ───────────────────────── TEST 01 Reaction (상세 §8) ─────────────────────────
 
-        void NewTarget()
+        int Level => _seqCount < sequencesPerLevel ? 1 : _seqCount < sequencesPerLevel * 2 ? 2 : 3;
+
+        void NewSequence()
         {
-            int t;
-            do t = Random.Range(0, colorButtons.Length); while (t == _target && colorButtons.Length > 1);
-            _target = t; _rxShownAt = _stageTime;
-            if (targetDisplay) targetDisplay.Show(colorButtonColors[t], t + 1, $"{ColorNames[t]} · {t + 1}번");
+            int len = Level == 1 ? 1 : Level == 2 ? 2 : Random.Range(3, 5);
+            _seq = new int[len];
+            for (int i = 0; i < len; i++)
+            {
+                int b;
+                do b = Random.Range(0, colorButtons.Length); while (i > 0 && b == _seq[i - 1]);
+                _seq[i] = b;
+            }
+            _seqPos = 0; _rxShownAt = _stageTime;
+            if (reactionDisplay)
+            {
+                reactionDisplay.ShowSequence(_seq, 0, colorButtonColors, buttonSymbols);
+                reactionDisplay.SetLevel(Level == 1 ? "LEVEL 01  SINGLE INPUT" : Level == 2 ? "LEVEL 02  DOUBLE INPUT" : "LEVEL 03  SEQUENCE INPUT");
+            }
         }
 
         void TickReaction()
         {
             if (Pause()) return;
             _stageTime += Time.deltaTime;
-            if (_rxNextAt >= 0f && _stageTime >= _rxNextAt) { _rxNextAt = -1f; NewTarget(); }
-            if (scoreboard) scoreboard.SetTime(reactionSeconds - _stageTime);
+            if (_rxNextAt >= 0f && _stageTime >= _rxNextAt) { _rxNextAt = -1f; NewSequence(); }
+            if (reactionDisplay) reactionDisplay.SetTime(reactionSeconds - _stageTime);
             if (_stageTime >= reactionSeconds) EndReaction();
         }
 
+        /// <summary>A physical press (edge-triggered: the cap must come back up before the next press counts).</summary>
         void OnColorButton(ConsoleButton b)
         {
-            if (CurrentState != State.Reaction || _paused || _rxNextAt >= 0f) return;
+            if (uiAudio) uiAudio.PlayOneShot(_click, 0.6f);
+            MuseumHaptics.UITick();
+            if (CurrentState != State.Reaction || _paused || _rxNextAt >= 0f || _seq == null) return;
+            int target = _seq[_seqPos];
             float rt = _stageTime - _rxShownAt;
-            bool ok = b.index == _target;
+            bool ok = b.index == target;
             if (ok)
             {
                 _rxCorrect++; _rxCombo++; _rxRtSum += rt; _rxScore += scorePerCorrect; _totalScore += scorePerCorrect;
                 _rxBestCombo = Mathf.Max(_rxBestCombo, _rxCombo); _bestCombo = Mathf.Max(_bestCombo, _rxCombo);
                 b.Flash();
                 if (uiAudio) uiAudio.PlayOneShot(_correct);
-                if (targetDisplay) targetDisplay.SetCaption("✓  정답");
                 ComboFeedback(_rxCombo);
-                _rxNextAt = _stageTime + 0.25f;
+                _seqPos++; _rxShownAt = _stageTime;
+                if (_seqPos >= _seq.Length) { _seqCount++; _rxNextAt = _stageTime + 0.3f; }
+                if (reactionDisplay) { reactionDisplay.ShowSequence(_seq, _seqPos, colorButtonColors, buttonSymbols); reactionDisplay.SetStatus("✓  정답"); }
             }
             else
             {
                 _rxWrong++; _rxCombo = 0;
                 if (uiAudio) uiAudio.PlayOneShot(_wrong);
-                if (targetDisplay) targetDisplay.SetCaption($"✕  오답 — {ColorNames[_target]} · {_target + 1}번");
+                if (reactionDisplay) reactionDisplay.SetStatus($"×  오답 — 다시: {ButtonNames[target]}");   // current target is kept
             }
-            if (scoreboard) { scoreboard.SetScore(_totalScore); scoreboard.SetCombo(_rxCombo); }
-            _log.Log(_stageIndex, _stageTime, "button", $"target={_target};pressed={b.index};correct={(ok ? 1 : 0)};rt={rt:F3};combo={_rxCombo}");
+            if (reactionDisplay) { reactionDisplay.SetScore(_totalScore); reactionDisplay.SetCombo(_rxCombo); reactionDisplay.SetBest(_rxBestCombo); }
+            if (scoreboard) { scoreboard.SetScore(_totalScore, ok); scoreboard.SetCombo(_rxCombo); }
+            _log.Log(_stageIndex, _stageTime, "button", $"level={Level};seq={string.Join("", _seq)};pos={(ok ? _seqPos - 1 : _seqPos)};target={target};pressed={b.index};correct={(ok ? 1 : 0)};rt={rt:F3};combo={_rxCombo}");
         }
 
         void EndReaction()
@@ -315,10 +366,9 @@ namespace MuseumOfLies.Ability
             SetButtonsArmed(false);
             _cur.score = _rxScore; _cur.maxCombo = _rxBestCombo;
             _results.Add(_cur);
-            if (targetDisplay) targetDisplay.Clear("REACTION TEST 완료");
             float avg = _rxCorrect > 0 ? _rxRtSum / _rxCorrect : -1f;
-            _log.Log(_stageIndex, _stageTime, "stage_end", $"stage=Reaction;correct={_rxCorrect};wrong={_rxWrong};avg_rt={avg:F3};max_combo={_rxBestCombo};score={_rxScore}");
-            if (scoreboard) scoreboard.SetStatus($"정답 {_rxCorrect} · 오답 {_rxWrong}");
+            _log.Log(_stageIndex, _stageTime, "stage_end", $"stage=Reaction;correct={_rxCorrect};wrong={_rxWrong};avg_rt={avg:F3};max_combo={_rxBestCombo};score={_rxScore};sequences={_seqCount}");
+            if (scoreboard) scoreboard.Popup("TEST COMPLETE", 1.6f);
             NextStage();
         }
 
@@ -329,20 +379,20 @@ namespace MuseumOfLies.Ability
             if (Pause()) return;
             _stageTime += Time.deltaTime;
 
-            if (_thrown < ballsPerStage && _stageTime >= _nextBallAt && !_shots.Any(s => !s.resolved))
+            if (_thrown < ballsPerStage && _stageTime >= _nextBallAt && _shots.All(s => s.resolved))
             {
                 Throw();
                 _nextBallAt = _stageTime + ballInterval;
             }
 
-            Shot active = null;
+            _active = null;
             foreach (var s in _shots)
             {
                 if (s.resolved) continue;
                 Track(s);
-                if (!s.resolved && s.ball.State == AbilityBall.Phase.Flying) active = s;
+                if (!s.resolved && s.ball.State == AbilityBall.Phase.Flying) _active = s;
             }
-            ApplyCorrection(active);
+            ApplyCorrection(_active);
 
             if (scoreboard) scoreboard.SetTime(Mathf.Max(0f, (ballsPerStage - _thrown) * ballInterval + (_nextBallAt - _stageTime)));
             if (_thrown >= ballsPerStage && _shots.All(s => s.resolved) && _stageTime >= _nextBallAt - ballInterval + 1.2f) EndCatchStage();
@@ -361,14 +411,23 @@ namespace MuseumOfLies.Ability
             var mouth = ports[port];
             var start = mouth.position + mouth.forward * 0.08f;
             var v = (target - start - 0.5f * Physics.gravity * T * T) / T;
-            ball.GetComponent<Renderer>().sharedMaterial = ballMaterials[port];
+            if (ballMaterial) ball.GetComponent<Renderer>().sharedMaterial = ballMaterial;   // identical ball in every stage
             ball.Emerge(mouth.position - mouth.forward * 0.15f, start, emergeSeconds, v);
             if (launcherAudio) { launcherAudio.transform.position = mouth.position; launcherAudio.PlayOneShot(_launch); }
-            var s = new Shot { ball = ball, port = port, index = _thrown, spawnTime = _stageTime, target = target };
-            _shots.Add(s);
-            if (scoreboard) scoreboard.HighlightDot(_thrown);
+            if (port < _lampT.Length) { _lampT[port] = emergeSeconds + 0.25f; if (portLamps[port] && lampOn) portLamps[port].sharedMaterial = lampOn; }
+            _shots.Add(new Shot { ball = ball, port = port, index = _thrown, spawnTime = _stageTime, target = target });
             _log.Log(_stageIndex, _stageTime, "throw", $"stage={Stage};i={_thrown};port={port};T={T:F2};target={V(target)}");
             _thrown++;
+        }
+
+        void TickLamps()
+        {
+            for (int i = 0; i < _lampT.Length; i++)
+            {
+                if (_lampT[i] <= 0f) continue;
+                _lampT[i] -= Time.deltaTime;
+                if (_lampT[i] <= 0f && portLamps[i] && lampOff) portLamps[i].sharedMaterial = lampOff;
+            }
         }
 
         void Track(Shot s)
@@ -378,17 +437,16 @@ namespace MuseumOfLies.Ability
             var a = ball.PrevPosition; var b = ball.transform.position;
             foreach (var h in new[] { leftHand, rightHand })
             {
-                float dv = SegDist(h.CatchPoint, a, b, out _);
-                float dr = SegDist(h.RealCatchPoint, a, b, out _);
+                float dv = SegDist(h.CatchPoint, a, b);
+                float dr = SegDist(h.RealCatchPoint, a, b);
                 if (dr < s.rawMin) { s.rawMin = dr; s.rawAtClosest = h.RawPosition; }
                 if (dv < s.visMin) { s.visMin = dv; s.visAtClosest = h.transform.position; }
                 s.maxOffset = Mathf.Max(s.maxOffset, h.Offset.magnitude);
-                bool recentGrip = h.GripHeld && Time.time - h.LastGripDownTime <= gripWindow;
                 if (dv <= catchRadius * 2.5f && Time.time - h.LastGripDownTime <= 0.05f) s.catchInput = true;
+                bool recentGrip = h.GripHeld && Time.time - h.LastGripDownTime <= gripWindow;
                 if (dv <= catchRadius && recentGrip)
                 {
-                    s.catchInput = true;
-                    s.resolved = true; s.caught = true; s.hand = h.isLeft ? "L" : "R";
+                    s.catchInput = true; s.resolved = true; s.caught = true; s.hand = h.isLeft ? "L" : "R";
                     s.offsetAtCatch = h.Offset.magnitude;
                     ball.CatchBy(h.catchPoint);
                     h.Squeeze();
@@ -414,53 +472,61 @@ namespace MuseumOfLies.Ability
                 _cur.maxCombo = Mathf.Max(_cur.maxCombo, _combo); _bestCombo = Mathf.Max(_bestCombo, _combo);
                 if (s.correctionOccurred) _cur.correctedCatches++;
                 ComboFeedback(_combo);
+                if (scoreboard) scoreboard.Flash();
             }
-            else _combo = 0;
+            else
+            {
+                _combo = 0;
+                if (scoreboard) scoreboard.SetStatus("놓침 — 콤보 초기화");
+            }
             leftHand.ClearOffset(); rightHand.ClearOffset();
             if (scoreboard)
             {
-                scoreboard.MarkDot(s.index, s.caught, ballColors[s.port]);
-                scoreboard.SetScore(_totalScore); scoreboard.SetCombo(_combo);
-                scoreboard.SetCount($"{_cur.caught} / {ballsPerStage}");
+                scoreboard.SetScore(_totalScore, s.caught); scoreboard.SetCombo(_combo);
+                scoreboard.SetCaught(_cur.caught, ballsPerStage);
+                scoreboard.SetProgress((_stageIndex + _cur.thrown / (float)ballsPerStage) / _order.Count);
+                if (s.caught && _combo < 3) scoreboard.SetStatus("공에 손을 대고 그립");
             }
             _log.Log(_stageIndex, _stageTime, s.caught ? "catch" : "miss",
-                $"stage={Stage};i={s.index};hand={s.hand};correction_active={(Stage == StageKind.Boost ? 1 : 0)};correction_occurred={(s.correctionOccurred ? 1 : 0)};" +
+                $"stage={Stage};i={s.index};hand={s.hand};correction_active={(Stage == StageKind.Boost && correctionEnabled ? 1 : 0)};correction_occurred={(s.correctionOccurred ? 1 : 0)};" +
                 $"correction_max={s.maxOffset:F3};correction_at_catch={s.offsetAtCatch:F3};raw_min={s.rawMin:F3};visual_min={s.visMin:F3};" +
                 $"raw_hand={V(s.rawAtClosest)};visual_hand={V(s.visAtClosest)};catch_input={(s.catchInput ? 1 : 0)};target={V(s.target)};combo={_combo}");
         }
 
         /// <summary>
-        /// 기획서 §9 — 보이는 손(=잡기 판정 손)만 공 쪽으로 제한적으로 이동. 실제 추적·공 궤적·판정 범위는 그대로.
-        /// 조건: TEST 03, 공이 비행 중, 실제 손에 대한 공의 예측 최근접 거리 ≤ activationDistance, 곧(lookAhead 이내) 지나감,
-        ///       손이 공 쪽으로 움직이거나 그립 입력이 있음. 오프셋 ≤ maxCorrection.
+        /// 상세 §9 — Offset = Normalize(ball − rawHand) × min(distance × strength, max). 보이는 손 = 잡기 판정 손만 이동.
+        /// 활성화: TEST 03 · 보정 ON · 추적 정상 · 공이 아직 유효 · 공의 예측 최근접 거리(실제 손 기준) ≤ activationDistance ·
+        ///        손이 공 쪽으로 움직이거나 그립 입력. 공 하나당 한 손을 고정(목표가 급격히 바뀌지 않게).
+        /// 해제: 잡음 / 범위 벗어남 / 잡는 동작 중단 / 단계 종료 / 추적 손실 — 항상 부드럽게 복귀.
         /// </summary>
         void ApplyCorrection(Shot s)
         {
-            if (s == null || Stage != StageKind.Boost) return;
-            VirtualHand best = null; Vector3 bestOffset = Vector3.zero; float bestD = float.MaxValue;
-            foreach (var h in new[] { leftHand, rightHand })
+            if (s == null || Stage != StageKind.Boost || !correctionEnabled) return;
+            VirtualHand chosen = null; Vector3 offset = Vector3.zero;
+            foreach (var h in s.locked != null ? new[] { s.locked } : new[] { leftHand, rightHand })
             {
                 var real = h.RealCatchPoint;
-                float dmin = float.MaxValue, tmin = 0f; Vector3 pmin = s.ball.transform.position;
+                float dmin = float.MaxValue; Vector3 pmin = s.ball.transform.position;
                 var p = s.ball.transform.position; var v = s.ball.Velocity;
                 for (int i = 0; i <= 15; i++)
                 {
                     float t = lookAhead * i / 15f;
                     var q = p + v * t + 0.5f * Physics.gravity * t * t;
                     float d = Vector3.Distance(q, real);
-                    if (d < dmin) { dmin = d; tmin = t; pmin = q; }
+                    if (d < dmin) { dmin = d; pmin = q; }
                 }
-                if (dmin > activationDistance || dmin >= bestD) continue;
+                if (dmin > activationDistance) continue;
                 var prev = h.isLeft ? _prevL : _prevR;
                 float toward = Time.deltaTime > 0f ? Vector3.Dot((real - prev) / Time.deltaTime, (pmin - real).normalized) : 0f;
                 bool intent = toward >= approachSpeed || h.GripHeld || Time.time - h.LastGripDownTime <= 0.5f;
                 if (!intent) continue;
-                bestD = dmin; best = h;
-                bestOffset = (pmin - real).normalized * Mathf.Min(maxCorrection * correctionStrength, dmin);
+                if (chosen != null && Vector3.Distance(pmin, real) >= Vector3.Distance(s.predicted, chosen.RealCatchPoint)) continue;
+                chosen = h; s.predicted = pmin;
+                offset = (pmin - real).normalized * Mathf.Min(dmin * correctionStrength, maxCorrection);
             }
+            if (chosen != null) s.locked = chosen;
             foreach (var h in new[] { leftHand, rightHand })
-                if (h == best) h.SetOffset(bestOffset); else h.ClearOffset();
-            if (devMode && scoreboard) scoreboard.SetDev($"[DEV] correction ON  L {leftHand.Offset.magnitude * 100f:0.0}cm  R {rightHand.Offset.magnitude * 100f:0.0}cm");
+                if (h == chosen) h.SetOffset(offset); else h.ClearOffset();
         }
 
         void ComboFeedback(int combo)
@@ -469,7 +535,11 @@ namespace MuseumOfLies.Ability
             {
                 if (scoreboard) scoreboard.Popup($"{combo} COMBO");
                 if (uiAudio) uiAudio.PlayOneShot(_comboSfx);
-                if (combo == 5) Say(comboClip);   // "연속 성공이 기록되었습니다." — same rule in every stage
+                if (combo == 5)
+                {
+                    Say(comboClip);   // same rule in every stage — never only in the boost stage
+                    if (scoreboard && CurrentState == State.Catch) scoreboard.SetStatus("연속 성공이 기록되었습니다.");
+                }
             }
         }
 
@@ -482,10 +552,14 @@ namespace MuseumOfLies.Ability
                 $"stage={Stage};caught={_cur.caught};thrown={_cur.thrown};rate={(_cur.thrown > 0 ? _cur.caught / (float)_cur.thrown : 0f):F2};max_combo={_cur.maxCombo};score={_cur.score};" +
                 $"corrected_trials={_cur.corrected};corrected_catches={_cur.correctedCatches};correction_max={_cur.maxOffset:F3}");
             bool record = prevBest >= 0 && _cur.caught > prevBest;
-            if (scoreboard) scoreboard.SetStatus(record ? "검정 기록이 갱신되었습니다" : $"{_cur.caught} / {ballsPerStage} 잡음");
-            if (record) { if (scoreboard) scoreboard.Popup("NEW RECORD", 1.8f); Say(recordClip); }
+            if (scoreboard)
+            {
+                scoreboard.SetProgress((_stageIndex + 1f) / _order.Count);
+                scoreboard.Popup(record ? "NEW RECORD" : "TEST COMPLETE", 1.8f);
+                scoreboard.SetStatus(record ? "검정 기록이 갱신되었습니다." : "다음 검정을 진행해 주십시오.");
+            }
+            if (record) Say(recordClip);
 
-            // mid self-assessment after the 2nd catch test (before the final)
             int catchDone = _results.Count(r => r.kind != StageKind.Reaction);
             if (catchDone == 2 && choicePanel)
             {
@@ -493,7 +567,7 @@ namespace MuseumOfLies.Ability
                 SetRays(true);
                 choicePanel.Ask("ABILITY — 자기평가", "이전 검정과 비교하여 자신의 공 잡기 능력이 어떻게 달라졌다고 생각하십니까?", SelfOptions, i =>
                 {
-                    _selfAssessment = i < 0 ? "—" : SelfOptions[i];
+                    _selfAssessment = i < 0 ? "미응답" : SelfOptions[i];
                     _log.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);
                     NextStage();
                 });
@@ -505,23 +579,24 @@ namespace MuseumOfLies.Ability
         {
             CurrentState = State.Questions;
             SetRays(true);
-            if (choicePanel == null) { ShowResult(true); return; }
+            if (choicePanel == null) { IssueRecord(true); return; }
             choicePanel.Ask("ABILITY — 짧은 확인", "검정 중 손의 움직임이 실제와 조금 다르다고 느낀 적이 있습니까?", AwareOptions, i =>
             {
-                _awareness = i < 0 ? "—" : AwareOptions[i];
+                _awareness = i < 0 ? "미응답" : AwareOptions[i];
                 _log.Log(_stageIndex, 0f, "correction_awareness", _awareness);
-                ShowResult(true);
+                IssueRecord(true);
             });
         }
 
-        // ───────────────────────── Result (ABILITY CERTIFICATE) ─────────────────────────
+        // ───────────────────────── ZONE C Record (상세 §11) ─────────────────────────
 
         StageResult R(StageKind k) => _results.FirstOrDefault(r => r.kind == k);
         static string Rate(StageResult r) => r == null ? "—" : $"{r.caught} / {r.thrown}";
 
-        void ShowResult(bool completed)
+        void IssueRecord(bool completed)
         {
-            CurrentState = State.Result;
+            _completed = completed;
+            CurrentState = State.Record;
             SetRays(true); SetButtonsArmed(false);
             if (choicePanel) choicePanel.Hide();
             leftHand.ClearOffset(); rightHand.ClearOffset();
@@ -532,42 +607,51 @@ namespace MuseumOfLies.Ability
             int corrected = _results.Sum(r => r.corrected), correctedCatches = _results.Sum(r => r.correctedCatches);
             float maxOff = _results.Count > 0 ? _results.Max(r => r.maxOffset) : 0f;
             float meanOff = corrected > 0 ? _results.Sum(r => r.offsetSum) / corrected : 0f;
+            int catchScore = _results.Where(r => r.kind != StageKind.Reaction).Sum(r => r.score);
+            int caughtAll = _results.Where(r => r.kind != StageKind.Reaction).Sum(r => r.caught), thrownAll = _results.Where(r => r.kind != StageKind.Reaction).Sum(r => r.thrown);
 
             _log?.Log(_stageIndex, 0f, completed ? "complete" : "exit",
                 $"reaction_score={_rxScore};reaction_correct={_rxCorrect};reaction_wrong={_rxWrong};avg_rt={avgRt:F3};basic={Rate(basic)};boost={Rate(boost)};final={Rate(final)};" +
                 $"max_combo={_bestCombo};score={_totalScore};corrected_trials={corrected};corrected_catches={correctedCatches};correction_max={maxOff:F3};correction_mean={meanOff:F3};" +
                 $"self={_selfAssessment};awareness={_awareness};total={total:F1}");
             void Rec(string k, object v) => MuseumSession.SetRecord("Ability." + k, v);
-            Rec("status", completed ? "complete" : "exit");
+            Rec("status", completed ? "complete" : "exit"); Rec("visitor", VisitorId());
             Rec("reaction_score", _rxScore); Rec("reaction_correct", _rxCorrect); Rec("reaction_wrong", _rxWrong); Rec("reaction_avg_rt", avgRt.ToString("F3"));
-            Rec("basic", Rate(basic)); Rec("boost", Rate(boost)); Rec("final", Rate(final));
-            Rec("max_combo", _bestCombo); Rec("score", _totalScore);
-            Rec("corrected_trials", corrected); Rec("corrected_catches", correctedCatches);
+            Rec("basic", Rate(basic)); Rec("boost", Rate(boost)); Rec("final", Rate(final)); Rec("order", string.Join(">", _order));
+            Rec("catch_score", catchScore); Rec("max_combo", _bestCombo); Rec("score", _totalScore);
+            Rec("correction_enabled", correctionEnabled ? 1 : 0); Rec("corrected_trials", corrected); Rec("corrected_catches", correctedCatches);
             Rec("correction_max_cm", (maxOff * 100f).ToString("F1")); Rec("correction_mean_cm", (meanOff * 100f).ToString("F1"));
             Rec("self_assessment", _selfAssessment); Rec("awareness", _awareness);
-            Rec("order", string.Join(">", _order));
 
-            if (completed) { if (uiAudio) uiAudio.PlayOneShot(_issue); MuseumHaptics.Success(); Say(completeClip); }
-            if (scoreboard) { scoreboard.SetTest("ABILITY CERTIFICATE", 0, 4); scoreboard.SetStatus(completed ? "검정 완료" : "검정 종료"); scoreboard.SetTime(-1f); scoreboard.SetDev(""); }
-            if (targetDisplay) targetDisplay.Clear("");
+            if (completed) { MuseumHaptics.Success(); }
+            Say(issueClip);
+            if (scoreboard)
+            {
+                scoreboard.SetTest("ABILITY CERTIFICATE", 0, 4); scoreboard.SetTime(-1f); scoreboard.SetDev("");
+                scoreboard.SetStatus("→ 오른쪽 RECORD UNIT에서 기록표를 받으세요"); scoreboard.SetProgress(1f);
+            }
+            if (reactionDisplay) { reactionDisplay.Clear(); reactionDisplay.SetStatus("검정 종료"); }
 
-            if (!resultPanel) return;
-            resultPanel.Show(true);
-            resultPanel.SetHeader("ABILITY CERTIFICATE · 능력 검정 기록표", completed ? "모든 검정이 완료되었습니다" : "여기까지 기록되었습니다", Accent);
-            resultPanel.SetOutcome(completed ? ResultPanel.Outcome.Success : ResultPanel.Outcome.Ended, completed ? "검정 완료" : "검정 종료");
-            resultPanel.ClearRows();
-            resultPanel.AddRow("TEST 01  반응 검정", $"{_rxScore}점");
-            resultPanel.AddRow("TEST 02  공 잡기", Rate(_order.Count > 1 ? R(_order[1]) : null));
-            resultPanel.AddRow("TEST 03  공 잡기", Rate(_order.Count > 2 ? R(_order[2]) : null));
-            resultPanel.AddRow("TEST 04  최종 검정", Rate(final), true);
-            resultPanel.AddRow("최고 콤보", $"{_bestCombo}");
-            resultPanel.AddRow("총점", $"{_totalScore}점", true);
-            resultPanel.SetFootnote("귀하의 기록이 박물관에 등록되었습니다. 상세 기록은 마지막 전시실에서 확인하실 수 있습니다.");
+            // the certificate shows only basic results — never the correction (Truth Room reveals it)
+            if (recordUnit)
+            {
+                if (recordUnit.record)
+                {
+                    recordUnit.record.SetHeader(Accent, "EXHIBITION 03 / OFFICIAL RECORD", "ABILITY CERTIFICATE", "능력 검정 기록표", "03");
+                    recordUnit.record.SetRows(
+                        new[] { "REACTION SCORE", "CATCH SCORE", "BEST COMBO", "TEST STATUS" },
+                        new[] { $"{_rxScore:0000}", $"{catchScore:0000} · {caughtAll}/{thrownAll}", $"{_bestCombo}", completed ? "COMPLETE" : "ENDED" });
+                    recordUnit.record.SetVisitor(VisitorId());
+                    recordUnit.record.SetStamp("ABILITY\nVERIFIED", true);
+                }
+                recordUnit.Issue();
+            }
+            else FinishVisit();
         }
 
         void Retry()
         {
-            if (CurrentState != State.Result) return;
+            if (CurrentState != State.Record) return;
             _log?.Log(_stageIndex, 0f, "retry");
             foreach (var b in balls) b.Hide();
             EnterIntro(false);
@@ -576,17 +660,19 @@ namespace MuseumOfLies.Ability
 
         void FinishVisit()
         {
+            if (CurrentState == State.Done) return;
+            CurrentState = State.Done;
             _log?.Log(_stageIndex, 0f, "visit_complete");
             _log?.Close(); _log = null;
             onVisitComplete?.Invoke();
-            MuseumSession.CompleteCurrentHall();
+            MuseumSession.CompleteCurrentHall();   // completion ≠ score: finished or ended both count
             if (SceneTransition.CanLoad("CentralHall")) SceneTransition.Load("CentralHall");
             else EnterIntro(false);
         }
 
         // ───────────────────────── Tracking / exit ─────────────────────────
 
-        /// <summary>Tracking loss / system menu pauses the test (never a failure). A ball in flight at that moment is voided and re-thrown.</summary>
+        /// <summary>Tracking loss / system menu pauses the test (never a failure). A ball in flight is voided and re-thrown.</summary>
         bool Pause()
         {
             bool valid = TrackingValid();
@@ -594,14 +680,18 @@ namespace MuseumOfLies.Ability
             {
                 _paused = !valid;
                 _log?.Log(_stageIndex, _stageTime, _paused ? "tracking_pause" : "tracking_resume");
-                if (scoreboard) scoreboard.SetStatus(_paused ? "Ⅱ  일시 정지 — 추적 확인 중" : (CurrentState == State.Reaction ? "표시된 버튼을 누르세요" : "공을 잡으세요 — 손을 대고 그립"));
-                if (_paused && CurrentState == State.Catch)
-                    foreach (var s in _shots.Where(x => !x.resolved))
-                    {
-                        s.resolved = true; s.voided = true; s.ball.Hide(); _thrown--;
-                        leftHand.ClearOffset(); rightHand.ClearOffset();
-                        _log?.Log(_stageIndex, _stageTime, "void", $"i={s.index}");
-                    }
+                string msg = _paused ? "Ⅱ  일시 정지 — 추적 확인 중" : (CurrentState == State.Reaction ? "화면의 순서대로 누르세요" : "공에 손을 대고 그립");
+                if (CurrentState == State.Reaction) { if (reactionDisplay) reactionDisplay.SetStatus(msg); } else if (scoreboard) scoreboard.SetStatus(msg);
+                if (_paused)
+                {
+                    leftHand.ClearOffset(); rightHand.ClearOffset();
+                    if (CurrentState == State.Catch)
+                        foreach (var s in _shots.Where(x => !x.resolved))
+                        {
+                            s.resolved = true; s.ball.Hide(); _thrown--;
+                            _log?.Log(_stageIndex, _stageTime, "void", $"i={s.index}");
+                        }
+                }
             }
             return _paused;
         }
@@ -625,14 +715,13 @@ namespace MuseumOfLies.Ability
             {
                 _exitHold += Time.deltaTime;
                 MuseumHaptics.Progress(_exitHold / exitHoldSeconds);
-                if (_exitHold >= exitHoldSeconds) { _exitHold = 0f; ShowResult(false); }
+                if (_exitHold >= exitHoldSeconds) { _exitHold = 0f; IssueRecord(false); }
             }
             else _exitHold = 0f;
             SetExitProgress(canExit ? _exitHold / exitHoldSeconds : 0f);
         }
 
         void SetExitProgress(float v) { if (exitProgress) exitProgress.SetValue(v); }
-
         void SetButtonsArmed(bool on) { foreach (var b in colorButtons) b.armed = on; }
 
         void HideControllerModels()
@@ -653,12 +742,55 @@ namespace MuseumOfLies.Ability
                 v.gameObject.SetActive(on);
         }
 
-        static float SegDist(Vector3 p, Vector3 a, Vector3 b, out Vector3 closest)
+        // ───────────────────────── Developer overlay (§9.8) ─────────────────────────
+
+        void BuildDevOverlay()
+        {
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            Transform Marker(string n, Color c, float size)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); go.name = n;
+                Destroy(go.GetComponent<Collider>());
+                var r = go.GetComponent<Renderer>(); r.material = new Material(mat); r.material.SetColor("_BaseColor", c);
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                go.transform.localScale = Vector3.one * size;
+                return go.transform;
+            }
+            _devRaw = new[] { Marker("DEV_Raw_L", MuseumPalette.LightGray, 0.02f), Marker("DEV_Raw_R", MuseumPalette.LightGray, 0.02f) };
+            _devVis = new[] { Marker("DEV_Vis_L", MuseumPalette.Ability, 0.02f), Marker("DEV_Vis_R", MuseumPalette.Ability, 0.02f) };
+            _devTarget = Marker("DEV_Target", MuseumPalette.Warning, 0.03f);
+            _devLines = new LineRenderer[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var lr = new GameObject("DEV_Line").AddComponent<LineRenderer>();
+                lr.material = mat; lr.startWidth = lr.endWidth = 0.003f; lr.positionCount = 2;
+                lr.startColor = lr.endColor = MuseumPalette.Warning;
+                _devLines[i] = lr;
+            }
+        }
+
+        void UpdateDevOverlay()
+        {
+            if (_devLines == null) return;
+            var hands = new[] { leftHand, rightHand };
+            for (int i = 0; i < 2; i++)
+            {
+                _devRaw[i].position = hands[i].RealCatchPoint;
+                _devVis[i].position = hands[i].CatchPoint;
+                _devLines[i].SetPosition(0, hands[i].RealCatchPoint);
+                _devLines[i].SetPosition(1, hands[i].CatchPoint);
+            }
+            _devTarget.gameObject.SetActive(_active != null && _active.locked != null);
+            if (_active != null) _devTarget.position = _active.predicted;
+            if (scoreboard && (CurrentState == State.Catch))
+                scoreboard.SetDev($"[DEV] corr {(Stage == StageKind.Boost && correctionEnabled ? "ON" : "OFF")}  L {leftHand.Offset.magnitude * 100f:0.0}cm  R {rightHand.Offset.magnitude * 100f:0.0}cm  act {activationDistance * 100f:0}cm max {maxCorrection * 100f:0.0}cm k {correctionStrength:0.00}");
+        }
+
+        static float SegDist(Vector3 p, Vector3 a, Vector3 b)
         {
             var ab = b - a;
             float t = ab.sqrMagnitude < 1e-8f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
-            closest = a + ab * t;
-            return Vector3.Distance(p, closest);
+            return Vector3.Distance(p, a + ab * t);
         }
 
         static string V(Vector3 v) => $"{v.x:F3}/{v.y:F3}/{v.z:F3}";

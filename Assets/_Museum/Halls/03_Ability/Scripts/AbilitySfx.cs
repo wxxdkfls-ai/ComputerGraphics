@@ -61,6 +61,14 @@ namespace MuseumOfLies.Ability
         public static AudioClip Stage() => Make("ab_stage", 0.6f, t =>
             (Mathf.Sin(2f * Mathf.PI * 523f * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * 784f * t) * 0.3f) * Mathf.Exp(-t * 5f) * 0.4f);
 
+        /// <summary>Receipt printer: stepped motor ticks.</summary>
+        public static AudioClip Print(float seconds = 3.2f) => Make("ab_print", seconds, t =>
+        {
+            float step = (t * 8f / seconds) % 1f;
+            float motor = step < 0.7f ? 1f : 0f;
+            return (Mathf.Sin(2f * Mathf.PI * 95f * t) * 0.25f + Noise() * 0.12f) * motor * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 40f * t));
+        });
+
         /// <summary>Countdown beep (pitch: 0 = low, 1 = go).</summary>
         public static AudioClip Beep(bool go) => Make(go ? "ab_go" : "ab_beep", go ? 0.35f : 0.15f, t =>
             Mathf.Sin(2f * Mathf.PI * (go ? 880f : 660f) * t) * Mathf.Min(1f, t * 200f) * Mathf.Exp(-t * (go ? 6f : 14f)) * 0.45f);

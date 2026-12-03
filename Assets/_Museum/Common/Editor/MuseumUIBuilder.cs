@@ -133,6 +133,62 @@ namespace MuseumOfLies.EditorTools
             return cp;
         }
 
+        /// <summary>
+        /// Common VISITOR RECORD card (canvas only, 400×600 px → 0.2×0.3 m). Same layout for every department; color & content differ.
+        /// The caller places it (e.g. on a paper box) and fills it with RecordCard.SetHeader/SetRows.
+        /// </summary>
+        public static RecordCard BuildRecordCard(Transform parent, Color accent, int rows = 5)
+        {
+            const float W = 400, H = 600, P = 28;
+            var root = WorldCanvas("RecordCard", W, H, false);
+            root.SetParent(parent, false);
+            root.localScale = Vector3.one * 0.0005f;
+            var bg = Img("Paper", root, MuseumPalette.Ivory); Stretch(bg.rectTransform);
+            var card = root.gameObject.AddComponent<RecordCard>();
+            card.topBar = Img("TopBar", root, accent); TopLeft(card.topBar.rectTransform, 0, 0, W, 22);
+            var mark = Text("Wordmark", root, EnBold, 15, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "THE MUSEUM OF LIES");
+            TopLeft(mark.rectTransform, P, 38, W - 2 * P, 22); mark.characterSpacing = 6;
+            card.header = Text("Header", root, EnRegular, 13, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            TopLeft(card.header.rectTransform, P, 60, W - 2 * P, 20);
+            card.number = Text("Number", root, Numeric, 64, accent, TextAlignmentOptions.TopRight, "");
+            TopLeft(card.number.rectTransform, W - P - 120, 30, 120, 70);
+            card.title = Text("Title", root, EnBold, 30, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "");
+            TopLeft(card.title.rectTransform, P, 100, W - 2 * P, 40);
+            card.subtitle = Text("Subtitle", root, KrBold, 18, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+            TopLeft(card.subtitle.rectTransform, P, 140, W - 2 * P, 26);
+            var line = Img("Rule", root, MuseumPalette.Black); TopLeft(line.rectTransform, P, 176, W - 2 * P, 2);
+            for (int i = 0; i < rows; i++)
+            {
+                float y = 190 + i * 62;
+                var l = Text($"Label{i}", root, EnBold, 13, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "");
+                TopLeft(l.rectTransform, P, y, W - 2 * P, 18); l.characterSpacing = 3;
+                var v = Text($"Value{i}", root, Numeric, 28, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "");
+                TopLeft(v.rectTransform, P, y + 18, W - 2 * P, 38);
+                v.textWrappingMode = TextWrappingModes.NoWrap;
+                var r = Img($"RowRule{i}", root, MuseumPalette.LightGray); TopLeft(r.rectTransform, P, y + 58, W - 2 * P, 1);
+                card.labels.Add(l); card.values.Add(v);
+            }
+            // circular confirmation stamp (rotated), bottom-right of the rows
+            var stamp = UI("Stamp", root); TopLeft(stamp, W - P - 120, 400, 120, 120);
+            stamp.localRotation = Quaternion.Euler(0, 0, -14f);
+            card.stampRing = Img("Ring", stamp, accent); Stretch(card.stampRing.rectTransform);
+            card.stampRing.sprite = MuseumShapeSprites.Get("ring");
+            card.stampText = Text("StampText", stamp, EnBold, 15, accent, TextAlignmentOptions.Center, "VERIFIED");
+            Stretch(card.stampText.rectTransform);
+            // barcode graphic (decorative, no personal data)
+            var rng = new System.Random(3);
+            float bx = P;
+            while (bx < W - P - 140)
+            {
+                float w = rng.Next(1, 4) * 2f;
+                var bar = Img("Bar", root, MuseumPalette.Black); TopLeft(bar.rectTransform, bx, 530, w, 40);
+                bx += w + rng.Next(1, 3) * 2f;
+            }
+            card.visitor = Text("Visitor", root, Numeric, 12, MuseumPalette.Charcoal, TextAlignmentOptions.TopRight, "");
+            TopLeft(card.visitor.rectTransform, W - P - 140, 540, 140, 30);
+            return card;
+        }
+
         static GameObject Save(GameObject root, string name)
         {
             var path = Dir + name + ".prefab";

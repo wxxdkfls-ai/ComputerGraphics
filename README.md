@@ -34,7 +34,7 @@
 | **00 중앙 홀** | ✅ 플레이 가능 | 콘크리트 아트리움 + 똑같은 자동문 4개(무작위 배정) + 입장 질문. 앱 시작 씬 |
 | 01 무게를 팝니다 (감각) | ⬜ 미착수 | |
 | 02 내 몸은 몇 개까지 (신체) | ⬜ 미착수 | 세부 기획 제안 있음 (§5.3) |
-| **03 내 손이 먼저 알고 있었다** (능력) | ✅ 플레이 가능 | 기획서 03 반영: 반응 검정 + 공 잡기 3단계(보정 ≤4.5cm) + 기록표. 에디터 검증, 헤드셋 튜닝 전 |
+| **03 내 손이 먼저 알고 있었다** (능력) | ✅ 플레이 가능 | 기획서 03 + 상세 명세: 3개 장치(반응·공 잡기·기록 발급), 순서 입력, 보정 15cm/4cm/0.5, 기록표 출력. 에디터 검증, 헤드셋 튜닝 전 |
 | 05 진실의 방 | ⬜ 미착수 | DO NOTHING 결과 데이터는 이미 기록됨 |
 
 > ⚠️ 심리학적 효과와 수치는 **아직 사용자 테스트 전**이다. 이 문서의 "가설"은 검증된 결과가 아니다.
@@ -204,20 +204,39 @@ git clone https://github.com/wxxdkfls-ai/ComputerGraphics.git ~/UnityProjects/Co
 - 기록에 `gate_no`(01~04)와 위치(L1…R2)가 함께 남는다
 - 가설(미검증): 첫 선택은 (a) 번호 순서(GATE 01), (b) 가까운/오른쪽 위치 중 어느 쪽에 더 끌리는가 — 무작위 배치로 두 효과를 분리
 
-## 6-B. 03 내 손이 먼저 알고 있었다 — THE ABILITY DEPARTMENT (기획서 03)
+## 6-B. 03 내 손이 먼저 알고 있었다 — THE ABILITY DEPARTMENT (기획서 03 + 상세 명세서)
 
-- **무드:** 사용자 레퍼런스의 하얀 라인 드로잉 실험실(툰 셰이더 `Museum/Ability/Toon`)을 유지 + 메인 컬러 `Ability #648E79` 색면(정면 벽 패널 "THE ABILITY DEPARTMENT / AD-03", 발사 장치 프레임, 콘솔 측면, 바닥 TEST AREA · 03, 디스플레이 모서리). 디스플레이는 검은 화면.
-- **한 검정 위치에서 순차 진행**(기획서 §4.3 대안): ZONE A 책상 콘솔 — 빨강·노랑·초록·파랑 버튼(1–4번) + 목표 표시 화면 / ZONE B 정면 발사 장치 + 점수판 / ZONE C 결과 패널(기록표)
-- **흐름:** 접수(안내 방송) → **TEST 01 반응 검정** 20초 → **TEST 02 기본 공 잡기** → **TEST 03 능력 향상**(보정) → 자기평가 → **TEST 04 최종 검정**(보정 없음) → 짧은 확인(보정 인지) → **ABILITY CERTIFICATE**. 진행 표시 `TEST 0N / 04`
-- **반응 검정:** 목표 화면의 색 + 번호와 같은 버튼을 보이는 손 검지로 누름. 정답 +100·콤보·테두리 점등·확인음 / 오답: 오류음·"✕ 오답"·콤보 초기화. 기록: 정답, 오답, 반응 시간, 최고 콤보
-- **공 잡기(02–04 동일 규칙):** 단계당 공 10개, 2.4초 간격(≈25초), 좌·중·우 목표(모두 눈높이 아래, 얼굴로 쏘지 않음), 한 번에 1개. **잡기 = 보이는 손이 공 11cm 이내 + 그립 입력(0.4초 이내에 누름)**. +100·콤보(3/5/7/10 COMBO 팝업), 놓치면 콤보 초기화. 단계 기록 갱신 시 "NEW RECORD" + "검정 기록이 갱신되었습니다." — **모든 단계 같은 피드백**
-- **가상 손 보정(TEST 03만, 원안):** RawHandPose(컨트롤러)는 그대로, VisualHand = InteractionHand(잡기 판정 손)만 이동. 조건: 공의 **예측 최근접 거리(0.3초 앞)가 실제 손에서 14cm 이내** + 손이 공 쪽으로 움직이거나 그립 입력. 오프셋 **최대 4.5cm**, 부드럽게 적용·0.25초에 걸쳐 복귀. 공 궤적·크기·판정 반경·점수는 절대 안 바꿈. 에디터 검증: 같은 궤적(실제 손에서 8–9cm)이 TEST 02에서는 전부 놓침, TEST 03에서는 손이 4.1–4.2cm 이동해 전부 잡힘
-- **숨김:** 컨트롤러 모델·포인터 끝은 숨기고 하얀 손만 보임, 레이저 포인터는 검정 중 숨김(실제 손 위치가 드러나므로). 일반 UI에 보정 표시 없음 — `devMode` 켜면 점수판 하단에 보정량 표시
-- **모드:** `Exhibit` 기본→보정→최종 / `Research` 기본·보정 순서를 세션마다 무작위 교차(로그 condition=Research_AB/BA)
-- **추적 손실:** 일시정지, 그때 날던 공은 무효(void) 처리 후 다시 던짐 — 실패로 기록하지 않음
-- **기록** `ExperimentLogs/Ability_*.csv`: `button`(target, pressed, correct, rt, combo) · `throw`(stage, target) · `catch`/`miss`(correction_active, correction_occurred, correction_max/at_catch, raw_min, visual_min, raw_hand, visual_hand, catch_input) · `stage_end`(rate, corrected_trials, corrected_catches) · `self_assessment` · `correction_awareness` · `tracking_pause/void` · `complete/exit`
-- **진실의 방용** `MuseumSession.Records["Ability.*"]`: reaction_score/correct/wrong/avg_rt, basic/boost/final, max_combo, score, corrected_trials, corrected_catches, correction_max_cm, correction_mean_cm, self_assessment, awareness, order — 결과 화면에서는 보정을 공개하지 않음
-- **에디터 테스트:** `VirtualHand.debugGrip`(에디터 전용)으로 그립을 누른 것처럼 처리
+**공간 (상세 §6):** 하얀 라인 드로잉 실험실(툰 셰이더 `Museum/Ability/Toon`) + 메인 컬러 `Ability #648E79` 색면. 세 장치는 같은 제품군(흰 외장·초록 프레임·Charcoal 디스플레이·`ABILITY / UNIT 0N` 라벨).
+| 위치 | 구역 | 장치 |
+|---|---|---|
+| 정면 | ZONE B · CATCH UNIT (UNIT 02) | 발사구 4개(초록 프레임 + 발사 준비 표시등), 대형 디스플레이, 바닥 발사 방향 화살표, 부서명 "THE ABILITY DEPARTMENT / AD-03" |
+| 왼쪽 | ZONE A · REACTION UNIT (UNIT 01) | 기울어진 패널 + 버튼 4개, 뒤쪽 반응 검정 디스플레이 |
+| 가운데 | 검정 위치 | 바닥 초록 사각형 `B · CATCH TEST`, 양옆 `A · REACTION` / `C · RECORD` 표시 |
+| 오른쪽 | ZONE C · RECORD UNIT (UNIT 03) | 세로형 발급기: 화면, 램프, 출력구, 물리 "관람 완료" 버튼 |
+| 후면 | 중앙 홀 출입문 | |
+플레이어는 가운데에 서서 몸만 돌린다 (이동 없음, 강제 회전 없음).
+
+**흐름:** 접수 안내 → TEST 01 반응 검정(왼쪽, 20초) → TEST 02 기본 공 잡기 → TEST 03 능력 향상(보정) → 자기평가(5단계) → TEST 04 최종(보정 없음) → 보정 인지 확인 → 기록 발급(오른쪽) → 관람 완료. 진행 `TEST 0N / 04` + 초록 진행 바.
+
+**TEST 01 반응 검정 (상세 §8):** 버튼 RED `#E63E3E`●원 / YELLOW `#EBC52F`▲삼각형 / GREEN `#49B74E`■사각형 / BLUE `#367BD9`◆마름모 (기능 색 `MuseumPalette.Button*`, 캡 위에 흰 기호 + 이름). 디스플레이: INPUT SEQUENCE 슬롯(현재 목표 흰 테두리, 완료 ✓), SCORE, COMBO, BEST COMBO, TIME LEFT, LEVEL. LEVEL 01 단일 → 02 두 개 → 03 세·네 개 순서 (`sequencesPerLevel`마다). 정답 +100·콤보·테두리 점등·확인음 / 오답: 오류음·"× 오답 — 다시: …"·콤보 초기화·**현재 목표 유지**. 버튼은 보이는 손 검지로 실제로 눌리고, 캡이 다시 올라와야 다음 입력을 받는다(UI 확인 진동).
+
+**공 잡기 (02–04 동일 규칙):** 단계당 공 10개(2.4초 간격 ≈ 25초), 좌·중·우 목표(눈높이 아래), 한 번에 1개. 공은 모든 단계 동일한 흰 공 + 초록 띠. **잡기 = 보이는 손 11cm 이내 + 그립 입력(0.4초 이내)**. +100·콤보(3/5/7/10 COMBO, 5 콤보 때 "연속 성공이 기록되었습니다."), 놓치면 콤보 초기화, 단계 끝 TEST COMPLETE / NEW RECORD("검정 기록이 갱신되었습니다."). 디스플레이 위계: TIME LEFT·CATCH TEST > SCORE·COMBO > CAUGHT·진행 바 > 부서명.
+
+**가상 손 보정 (상세 §9, TEST 03만):** RawHandPose(컨트롤러 추적)는 그대로, VisualHand = InteractionHand(잡기 판정 손)만 이동.
+`offset = normalize(공 − 실제 손) × min(거리 × 0.5, 4cm)` · 활성화: 공의 예측 최근접 거리(0.3초 앞)가 실제 손에서 **15cm** 이내 + 손이 공 쪽으로 움직이거나 그립 + 추적 정상 · 공 하나당 한 손 고정 · 잡음/범위 이탈/동작 중단/단계 종료/추적 손실 시 부드럽게 복귀. 공 궤적·크기·판정 반경·점수 불변. 인스펙터: `correctionEnabled`, `activationDistance`, `maxCorrection`, `correctionStrength`.
+에디터 검증: 실제 손에서 9–10cm로 지나가는 공에 손이 3.1–3.4cm 이동(상한 4cm 이하). 이전 설정(최대 4.5cm)에서는 같은 궤적이 TEST 02 0/4 → TEST 03 4/4.
+
+**개발자 모드 (`devMode`, 관람 빌드에서는 끔):** 실제 손(회색 점)·보이는 손(초록 점)·연결선·목표 예측점(노랑) 표시, 디스플레이 하단에 보정 ON/OFF·현재 보정 거리·활성화 거리·최대·강도.
+
+**기록 발급 (상세 §11):** 검정 종료 안내 → 발급기 램프 점등 → 프린터 소리와 함께 기록표가 출력구에서 단계적으로 나옴(3.2초) → 손으로 잡을 수 있음(XRGrabInteractable, 추가 연출) → 화면에 완료 문구 + "관람 완료"(레이 버튼·물리 버튼 둘 다) / "다시". 기록표를 안 잡아도 관람 완료 가능. B/Y 종료도 기록표 발급 후 관람 완료.
+**공통 기록표 `RecordCard`** (`MuseumUIBuilder.BuildRecordCard`, 상세 §13.2): THE MUSEUM OF LIES 워드마크 / EXHIBITION 0N / OFFICIAL RECORD / 큰 전시실 번호 / 부서 컬러 상단 바 / 큰 숫자 행 / 원형 확인 도장 / 바코드 그래픽 / VISITOR ID. ABILITY: REACTION SCORE · CATCH SCORE(총점·잡은 수) · BEST COMBO · TEST STATUS. **보정 정보는 기록표에 없다**(진실의 방에서 공개).
+
+**모드:** `Exhibit` 기본→보정→최종 / `Research` 기본·보정 순서 무작위 교차(로그 condition=Research_AB/BA). 추적 손실 시 일시정지, 날던 공은 무효 후 재발사.
+
+**기록** `ExperimentLogs/Ability_*.csv`: `button`(level, seq, pos, target, pressed, correct, rt, combo) · `throw` · `catch`/`miss`(correction_active, correction_occurred, correction_max/at_catch, raw_min, visual_min, raw_hand, visual_hand, catch_input, target) · `stage_end`(rate, corrected_trials, corrected_catches) · `self_assessment` · `correction_awareness` · `tracking_pause/void` · `complete/exit` · `visit_complete`
+**진실의 방용** `MuseumSession.Records["Ability.*"]`: visitor, reaction_*, basic/boost/final, order, catch_score, max_combo, score, correction_enabled, corrected_trials, corrected_catches, correction_max_cm, correction_mean_cm, self_assessment, awareness
+
+**에디터 테스트:** `VirtualHand.debugGrip`(에디터 전용)으로 그립 대체.
 
 ## 6. 04 DO NOTHING — THE WAITING DEPARTMENT (기획서 04 + 공통 A-06)
 
@@ -431,7 +450,9 @@ CLAUDE.md                        Claude Code 자동 규칙
 
 **03 내 손이 먼저 알고 있었다 (실기 튜닝)**
 - [ ] 헤드셋에서 가상 손 모양·잡는 지점(손바닥) 맞추기, TEST 02 성공률이 너무 높거나 낮지 않게 공 속도·목표·잡기 반경 조정
-- [ ] 보정 14cm/4.5cm가 체감되는지, 눈치채지지 않는지 → 수치 확정
+- [ ] 보정 15cm/4cm/0.5가 체감되는지, 눈치채지지 않는지 → 수치 확정
+- [ ] 왼쪽 반응 검정기·오른쪽 기록 발급기 거리(몸만 돌려서 닿는지), 기록표 잡기
+- [ ] 진실의 방: 단계별 성공률 그래프, 개입 기록 카드, 손 위치 비교 도식, 자기평가, 마지막 질문 (데이터는 이미 Records에 있음)
 - [ ] 반응 버튼 누름 감도, 점수판·목표 화면 글자 크기
 
 **박물관 전체**

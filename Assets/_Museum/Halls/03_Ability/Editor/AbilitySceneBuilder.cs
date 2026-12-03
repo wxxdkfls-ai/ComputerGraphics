@@ -42,41 +42,38 @@ namespace MuseumOfLies.Ability.EditorTools
             if (UIPrefab("UI_InstructionPanel") == null) MuseumUIBuilder.BuildAll();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // ── materials
+            // ── materials (toon line-drawing + main color #648E79; displays Charcoal/Black)
             var mWall = ToonMat("M_AB_Wall", White, Color.Lerp(White, WhiteShade, 0.5f), 0.3f, 0f, false);
             var mCeil = ToonMat("M_AB_Ceiling", White, White, 0.3f, 0f, false);
             var mFloor = ToonMat("M_AB_Floor", FloorTone, Color.Lerp(FloorTone, MuseumPalette.CorridorWall, 0.6f), 0.35f, 0f, false);
             var mLine = ToonMat("M_AB_Line", Line, Line, 0.5f, 0f, false);
             var mGrid = ToonMat("M_AB_Grid", MuseumPalette.LightGray, MuseumPalette.LightGray, 0.5f, 0f, false);
             var mObj = ToonMat("M_AB_Object", White, WhiteShade, 0.45f, 0.012f, true);
-            var mObjSmooth = ToonMat("M_AB_ObjectRound", White, WhiteShade, 0.45f, 0.006f, false);
-            var mPanel = ToonMat("M_AB_PanelGray", PanelGray, Color.Lerp(PanelGray, Line, 0.3f), 0.45f, 0.01f, true);
-            var mHole = ToonMat("M_AB_Hole", Line, Line, 0.5f, 0f, false);
+            var mHole = ToonMat("M_AB_Hole", MuseumPalette.Black, MuseumPalette.Black, 0.5f, 0f, false);
             var mHand = ToonMat("M_AB_Hand", White, WhiteShade, 0.42f, 0.0028f, false);
-            var accents = new[] { MuseumPalette.Weight, MuseumPalette.Body, MuseumPalette.Ability, MuseumPalette.DoNothing };
-            var accentNames = new[] { "Orange", "Blue", "Green", "Red" };
-            var mBall = new Material[4]; var mRing = new Material[4];
-            for (int i = 0; i < 4; i++)
-            {
-                mBall[i] = ToonMat("M_AB_Ball_" + accentNames[i], accents[i], Color.Lerp(accents[i], Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
-                mRing[i] = ToonMat("M_AB_Ring_" + accentNames[i], accents[i], Color.Lerp(accents[i], Line, 0.25f), 0.45f, 0.004f, false, 0.4f);
-            }
             var mGreen = ToonMat("M_AB_Green", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.25f), 0.45f, 0.01f, true);
             var mGreenFlat = ToonMat("M_AB_GreenFlat", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.15f), 0.3f, 0f, false);
-            var mDisplay = ToonMat("M_AB_Display", MuseumPalette.Black, MuseumPalette.Black, 0.5f, 0.006f, true);
-            var btnColors = new[] { MuseumPalette.Error, MuseumPalette.Warning, MuseumPalette.Success, MuseumPalette.Body };
+            var mDisplay = ToonMat("M_AB_Display", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.5f, 0.006f, true);
+            var mBall = ToonMat("M_AB_Ball", White, WhiteShade, 0.42f, 0.004f, false, 0.6f);
+            var mBand = ToonMat("M_AB_BallBand", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.25f), 0.42f, 0f, false);
+            var btnColors = new[] { MuseumPalette.ButtonRed, MuseumPalette.ButtonYellow, MuseumPalette.ButtonGreen, MuseumPalette.ButtonBlue };
             var btnNames = new[] { "Red", "Yellow", "Green", "Blue" };
+            var symbolNames = new[] { "circle", "triangle", "square", "diamond" };
+            var symbols = new Sprite[4];
             var mBtn = new Material[4];
-            for (int i = 0; i < 4; i++) mBtn[i] = ToonMat("M_AB_Button_" + btnNames[i], btnColors[i], Color.Lerp(btnColors[i], Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
+            for (int i = 0; i < 4; i++)
+            {
+                mBtn[i] = ToonMat("M_AB_Button_" + btnNames[i], btnColors[i], Color.Lerp(btnColors[i], Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
+                symbols[i] = MuseumShapeSprites.Get(symbolNames[i]);
+            }
             var mRingDark = ToonMat("M_AB_ButtonRing", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.5f, 0.003f, false);
-            var mRingLit = AssetDatabase.LoadAssetAtPath<Material>(MatDir + "M_AB_ButtonRingLit.mat");
-            if (mRingLit == null) { mRingLit = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(mRingLit, MatDir + "M_AB_ButtonRingLit.mat"); }
-            mRingLit.SetColor("_BaseColor", MuseumPalette.LightCoolWhite);
+            var mLit = UnlitMat("M_AB_LampLit", MuseumPalette.LightCoolWhite);
+            var mLampOff = ToonMat("M_AB_LampOff", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.5f, 0.003f, false, 0.5f);
+            var mPaper = ToonMat("M_AB_Paper", White, White, 0.3f, 0.002f, true);
 
-            // ── lighting: soft top-left key for clear 2-tone shading (toon shader ignores intensity)
+            // ── lighting
             var sun = MuseumEnvironmentKit.ApplyGalleryLighting();
             sun.transform.rotation = Quaternion.Euler(52f, -32f, 0f);
-            sun.color = MuseumPalette.LightCoolWhite;
             sun.shadowStrength = 0.6f;
 
             // ── room: white line-drawing lab
@@ -88,7 +85,6 @@ namespace MuseumOfLies.Ability.EditorTools
             MuseumEnvironmentKit.WorldBox("Wall_Back", room, new Vector3(0, RoomH / 2, BackZ - 0.1f), new Vector3(RoomW + 0.4f, RoomH, 0.2f), mWall, 1f);
             MuseumEnvironmentKit.WorldBox("Wall_Left", room, new Vector3(-RoomW / 2 - 0.1f, RoomH / 2, cz), new Vector3(0.2f, RoomH, depth), mWall, 1f);
             MuseumEnvironmentKit.WorldBox("Wall_Right", room, new Vector3(RoomW / 2 + 0.1f, RoomH / 2, cz), new Vector3(0.2f, RoomH, depth), mWall, 1f);
-            // drawn edges (the room reads like a sketch)
             const float L = 0.018f;
             var lines = new GameObject("Lines").transform; lines.SetParent(room, false);
             foreach (float y in new[] { L / 2, RoomH - L / 2 })
@@ -101,104 +97,110 @@ namespace MuseumOfLies.Ability.EditorTools
             foreach (float x in new[] { -RoomW / 2 + L / 2, RoomW / 2 - L / 2 })
             foreach (float z in new[] { FrontZ - L / 2, BackZ + L / 2 })
                 Strip(lines, new Vector3(x, RoomH / 2, z), new Vector3(L, RoomH, L), mLine);
-            // faint floor grid (1.2 m)
             var grid = new GameObject("FloorGrid").transform; grid.SetParent(room, false);
             for (float x = -3.6f; x <= 3.61f; x += 1.2f) Strip(grid, new Vector3(x, 0.001f, cz), new Vector3(0.012f, 0.002f, depth), mGrid);
             for (float z = BackZ + 0.8f; z < FrontZ; z += 1.2f) Strip(grid, new Vector3(0, 0.001f, z), new Vector3(RoomW, 0.002f, 0.012f), mGrid);
-            // stand circle
-            // entrance door behind
+            // back: door to the central hall
             var door = new GameObject("EntranceDoor").transform; door.SetParent(room, false);
             Box("Door_Leaf", door, new Vector3(0, 1.075f, BackZ + 0.02f), new Vector3(1.0f, 2.15f, 0.04f), mObj, false);
+            Box("Door_Frame", door, new Vector3(0, 2.2f, BackZ + 0.03f), new Vector3(1.16f, 0.08f, 0.05f), mGreen, false);
 
-            // main color fields (기획서 03 §4.2): front wall panel behind the test machines + floor test zone
+            // ── front: department panel (main color field)
             NoColBox("FrontPanel", room, new Vector3(0, 1.85f, FrontZ - 0.02f), new Vector3(6.6f, 3.0f, 0.03f), mGreenFlat);
             var dept = WorldText("Dept", room, new Vector3(-2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.EnBold, 104, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE ABILITY\nDEPARTMENT");
             dept.characterSpacing = 4;
             WorldText("DeptSub", room, new Vector3(-2.25f, 2.66f, FrontZ - 0.04f), 1900, 160, MuseumUIBuilder.KrRegular, 50, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "능력 검정 부서\nHOW MUCH OF YOUR ABILITY IS YOURS?");
             WorldText("DeptNo", room, new Vector3(2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.Numeric, 150, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "AD-03");
-            float zs = 1.1f, zt = 0.05f;
-            NoColBox("Zone_F", room, new Vector3(0, 0.004f, zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
-            NoColBox("Zone_B", room, new Vector3(0, 0.004f, -zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
-            NoColBox("Zone_L", room, new Vector3(-zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
-            NoColBox("Zone_R", room, new Vector3(zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
-            var zoneLabel = WorldText("ZoneLabel", room, new Vector3(0, 0.008f, -0.42f), 900, 120, MuseumUIBuilder.EnBold, 64, MuseumPalette.Ability, TextAlignmentOptions.Center, "TEST AREA · 03");
-            zoneLabel.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
 
-            // ── ball machine (white rounded console with 4 colored ports)
-            var machine = new GameObject("BallMachine").transform; machine.SetParent(room, false);
+            // ── floor zones: B (catch position, center) + guide lines/labels to A (left) and C (right)
+            float zs = 1.1f, zt = 0.05f;
+            NoColBox("ZoneB_F", room, new Vector3(0, 0.004f, zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
+            NoColBox("ZoneB_B", room, new Vector3(0, 0.004f, -zs / 2), new Vector3(zs, 0.004f, zt), mGreenFlat);
+            NoColBox("ZoneB_L", room, new Vector3(-zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
+            NoColBox("ZoneB_R", room, new Vector3(zs / 2, 0.004f, 0), new Vector3(zt, 0.004f, zs), mGreenFlat);
+            FloorText(room, "ZoneB_Label", new Vector3(0, 0.008f, -0.42f), 0f, "B · CATCH TEST", 56);
+            FloorText(room, "ZoneA_Label", new Vector3(-0.28f, 0.008f, 0.32f), 90f, "A · REACTION", 44);
+            FloorText(room, "ZoneC_Label", new Vector3(0.28f, 0.008f, 0.32f), -90f, "C · RECORD", 44);
+            // launch direction graphic: chevrons from the launcher toward the catch zone
+            for (int i = 0; i < 4; i++)
+            {
+                float z = 3.4f - i * 0.6f;
+                var ch = new GameObject("Chevron").transform; ch.SetParent(room, false); ch.localPosition = new Vector3(0, 0.004f, z);
+                var l1 = Box("L", ch, new Vector3(-0.09f, 0, 0.06f), new Vector3(0.26f, 0.004f, 0.045f), mGreenFlat, false); NoCol(l1); l1.transform.localRotation = Quaternion.Euler(0, 35f, 0);
+                var l2 = Box("R", ch, new Vector3(0.09f, 0, 0.06f), new Vector3(0.26f, 0.004f, 0.045f), mGreenFlat, false); NoCol(l2); l2.transform.localRotation = Quaternion.Euler(0, -35f, 0);
+            }
+
+            // ── ZONE B — CATCH UNIT (ABILITY / UNIT 02)
+            var machine = new GameObject("CatchUnit").transform; machine.SetParent(room, false);
             Box("Plinth", machine, new Vector3(0, 0.36f, LauncherFaceZ + 0.4f), new Vector3(2.2f, 0.72f, 0.7f), mObj, true);
             Box("Body", machine, new Vector3(0, 1.38f, LauncherFaceZ + 0.35f), new Vector3(2.5f, 1.3f, 0.7f), mObj, true);
             Box("Body_Top", machine, new Vector3(0, 2.08f, LauncherFaceZ + 0.45f), new Vector3(2.3f, 0.1f, 0.5f), mObj, true);
             Box("Frame_L", machine, new Vector3(-1.3f, 1.38f, LauncherFaceZ + 0.35f), new Vector3(0.1f, 1.4f, 0.74f), mGreen, true);
             Box("Frame_R", machine, new Vector3(1.3f, 1.38f, LauncherFaceZ + 0.35f), new Vector3(0.1f, 1.4f, 0.74f), mGreen, true);
             Box("Plinth_Band", machine, new Vector3(0, 0.66f, LauncherFaceZ + 0.04f), new Vector3(2.2f, 0.08f, 0.02f), mGreen, false);
-            var machineLabel = WorldText("MachineLabel", machine, new Vector3(-1.1f + 0.22f, 1.93f, LauncherFaceZ - 0.003f), 600, 60,
-                MuseumUIBuilder.EnBold, 40, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "CATCH TEST · LAUNCHER 03");
-            machineLabel.characterSpacing = 6;
-            machineLabel.transform.parent.localRotation = Quaternion.identity;
+            var unitLabel = WorldText("UnitLabel", machine, new Vector3(-1.1f + 0.36f, 1.94f, LauncherFaceZ - 0.003f), 900, 60, MuseumUIBuilder.EnBold, 40, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "ABILITY / UNIT 02 · CATCH");
+            unitLabel.characterSpacing = 4;
             var ports = new Transform[4];
+            var lamps = new Renderer[4];
             float[] px = { -0.81f, -0.27f, 0.27f, 0.81f };
             for (int i = 0; i < 4; i++)
             {
-                var ring = Prim(PrimitiveType.Cylinder, $"Port{i}_Ring", machine, new Vector3(px[i], 1.38f, LauncherFaceZ - 0.012f), new Vector3(0.3f, 0.012f, 0.3f), mRing[i], false);
+                var ring = Prim(PrimitiveType.Cylinder, $"Port{i}_Frame", machine, new Vector3(px[i], 1.38f, LauncherFaceZ - 0.012f), new Vector3(0.3f, 0.012f, 0.3f), mGreen, false);
                 ring.transform.localRotation = Quaternion.Euler(90f, 0, 0);
                 var hole = Prim(PrimitiveType.Cylinder, $"Port{i}_Hole", machine, new Vector3(px[i], 1.38f, LauncherFaceZ - 0.022f), new Vector3(0.2f, 0.004f, 0.2f), mHole, false);
                 hole.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                var lamp = Prim(PrimitiveType.Cylinder, $"Port{i}_Lamp", machine, new Vector3(px[i], 1.62f, LauncherFaceZ - 0.01f), new Vector3(0.05f, 0.008f, 0.05f), mLampOff, false);
+                lamp.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+                lamps[i] = lamp.GetComponent<Renderer>();
                 var mouth = new GameObject($"Port{i}_Mouth").transform;
                 mouth.SetParent(machine, false);
                 mouth.localPosition = new Vector3(px[i], 1.38f, LauncherFaceZ);
-                mouth.localRotation = Quaternion.Euler(0, 180f, 0); // forward = toward the player
+                mouth.localRotation = Quaternion.Euler(0, 180f, 0);
                 ports[i] = mouth;
             }
 
-            // ── scoreboard: black display with corner brackets (검정 진행 UI)
-            var board = new GameObject("Scoreboard").transform; board.SetParent(room, false);
+            // big display (Charcoal) — hierarchy: time/target > score/combo > caught/progress > dept/unit
+            var board = new GameObject("CatchDisplay").transform; board.SetParent(room, false);
             var boardZ = LauncherFaceZ + 0.5f;
-            Box("Board_Back", board, new Vector3(0, 2.66f, boardZ), new Vector3(2.3f, 1.0f, 0.08f), mObj, false);
-            Box("Board_Window", board, new Vector3(0, 2.66f, boardZ - 0.05f), new Vector3(2.04f, 0.8f, 0.02f), mDisplay, false);
-            float bx = 1.02f, by = 0.4f, bl = 0.12f, bt = 0.022f, bz = boardZ - 0.065f;
-            foreach (int sx in new[] { -1, 1 })
-            foreach (int sy in new[] { -1, 1 })
-            {
-                Box("Bracket_H", board, new Vector3(sx * (bx - bl / 2), 2.66f + sy * by, bz), new Vector3(bl, bt, 0.01f), mGreen, false);
-                Box("Bracket_V", board, new Vector3(sx * bx, 2.66f + sy * (by - bl / 2), bz), new Vector3(bt, bl, 0.01f), mGreen, false);
-            }
-            var sbCanvas = MuseumUIBuilder.WorldCanvas("ScoreCanvas", 2000, 780, false);
+            Box("Board_Back", board, new Vector3(0, 2.66f, boardZ), new Vector3(2.4f, 1.04f, 0.08f), mObj, false);
+            Box("Board_Window", board, new Vector3(0, 2.66f, boardZ - 0.05f), new Vector3(2.16f, 0.86f, 0.02f), mDisplay, false);
+            var sbCanvas = MuseumUIBuilder.WorldCanvas("CatchCanvas", 2160, 860, false);
             sbCanvas.SetParent(board, false);
-            sbCanvas.localPosition = new Vector3(0, 2.66f, boardZ - 0.07f);
-            sbCanvas.localRotation = Quaternion.identity;
+            sbCanvas.localPosition = new Vector3(0, 2.66f, boardZ - 0.065f);
             var sb = sbCanvas.gameObject.AddComponent<Scoreboard>();
-            TMPro.TextMeshProUGUI T(string n, TMP_FontAsset f, float size, Color c, TextAlignmentOptions al, float x, float y, float w, float h)
-            { var t = MuseumUIBuilder.Text(n, sbCanvas, f, size, c, al, ""); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); return t; }
-            sb.testName = T("TestName", MuseumUIBuilder.EnBold, 84, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 50, 1100, 110); sb.testName.characterSpacing = 6;
-            sb.stageText = T("Stage", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ability, TextAlignmentOptions.TopLeft, 80, 160, 700, 90);
-            sb.timeText = T("Time", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 700, 160, 400, 90);
-            sb.scoreText = T("Score", MuseumUIBuilder.Numeric, 230, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 1060, 20, 860, 260);
-            sb.comboText = T("Combo", MuseumUIBuilder.EnBold, 70, MuseumPalette.Warning, TextAlignmentOptions.TopRight, 1060, 280, 860, 90);
-            sb.countText = T("Count", MuseumUIBuilder.Numeric, 64, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 260, 700, 90);
-            sb.statusText = T("Status", MuseumUIBuilder.KrBold, 70, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 80, 380, 1840, 100);
-            sb.popupText = T("Popup", MuseumUIBuilder.EnBold, 110, MuseumPalette.Warning, TextAlignmentOptions.Center, 600, 370, 800, 130);
-            sb.devText = T("Dev", MuseumUIBuilder.Numeric, 34, MuseumPalette.Warning, TextAlignmentOptions.BottomLeft, 80, 720, 1840, 50);
-            var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            for (int i = 0; i < 10; i++)
-            {
-                var dot = MuseumUIBuilder.Img($"Dot{i}", sbCanvas, PanelGray);
-                dot.sprite = knob;
-                MuseumUIBuilder.TopLeft(dot.rectTransform, 0, 0, 110, 110);
-                dot.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                dot.rectTransform.anchoredPosition = new Vector2(190 + i * 180, -590);
-                sb.dots.Add(dot);
-            }
+            var frame = MuseumUIBuilder.Img("Frame", sbCanvas, MuseumPalette.Ability); MuseumUIBuilder.Stretch(frame.rectTransform);
+            var inner = MuseumUIBuilder.Img("Inner", sbCanvas, MuseumPalette.Charcoal); MuseumUIBuilder.TopLeft(inner.rectTransform, 12, 12, 2136, 836);
+            sb.frame = frame; sb.frameNormal = MuseumPalette.Ability; sb.frameLit = MuseumPalette.LightCoolWhite;
+            TMPro.TextMeshProUGUI T(RectTransform parent, string n, TMP_FontAsset f, float size, Color c, TextAlignmentOptions al, float x, float y, float w, float h, string text = "")
+            { var t = MuseumUIBuilder.Text(n, parent, f, size, c, al, text); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); t.textWrappingMode = TextWrappingModes.NoWrap; return t; }
+            sb.dept = T(sbCanvas, "Dept", MuseumUIBuilder.EnBold, 44, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 70, 44, 1100, 60, "THE ABILITY DEPARTMENT  ·  UNIT 02");
+            sb.stageText = T(sbCanvas, "Stage", MuseumUIBuilder.Numeric, 52, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 1290, 40, 800, 70);
+            sb.testName = T(sbCanvas, "TestName", MuseumUIBuilder.EnBold, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 70, 110, 1100, 120); sb.testName.characterSpacing = 6;
+            sb.timeText = T(sbCanvas, "Time", MuseumUIBuilder.Numeric, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 890, 120, 1200, 120);
+            var rule = MuseumUIBuilder.Img("Rule", sbCanvas, MuseumPalette.Ability); MuseumUIBuilder.TopLeft(rule.rectTransform, 70, 250, 2020, 6);
+            sb.scoreText = T(sbCanvas, "Score", MuseumUIBuilder.Numeric, 130, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, 70, 280, 1200, 160);
+            sb.scoreText.rectTransform.pivot = new Vector2(0f, 0.5f);
+            sb.comboText = T(sbCanvas, "Combo", MuseumUIBuilder.EnBold, 110, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 1090, 290, 1000, 140);
+            sb.caughtText = T(sbCanvas, "Caught", MuseumUIBuilder.Numeric, 70, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 70, 470, 1100, 90);
+            sb.popupText = T(sbCanvas, "Popup", MuseumUIBuilder.EnBold, 84, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 1090, 470, 1000, 100);
+            sb.statusText = T(sbCanvas, "Status", MuseumUIBuilder.KrBold, 64, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 70, 590, 2020, 90);
+            var track = MuseumUIBuilder.Img("ProgressTrack", sbCanvas, Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.LightGray, 0.25f)); MuseumUIBuilder.TopLeft(track.rectTransform, 70, 712, 2020, 22);
+            var fill = MuseumUIBuilder.Img("ProgressFill", track.rectTransform, MuseumPalette.Ability);
+            fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = new Vector2(0f, 1f); fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+            sb.progressFill = fill.rectTransform;
+            sb.devText = T(sbCanvas, "Dev", MuseumUIBuilder.Numeric, 30, MuseumPalette.Warning, TextAlignmentOptions.TopLeft, 70, 760, 2020, 50);
 
-            // ── ZONE A: desk console — 4 color buttons (red·yellow·green·blue, numbered) + target display
-            var desk = new GameObject("Console").transform; desk.SetParent(room, false);
-            desk.localPosition = new Vector3(0, 0, 0.62f);
+            // ── ZONE A — REACTION UNIT (left, ABILITY / UNIT 01), faces the player at the center
+            var desk = new GameObject("ReactionUnit").transform; desk.SetParent(room, false);
+            desk.localPosition = new Vector3(-0.62f, 0, 0.05f);
+            desk.localRotation = Quaternion.Euler(0, -90f, 0);   // local -Z → toward the player (+X)
             Box("Pedestal", desk, new Vector3(0, 0.36f, 0), new Vector3(0.66f, 0.72f, 0.36f), mObj, true);
             Box("Pedestal_Side_L", desk, new Vector3(-0.34f, 0.36f, 0), new Vector3(0.03f, 0.72f, 0.36f), mGreen, true);
             Box("Pedestal_Side_R", desk, new Vector3(0.34f, 0.36f, 0), new Vector3(0.03f, 0.72f, 0.36f), mGreen, true);
+            WorldText("UnitLabel", desk, new Vector3(0, 0.62f, -0.185f), 620, 60, MuseumUIBuilder.EnBold, 32, MuseumPalette.Black, TextAlignmentOptions.Center, "ABILITY / UNIT 01 · REACTION");
             var top = new GameObject("Top").transform; top.SetParent(desk, false);
             top.localPosition = new Vector3(0, 0.76f, -0.02f);
-            top.localRotation = Quaternion.Euler(-18f, 0, 0); // tilted toward the player
+            top.localRotation = Quaternion.Euler(-18f, 0, 0);
             Box("TopPlate", top, Vector3.zero, new Vector3(0.78f, 0.05f, 0.46f), mObj, true);
             var colorButtons = new ConsoleButton[4];
             for (int i = 0; i < 4; i++)
@@ -206,26 +208,105 @@ namespace MuseumOfLies.Ability.EditorTools
                 var root = new GameObject($"Button{i + 1}_{btnNames[i]}").transform; root.SetParent(top, false);
                 root.localPosition = new Vector3(-0.27f + i * 0.18f, 0.025f, 0.03f);
                 var ring = Prim(PrimitiveType.Cylinder, "Ring", root, new Vector3(0, 0.006f, 0), new Vector3(0.15f, 0.006f, 0.15f), mRingDark, true);
-                var capGo = Prim(PrimitiveType.Cylinder, "Cap", root, new Vector3(0, 0.03f, 0), new Vector3(0.12f, 0.02f, 0.12f), mBtn[i], true);
-                var num = WorldText("Number", root, new Vector3(0, 0.002f, -0.115f), 80, 60, MuseumUIBuilder.EnBold, 44, MuseumPalette.Black, TextAlignmentOptions.Center, (i + 1).ToString());
+                var capPivot = new GameObject("CapPivot").transform; capPivot.SetParent(root, false); capPivot.localPosition = new Vector3(0, 0.03f, 0);
+                Prim(PrimitiveType.Cylinder, "Cap", capPivot, Vector3.zero, new Vector3(0.12f, 0.02f, 0.12f), mBtn[i], true);
+                var sym = MuseumUIBuilder.WorldCanvas("Symbol", 60, 60, false); sym.SetParent(capPivot, false);
+                sym.localPosition = new Vector3(0, 0.0205f, 0); sym.localRotation = Quaternion.Euler(90f, 0, 0);
+                var symImg = MuseumUIBuilder.Img("Shape", sym, MuseumPalette.Ivory); MuseumUIBuilder.Stretch(symImg.rectTransform); symImg.sprite = symbols[i];
+                var num = WorldText("Number", root, new Vector3(0, 0.002f, -0.115f), 160, 60, MuseumUIBuilder.EnBold, 30, MuseumPalette.Black, TextAlignmentOptions.Center, btnNames[i].ToUpper());
                 num.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
                 var cb = root.gameObject.AddComponent<ConsoleButton>();
-                cb.index = i; cb.cap = capGo.transform; cb.ring = ring.GetComponent<Renderer>(); cb.ringNormal = mRingDark; cb.ringLit = mRingLit;
+                cb.index = i; cb.cap = capPivot; cb.capHalfHeight = 0.02f;
+                cb.ring = ring.GetComponent<Renderer>(); cb.ringNormal = mRingDark; cb.ringLit = mLit;
                 colorButtons[i] = cb;
             }
-            // target display: small black screen standing at the back of the console
-            Box("TargetScreen", desk, new Vector3(0, 0.95f, 0.2f), new Vector3(0.62f, 0.22f, 0.04f), mDisplay, true);
-            var tdCanvas = MuseumUIBuilder.WorldCanvas("TargetCanvas", 600, 200, false);
-            tdCanvas.SetParent(desk, false);
-            tdCanvas.localPosition = new Vector3(0, 0.95f, 0.178f);
-            var td = tdCanvas.gameObject.AddComponent<TargetDisplay>();
-            td.swatch = MuseumUIBuilder.Img("Swatch", tdCanvas, MuseumPalette.Error);
-            td.swatch.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
-            MuseumUIBuilder.TopLeft(td.swatch.rectTransform, 30, 25, 150, 150);
-            td.number = MuseumUIBuilder.Text("Number", tdCanvas, MuseumUIBuilder.Numeric, 140, MuseumPalette.Ivory, TextAlignmentOptions.Center, "");
-            MuseumUIBuilder.TopLeft(td.number.rectTransform, 190, 10, 140, 180);
-            td.caption = MuseumUIBuilder.Text("Caption", tdCanvas, MuseumUIBuilder.KrBold, 34, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, "");
-            MuseumUIBuilder.TopLeft(td.caption.rectTransform, 340, 20, 250, 160);
+            // reaction display (Charcoal) on a riser behind the buttons
+            Box("DisplayRiser", desk, new Vector3(0, 1.06f, 0.21f), new Vector3(0.76f, 0.44f, 0.05f), mObj, true);
+            Box("DisplayFace", desk, new Vector3(0, 1.06f, 0.182f), new Vector3(0.7f, 0.38f, 0.008f), mDisplay, false);
+            var rdCanvas = MuseumUIBuilder.WorldCanvas("ReactionCanvas", 700, 380, false);
+            rdCanvas.SetParent(desk, false);
+            rdCanvas.localPosition = new Vector3(0, 1.06f, 0.177f);
+            var rd = rdCanvas.gameObject.AddComponent<ReactionDisplay>();
+            rd.stage = T(rdCanvas, "Stage", MuseumUIBuilder.EnBold, 26, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 24, 16, 400, 34);
+            T(rdCanvas, "Title", MuseumUIBuilder.EnBold, 30, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 330, 14, 346, 36, "REACTION TEST");
+            rd.time = T(rdCanvas, "Time", MuseumUIBuilder.Numeric, 30, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 24, 52, 400, 40);
+            rd.level = T(rdCanvas, "Level", MuseumUIBuilder.EnBold, 20, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 330, 58, 346, 30);
+            T(rdCanvas, "SeqLabel", MuseumUIBuilder.EnBold, 16, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 24, 98, 300, 22, "INPUT SEQUENCE");
+            for (int i = 0; i < 4; i++)
+            {
+                float sx = 24 + i * 120;
+                var slotRoot = MuseumUIBuilder.UI($"Slot{i}", rdCanvas); MuseumUIBuilder.TopLeft(slotRoot, sx, 122, 108, 108);
+                var frameImg = MuseumUIBuilder.Img("Frame", slotRoot, MuseumPalette.Ivory); MuseumUIBuilder.Stretch(frameImg.rectTransform);
+                var sw = MuseumUIBuilder.Img("Swatch", slotRoot, btnColors[0]); MuseumUIBuilder.TopLeft(sw.rectTransform, 8, 8, 92, 92);
+                var sy = MuseumUIBuilder.Img("Symbol", slotRoot, MuseumPalette.Ivory); MuseumUIBuilder.TopLeft(sy.rectTransform, 26, 26, 56, 56); sy.sprite = symbols[0];
+                var mk = MuseumUIBuilder.Text("Mark", slotRoot, MuseumUIBuilder.EnBold, 44, MuseumPalette.Ivory, TextAlignmentOptions.Center, ""); MuseumUIBuilder.Stretch(mk.rectTransform);
+                rd.slots.Add(new ReactionDisplay.Slot { root = slotRoot.gameObject, frame = frameImg, swatch = sw, symbol = sy, mark = mk });
+            }
+            rd.score = T(rdCanvas, "Score", MuseumUIBuilder.Numeric, 24, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 512, 124, 176, 32);
+            rd.combo = T(rdCanvas, "Combo", MuseumUIBuilder.EnBold, 28, MuseumPalette.Ability, TextAlignmentOptions.TopLeft, 512, 162, 176, 36);
+            rd.best = T(rdCanvas, "Best", MuseumUIBuilder.Numeric, 17, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 512, 206, 176, 24);
+            rd.status = T(rdCanvas, "Status", MuseumUIBuilder.KrBold, 30, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 24, 250, 652, 70);
+            var rTrack = MuseumUIBuilder.Img("ProgressTrack", rdCanvas, Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.LightGray, 0.25f)); MuseumUIBuilder.TopLeft(rTrack.rectTransform, 24, 340, 652, 12);
+            var rFill = MuseumUIBuilder.Img("ProgressFill", rTrack.rectTransform, MuseumPalette.Ability);
+            rFill.rectTransform.anchorMin = Vector2.zero; rFill.rectTransform.anchorMax = new Vector2(0f, 1f); rFill.rectTransform.offsetMin = rFill.rectTransform.offsetMax = Vector2.zero;
+            rd.progressFill = rFill.rectTransform;
+
+            // ── ZONE C — RECORD UNIT (right, ABILITY / UNIT 03): vertical kiosk with screen, outlet, lamp, done button
+            var kiosk = new GameObject("RecordUnit").transform; kiosk.SetParent(room, false);
+            kiosk.localPosition = new Vector3(0.86f, 0, 0.05f);
+            kiosk.localRotation = Quaternion.Euler(0, 90f, 0);   // local -Z → toward the player (-X)
+            Box("Body", kiosk, new Vector3(0, 0.8f, 0), new Vector3(0.56f, 1.6f, 0.38f), mObj, true);
+            Box("Frame_L", kiosk, new Vector3(-0.29f, 0.8f, 0), new Vector3(0.03f, 1.6f, 0.4f), mGreen, true);
+            Box("Frame_R", kiosk, new Vector3(0.29f, 0.8f, 0), new Vector3(0.03f, 1.6f, 0.4f), mGreen, true);
+            Box("Cap", kiosk, new Vector3(0, 1.63f, 0), new Vector3(0.62f, 0.06f, 0.42f), mGreen, true);
+            var kLamp = Prim(PrimitiveType.Cylinder, "Lamp", kiosk, new Vector3(0.2f, 1.53f, -0.19f), new Vector3(0.05f, 0.008f, 0.05f), mLampOff, false);
+            kLamp.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+            WorldText("UnitLabel", kiosk, new Vector3(-0.05f, 1.53f, -0.192f), 400, 40, MuseumUIBuilder.EnBold, 24, MuseumPalette.Black, TextAlignmentOptions.MidlineLeft, "ABILITY / UNIT 03 · RECORD");
+            Box("Screen", kiosk, new Vector3(0, 1.28f, -0.19f), new Vector3(0.48f, 0.38f, 0.01f), mDisplay, false);
+            var kCanvas = MuseumUIBuilder.WorldCanvas("KioskCanvas", 460, 360, true);
+            kCanvas.SetParent(kiosk, false);
+            kCanvas.localPosition = new Vector3(0, 1.28f, -0.197f);
+            var ru = kiosk.gameObject.AddComponent<RecordUnit>();
+            ru.screenTitle = T(kCanvas, "Title", MuseumUIBuilder.EnBold, 30, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 20, 16, 420, 40);
+            ru.screenBody = T(kCanvas, "Body", MuseumUIBuilder.KrRegular, 20, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 20, 64, 420, 160);
+            ru.screenBody.textWrappingMode = TextWrappingModes.Normal;
+            var btnRow = MuseumUIBuilder.UI("Buttons", kCanvas); MuseumUIBuilder.TopLeft(btnRow, 20, 250, 420, 90);
+            var done = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Primary"), btnRow);
+            MuseumUIBuilder.TopLeft((RectTransform)done.transform, 0, 0, 250, 80);
+            ru.doneButton = done.GetComponent<MuseumButton>(); ru.doneButton.SetText("관람 완료", "→"); ru.doneButton.SetStyle(MuseumButton.Style.Secondary);
+            var retry = (GameObject)PrefabUtility.InstantiatePrefab(UIPrefab("UI_Button_Secondary"), btnRow);
+            MuseumUIBuilder.TopLeft((RectTransform)retry.transform, 262, 0, 158, 80);
+            ru.retryButton = retry.GetComponent<MuseumButton>(); ru.retryButton.SetText("다시", "↺"); ru.retryButton.SetStyle(MuseumButton.Style.Exit);
+            ru.screenButtons = btnRow.gameObject;
+            // outlet slot + card
+            NoColBox("Outlet", kiosk, new Vector3(0, 0.98f, -0.19f), new Vector3(0.26f, 0.02f, 0.012f), mHole);
+            var card = new GameObject("Certificate").transform; card.SetParent(kiosk, false);
+            var paper = Box("Paper", card, new Vector3(0, 0, -0.15f), new Vector3(0.2f, 0.003f, 0.3f), mPaper, true); NoCol(paper);
+            var rc = MuseumUIBuilder.BuildRecordCard(card, MuseumPalette.Ability);
+            rc.transform.localPosition = new Vector3(0, 0.0025f, -0.15f);
+            rc.transform.localRotation = Quaternion.Euler(90f, 0, 0);      // lying flat, top edge away from the player → readable
+            var cardCol = card.gameObject.AddComponent<BoxCollider>(); cardCol.center = new Vector3(0, 0, -0.15f); cardCol.size = new Vector3(0.2f, 0.01f, 0.3f);
+            var crb = card.gameObject.AddComponent<Rigidbody>(); crb.isKinematic = true; crb.useGravity = false;
+            var grab = card.gameObject.AddComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+            grab.throwOnDetach = false; grab.movementType = UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable.MovementType.Instantaneous;
+            ru.card = card; ru.record = rc;
+            ru.cardHiddenLocal = new Vector3(0, 0.98f, 0.12f);    // inside the body
+            ru.cardShownLocal = new Vector3(0, 0.98f, -0.11f);    // ~0.22 m of the 0.3 m card comes out of the slot
+            card.localPosition = ru.cardHiddenLocal;
+            ru.lamp = kLamp.GetComponent<Renderer>(); ru.lampOff = mLampOff; ru.lampOn = mLit;
+            // physical "관람 완료" button under the screen
+            var doneRoot = new GameObject("DoneButton").transform; doneRoot.SetParent(kiosk, false);
+            doneRoot.localPosition = new Vector3(0.17f, 0.9f, -0.21f); doneRoot.localRotation = Quaternion.Euler(-90f, 0, 0);
+            var dRing = Prim(PrimitiveType.Cylinder, "Ring", doneRoot, new Vector3(0, 0.006f, 0), new Vector3(0.1f, 0.006f, 0.1f), mRingDark, true);
+            var dPivot = new GameObject("CapPivot").transform; dPivot.SetParent(doneRoot, false); dPivot.localPosition = new Vector3(0, 0.022f, 0);
+            Prim(PrimitiveType.Cylinder, "Cap", dPivot, Vector3.zero, new Vector3(0.08f, 0.014f, 0.08f), mGreen, true);
+            WorldText("DoneLabel", kiosk, new Vector3(0.17f, 0.81f, -0.192f), 200, 40, MuseumUIBuilder.KrBold, 22, MuseumPalette.Black, TextAlignmentOptions.Center, "관람 완료");
+            var doneCb = doneRoot.gameObject.AddComponent<ConsoleButton>();
+            doneCb.cap = dPivot; doneCb.capHalfHeight = 0.014f; doneCb.radius = 0.05f;
+            doneCb.ring = dRing.GetComponent<Renderer>(); doneCb.ringNormal = mRingDark; doneCb.ringLit = mLit;
+            ru.doneConsole = doneCb;
+            var printGo = new GameObject("PrintAudio"); printGo.transform.SetParent(kiosk, false); printGo.transform.localPosition = new Vector3(0, 0.98f, -0.1f);
+            ru.source = printGo.AddComponent<AudioSource>(); ru.source.playOnAwake = false; ru.source.spatialBlend = 1f; ru.source.minDistance = 0.5f;
 
             // ── XR rig + virtual hands
             var origin = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(XROriginPrefab));
@@ -239,17 +320,17 @@ namespace MuseumOfLies.Ability.EditorTools
             var handsRoot = new GameObject("VirtualHands").transform;
             var left = BuildHand(handsRoot, true, rig.leftHand, mHand);
             var right = BuildHand(handsRoot, false, rig.rightHand, mHand);
-
             foreach (var cb in colorButtons) cb.hands = new[] { left, right };
+            doneCb.hands = new[] { left, right };
 
-            // ── balls (pool)
+            // ── balls (pool): identical ivory ball with a main-color band in every stage
             var ballsRoot = new GameObject("Balls").transform;
             var balls = new List<AbilityBall>();
             for (int i = 0; i < 3; i++)
             {
-                var b = Prim(PrimitiveType.Sphere, $"Ball{i}", ballsRoot, Vector3.zero, Vector3.one * 0.13f, mBall[2], true);
-                Object.DestroyImmediate(b.GetComponent<Collider>());
-                GameObjectUtility.SetStaticEditorFlags(b, 0);
+                var b = Prim(PrimitiveType.Sphere, $"Ball{i}", ballsRoot, Vector3.zero, Vector3.one * 0.13f, mBall, true);
+                var band = Prim(PrimitiveType.Cylinder, "Band", b.transform, Vector3.zero, new Vector3(1.02f, 0.09f, 1.02f), mBand, false);
+                GameObjectUtility.SetStaticEditorFlags(b, 0); GameObjectUtility.SetStaticEditorFlags(band, 0);
                 balls.Add(b.AddComponent<AbilityBall>());
             }
 
@@ -265,29 +346,46 @@ namespace MuseumOfLies.Ability.EditorTools
             var pa = paGo.AddComponent<AudioSource>();
             pa.playOnAwake = false; pa.spatialBlend = 0.4f; pa.rolloffMode = AudioRolloffMode.Linear; pa.minDistance = 3f; pa.maxDistance = 14f;
 
-            // ── UI
+            // ── UI (front)
             var ui = new GameObject("UI").transform;
             var instr = Place<InstructionPanel>("UI_InstructionPanel", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
-            var result = Place<ResultPanel>("UI_ResultPanel", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
-            result.gameObject.SetActive(false);
             var choice = MuseumUIBuilder.BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.45f), MuseumPalette.Ability);
             choice.gameObject.SetActive(false);
-            var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.72f, 0.95f, 1.0f), Quaternion.Euler(25f, -30f, 0f));
+            var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.35f, 0.62f, 0.75f), Quaternion.Euler(40f, -15f, 0f));
 
             // ── game
             var game = systems.AddComponent<AbilityGame>();
             game.rig = rig; game.leftHand = left; game.rightHand = right;
-            game.colorButtons = colorButtons; game.colorButtonColors = btnColors; game.targetDisplay = td;
-            game.ports = ports; game.ballMaterials = mBall; game.ballColors = accents; game.balls = balls.ToArray();
-            game.scoreboard = sb; game.instructionPanel = instr; game.resultPanel = result; game.choicePanel = choice;
+            game.colorButtons = colorButtons; game.colorButtonColors = btnColors; game.buttonSymbols = symbols; game.reactionDisplay = rd;
+            game.ports = ports; game.portLamps = lamps; game.lampOff = mLampOff; game.lampOn = mLit;
+            game.ballMaterial = mBall; game.balls = balls.ToArray();
+            game.scoreboard = sb; game.recordUnit = ru; game.instructionPanel = instr; game.choicePanel = choice;
             game.exitProgress = exitHold.GetComponentInChildren<MuseumProgressBar>();
             game.uiAudio = uiAudio; game.launcherAudio = launcherAudio; game.paAudio = pa;
             AudioClip C(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(HallDir + "Audio/" + n + ".wav");
-            game.welcomeClip = C("ab_welcome"); game.comboClip = C("ab_combo"); game.recordClip = C("ab_record"); game.nextClip = C("ab_next"); game.completeClip = C("ab_complete");
+            game.welcomeClip = C("ab_welcome"); game.reactionGuideClip = C("ab_reaction_guide"); game.catchGuideClip = C("ab_catch_guide");
+            game.comboClip = C("ab_combo"); game.recordClip = C("ab_record"); game.nextClip = C("ab_next"); game.issueClip = C("ab_issue"); game.completeClip = C("ab_complete");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             Debug.Log("[Museum] Ability scene built: " + ScenePath);
+        }
+
+        static void FloorText(Transform parent, string name, Vector3 pos, float yaw, string text, float size)
+        {
+            var t = WorldText(name, parent, pos, 700, 90, MuseumUIBuilder.EnBold, size, MuseumPalette.Ability, TextAlignmentOptions.Center, text);
+            t.transform.parent.localRotation = Quaternion.Euler(90f, yaw, 0);
+            t.characterSpacing = 4;
+        }
+
+        static GameObject NoCol(GameObject go) { var c = go.GetComponent<Collider>(); if (c) Object.DestroyImmediate(c); return go; }
+
+        static Material UnlitMat(string name, Color c)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(MatDir + name + ".mat");
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, MatDir + name + ".mat"); }
+            m.SetColor("_BaseColor", c); EditorUtility.SetDirty(m);
+            return m;
         }
 
         // ───────────── hand ─────────────

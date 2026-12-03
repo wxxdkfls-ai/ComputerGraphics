@@ -42,6 +42,12 @@ namespace MuseumOfLies.Common
         public static readonly Color WaitingFrame  = Hex("#344249"); // 문·설비 프레임
         public static readonly Color TemptationRed = Hex("#E5322D"); // 유혹 버튼 — 메인 컬러/오류색과 구분되는 고채도 빨강
 
+        // 03 ABILITY — 컬러 버튼의 기능적 색 (기획서 03 상세 §7.2). 메인 컬러와 구분. 항상 기호와 함께 쓴다.
+        public static readonly Color ButtonRed    = Hex("#E63E3E"); // 원
+        public static readonly Color ButtonYellow = Hex("#EBC52F"); // 삼각형
+        public static readonly Color ButtonGreen  = Hex("#49B74E"); // 사각형
+        public static readonly Color ButtonBlue   = Hex("#367BD9"); // 마름모
+
         public enum Exhibition { Weight, Body, Ability, DoNothing }
 
         public static Color Accent(Exhibition e)
