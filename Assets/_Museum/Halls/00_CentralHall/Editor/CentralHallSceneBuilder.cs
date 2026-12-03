@@ -41,7 +41,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
             var room = new GameObject("Atrium").transform;
             var concrete = Env("GalleryWall");
-            var dark = Env("ConcreteDark");
+            var dark = M("Charcoal");
 
             // ── floor / ceiling
             var floor = MuseumEnvironmentKit.WorldBox("Floor", room, new Vector3(0, -0.05f, 0), new Vector3(HalfW * 2, 0.1f, HalfD * 2), Env("GalleryFloor"), MuseumEnvironmentKit.FloorTile);
@@ -76,8 +76,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 {
                     float cz = -8f + i * 3.6f;
                     var p = new Vector3(side * 5.6f, 0, cz);
-                    MuseumEnvironmentKit.WorldBox($"Column_{(side < 0 ? "W" : "E")}{i}", cols, p + Vector3.up * H / 2, new Vector3(1.1f, H, 1.1f), concrete, CT, true);
-                    MuseumEnvironmentKit.WorldBox($"Column_{(side < 0 ? "W" : "E")}{i}_Base", cols, p + Vector3.up * 0.12f, new Vector3(1.4f, 0.24f, 1.4f), dark, CT);
+                    MuseumEnvironmentKit.WorldBox($"Column_{(side < 0 ? "W" : "E")}{i}", cols, p + Vector3.up * H / 2, new Vector3(1.1f, H, 1.1f), Env("Concrete"), CT, true);
+                    MuseumEnvironmentKit.WorldBox($"Column_{(side < 0 ? "W" : "E")}{i}_Base", cols, p + Vector3.up * 0.12f, new Vector3(1.4f, 0.24f, 1.4f), M("LightGray"), CT);
                 }
 
             // ── grand staircase → landing → Truth Room door (locked)
@@ -282,9 +282,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
             gate.index = index; gate.positionLabel = label;
 
             // frame (dark concrete jambs + head) and the light line every gate shares
-            MuseumEnvironmentKit.WorldBox("Jamb_L", root, new Vector3(-DoorW / 2 - 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), Env("ConcreteDark"), CT);
-            MuseumEnvironmentKit.WorldBox("Jamb_R", root, new Vector3(DoorW / 2 + 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), Env("ConcreteDark"), CT);
-            MuseumEnvironmentKit.WorldBox("Head", root, new Vector3(0, DoorH + 0.05f, 0.2f), new Vector3(DoorW + 0.2f, 0.1f, 0.42f), Env("ConcreteDark"), CT);
+            MuseumEnvironmentKit.WorldBox("Jamb_L", root, new Vector3(-DoorW / 2 - 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), M("Charcoal"), CT);
+            MuseumEnvironmentKit.WorldBox("Jamb_R", root, new Vector3(DoorW / 2 + 0.05f, DoorH / 2, 0.2f), new Vector3(0.1f, DoorH, 0.42f), M("Charcoal"), CT);
+            MuseumEnvironmentKit.WorldBox("Head", root, new Vector3(0, DoorH + 0.05f, 0.2f), new Vector3(DoorW + 0.2f, 0.1f, 0.42f), M("Charcoal"), CT);
 
             // gate sign (design: colour band "GATE 0N" → white line → thin colour strip → light gray double door)
             float sw = DoorW + 0.2f, fz = -0.215f;

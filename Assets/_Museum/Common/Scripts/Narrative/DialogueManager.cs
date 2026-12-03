@@ -23,6 +23,7 @@ namespace MuseumOfLies.Common
         public float minLineSeconds = 1.8f;
         public float gapSeconds = 0.25f;
 
+        public bool skipInputEnabled = true;
         public bool IsPlaying => _current != null;
         public string CurrentId => _current?.dialogueId;
         public float VoiceLevel { get; private set; }
@@ -140,7 +141,7 @@ namespace MuseumOfLies.Common
                 if (_queue.Count > 0) { var (d, cb) = _queue.Dequeue(); Begin(d, cb); }
                 return;
             }
-            if (_current.canSkip && _skip.WasPressedThisFrame()) { NextLine(); return; }
+            if (_current.canSkip && (skipInputEnabled && _skip.WasPressedThisFrame())) { NextLine(); return; }
             if (Time.unscaledTime >= _lineEnd) NextLine();
         }
     }

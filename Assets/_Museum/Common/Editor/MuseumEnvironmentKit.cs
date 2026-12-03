@@ -371,7 +371,7 @@ namespace MuseumOfLies.EditorTools
             root.SetParent(parent, false);
             root.localPosition = floorCenter;
             root.localRotation = Quaternion.Euler(0, yaw, 0);
-            var frame = Mat("ConcreteDark");
+            var frame = MuseumInteractionKit.Base("Charcoal");
             WorldBox("Frame_L", root, new Vector3(-width / 2 - 0.02f, height / 2, 0.01f), new Vector3(0.04f, height, 0.04f), frame, ConcreteTile);
             WorldBox("Frame_R", root, new Vector3(width / 2 + 0.02f, height / 2, 0.01f), new Vector3(0.04f, height, 0.04f), frame, ConcreteTile);
             WorldBox("Frame_T", root, new Vector3(0, height + 0.02f, 0.01f), new Vector3(width + 0.08f, 0.04f, 0.04f), frame, ConcreteTile);
@@ -408,6 +408,7 @@ namespace MuseumOfLies.EditorTools
             var imp=AssetImporter.GetAtPath(path) as TextureImporter;
             if(imp==null) return;
             imp.textureCompression=TextureImporterCompression.Uncompressed;
+            var ios=imp.GetPlatformTextureSettings("iPhone");ios.overridden=true;ios.format=TextureImporterFormat.RGBAHalf;ios.textureCompression=TextureImporterCompression.Uncompressed;imp.SetPlatformTextureSettings(ios);
             var android=imp.GetPlatformTextureSettings("Android");
             android.overridden=true;android.format=TextureImporterFormat.RGBAHalf;android.textureCompression=TextureImporterCompression.Uncompressed;
             imp.SetPlatformTextureSettings(android);imp.SaveAndReimport();

@@ -461,6 +461,71 @@
         "조건을 설정한 것과 실제로 개입한 것은 다릅니다.",
         "기록된 수행 결과와 자기평가를 그대로 전시합니다."
       ]
+    },
+    {
+      "id": "body_hand3",
+      "kind": "ExhibitionIntro",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "기본 신체 검정이 완료되었습니다.",
+        "추가 신체 01을 지급합니다.",
+        "X 버튼을 누른 채 고개를 움직여 손을 전력 스위치로 옮겨 주십시오.",
+        "X 버튼을 놓으면 손의 위치가 고정됩니다."
+      ]
+    },
+    {
+      "id": "body_hand4",
+      "kind": "ExhibitionIntro",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체 02를 지급합니다.",
+        "A 버튼을 누른 채 양손을 함께 움직여 새 손을 조작하십시오.",
+        "A 버튼을 놓으면 위치가 고정됩니다. 두 스위치를 유지한 채 조립 업무를 완료해 주십시오."
+      ]
+    },
+    {
+      "id": "body_return",
+      "kind": "ExhibitionIntro",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "확장 신체 검정이 완료되었습니다.",
+        "지급된 추가 신체를 회수합니다.",
+        "기존의 두 손으로 처음과 동일한 업무를 수행해 주십시오."
+      ]
+    },
+    {
+      "id": "body_exit",
+      "kind": "ExhibitionIntro",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "신체 확장 업무를 종료하겠습니다.",
+        "현재까지의 사용 기록을 등록했습니다.",
+        "미완료 검정은 미완료 상태로 보존됩니다."
+      ]
+    },
+    {
+      "id": "truth_body_no_extension",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하의 신체 확장 업무는 추가 신체가 지급되기 전에 종료되었습니다.",
+        "수행한 범위의 기록만 전시합니다. 아직 경험하지 않은 신체에 대한 결과는 판단하지 않습니다."
+      ]
     }
   ]
 }

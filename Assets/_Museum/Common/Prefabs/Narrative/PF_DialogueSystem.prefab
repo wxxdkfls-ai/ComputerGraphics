@@ -639,6 +639,7 @@ MonoBehaviour:
   secondsPerChar: 0.1
   minLineSeconds: 1.8
   gapSeconds: 0.25
+  skipInputEnabled: 1
 --- !u!82 &1689434348668441065
 AudioSource:
   m_ObjectHideFlags: 0

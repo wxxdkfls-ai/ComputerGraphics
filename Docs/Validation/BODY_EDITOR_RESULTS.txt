@@ -1,0 +1,33 @@
+EDITOR FIXTURES: synthetic poses and lock states; no human or Quest wearing results.
+PASS: wrong-color cube rejected
+PASS: practice lock gate PracticeThird
+PASS: practice lock gate PracticeThird
+PASS: power loss pauses spawning without deleting progress
+PASS: practice lock gate PracticeFourth
+PASS: practice lock gate PracticeFourth
+PASS: BODY completion/module registered
+PASS: skipped ownership preserved as missing
+PASS: basic/retest both completed
+PASS: extra hands removed; real hands preserved
+PASS: full tutorial→2→3→4→2→survey→record flow
+
+PASS: keyboard Q held controls HMD hand; release locks via production InputAction
+PASS: keyboard E + real controller midpoint moves hand 0.33m for 0.15m input; release locks
+PASS: locked hand remains world-anchored when XR Origin moves
+PASS: intro early exit reports unissued hands and clears stale prior attempt numerical values
+
+FINAL RE-RUN AFTER EARLY-EXIT DATA FIX
+EDITOR FIXTURES: synthetic poses and lock states; no human or Quest wearing results.
+PASS: wrong-color cube rejected
+PASS: practice lock gate PracticeThird
+PASS: practice lock gate PracticeThird
+PASS: power loss pauses spawning without deleting progress
+PASS: practice lock gate PracticeFourth
+PASS: practice lock gate PracticeFourth
+PASS: BODY completion/module registered
+PASS: skipped ownership preserved as missing
+PASS: basic/retest both completed
+PASS: extra hands removed; real hands preserved
+PASS: full tutorial→2→3→4→2→survey→record flow
+
+PASS: generation cap blocks 7th cube; recycling preserves docked/held cubes and permits spawning again

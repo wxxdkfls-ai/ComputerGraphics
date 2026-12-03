@@ -16,7 +16,7 @@ namespace MuseumOfLies.EditorTools
     {
         const string Root="Assets/_Museum/";
         const string RigPath="Assets/Samples/XR Interaction Toolkit/3.7.0/Starter Assets/Prefabs/XR Origin (XR Rig).prefab";
-        public static readonly string[] Scenes={Root+"Halls/00_Entrance/Entrance.unity",Root+"Halls/00_CentralHall/CentralHall.unity",Root+"Halls/01_Weight/Weight.unity",Root+"Halls/03_Ability/Ability.unity",Root+"Halls/04_DoNothing/DoNothing.unity",Root+"Halls/05_TruthRoom/TruthRoom.unity"};
+        public static readonly string[] Scenes={Root+"Halls/00_Entrance/Entrance.unity",Root+"Halls/00_CentralHall/CentralHall.unity",Root+"Halls/01_Weight/Weight.unity",Root+"Halls/02_Body/Body.unity",Root+"Halls/03_Ability/Ability.unity",Root+"Halls/04_DoNothing/DoNothing.unity",Root+"Halls/05_TruthRoom/TruthRoom.unity"};
         public static TMP_Text Text(Transform parent,string name,string value,float size,float x,float y,float w,float h)
         {
             var t=MuseumUIBuilder.Text(name,parent,MuseumUIBuilder.KrRegular,size,MuseumPalette.Charcoal,TextAlignmentOptions.TopLeft,value);
@@ -83,6 +83,15 @@ namespace MuseumOfLies.EditorTools
                 Text(p,"Title",info.Number+"  "+info.code+" / "+info.moduleKr,55,65,55,1520,85);
                 controller.recordText[i]=Text(p,"ActualRecords","실제 기록을 불러옵니다.",31,65,165,1520,1160);
                 controller.inspectButtons[i]=Button(p,"기록 관람 / 안내 듣기",65,1430,1500);
+                if(info.id=="Body") {
+                    MuseumUIBuilder.TopLeft(controller.recordText[i].rectTransform,65,165,1520,820);
+                    var plot=p.gameObject.AddComponent<MuseumRecordBars>();plot.keys=new[]{"Body.hand3_control","Body.hand4_control","Body.basic_seconds","Body.retest_seconds"};
+                    plot.labels=new[]{"HAND03 조작","HAND04 조작","초기 검정","재검정"};plot.fills=new UnityEngine.UI.Image[4];plot.values=new TMP_Text[4];plot.width=1450;
+                    for(int j=0;j<4;j++) {
+                        plot.values[j]=Text(p,"MeasuredValue"+j,"미측정",27,65,1010+j*92,1450,44);
+                        var fill=MuseumUIBuilder.Img("MeasuredBar"+j,p,info.Color);MuseumUIBuilder.TopLeft(fill.rectTransform,65,1055+j*92,1450,12);plot.fills[j]=fill;
+                    }
+                }
                 var module=(GameObject)PrefabUtility.InstantiatePrefab(MuseumNarrativeKit.Prefab("PF_RecordModule"));
                 module.transform.position=new Vector3(left?-4.2f:4.2f,0.9f,z);module.GetComponent<RecordModule>().Setup(info,"DISPLAY",true);
             }
@@ -108,7 +117,7 @@ namespace MuseumOfLies.EditorTools
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[1].Button.onClick,controller.ReturnHall);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[2].Button.onClick,controller.NewVisit);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[3].Button.onClick,controller.Exit);
-            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Scenes[5]);
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Root+"Halls/05_TruthRoom/TruthRoom.unity");
         }
         [MenuItem("Museum/Build Scene/StyleGuide")]
         public static void BuildStyleGuide()
@@ -149,6 +158,7 @@ namespace MuseumOfLies.EditorTools
             MuseumOfLies.Entrance.EditorTools.EntranceSceneBuilder.Build(); AddSafety(); EditorSceneManager.SaveOpenScenes();
             MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Build();AddSafety();EditorSceneManager.SaveOpenScenes();
             MuseumOfLies.EditorTools.WeightSceneBuilder.Build();AddSafety();EditorSceneManager.SaveOpenScenes();
+            MuseumOfLies.Body.EditorTools.BodySceneBuilder.Build();AddSafety();EditorSceneManager.SaveOpenScenes();
             MuseumOfLies.Ability.EditorTools.AbilitySceneBuilder.Build();AddSafety();EditorSceneManager.SaveOpenScenes();
             MuseumOfLies.DoNothing.EditorTools.DoNothingSceneBuilder.Build();AddSafety();EditorSceneManager.SaveOpenScenes();
             BuildTruth();BuildStyleGuide();

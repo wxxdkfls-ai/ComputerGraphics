@@ -32,7 +32,7 @@ namespace MuseumOfLies.TruthRoom
                 case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
                     keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","experience_difference","experience_feeling"}; break;
                 case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
-                    keys=new[]{"status","stage_times","errors","ownership","before_after"}; break;
+                    keys=new[]{"status","max_hands","hand3_control","hand4_control","agency","ownership","before_after"}; break;
                 case "Ability": condition="가상 손 위치에 대한 제한적 보정 (실제 추적 손은 변경하지 않음)"; question="그 성공은 어디까지 자신의 능력이었을까요?";
                     keys=new[]{"status","basic","boost","final","corrected_trials","correction_max_cm","self_assessment","awareness"}; break;
                 default: condition="호기심과 주의 전환을 유도하는 인위적인 사건"; question="아무것도 하지 않는 동안 어떤 선택을 했습니까?";
@@ -44,7 +44,8 @@ namespace MuseumOfLies.TruthRoom
         static string Label(string k)
         {
             switch(k) {
-                case "stage_times": return "단계별 수행 시간"; case "errors": return "조작 오류"; case "ownership": return "신체 소유감 응답"; case "before_after": return "추가 손 제거 전후";
+                case "max_hands": return "최대 등록 손"; case "hand3_control": return "HMD 방향 + X 조작(초)"; case "hand4_control": return "양손 중점 + A 조작(초)"; case "agency": return "행위 주체감 응답";
+                case "stage_times": return "단계별 수행 시간"; case "errors": return "조작 오류"; case "ownership": return "신체 소유감 응답"; case "before_after": return "초기 / 재검정 시간(초)";
                 case "status": return "수행 상태"; case "orders": return "배송 주문"; case "special_products": return "비교 상품 / 이동 비율·손·물체 이동";
                 case "special_selected": return "선택한 상품"; case "final_order_light_to_heavy": return "가벼움 → 무거움 정렬";
                 case "basic": return "보정 전 성공률"; case "boost": return "보정 중 성공률"; case "final": return "보정 제거 후 성공률";
@@ -75,6 +76,7 @@ namespace MuseumOfLies.TruthRoom
             bool has= MuseumSession.Records.Keys.Any(k=>k.StartsWith(id+"."));
             if (has) {
                 string dialogue=i==3 ? "truth_will" : "truth_"+id.ToLowerInvariant();
+                if(i==1 && int.TryParse(MuseumSession.Record("Body.max_hands"),out int count) && count<3) dialogue="truth_body_no_extension";
                 if(i==2 && Value("Ability.corrected_trials")=="0") dialogue="truth_ability_no_intervention";
                 DialogueManager.Play(dialogue);
             }

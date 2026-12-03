@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/_Museum/Halls/01_Weight/Weight.unity
     guid: 012053cb401994db1b70b29c5e559f3e
   - enabled: 1
+    path: Assets/_Museum/Halls/02_Body/Body.unity
+    guid: 65d9800007b094d1dbc7dd22497ae8b2
+  - enabled: 1
     path: Assets/_Museum/Halls/03_Ability/Ability.unity
     guid: 52cedfe1c613a4153bce8d30c5811614
   - enabled: 1

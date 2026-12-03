@@ -397,7 +397,7 @@ namespace MuseumOfLies.Ability.EditorTools
         // ───────────── hand ─────────────
 
         /// <summary>White cartoon hand from primitives. Right hand: palm faces -X, fingers +Z, thumb +Y. Left = mirrored.</summary>
-        static VirtualHand BuildHand(Transform parent, bool isLeft, Transform source, Material mat)
+        public static VirtualHand BuildHand(Transform parent, bool isLeft, Transform source, Material mat)
         {
             var root = new GameObject(isLeft ? "VirtualHand_L" : "VirtualHand_R").transform;
             root.SetParent(parent, false);

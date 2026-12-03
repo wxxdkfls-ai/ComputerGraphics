@@ -1,12 +1,12 @@
 # 통합 관람 흐름 — 2026-12-03
 
 ## 현재 연결
-Entrance → CentralHall ↔ Weight / Ability / DoNothing → TruthRoom.
-앱 시작 씬은 Entrance. BODY는 미구현이며 준비 중 안내를 유지한다.
+Entrance → CentralHall ↔ Weight / Body / Ability / DoNothing → TruthRoom.
+앱 시작 씬은 Entrance. BODY의 2→3→4→2 손 퍼즐과 기록 발급이 연결됐다.
 정식 최종 문은 네 개 고유 전시실을 모두 완료해야 열린다. `AllowUnbuiltHalls` 기본값은 false다.
 
 ## 공통 구현
-- `MuseumIntegrationBuilder.BuildAll()` / 메뉴 **Museum → Build Integrated Museum**: 입구, 중앙 홀, 세 전시실, 진실의 방, StyleGuide 재생성. 씬의 수동 수정은 재생성 시 없어지므로 빌더를 수정한다.
+- `MuseumIntegrationBuilder.BuildAll()` / 메뉴 **Museum → Build Integrated Museum**: 입구, 중앙 홀, 네 전시실, 진실의 방, StyleGuide 재생성. 씬의 수동 수정은 재생성 시 없어지므로 빌더를 수정한다.
 - `ExhibitionIntroPanel`: 부서·역할·업무·조작·종료 안내를 공유. 기존 미니게임은 유지.
 - `ExhibitionFlow`: 입장 대사, 기록 발급, 관람 완료와 게임 성공 분리. 기록 모듈 분실은 진행을 막지 않는다.
 - `MuseumSafetyMenu`: 왼쪽 컨트롤러 메뉴 버튼 / 에디터 Esc. 즉시 시간 일시정지, 계속하기, 중앙 홀 중단·복귀, 관람 종료. 안전 복귀만으로 미수행 전시실을 완료 처리하지 않는다.
@@ -19,7 +19,7 @@ Entrance → CentralHall ↔ Weight / Ability / DoNothing → TruthRoom.
 - 보정 개입 0회인 ABILITY에는 보정이 발생했다고 말하지 않는 별도 대사.
 - 네 패널의 '기록 관람'을 모두 누르면 최종 대사 → 5단계 질문 → 처음/마지막 비교 → YOU 전시물 및 엔딩.
 - 기록 다시 보기 / 중앙 홀 복귀 / 새 세션 / 관람 종료.
-- BODY가 없는 동안 Quest 개발 빌드에서만 안전 메뉴에 **개발용: 진실의 방 미리보기**가 표시된다. 완료 수를 조작하지 않으며 누락 기록을 그대로 표시하고 `Museum.development_preview`를 저장한다. 일반 빌드에는 이 버튼이 나타나지 않는다.
+- Quest 개발 빌드에서는 안전 메뉴에 **개발용: 진실의 방 미리보기**가 표시된다. 완료 수를 조작하지 않으며 누락 기록을 그대로 표시하고 `Museum.development_preview`를 저장한다. 일반 빌드에는 이 버튼이 나타나지 않는다.
 
 ## StyleGuide
 `Assets/_Museum/StyleGuide/StyleGuide.unity`: 공간 재질·조명, 네 컬러 자동문, 공통 입장 패널, M.O.L. 단말기, 네 원색 물리 버튼, 공통 오브젝트, 네 기록 모듈, 발급기 샘플. 실제 참가자 데이터와 구분되는 디자인 확인용 씬이다.
@@ -50,3 +50,15 @@ Quest 3의 실제 그립/트리거/메뉴 버튼, 이동·스냅 회전·멀미,
 
 ## 비주얼 보정 — 2026-12-03 후속
 사용자 이미지 레퍼런스에 맞춰 대면적 벽·기둥의 세로 콘크리트 반복을 제거하고, 재질은 기둥 하부·계단 가장자리로 제한했다. 입구·홀·진실의 방의 천장은 선형 조명으로 정리했다. WEIGHT/DO NOTHING은 밝은 기계 외장과 작은 베벨·차콜 프레임으로 통일했다. 게임 입력·규칙·오브젝트 위치는 변경하지 않았다. Play 모드에서 WEIGHT 튜토리얼 시작과 소켓 스케일 유지(4개 모두 1)를 확인했다.
+
+## BODY 추가 통합
+- [BODY 세부 구현·조작·검증 범위](../Assets/_Museum/Halls/02_Body/README.md).
+- 생산 Update/XRI를 실행하는 합성 포즈 자동 검증에서 전체 흐름 통과. Q/E 제어·해제 고정·월드 고정도 확인. 실제 Quest 버튼/피로도 검증은 별도다.
+- 중앙 홀 텍스처는 기둥 본체 10개에만 적용된 것을 렌더러 검사와 화면으로 확인. 벽·문틀·계단·바닥은 무패턴.
+
+## BODY 포함 Quest 최종 배포 결과 (2026-12-03 19:59)
+- Android IL2CPP/ARM64 개발 빌드 성공: 65.50초, 오류 0건. APK 134,288,064 bytes (약 128 MiB).
+- Quest 3 설치·앱 프로세스 실행 확인. 시작 후 수집한 해당 프로세스 로그에서 주요 예외 패턴 0건. BODY 내부 실제 착용 플레이를 수행한 것은 아니다.
+- 빌드 경고 349건: 패키지 Sentis/Vulkan 셰이더 최적화 경고, Unity 스플래시 압축 폴백, Meta 입력 지연 권장 설정 및 디버그 심벌 안내 등. 빌드 성공과 경고 없음은 구분한다.
+
+- 최종 배포에는 조기 종료/재도전 미측정 처리와 큐브 정리 복구가 포함된다. 생성 한도, 잡은 큐브/조립 큐브 보존, 복구 후 재생성을 에디터에서 검증했다.
