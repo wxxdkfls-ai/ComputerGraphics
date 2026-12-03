@@ -51,24 +51,27 @@ namespace MuseumOfLies.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // ── materials (기획서 §5): Weight Gold frames, Ivory casings, Light Gray floor/conveyors, Charcoal displays
-            var gold = MuseumDeviceKit.Plastic("WT_Gold", MuseumPalette.Weight, 0.35f);
-            var ivory = MuseumDeviceKit.Plastic("WT_Ivory", MuseumPalette.Ivory, 0.2f);
-            var gray = MuseumDeviceKit.Plastic("WT_LightGray", MuseumPalette.LightGray, 0.25f);
-            var charcoal = MuseumDeviceKit.Plastic("WT_Charcoal", MuseumPalette.Charcoal, 0.3f);
-            var black = MuseumDeviceKit.Plastic("WT_Black", MuseumPalette.Black, 0.3f);
+            // Color hierarchy (공통 디자인 수정): Exhibition = space/frames, Base = casings/tops/displays, Interaction = things you touch
+            var gold = MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight);
+            var ivory = MuseumInteractionKit.Base("Ivory");
+            var gray = MuseumInteractionKit.Base("LightGray");
+            var charcoal = MuseumInteractionKit.Base("Charcoal");
+            var black = MuseumInteractionKit.Base("Black");
+            Material Sig(MuseumPalette.Signal sg) => MuseumInteractionKit.Interaction(sg);
             var floorMat = MuseumDeviceKit.Plastic("WT_Floor", Color.Lerp(MuseumPalette.LightGray, MuseumPalette.Ivory, 0.3f), 0.45f);
             var lampOff = MuseumDeviceKit.Plastic("WT_LampOff", Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.LightGray, 0.3f), 0.6f);
             var lampOn = MuseumDeviceKit.Unlit("WT_LampOn", MuseumPalette.SignalGreen);
 
             // ── products & orders (kept if they already exist → tuned values survive rebuilds)
-            var pPractice = Product("P_Practice", WeightProductType.Practice, 0.12f, ivory, "neutral", true);
+            var pPractice = Product("P_Practice", WeightProductType.Practice, 0.12f, Sig(MuseumPalette.Signal.Yellow), "neutral", true);
             var pMetal = Product("P_MetalSmall", WeightProductType.Metal, 0.10f, CM("Env_Door"), "heavy", false);
-            var pPlastic = Product("P_PlasticLarge", WeightProductType.Plastic, 0.15f, MuseumDeviceKit.Plastic("Signal_Red", MuseumPalette.SignalRed), "light", false);
-            var pYellow = Product("P_YellowSmall", WeightProductType.Plastic, 0.11f, MuseumDeviceKit.Plastic("Signal_Yellow", MuseumPalette.SignalYellow), "light", false);
-            var pGreen = Product("P_GreenLarge", WeightProductType.Plastic, 0.15f, MuseumDeviceKit.Plastic("Signal_Green", MuseumPalette.SignalGreen), "heavy", false);
-            var pRed = Product("P_RedSmall", WeightProductType.Plastic, 0.12f, MuseumDeviceKit.Plastic("Signal_Red", MuseumPalette.SignalRed), "heavy", false);
-            var pGreen2 = Product("P_GreenMedium", WeightProductType.Plastic, 0.14f, MuseumDeviceKit.Plastic("Signal_Green", MuseumPalette.SignalGreen), "light", false);
-            var pSpecial = Product("P_Special", WeightProductType.Special, 0.13f, MuseumDeviceKit.Plastic("Signal_Blue", MuseumPalette.SignalBlue), "neutral", false);
+            var pPlastic = Product("P_PlasticLarge", WeightProductType.Plastic, 0.15f, Sig(MuseumPalette.Signal.Red), "light", false);
+            var pYellow = Product("P_YellowSmall", WeightProductType.Plastic, 0.11f, Sig(MuseumPalette.Signal.Yellow), "light", false);
+            var pGreen = Product("P_GreenLarge", WeightProductType.Plastic, 0.15f, Sig(MuseumPalette.Signal.Green), "heavy", false);
+            var pRed = Product("P_RedSmall", WeightProductType.Plastic, 0.12f, Sig(MuseumPalette.Signal.Red), "heavy", false);
+            var pGreen2 = Product("P_GreenMedium", WeightProductType.Plastic, 0.14f, Sig(MuseumPalette.Signal.Green), "light", false);
+            // special comparison cubes: ONE identical look (same Signal Blue, same bevel, same sound) — only the ratio differs
+            var pSpecial = Product("P_Special", WeightProductType.Special, 0.13f, Sig(MuseumPalette.Signal.Blue), "neutral", false);
             var orders = new[]
             {
                 Order("T00_Tutorial", WeightStage.Tutorial, "TRAINING", "TRAINING", "연습 상품을 들어 올린 뒤 표시된 위치에 놓고 노란 버튼을 누르세요.", 1, false, false, Item("PRACTICE", pPractice, 1f)),
@@ -151,7 +154,7 @@ namespace MuseumOfLies.EditorTools
             var inspectSlot = Pad(table, "InspectSlot", InspectPos, gray, supports, WeightStation.Inspect, 0.22f);
             var marker = Group("InspectMarker", table);
             foreach (var (p, s) in new[] { (new Vector3(0, 0, 0.115f), new Vector3(0.24f, 0.004f, 0.012f)), (new Vector3(0, 0, -0.115f), new Vector3(0.24f, 0.004f, 0.012f)), (new Vector3(0.115f, 0, 0), new Vector3(0.012f, 0.004f, 0.24f)), (new Vector3(-0.115f, 0, 0), new Vector3(0.012f, 0.004f, 0.24f)) })
-                NoCol(Box("Edge", marker, InspectPos + new Vector3(0, 0.003f, 0) + p, s, MuseumDeviceKit.Plastic("Signal_Yellow", MuseumPalette.SignalYellow)));
+                NoCol(Box("Edge", marker, InspectPos + new Vector3(0, 0.003f, 0) + p, s, Sig(MuseumPalette.Signal.Yellow)));
             ui.inspectSlotMarker = marker.gameObject;
             ui.inspectSlotLabel = FlatText(table, "InspectLabel", InspectPos + new Vector3(0.25f, 0.002f, 0), 300, 50, MuseumUIBuilder.EnBold, 26, MuseumPalette.Charcoal, "");
             Text(table, "UnitLabel", new Vector3(-0.15f, Top - 0.2f, BenchZ0 - 0.002f), 700, 50, MuseumUIBuilder.EnBold, 32, MuseumPalette.Ivory, TextAlignmentOptions.Center, "WEIGHT / UNIT 02 · INSPECTION");
@@ -204,7 +207,7 @@ namespace MuseumOfLies.EditorTools
             }
             var shipSlot = Socket(box, "ShipSlot", new Vector3(0, 0.012f, 0), WeightStation.Ship, 0.1f);
             var single = Group("ShipMarker", box);
-            NoCol(Box("Mark", single, new Vector3(0, 0.013f, 0), new Vector3(0.2f, 0.002f, 0.2f), MuseumDeviceKit.Plastic("Signal_Green", MuseumPalette.SignalGreen)));
+            NoCol(Box("Mark", single, new Vector3(0, 0.013f, 0), new Vector3(0.2f, 0.002f, 0.2f), Sig(MuseumPalette.Signal.Green)));
             ui.shipSingleMarker = single.gameObject;
             supports.Add(box.Find("Bottom").GetComponent<Collider>());
 
@@ -294,17 +297,28 @@ namespace MuseumOfLies.EditorTools
         {
             string path = Hall + "Prefabs/Spec/" + key + ".prefab";
             var existing = AssetDatabase.LoadAssetAtPath<WeightCube>(path);
-            if (existing) return existing;
+            if (existing)
+            {
+                var contents = PrefabUtility.LoadPrefabContents(path);
+                var bodyT = contents.transform.Find("Body");
+                if (bodyT) { bodyT.GetComponent<MeshFilter>().sharedMesh = MuseumInteractionKit.BevelCubeMesh(); bodyT.GetComponent<Renderer>().sharedMaterial = mat; }
+                var bandT = contents.transform.Find("Band");
+                if (bandT) bandT.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.Base("Charcoal");
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+                PrefabUtility.UnloadPrefabContents(contents);
+                return AssetDatabase.LoadAssetAtPath<WeightCube>(path);
+            }
             var root = new GameObject(key);
             var rb = root.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.mass = 1f; rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube); body.name = "Body";
             body.transform.SetParent(root.transform, false); body.transform.localScale = Vector3.one * size;
             body.GetComponent<Renderer>().sharedMaterial = mat;
+            body.GetComponent<MeshFilter>().sharedMesh = MuseumInteractionKit.BevelCubeMesh();   // small bevel (기획서 §5.4)
             if (band)
             {
                 var b = GameObject.CreatePrimitive(PrimitiveType.Cube); b.name = "Band"; Object.DestroyImmediate(b.GetComponent<Collider>());
                 b.transform.SetParent(root.transform, false); b.transform.localScale = new Vector3(size * 1.01f, size * 0.18f, size * 1.01f);
-                b.GetComponent<Renderer>().sharedMaterial = MuseumDeviceKit.Plastic("WT_Gold", MuseumPalette.Weight, 0.35f);
+                b.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.Base("Charcoal");   // no exhibition color on game objects
             }
             var cube = root.AddComponent<WeightCube>();
             cube.productType = type; cube.objectName = key; cube.halfSize = Vector3.one * (size / 2f);

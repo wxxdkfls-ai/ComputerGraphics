@@ -26,6 +26,9 @@
 ## 공간 (기획서 §5–6) — 긴 작업대 하나
 UNIT 01 입고 장치(왼쪽, 컨베이어) · UNIT 02 감별 작업대(A·B·C + 노란 감별 슬롯) · UNIT 03 주문 단말기(영수증, 작업대 뒤) · UNIT 04 배송 장치(LIGHT/MEDIUM/HEAVY 칸 상자 + 배송 장치) · UNIT 05 기록 발급기(오른쪽). 정면 벽 #C98E43 색면 + 영업 상태 디스플레이(SHIFT STATUS / CURRENT ORDER / ORDERS PROCESSED / 현재 할 일 한 문장). 바닥 A~E 구역 표시. 버튼 색: 파랑 INBOUND · 노랑 INSPECT · 초록 SHIP · 빨강 RESET (라벨·아이콘 병기, 공통 `PhysicalButton`).
 
+## 색 (공통 INTERACTION COLOR SYSTEM)
+공간·작업대 프레임 = `MAT_Exhibition_Weight`(골드), 외장·상판·디스플레이 = `MAT_Base_*`, 손으로 조작하는 것(버튼·일반 상품·연습 상품) = `MAT_Interaction_*` 원색 + 베벨 큐브. 기본 감별의 작은 금속 상품은 재질 기대 효과용으로 금속 외형 유지. 특수 비교 큐브는 모두 같은 Signal Blue·같은 소리.
+
 ## 기록
 CSV `ExperimentLogs/Weight_*.csv` (detail = JSON): `shift_start`, `inbound`(위치↔조건), `inspected`, `product_reset`, `order_completed`(stage, selectedProducts/Gains, perceivedOrder/Gains, inspectionSeconds, 상품별 movementRatio·rawHandDisplacement·objectDisplacement·grab/lift·inspected·gainLimitHits·resetCount·trackingValid), `tutorial_complete`(본 데이터와 분리), `order_interrupted`, `shift_completed/interrupted`(경험 응답, 완료 상태), `visit_complete`.
 진실의 방: `WeightResults.Latest` + `MuseumSession.Records["Weight.*"]` (special_products, special_selected, final_products, final_order_light_to_heavy, experience_*, gain_limit_hits 등). 기록표에는 착각 결과를 표시하지 않는다.
