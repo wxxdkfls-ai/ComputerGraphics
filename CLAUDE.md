@@ -18,7 +18,7 @@
 
 ## 햅틱·조작 (필수)
 - 진동은 `MuseumHaptics`(UI 확인/진행/실패/성공/신체 접촉/환경 진동)로만 호출. 컨트롤러 진동 API 직접 호출 금지. hover·근접 진동 금지(유혹 물체 단서).
-- 조작은 `XRRig.locomotion`으로만: 허브 = 왼쪽 스틱 걷기 + 오른쪽 스냅 회전, 전시실 = 이동 없음. 텔레포트 쓰지 않음. 레이는 직선 4 m.
+- 조작은 `XRRig.locomotion`으로만: 허브 = 왼쪽 스틱 걷기 + 오른쪽 스냅 회전, 전시실 = 동일한 스틱 이동(단 DO NOTHING 도전 중만 잠금). 텔레포트 쓰지 않음. 레이는 직선 4 m.
 
 ## 폴더 / 협업 규칙 (머지 충돌 방지)
 - 공용: `Assets/_Museum/Common/` (Scripts, Materials, Prefabs, Fonts, Icons)
@@ -32,7 +32,7 @@
 - `Museum ▸ Build Interaction Kit` → `Assets/_Museum/Common/Editor/MuseumInteractionKit.cs` (MAT_Interaction/Base/Exhibition, 베벨 큐브 메시, PF_Interaction* 프리팹)
 - `Museum ▸ Build Common UI Prefabs` → `Assets/_Museum/Common/Editor/MuseumUIBuilder.cs` (공통 UI 프리팹 재생성, GUID 유지)
 - `Museum ▸ Build Scene ▸ 00 Central Hall` → `Assets/_Museum/Halls/00_CentralHall/Editor/CentralHallSceneBuilder.cs` (앱 시작 씬, 빌드 0번 유지)
-- 전시 간 이동은 `MuseumSession`(문↔전시 무작위 배정·방문 순서) + `SceneTransition.Load()`만 사용. 게이트 색·번호(GATE 01 무게 주황 … 04 DO NOTHING 빨강)는 `Gate.ApplyHall`로 런타임에 칠한다 — 위치에 하드코딩하지 말 것. 전시 이름은 문에 표시하지 않는다.
+- 전시 간 이동은 `MuseumSession`(전시 ID 고정·방문 순서) + `SceneTransition.Load()`만 사용. 게이트 색·번호(GATE 01 무게 주황 … 04 DO NOTHING 빨강)는 `Gate.ApplyHall`로 런타임에 칠한다 — 위치에 하드코딩하지 말 것. 최신 마스터 기획에 따라 번호·전시 이름·부서 컬러를 공개한다.
 - `Museum ▸ Build Scene ▸ 03 Ability` → `Assets/_Museum/Halls/03_Ability/Editor/AbilitySceneBuilder.cs` (3관만 예외적으로 하얀 라인 드로잉 무드 — 툰 셰이더 `Museum/Ability/Toon`. 왼쪽 REACTION / 정면 CATCH / 오른쪽 RECORD UNIT)
 - `Museum ▸ Build Scene ▸ 01 Weight` → `Assets/_Museum/Halls/01_Weight/Editor/WeightSceneBuilder.cs` (팀원 담당 폴더. 기획서 반영판은 `hall/01-weight-spec` 브랜치)
 - 공용 물리 버튼: `MuseumDeviceKit.RoundButton()` + `PhysicalButton` (손 누름 + 레이/트리거, 비활성 표시, 클릭음·UI 진동)
@@ -64,3 +64,8 @@
 - 네 체험관의 원안 규칙을 임의로 바꾸지 않는다. 새 제안은 [새 제안]으로 구분한다.
   - 3관: 공 궤적/판정이 아니라 **가상 손 위치 보정**이 원안.
   - 4관: 실패 시 타이머 **무제한 초기화**가 원안. 대기 시간은 공통 기획 A-06에 따라 **60초**(설정값).
+
+## 통합 빌더·검증
+- `Museum → Build Integrated Museum`: 입구·중앙홀·세 전시실·진실의 방·StyleGuide 재생성. 세부 사항 `Docs/INTEGRATION_STATUS.md`.
+- `Museum → Validate 24 Visit Orders`: 24순열 상태 회귀 검증. 검증 데이터는 Temp/Validation에만 저장.
+- BODY 미구현을 완료로 꾸미지 않는다. 정식 최종 문은 네 고유 전시 완료에서만 개방. 개발 빌드의 안전 메뉴에서만 진실의 방 미리보기 제공.

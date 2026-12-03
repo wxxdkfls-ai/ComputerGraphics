@@ -9,7 +9,7 @@ using UnityEngine.XR;
 namespace MuseumOfLies.Ability
 {
     /// <summary>
-    /// 03. 내 손이 먼저 알고 있었다 — THE ABILITY DEPARTMENT (기획서 03 + 상세 명세)
+    /// 03. 내 손이 먼저 알고 있었다 — ABILITY CERTIFICATION DEPARTMENT (기획서 03 + 상세 명세)
     /// ZONE A REACTION UNIT(왼쪽) → ZONE B CATCH UNIT(정면): 기본 → 능력 향상(보정) → 자기평가 → 최종 → 확인 질문 → ZONE C RECORD UNIT(오른쪽) 기록표 발급.
     /// 원안 규칙: 공의 궤적·크기·판정 범위·점수·피드백은 모든 단계에서 같다. 바뀌는 것은 보이는 손(=잡기 판정 손)의 위치뿐.
     /// 실제 컨트롤러 추적, HMD, XR Origin은 절대 바꾸지 않는다. 보정 사실은 진실의 방에서만 공개.
@@ -148,7 +148,7 @@ namespace MuseumOfLies.Ability
             HideControllerModels();
             if (instructionPanel && instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(BeginSession);
             foreach (var b in colorButtons) b.Pressed += OnColorButton;
-            if (recordUnit) { recordUnit.Done += FinishVisit; recordUnit.Retry += Retry; recordUnit.Printed += () => Say(completeClip); }
+            if (recordUnit) { recordUnit.Done += FinishVisit; recordUnit.Retry += Retry; recordUnit.Printed += () => { }; }
             foreach (var b in balls) b.Hide();
             if (devMode) BuildDevOverlay();
             EnterIntro(true);
@@ -170,7 +170,7 @@ namespace MuseumOfLies.Ability
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
                     "THE MUSEUM OF LIES · EXHIBITION 03 / ABILITY",
-                    "THE ABILITY DEPARTMENT\n귀하의 능력을 검정합니다",
+                    "ABILITY CERTIFICATION DEPARTMENT\n귀하의 능력을 검정합니다",
                     "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
                     "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
                     "•  모든 검정이 끝나면 오른쪽 기록 발급기에서 능력 검정 기록표를 받습니다.\n" +
@@ -187,7 +187,7 @@ namespace MuseumOfLies.Ability
                 reactionDisplay.Clear(); reactionDisplay.SetStage("TEST 01 / 04"); reactionDisplay.SetLevel(""); reactionDisplay.SetTime(reactionSeconds);
                 reactionDisplay.SetScore(0); reactionDisplay.SetCombo(0); reactionDisplay.SetBest(0); reactionDisplay.SetStatus("검정 대기"); reactionDisplay.SetProgress(0f);
             }
-            if (first) Say(welcomeClip);
+            // Welcome is provided by the shared M.O.L. dialogue system.
             SetExitProgress(0f);
         }
 
@@ -196,6 +196,7 @@ namespace MuseumOfLies.Ability
             if (CurrentState != State.Intro) return;
             _log?.Close();
             _order.Clear();
+            DialogueManager.StopAll();
             _order.Add(StageKind.Reaction);
             bool boostFirst = mode == Mode.Research && Random.value < 0.5f;
             _order.AddRange(boostFirst ? new[] { StageKind.Boost, StageKind.Basic } : new[] { StageKind.Basic, StageKind.Boost });
@@ -211,7 +212,7 @@ namespace MuseumOfLies.Ability
             NextStage();
         }
 
-        string VisitorId() => "V-" + (MuseumSession.Started ? MuseumSession.VisitId : (_log != null ? _log.SessionId : "LOCAL"));
+        string VisitorId() => MuseumSession.VisitorId ?? "LOCAL";
 
         void NextStage()
         {
@@ -623,8 +624,9 @@ namespace MuseumOfLies.Ability
             Rec("correction_max_cm", (maxOff * 100f).ToString("F1")); Rec("correction_mean_cm", (meanOff * 100f).ToString("F1"));
             Rec("self_assessment", _selfAssessment); Rec("awareness", _awareness);
 
+            ExhibitionFlow.Issue("Ability", completed);
             if (completed) { MuseumHaptics.Success(); }
-            Say(issueClip);
+            // Common M.O.L. completion owns narration.
             if (scoreboard)
             {
                 scoreboard.SetTest("ABILITY CERTIFICATE", 0, 4); scoreboard.SetTime(-1f); scoreboard.SetDev("");
@@ -665,7 +667,7 @@ namespace MuseumOfLies.Ability
             _log?.Log(_stageIndex, 0f, "visit_complete");
             _log?.Close(); _log = null;
             onVisitComplete?.Invoke();
-            MuseumSession.CompleteCurrentHall();   // completion ≠ score: finished or ended both count
+            MuseumSession.CompleteExhibition("Ability", _completed);   // completion ≠ score: finished or ended both count
             if (SceneTransition.CanLoad("CentralHall")) SceneTransition.Load("CentralHall");
             else EnterIntro(false);
         }

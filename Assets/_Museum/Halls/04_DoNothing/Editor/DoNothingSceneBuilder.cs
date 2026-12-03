@@ -13,7 +13,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 namespace MuseumOfLies.DoNothing.EditorTools
 {
     /// <summary>
-    /// Menu: Museum ▸ Build Scene ▸ 04 DoNothing — THE WAITING DEPARTMENT (기획서 04).
+    /// Menu: Museum ▸ Build Scene ▸ 04 DoNothing — INACTIVITY CONTROL DEPARTMENT (기획서 04).
     /// 정면: 메인 컬러 벽면 패널 + 메인 디스플레이 + 버튼 받침대 / 좌: 전화기·서랍 / 우: 배송구·동전 투입구 / 후방: 스피커·목소리 / 바닥: 대기 구역.
     /// Player stands at origin facing +Z. 상호작용 물체는 팔을 무리하게 뻗지 않아도 닿는 거리 (0.6–0.9 m).
     /// </summary>
@@ -78,7 +78,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             // ── front: main-color wall panel + main display
             var front = new GameObject("Front").transform; front.SetParent(room, false);
             NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.8f, 0.04f), mMain, false));
-            WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE WAITING DEPARTMENT").characterSpacing = 4;
+            WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "INACTIVITY CONTROL DEPARTMENT").characterSpacing = 4;
             WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
             WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 — 의지에 대한 거짓말");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
@@ -102,7 +102,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var systems = new GameObject("Systems");
             var rig = systems.AddComponent<XRRig>();
             rig.origin = origin.transform;
-            rig.locomotion = XRRig.LocomotionMode.None;
+            rig.locomotion = XRRig.LocomotionMode.LeftStickWalk;
             rig.Resolve();
 
             var props = new GameObject("Events").transform;
@@ -255,7 +255,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
 
             // ── UI
             var ui = new GameObject("UI").transform;
-            var instr = Place<InstructionPanel>("UI_InstructionPanel", ui, new Vector3(0, 1.45f, 1.6f), Quaternion.identity);
+            var instr = Place<InstructionPanel>("UI_ExhibitionIntro", ui, new Vector3(0, 1.45f, 1.6f), Quaternion.identity);
             var result = Place<ResultPanel>("UI_ResultPanel", ui, new Vector3(0, 1.45f, 1.6f), Quaternion.identity);
             result.gameObject.SetActive(false);
             var choice = MuseumUIBuilder.BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.6f), MuseumPalette.DoNothing);
@@ -270,6 +270,10 @@ namespace MuseumOfLies.DoNothing.EditorTools
             game.events = events; game.temptations = temptations;
             game.welcomeClip = Clip("vo_welcome"); game.resetClip = Clip("vo_reset"); game.completeClip = Clip("vo_complete");
 
+            MuseumNarrativeKit.AddDialogueSystem();
+            var bridge = systems.gameObject.AddComponent<ExhibitionFlow>();
+            bridge.exhibitionId = "DoNothing";
+            bridge.issuer = MuseumNarrativeKit.AddIssuer(null, new Vector3(0.8f, 1.05f, 0.6f), null);
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, RoomH / 2, cz), new Vector3(RoomW, RoomH, depth), HallDir + "DoNothing_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);

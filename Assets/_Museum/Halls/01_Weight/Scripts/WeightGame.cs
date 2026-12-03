@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace MuseumOfLies.Weight
 {
     /// <summary>
-    /// 01. 무게를 팝니다 — THE WEIGHT DEPARTMENT (기획서 01). 팀원 프로토타입(WeightCube의 이동 비율·슬롯 도킹)을 유지하고
+    /// 01. 무게를 팝니다 — SENSATION DEPARTMENT (기획서 01). 팀원 프로토타입(WeightCube의 이동 비율·슬롯 도킹)을 유지하고
     /// 진행을 기획서 단계로 재구성: 직원 등록 → 튜토리얼 → 기본 감별 → 일반 주문 001·002 → 특수 상품 003 → 최종 정렬 004
     /// → 경험 확인 2문항 → 업무 기록표 발급 → 관람 완료.
     /// 핵심 원리: 상품마다 실제 손의 수직 이동을 따라오는 비율(movementRatio)만 다르다. 실제 추적·XR Origin은 바꾸지 않는다.
@@ -112,7 +112,7 @@ namespace MuseumOfLies.Weight
             inspectButton.Pressed += OnInspectConfirm;
             shipButton.Pressed += Ship;
             resetButton.Pressed += OnReset;
-            if (recordUnit) { recordUnit.Idle(); recordUnit.completeButton.Pressed += FinishVisit; recordUnit.Printed += () => Play(completeClip); }
+            if (recordUnit) { recordUnit.Idle(); recordUnit.completeButton.Pressed += FinishVisit; recordUnit.Printed += () => { }; }
             ready = true;
             EnterIntroduction();
         }
@@ -134,7 +134,7 @@ namespace MuseumOfLies.Weight
             {
                 intro.Show(true);
                 intro.SetContent("THE MUSEUM OF LIES · EXHIBITION 01 / WEIGHT",
-                    "THE WEIGHT DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
+                    "SENSATION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
                     "YOUR ASSIGNMENT — 상품 감별 및 판매 담당자. 고객이 요청한 무게의 상품을 찾아 배송해 주십시오.\n" +
                     "01 주문 확인  02 상품을 직접 들어 무게 비교  03 배송 위치에 배치  04 배송 버튼\n" +
                     "조작: 왼쪽 스틱 이동 · 오른쪽 스틱 회전 · 그립 = 상품 잡기 · 버튼은 손으로 누르기(또는 레이 + 트리거) · B/Y 2초 = 종료\n" +
@@ -143,7 +143,7 @@ namespace MuseumOfLies.Weight
             }
             SetButtons(false, false, false, false);
             task = "업무 시작 버튼을 눌러 주십시오.";
-            Say(voWelcome);
+            // Welcome is provided by the shared M.O.L. dialogue system.
             Refresh();
         }
 
@@ -151,6 +151,7 @@ namespace MuseumOfLies.Weight
         {
             if (!ready || CurrentState != State.Introduction) return;
             if (intro) intro.Show(false);
+            DialogueManager.StopAll();
             random = shuffleSeed == 0 ? new System.Random() : new System.Random(shuffleSeed);
             session = new WeightSessionResult
             {
@@ -441,6 +442,7 @@ namespace MuseumOfLies.Weight
             Write(session.completed ? "shift_completed" : "shift_interrupted", JsonUtility.ToJson(session));
             WeightResults.Publish(session);
             PublishRecords();
+            ExhibitionFlow.Issue("Weight", session.completed);
             task = "오른쪽 RECORD UNIT에서 업무 기록표를 받으세요.";
             Refresh();
             if (recordUnit)
@@ -450,7 +452,7 @@ namespace MuseumOfLies.Weight
                 recordUnit.record.SetRows(
                     new[] { "ORDERS PROCESSED", "PRODUCTS INSPECTED", "LIFTS", "WORKING TIME", "SHIPPING STATUS" },
                     new[] { $"{session.deliveries:00} / {session.totalOrders:00}", $"{session.productsInspected:00}", $"{session.totalLifts:00}", $"{(int)time.TotalMinutes:00}:{time.Seconds:00}", session.completed ? "COMPLETE" : "ENDED" });
-                recordUnit.record.SetVisitor("V-" + (MuseumSession.Started ? MuseumSession.VisitId : session.participantId.Substring(0, 8)));
+                recordUnit.record.SetVisitor(MuseumSession.VisitorId ?? "LOCAL");
                 recordUnit.record.SetStamp("WEIGHT\nVERIFIED", true);
                 recordUnit.Issue();
             }
@@ -486,7 +488,7 @@ namespace MuseumOfLies.Weight
         {
             if (CurrentState == State.ReturningToHall) return;
             CurrentState = State.ReturningToHall;
-            if (MuseumSession.CurrentHall == "Weight") MuseumSession.CompleteCurrentHall();   // completion ≠ score
+            MuseumSession.CompleteExhibition("Weight", session != null && session.completed);   // completion ≠ score
             Write("visit_complete", "{}");
             try { logger?.Close(); } catch (IOException) { }
             logger = null;

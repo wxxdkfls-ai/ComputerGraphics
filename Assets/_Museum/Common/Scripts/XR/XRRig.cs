@@ -90,6 +90,7 @@ namespace MuseumOfLies.Common
             var loco = origin.Find("Locomotion");
             if (loco != null)
             {
+                loco.gameObject.SetActive(true);
                 foreach (var n in new[] { "Grab Move", "Climb", "Jump", "Teleportation" })
                 {
                     var c = loco.Find(n);
@@ -123,9 +124,7 @@ namespace MuseumOfLies.Common
         {
             if (origin == null || locomotion == LocomotionMode.None) return;
             var loco = origin.Find("Locomotion");
-            if (loco != null)
-                foreach (var b in loco.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>(true))
-                    b.enabled = on;
+            if (loco != null) loco.gameObject.SetActive(on);
         }
 
         public void DisableLocomotion()

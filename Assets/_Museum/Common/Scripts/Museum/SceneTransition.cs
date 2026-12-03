@@ -15,17 +15,21 @@ namespace MuseumOfLies.Common
         Material _mat;
         Transform _quad;
         float _alpha;
+        bool loading;
 
         public static bool CanLoad(string scene) => Application.CanStreamedLevelBeLoaded(scene);
 
         public static void Load(string scene)
         {
+            if (!CanLoad(scene)) { Debug.LogWarning("Scene not available: " + scene); return; }
+            if (_instance != null && _instance.loading) return;
             if (_instance == null)
             {
                 var go = new GameObject("[SceneTransition]");
                 DontDestroyOnLoad(go);
                 _instance = go.AddComponent<SceneTransition>();
             }
+            _instance.loading = true;
             _instance.StartCoroutine(_instance.Run(scene));
         }
 
@@ -36,6 +40,7 @@ namespace MuseumOfLies.Common
             while (!op.isDone) yield return null;
             yield return null; // let the new rig/camera initialise
             yield return Fade(1f, 0f);
+            loading = false;
         }
 
         IEnumerator Fade(float from, float to)

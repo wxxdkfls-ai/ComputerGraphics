@@ -49,7 +49,12 @@ namespace MuseumOfLies.Common
         void OnDestroy() { if (Instance == this) Instance = null; _skip?.Dispose(); }
 
         /// <summary>Play by id. Returns false if unknown, over its play limit, cooling down, or dropped by priority.</summary>
-        public static bool Play(string id, Action onDone = null) => Instance != null && Instance.PlayInternal(id, onDone);
+        public static bool Play(string id, Action onDone = null)
+        {
+            if (Instance != null) return Instance.PlayInternal(id, onDone);
+            onDone?.Invoke(); // no voice/system must never block registration or ending
+            return false;
+        }
 
         /// <summary>True if this dialogue would still play (unknown ids → false).</summary>
         public static bool CanPlay(string id)
@@ -58,7 +63,7 @@ namespace MuseumOfLies.Common
             return d != null && MuseumSession.CanPlayDialogue(id, d.maxPlayCount);
         }
 
-        public static void StopAll() { if (Instance) Instance.Stop(); }
+        public static void StopAll() { if (Instance) { Instance.Stop(); Instance._queue.Clear(); } }
 
         bool PlayInternal(string id, Action onDone)
         {

@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using System.Linq;
+using MuseumOfLies.Common;
+using TMPro;
+using UnityEngine;
+
+namespace MuseumOfLies.TruthRoom
+{
+    /// <summary>Only real records; null is displayed as unmeasured, never converted to a numeric zero.</summary>
+    public class TruthRoomController : MonoBehaviour
+    {
+        public TMP_Text[] recordText = new TMP_Text[4];
+        public MuseumButton[] inspectButtons = new MuseumButton[4];
+        public ChoicePanel reflection;
+        public GameObject ending;
+        public TMP_Text comparison;
+        public GameObject youExhibit;
+        readonly HashSet<int> viewed = new HashSet<int>();
+        bool finalStarted;
+        public static string Value(string key)
+        {
+            if (!MuseumSession.Records.TryGetValue(key, out var v)) return "측정되지 않음 / 응답 없음";
+            if (key.EndsWith("events_reacted") && string.IsNullOrEmpty(v)) return "반응 없음";
+            if (key.EndsWith("first_reset") && float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float seconds) && seconds < 0) return "초기화 발생 없음";
+            return (string.IsNullOrWhiteSpace(v) || v=="—" || v=="미응답") ? "측정되지 않음 / 응답 없음" : v;
+        }
+        public static string PanelText(string id)
+        {
+            string[] keys; string condition, question;
+            switch(id)
+            {
+                case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
+                    keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","experience_difference","experience_feeling"}; break;
+                case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
+                    keys=new[]{"status","stage_times","errors","ownership","before_after"}; break;
+                case "Ability": condition="가상 손 위치에 대한 제한적 보정 (실제 추적 손은 변경하지 않음)"; question="그 성공은 어디까지 자신의 능력이었을까요?";
+                    keys=new[]{"status","basic","boost","final","corrected_trials","correction_max_cm","self_assessment","awareness"}; break;
+                default: condition="호기심과 주의 전환을 유도하는 인위적인 사건"; question="아무것도 하지 않는 동안 어떤 선택을 했습니까?";
+                    keys=new[]{"status","goal","best","resets","first_reset","events_reacted","wanted","reason"}; break;
+            }
+            var lines = keys.Select(k => Label(k) + ": " + Value(id+"."+k));
+            return "박물관이 제공한 조건\n"+condition+"\n\n당신의 실제 기록\n"+string.Join("\n",lines)+"\n\n"+question;
+        }
+        static string Label(string k)
+        {
+            switch(k) {
+                case "stage_times": return "단계별 수행 시간"; case "errors": return "조작 오류"; case "ownership": return "신체 소유감 응답"; case "before_after": return "추가 손 제거 전후";
+                case "status": return "수행 상태"; case "orders": return "배송 주문"; case "special_products": return "비교 상품 / 이동 비율·손·물체 이동";
+                case "special_selected": return "선택한 상품"; case "final_order_light_to_heavy": return "가벼움 → 무거움 정렬";
+                case "basic": return "보정 전 성공률"; case "boost": return "보정 중 성공률"; case "final": return "보정 제거 후 성공률";
+                case "corrected_trials": return "보정 개입 시행 수"; case "correction_max_cm": return "최대 보정(cm)";
+                case "self_assessment": return "자기평가"; case "awareness": return "보정 인지 응답";
+                case "goal": return "목표(초)"; case "best": return "최고 연속 기록(초)"; case "resets": return "초기화 횟수";
+                case "first_reset": return "첫 초기화까지(초, -1은 발생 없음)"; case "events_reacted": return "자극별 반응";
+                case "wanted": return "확인하고 싶었던 것"; case "reason": return "행동 이유";
+                case "experience_difference": return "체감 차이 응답"; case "experience_feeling": return "느낌 응답";
+                default: return k;
+            }
+        }
+        void Start()
+        {
+            MuseumSession.EnsureStarted();
+            for(int i=0;i<4;i++) {
+                int n=i; recordText[i].text=PanelText(MuseumSession.HallIds[i]);
+                inspectButtons[i].Button.onClick.AddListener(()=>Inspect(n));
+            }
+            ending.SetActive(false); youExhibit.SetActive(false); reflection.Hide();
+            DialogueManager.Play("truth_enter");
+        }
+        public void Inspect(int i)
+        {
+            viewed.Add(i);
+            inspectButtons[i].SetText("✓ 관람 확인 / 다시 듣기");
+            string id=MuseumSession.HallIds[i];
+            bool has= MuseumSession.Records.Keys.Any(k=>k.StartsWith(id+"."));
+            if (has) {
+                string dialogue=i==3 ? "truth_will" : "truth_"+id.ToLowerInvariant();
+                if(i==2 && Value("Ability.corrected_trials")=="0") dialogue="truth_ability_no_intervention";
+                DialogueManager.Play(dialogue);
+            }
+            else if(i==1) DialogueManager.Play("truth_body_missing");
+            if(viewed.Count==4 && !finalStarted) {
+                finalStarted=true;
+                DialogueManager.Play("truth_finale", AskReflection);
+            }
+        }
+        void AskReflection()
+        {
+            reflection.Ask("FINAL REFLECTION · 1–5", "당신은 자신의 감각과 행동을 얼마나 정확하게 알고 있다고 생각합니까?", new[]{"1 · 전혀 확신하지 않음","2","3 · 보통","4","5 · 매우 확신함"}, i=> {
+                if(i<0) { AskReflection(); return; }
+                MuseumSession.SetFinalConfidence(i+1);
+                comparison.text="입장 시: "+(MuseumSession.InitialConfidence<1?"응답 없음":MuseumSession.InitialConfidence+" / 5")+"     관람 후: "+(i+1)+" / 5\n확신의 증가·감소·유지는 모두 유효한 응답입니다.";
+                youExhibit.SetActive(true); ending.SetActive(true);
+                MuseumSession.FinishMuseum();
+                DialogueManager.Play("truth_exhibit", ()=>DialogueManager.Play("truth_goodbye"));
+            });
+        }
+        public void Review() { foreach(var t in recordText) t.gameObject.SetActive(true); }
+        public void ReturnHall() { SceneTransition.Load("CentralHall"); }
+        public void NewVisit() { MuseumSession.FinishMuseum(); MuseumSession.Begin(); SceneTransition.Load("Entrance"); }
+        public void Exit() {
+            MuseumSession.FinishMuseum(); Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying=false;
+#endif
+        }
+    }
+}

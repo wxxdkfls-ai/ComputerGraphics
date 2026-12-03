@@ -13,7 +13,7 @@ namespace MuseumOfLies.Common
         public TMP_Text body;
         public MuseumButton primaryButton;
 
-        public void SetContent(string eyebrowText, string titleText, string bodyText, Color accent, string buttonText = null)
+        public virtual void SetContent(string eyebrowText, string titleText, string bodyText, Color accent, string buttonText = null)
         {
             if (eyebrow) { eyebrow.text = eyebrowText; eyebrow.color = accent; }
             if (title) title.text = titleText;

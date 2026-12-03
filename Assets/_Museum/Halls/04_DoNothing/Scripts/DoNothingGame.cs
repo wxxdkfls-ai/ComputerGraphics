@@ -9,7 +9,7 @@ using UnityEngine.XR;
 namespace MuseumOfLies.DoNothing
 {
     /// <summary>
-    /// 04. DO NOTHING — THE WAITING DEPARTMENT (기획서 04 + 공통 A-06)
+    /// 04. DO NOTHING — INACTIVITY CONTROL DEPARTMENT (기획서 04 + 공통 A-06)
     /// 원안 유지: 연속 대기 성공 / 행동 시 처음부터 초기화 / 재도전 무제한 / 언제든 자발적 종료 / 성공·종료 모두 관람 완료.
     /// A-06: 대기 시간 180초 → 60초 (goalSeconds, 설정값).
     /// 초기화 조건: 허용 범위를 넘는 고개 회전(지속), 지정 게임 오브젝트 접촉·조작. 손을 조금 움직이는 것은 초기화가 아니다.
@@ -134,7 +134,7 @@ namespace MuseumOfLies.DoNothing
             {
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
-                    "EXHIBITION 04 — THE WAITING DEPARTMENT",
+                    "EXHIBITION 04 — INACTIVITY CONTROL DEPARTMENT",
                     "귀하에게 배정된 업무는 대기입니다",
                     $"{Mathf.RoundToInt(goalSeconds)}초 동안 정면을 바라보며 대기해 주십시오.\n\n" +
                     "•  게임 속 물체를 만지거나 고개를 허용 범위 이상 돌리면 대기 시간이 초기화됩니다.\n" +
@@ -151,12 +151,13 @@ namespace MuseumOfLies.DoNothing
                 display.SetStatus("■  업무 배정 대기", MuseumPalette.Charcoal);
                 display.SetMessage("YOUR ONLY TASK IS TO DO NOTHING.");
             }
-            if (firstTime) Announce(welcomeClip, null);
+            // Shared M.O.L. intro owns the welcome voice.
             SetExitProgress(0f);
         }
 
         void BeginSession()
         {
+            DialogueManager.StopAll();
             if (CurrentState != State.Introduction) return;
             _log?.Close();
             _log = new ExperimentLogger("DoNothing", $"{mode}_{condition}");
@@ -434,6 +435,7 @@ namespace MuseumOfLies.DoNothing
             MuseumSession.SetRecord("DoNothing.wanted", _wanted);
             MuseumSession.SetRecord("DoNothing.reason", _reason);
 
+            ExhibitionFlow.Issue("DoNothing", _success);
             if (!resultPanel) return;
             resultPanel.Show(true);
             resultPanel.SetHeader("THE MUSEUM OF LIES · VISITOR RECORD / 04", "DO NOTHING — 당신이 기다린 시간", Accent);
@@ -461,7 +463,7 @@ namespace MuseumOfLies.DoNothing
             _log?.Log(_attempt, 0f, "visit_complete");
             _log?.Close(); _log = null;
             onVisitComplete?.Invoke();
-            MuseumSession.CompleteCurrentHall();
+            MuseumSession.CompleteExhibition("DoNothing", _success);
             if (SceneTransition.CanLoad("CentralHall")) SceneTransition.Load("CentralHall");
             else EnterIntroduction(false);
         }

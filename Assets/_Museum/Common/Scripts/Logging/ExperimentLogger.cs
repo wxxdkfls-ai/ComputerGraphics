@@ -25,7 +25,7 @@ namespace MuseumOfLies.Common
             _hall = hall;
             _condition = condition;
             _startTime = Time.realtimeSinceStartup;
-            SessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+            SessionId = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture) + "_" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
 #if UNITY_EDITOR
             string dir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ExperimentLogs");

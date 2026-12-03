@@ -1,0 +1,41 @@
+using UnityEngine;
+using MuseumOfLies.DoNothing;
+
+namespace MuseumOfLies.Common
+{
+    /// <summary>Shared narrative/module adapter; the hall keeps ownership of its minigame.</summary>
+    public class ExhibitionFlow : MonoBehaviour
+    {
+        public string exhibitionId;
+        public RecordModuleIssuer issuer;
+        bool issued;
+        void Start()
+        {
+            MuseumSession.EnsureStarted();
+            if (MuseumSession.CurrentHall != exhibitionId) MuseumSession.EnterExhibition(exhibitionId);
+            DialogueManager.Play(exhibitionId.ToLowerInvariant() + "_intro");
+        }
+        void Update()
+        {
+            if (exhibitionId != "DoNothing" || !XRRig.Instance) return;
+            var g = GetComponent<DoNothingGame>();
+            bool challenge = g && (g.CurrentState == DoNothingGame.State.Ready || g.CurrentState == DoNothingGame.State.Running || g.CurrentState == DoNothingGame.State.ResetFeedback || g.CurrentState == DoNothingGame.State.RetryReady);
+            XRRig.Instance.SetLocomotionActive(!challenge);
+        }
+        public static void Issue(string id, bool succeeded)
+        {
+            var flows = FindObjectsByType<ExhibitionFlow>(FindObjectsSortMode.None);
+            foreach (var f in flows) if (f.exhibitionId == id) { f.IssueInternal(succeeded); return; }
+            MuseumSession.CompleteExhibition(id, succeeded);
+        }
+        void IssueInternal(bool succeeded)
+        {
+            if (issued) return;
+            issued = true;
+            if (issuer) issuer.Issue(exhibitionId, succeeded);
+            else MuseumSession.CompleteExhibition(exhibitionId, succeeded);
+            DialogueManager.StopAll();
+            DialogueManager.Play(exhibitionId.ToLowerInvariant() + (!succeeded ? "_exit" : "_complete"));
+        }
+    }
+}

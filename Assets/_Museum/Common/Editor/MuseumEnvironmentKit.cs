@@ -399,6 +399,16 @@ namespace MuseumOfLies.EditorTools
         }
 
         /// <summary>Box-projected reflection probe baked once (cheap on Quest; makes the polished floor read).</summary>
+        static void ConfigureProbeTexture(string path)
+        {
+            var imp=AssetImporter.GetAtPath(path) as TextureImporter;
+            if(imp==null) return;
+            imp.textureCompression=TextureImporterCompression.Uncompressed;
+            var android=imp.GetPlatformTextureSettings("Android");
+            android.overridden=true;android.format=TextureImporterFormat.RGBAHalf;android.textureCompression=TextureImporterCompression.Uncompressed;
+            imp.SetPlatformTextureSettings(android);imp.SaveAndReimport();
+        }
+
         public static ReflectionProbe BakeProbe(string name, Vector3 center, Vector3 size, string cubemapPath)
         {
             var go = new GameObject(name);
@@ -411,9 +421,11 @@ namespace MuseumOfLies.EditorTools
             p.hdr = true;
             p.clearFlags = ReflectionProbeClearFlags.SolidColor;
             p.backgroundColor = MuseumPalette.CeilingPanel;
+            ConfigureProbeTexture(cubemapPath);
             if (Lightmapping.BakeReflectionProbe(p, cubemapPath))
             {
                 AssetDatabase.ImportAsset(cubemapPath);
+                ConfigureProbeTexture(cubemapPath);
                 p.customBakedTexture = AssetDatabase.LoadAssetAtPath<Texture>(cubemapPath);
                 // fallback for anything outside the box
                 RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;

@@ -13,6 +13,13 @@ namespace MuseumOfLies.Common
         public Image topBar;
         public TMP_Text department, code, titleKr, deptName, role, task, howTo;
 
+        public override void SetContent(string eyebrowText, string titleText, string bodyText, Color accent, string buttonText = null)
+        {
+            var info = MuseumExhibitions.Get(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            if (info != null) Apply(info, bodyText, buttonText ?? "업무 시작");
+            else base.SetContent(eyebrowText, titleText, bodyText, accent, buttonText);
+        }
+
         public void Apply(ExhibitionInfo info, string howToPlay, string startLabel = "업무 시작  START TASK")
         {
             var c = info.Color;

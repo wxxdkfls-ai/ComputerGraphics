@@ -13,7 +13,7 @@ namespace MuseumOfLies.Ability.EditorTools
 {
     /// <summary>
     /// Menu: Museum ▸ Build Scene ▸ 03 Ability
-    /// THE ABILITY DEPARTMENT (기획서 03). 무드: 하얀 라인 드로잉 실험실(레퍼런스) + 메인 컬러 #648E79 색면(정면 벽, 기계 프레임, 바닥 검정 구역, 사인).
+    /// ABILITY CERTIFICATION DEPARTMENT (기획서 03). 무드: 하얀 라인 드로잉 실험실(레퍼런스) + 메인 컬러 #648E79 색면(정면 벽, 기계 프레임, 바닥 검정 구역, 사인).
     /// ZONE A 반응 검정(책상 콘솔의 빨강·노랑·초록·파랑 버튼 + 목표 표시) / ZONE B 공 잡기(정면 발사 장치 + 검은 점수판) / ZONE C 기록표(결과 패널).
     /// 한 검정 위치에서 순차적으로 진행 (기획서 §4.3 대안). Player stands at origin facing +Z.
     /// </summary>
@@ -175,7 +175,7 @@ namespace MuseumOfLies.Ability.EditorTools
             sb.frame = frame; sb.frameNormal = MuseumPalette.Ability; sb.frameLit = MuseumPalette.LightCoolWhite;
             TMPro.TextMeshProUGUI T(RectTransform parent, string n, TMP_FontAsset f, float size, Color c, TextAlignmentOptions al, float x, float y, float w, float h, string text = "")
             { var t = MuseumUIBuilder.Text(n, parent, f, size, c, al, text); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); t.textWrappingMode = TextWrappingModes.NoWrap; return t; }
-            sb.dept = T(sbCanvas, "Dept", MuseumUIBuilder.EnBold, 44, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 70, 44, 1100, 60, "THE ABILITY DEPARTMENT  ·  UNIT 02");
+            sb.dept = T(sbCanvas, "Dept", MuseumUIBuilder.EnBold, 44, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 70, 44, 1100, 60, "ABILITY CERTIFICATION DEPARTMENT  ·  UNIT 02");
             sb.stageText = T(sbCanvas, "Stage", MuseumUIBuilder.Numeric, 52, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 1290, 40, 800, 70);
             sb.testName = T(sbCanvas, "TestName", MuseumUIBuilder.EnBold, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 70, 110, 1100, 120); sb.testName.characterSpacing = 6;
             sb.timeText = T(sbCanvas, "Time", MuseumUIBuilder.Numeric, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 890, 120, 1200, 120);
@@ -317,7 +317,7 @@ namespace MuseumOfLies.Ability.EditorTools
             var systems = new GameObject("Systems");
             var rig = systems.AddComponent<XRRig>();
             rig.origin = origin.transform;
-            rig.locomotion = XRRig.LocomotionMode.None;
+            rig.locomotion = XRRig.LocomotionMode.LeftStickWalk;
             rig.Resolve();
             var handsRoot = new GameObject("VirtualHands").transform;
             var left = BuildHand(handsRoot, true, rig.leftHand, mHand);
@@ -350,7 +350,7 @@ namespace MuseumOfLies.Ability.EditorTools
 
             // ── UI (front)
             var ui = new GameObject("UI").transform;
-            var instr = Place<InstructionPanel>("UI_InstructionPanel", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
+            var instr = Place<InstructionPanel>("UI_ExhibitionIntro", ui, new Vector3(0, 1.45f, 1.45f), Quaternion.identity);
             var choice = MuseumUIBuilder.BuildChoicePanel(ui, new Vector3(0, 1.45f, 1.45f), MuseumPalette.Ability);
             choice.gameObject.SetActive(false);
             var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.35f, 0.62f, 0.75f), Quaternion.Euler(40f, -15f, 0f));
@@ -368,6 +368,10 @@ namespace MuseumOfLies.Ability.EditorTools
             game.welcomeClip = C("ab_welcome"); game.reactionGuideClip = C("ab_reaction_guide"); game.catchGuideClip = C("ab_catch_guide");
             game.comboClip = C("ab_combo"); game.recordClip = C("ab_record"); game.nextClip = C("ab_next"); game.issueClip = C("ab_issue"); game.completeClip = C("ab_complete");
 
+            MuseumNarrativeKit.AddDialogueSystem();
+            var bridge = systems.gameObject.AddComponent<ExhibitionFlow>();
+            bridge.exhibitionId = "Ability";
+            bridge.issuer = MuseumNarrativeKit.AddIssuer(null, new Vector3(0.8f, 1.05f, 0.6f), null);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             Debug.Log("[Museum] Ability scene built: " + ScenePath);

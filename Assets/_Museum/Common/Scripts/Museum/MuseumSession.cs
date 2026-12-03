@@ -45,6 +45,7 @@ namespace MuseumOfLies.Common
         public static string CurrentHall;
         public static int AnnouncedProgress = -1;   // central-hall progress line already played for this count
         static float _enterTime, _registeredAt;
+        public static bool ValidationMode;
 
         /// <summary>Kept for older code: the entry question (now 5-point).</summary>
         public static int EntryConfidence { get => InitialConfidence; set => InitialConfidence = value; }
@@ -56,6 +57,7 @@ namespace MuseumOfLies.Common
         static void ResetStatics()
         {
             Started = Registered = false; VisitId = VisitorId = null; CurrentHall = null;
+            _enterTime = -1f; _registeredAt = 0f;
             VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear(); CollectedModules.Clear(); SuccessfulTasks.Clear();
             StaySeconds.Clear(); EntryCount.Clear(); DialogueCounts.Clear(); Records.Clear();
             InitialConfidence = FinalConfidence = -1; LastGate = -1; AnnouncedProgress = -1; FirstExhibition = null; FirstChoiceSeconds = -1f;
@@ -69,7 +71,7 @@ namespace MuseumOfLies.Common
             ResetStatics();
             Started = true;
             StartTime = DateTime.Now;
-            VisitId = StartTime.ToString("yyyyMMdd_HHmmss");
+            VisitId = StartTime.ToString("yyyyMMdd_HHmmss_fff") + "_" + Guid.NewGuid().ToString("N").Substring(0, 8);
             VisitorId = "V-" + UnityEngine.Random.Range(1000, 9999);
             GateToHall = (string[])HallIds.Clone();
         }
@@ -112,7 +114,11 @@ namespace MuseumOfLies.Common
             EnsureStarted();
             if (taskSucceeded) SuccessfulTasks.Add(hallId);
             if (CurrentHall == hallId && _enterTime > 0f)
+            {
                 StaySeconds[hallId] = (StaySeconds.TryGetValue(hallId, out float s) ? s : 0f) + Time.realtimeSinceStartup - _enterTime;
+                _enterTime = -1f;
+            }
+            if (!HallIds.Contains(hallId)) throw new ArgumentException("Unknown exhibition: " + hallId);
             CollectModule(hallId);
             if (!Completed.Add(hallId)) return;
             ExhibitionCompleted?.Invoke(hallId);
@@ -134,7 +140,7 @@ namespace MuseumOfLies.Common
         /// While a hall's scene is not in the build yet (e.g. BODY), allow the final exhibition to open without it.
         /// Turn off once all four halls exist.
         /// </summary>
-        public static bool AllowUnbuiltHalls = true;
+        public static bool AllowUnbuiltHalls = false;
         public static IEnumerable<string> RequiredHalls => HallIds.Where(h => !AllowUnbuiltHalls || SceneTransition.CanLoad(SceneOf(h)));
         public static int RequiredCount => RequiredHalls.Count();
         public static bool FinalUnlocked => RequiredHalls.All(Completed.Contains);
@@ -200,7 +206,8 @@ namespace MuseumOfLies.Common
 #else
                 string dir = Path.Combine(Application.persistentDataPath, "ExperimentLogs");
 #endif
-                Directory.CreateDirectory(dir);
+                if (ValidationMode) dir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Temp", "Validation", "Sessions");
+            Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, $"Session_{VisitId}.json"), ToJson());
             }
             catch (Exception e) { Debug.LogWarning("[Museum] session export failed: " + e.Message); }

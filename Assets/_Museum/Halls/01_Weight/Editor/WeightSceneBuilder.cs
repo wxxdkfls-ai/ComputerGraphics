@@ -14,7 +14,7 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 namespace MuseumOfLies.EditorTools
 {
     /// <summary>
-    /// Menu: Museum ▸ Build Scene ▸ 01 Weight — THE WEIGHT DEPARTMENT (기획서 01).
+    /// Menu: Museum ▸ Build Scene ▸ 01 Weight — SENSATION DEPARTMENT (기획서 01).
     /// 팀원 프로토타입의 상품 메커니즘(WeightCube 이동 비율, WeightSlot 도킹)을 그대로 쓰고, 공간·장치·진행을 기획서대로 배치한다.
     /// 긴 작업대 하나에 UNIT 01 입고 → UNIT 02 감별 작업대(A·B·C + 감별 슬롯) → UNIT 04 배송 장치, 뒤쪽 UNIT 03 주문 단말기,
     /// 오른쪽 UNIT 05 기록 발급기. 왼쪽 스틱 이동 + 오른쪽 스냅 회전. 주문·상품 데이터는 Data/Spec, Prefabs/Spec (있으면 유지 = 튜닝 보존).
@@ -97,7 +97,7 @@ namespace MuseumOfLies.EditorTools
             MuseumEnvironmentKit.Door("EntranceDoor", room, new Vector3(-1.6f, 0f, BackZ), 0f);
             // front wall: main-color field + department + shift status display
             NoCol(Box("DeptField", room, new Vector3(0, 2.2f, FrontZ - 0.02f), new Vector3(5.2f, 1.9f, 0.03f), gold));
-            Text(room, "Dept", new Vector3(-0.6f, 3.03f, FrontZ - 0.04f), 3600, 140, MuseumUIBuilder.EnBold, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE WEIGHT DEPARTMENT");
+            Text(room, "Dept", new Vector3(-0.6f, 3.03f, FrontZ - 0.04f), 3600, 140, MuseumUIBuilder.EnBold, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "SENSATION DEPARTMENT");
             Text(room, "Motto", new Vector3(-0.6f, 2.88f, FrontZ - 0.04f), 3600, 80, MuseumUIBuilder.EnRegular, 56, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WE SELL WHAT YOU FEEL.  ·  무게 유통 부서");
             Text(room, "DeptNo", new Vector3(2.15f, 3.03f, FrontZ - 0.04f), 700, 140, MuseumUIBuilder.Numeric, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "W-01");
             NoCol(Box("StatusDisplay", room, new Vector3(0, 2.36f, FrontZ - 0.05f), new Vector3(4.6f, 0.72f, 0.04f), charcoal));
@@ -256,7 +256,7 @@ namespace MuseumOfLies.EditorTools
 
             // ── UI panels (ZONE A)
             var uiRoot = Group("UI");
-            var instr = Place<InstructionPanel>("UI_InstructionPanel", uiRoot, new Vector3(0, 1.5f, 1.15f));
+            var instr = Place<InstructionPanel>("UI_ExhibitionIntro", uiRoot, new Vector3(0, 1.5f, 1.15f));
             var choice = MuseumUIBuilder.BuildChoicePanel(uiRoot, new Vector3(0, 1.5f, 1.15f), MuseumPalette.Weight);
             choice.gameObject.SetActive(false);
             var exitHold = Place<Transform>("UI_ExitHold", uiRoot, new Vector3(-1.75f, 1.0f, 0.3f));
@@ -284,6 +284,10 @@ namespace MuseumOfLies.EditorTools
             game.arrivalClip = Clip("arrival"); game.scanClip = Clip("sfx_scan"); game.shipClip = Clip("ship"); game.conveyorClip = Clip("sfx_conveyor");
             game.completeClip = Clip("complete"); game.denyClip = deny;
 
+            MuseumNarrativeKit.AddDialogueSystem();
+            var bridge = systems.gameObject.AddComponent<ExhibitionFlow>();
+            bridge.exhibitionId = "Weight";
+            bridge.issuer = MuseumNarrativeKit.AddIssuer(null, new Vector3(0.8f, 1.05f, 0.6f), null);
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, RoomH / 2, cz), new Vector3(RoomW, RoomH, depth), Hall + "Weight_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);
