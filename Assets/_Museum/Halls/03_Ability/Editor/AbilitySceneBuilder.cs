@@ -54,9 +54,11 @@ namespace MuseumOfLies.Ability.EditorTools
             var mGreen = ToonMat("M_AB_Green", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.25f), 0.45f, 0.01f, true);
             var mGreenFlat = ToonMat("M_AB_GreenFlat", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.15f), 0.3f, 0f, false);
             var mDisplay = ToonMat("M_AB_Display", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.5f, 0.006f, true);
-            var mBall = ToonMat("M_AB_Ball", White, WhiteShade, 0.42f, 0.004f, false, 0.6f);
-            var mBand = ToonMat("M_AB_BallBand", MuseumPalette.Ability, Color.Lerp(MuseumPalette.Ability, Line, 0.25f), 0.42f, 0f, false);
-            var btnColors = new[] { MuseumPalette.ButtonRed, MuseumPalette.ButtonYellow, MuseumPalette.ButtonGreen, MuseumPalette.ButtonBlue };
+            // Interaction Color: game objects use Signal colors (never the exhibition green). Same ball in every stage.
+            var mBall = ToonMat("M_AB_Ball", MuseumPalette.SignalYellow, Color.Lerp(MuseumPalette.SignalYellow, Line, 0.28f), 0.42f, 0.004f, false, 0.6f);
+            var mBand = ToonMat("M_AB_BallBand", MuseumPalette.Charcoal, MuseumPalette.Charcoal, 0.42f, 0f, false);
+            var btnColors = new[] { MuseumPalette.SignalRed, MuseumPalette.SignalYellow, MuseumPalette.SignalGreen, MuseumPalette.SignalBlue };
+            var mSignalGreen = ToonMat("M_AB_Signal_Green", MuseumPalette.SignalGreen, Color.Lerp(MuseumPalette.SignalGreen, Line, 0.3f), 0.42f, 0.004f, false, 0.7f);
             var btnNames = new[] { "Red", "Yellow", "Green", "Blue" };
             var symbolNames = new[] { "circle", "triangle", "square", "diamond" };
             var symbols = new Sprite[4];
@@ -299,7 +301,7 @@ namespace MuseumOfLies.Ability.EditorTools
             doneRoot.localPosition = new Vector3(0.17f, 0.9f, -0.21f); doneRoot.localRotation = Quaternion.Euler(-90f, 0, 0);
             var dRing = Prim(PrimitiveType.Cylinder, "Ring", doneRoot, new Vector3(0, 0.006f, 0), new Vector3(0.1f, 0.006f, 0.1f), mRingDark, true);
             var dPivot = new GameObject("CapPivot").transform; dPivot.SetParent(doneRoot, false); dPivot.localPosition = new Vector3(0, 0.022f, 0);
-            Prim(PrimitiveType.Cylinder, "Cap", dPivot, Vector3.zero, new Vector3(0.08f, 0.014f, 0.08f), mGreen, true);
+            Prim(PrimitiveType.Cylinder, "Cap", dPivot, Vector3.zero, new Vector3(0.08f, 0.014f, 0.08f), mSignalGreen, true);
             WorldText("DoneLabel", kiosk, new Vector3(0.17f, 0.81f, -0.192f), 200, 40, MuseumUIBuilder.KrBold, 22, MuseumPalette.Black, TextAlignmentOptions.Center, "관람 완료");
             var doneCb = doneRoot.gameObject.AddComponent<ConsoleButton>();
             doneCb.cap = dPivot; doneCb.capHalfHeight = 0.014f; doneCb.radius = 0.05f;

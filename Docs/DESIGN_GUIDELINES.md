@@ -137,6 +137,24 @@ Unity MCP를 활용한 모든 디자인 작업에 이 가이드라인을 적용�
 - 광원 표현(천장 패널, 선형 조명)은 Unlit 머티리얼. 실제 광원은 방향광 1개 + Trilight 환경광.
 - 그림자는 체험 오브젝트만 드리운다 (벽/천장은 그림자 끔).
 
+### Interaction Color System — 색의 위계 (공통 디자인 시스템 수정, 네 전시실 공통)
+
+> 공간은 정제된 박물관처럼, 게임 장치는 직관적인 과학 체험 장난감처럼. **공간의 컬러와 게임의 컬러를 혼동하지 않는다.**
+
+| 위계 | 토큰 | 적용 | 머티리얼 |
+| --- | --- | --- | --- |
+| **Exhibition** (공간 정체성) | `Weight #C98E43` · `Body #547EA6` · `Ability #648E79` · `DoNothing #C35D58` | 출입문, 벽 색면, 부서명·사인, 작업대 프레임, 기계 외장 일부, 입장 안내, 기록표·결과 패널 | `MAT_Exhibition_*` |
+| **Interaction** (직접 조작하는 게임 오브젝트) | `SignalRed #E53935` · `SignalYellow #EBC52F` · `SignalGreen #45B34A` · `SignalBlue #3478CE` | 물리 버튼, 큐브·블록, 공, 타깃, 레버, 유지형 스위치, 생성·분류 장치 | `MAT_Interaction_*` (+ `_Off` 비활성) |
+| **Base** (기계·시설) | `Ivory` · `LightGray` · `Charcoal` · `Black` | 작업대 상판, 기계 외장, 조작 패널 배경, 디스플레이 | `MAT_Base_*` |
+| **Semantic** (상태) | `Success` · `Warning` · `Error` | 성공/경고/오류 — 항상 텍스트·아이콘·소리와 함께 | — |
+
+- 전시실 컬러를 게임 버튼·게임 오브젝트에 반복하지 않는다. 원색은 파스텔/뮤트로 바꾸지 않는다. 네 색을 모두 쓸 필요는 없고 규칙에 필요한 색만.
+- **빨간 게임 오브젝트 ≠ 오류.** 상태는 Semantic + 텍스트/아이콘/소리로만 전달한다.
+- 비교 실험 물체(무게 특수 상품, 능력 단계별 공)는 조건 간 같은 색·외형을 유지한다.
+- 물리 버튼: 원색 상판 + 검은 테두리 + 밝은 받침, 원형 또는 둥근 사각(베벨), 실제로 눌리는 애니메이션, 짧은 클릭음, UI 확인 진동, 기호/번호/기능 라벨.
+- **공통 프리팹** (`Museum ▸ Build Interaction Kit` → `Assets/_Museum/Common/Prefabs/Interaction/`): `PF_InteractionButton_Round`, `PF_InteractionButton_Square`, `PF_InteractionSwitch`(유지형), `PF_InteractionCube`(베벨 큐브, 잡기), `PF_InteractionBall`, `PF_ControlPanel`. 색은 인스펙터 `signal`(PhysicalButton / InteractionColor)로 고른다. 라벨은 `label` TMP.
+- 전시실별: WEIGHT 작업대 프레임 골드 / 버튼·일반 상품 원색 / 특수 비교 큐브는 한 색. BODY 작업대 스틸 블루 / 조립 큐브·생성 버튼·스위치 원색 / 추가 손 등록 표시는 BODY 색 가능. ABILITY 프레임 뮤트 그린 / 반응 버튼·공·타깃 원색, 단계별 동일. DO NOTHING 구조물 뮤트 레드 / 유혹 버튼 Signal Red, 다른 유혹 장치는 필요 시 Yellow·Green·Blue / 즉시 종료(B·Y 길게 누르기 안내판)는 위치·아이콘·라벨로 구분.
+
 ### Haptics — 햅틱 어휘 (역할별로 하나의 패턴)
 
 > 구현: `Assets/_Museum/Common/Scripts/XR/MuseumHaptics.cs` — 진동은 반드시 이 클래스로만 호출한다. XRI 기본 hover/select 진동은 `XRRig`가 전부 끈다.

@@ -40,15 +40,34 @@ namespace MuseumOfLies.Common
         public static readonly Color WaitingWall   = Hex("#D9DFDF"); // 벽 기본색
         public static readonly Color WaitingFloor  = Hex("#929FA3"); // 바닥
         public static readonly Color WaitingFrame  = Hex("#344249"); // 문·설비 프레임
-        public static readonly Color TemptationRed = Hex("#E5322D"); // 유혹 버튼 — 메인 컬러/오류색과 구분되는 고채도 빨강
+        public static Color TemptationRed => SignalRed;                // 유혹 버튼 = Interaction Color (공통 디자인 수정 §7)
 
-        // 03 ABILITY — 컬러 버튼의 기능적 색 (기획서 03 상세 §7.2). 메인 컬러와 구분. 항상 기호와 함께 쓴다.
-        public static readonly Color ButtonRed    = Hex("#E63E3E"); // 원
-        public static readonly Color ButtonYellow = Hex("#EBC52F"); // 삼각형
-        public static readonly Color ButtonGreen  = Hex("#49B74E"); // 사각형
-        public static readonly Color ButtonBlue   = Hex("#367BD9"); // 마름모
+        // (구) 03 ABILITY 버튼 색 → 공통 Interaction Color로 통일. 이름만 호환용으로 남김.
+        public static Color ButtonRed => SignalRed;
+        public static Color ButtonYellow => SignalYellow;
+        public static Color ButtonGreen => SignalGreen;
+        public static Color ButtonBlue => SignalBlue;
+
+        // INTERACTION COLOR (공통 디자인 시스템 수정): 직접 조작하는 게임 오브젝트 전용 원색 — 버튼·큐브·공·타깃·레버·스위치.
+        // 전시실 컬러(Weight/Body/Ability/DoNothing)는 공간 정체성에만, 상태(성공/오류/경고)는 Semantic만. 항상 라벨/기호와 함께.
+        public static readonly Color SignalRed    = Hex("#E53935");
+        public static readonly Color SignalYellow = Hex("#EBC52F");
+        public static readonly Color SignalGreen  = Hex("#45B34A");
+        public static readonly Color SignalBlue   = Hex("#3478CE");
 
         public enum Exhibition { Weight, Body, Ability, DoNothing }
+        public enum Signal { Red, Yellow, Green, Blue }
+
+        public static Color SignalColor(Signal s)
+        {
+            switch (s)
+            {
+                case Signal.Red: return SignalRed;
+                case Signal.Yellow: return SignalYellow;
+                case Signal.Green: return SignalGreen;
+                default: return SignalBlue;
+            }
+        }
 
         public static Color Accent(Exhibition e)
         {

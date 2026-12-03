@@ -39,7 +39,10 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var mFloor = Lit("M_DN_Floor", MuseumPalette.WaitingFloor, 0.6f, 0.1f);
             var mFrame = Lit("M_DN_Frame", MuseumPalette.WaitingFrame, 0.4f, 0.3f);
             var mMain = Lit("M_DN_Main", MuseumPalette.DoNothing, 0.2f, 0f);
-            var mRed = Lit("M_DN_TemptRed", MuseumPalette.TemptationRed, 0.7f, 0f);
+            // Interaction Color: temptation devices use Signal colors (vivid, distinct from the muted exhibition red)
+            var mRed = Lit("M_DN_TemptRed", MuseumPalette.SignalRed, 0.6f, 0f);
+            var mSigYellow = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Yellow);
+            var mSigBlue = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Blue);
             var mPaper = Lit("M_DN_Package", MuseumPalette.Ivory, 0.15f, 0f);
             var mCoin = Lit("M_DN_CoinBrass", MuseumPalette.Weight, 0.6f, 0.85f);
             var mGlow = AssetDatabase.LoadAssetAtPath<Material>(HallDir + "Materials/M_DN_Glow.mat");
@@ -143,7 +146,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var pkg = new GameObject("Package").transform; pkg.SetParent(pkgHolder.transform, false);
             pkg.localRotation = Quaternion.Euler(0, 90f, 0);   // local -Z faces the player (-X)
             NoCol(Box("Body", pkg, new Vector3(0, 0.065f, 0), new Vector3(0.22f, 0.13f, 0.22f), mPaper, true));
-            NoCol(Box("Tape", pkg, new Vector3(0, 0.0655f, -0.111f), new Vector3(0.04f, 0.131f, 0.002f), mMain, false));
+            NoCol(Box("Tape", pkg, new Vector3(0, 0.0655f, -0.111f), new Vector3(0.04f, 0.131f, 0.002f), mSigYellow, false));
             var glow = Box("Glow", pkg, new Vector3(0, 0.133f, 0), new Vector3(0.2f, 0.006f, 0.2f), mGlow, false); NoCol(glow);
             var lidPivot = new GameObject("LidPivot").transform; lidPivot.SetParent(pkg, false); lidPivot.localPosition = new Vector3(0, 0.136f, 0.11f);
             NoCol(Box("Lid", lidPivot, new Vector3(0, 0.006f, -0.11f), new Vector3(0.23f, 0.012f, 0.23f), mPaper, true));
@@ -205,7 +208,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             drawer.localPosition = drClosed;
             var drFront = Box("Front", drawer, new Vector3(0.22f, 0, 0), new Vector3(0.02f, 0.2f, 0.4f), mPaper, true);
             NoCol(Box("Tray", drawer, new Vector3(0.02f, -0.04f, 0), new Vector3(0.38f, 0.1f, 0.36f), CM("LightGray"), false));
-            NoCol(Box("Handle", drawer, new Vector3(0.24f, 0.03f, 0), new Vector3(0.02f, 0.02f, 0.14f), CM("Charcoal"), true));
+            NoCol(Box("Handle", drawer, new Vector3(0.24f, 0.03f, 0), new Vector3(0.02f, 0.025f, 0.14f), mSigBlue, true));
             NoCol(Box("Card", drawer, new Vector3(0.1f, 0.012f, 0), new Vector3(0.12f, 0.003f, 0.16f), CM("Ivory"), false));
             var cardText = WorldText("CardText", drawer, new Vector3(0.1f, 0.015f, 0), 150, 120, MuseumUIBuilder.KrBold, 14, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "기록 No.04-0117\n\n이 서랍은\n열렸습니다.");
             cardText.transform.parent.localRotation = Quaternion.Euler(90f, -90f, 0);
