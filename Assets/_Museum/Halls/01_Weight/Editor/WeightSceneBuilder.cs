@@ -94,6 +94,9 @@ namespace MuseumOfLies.EditorTools
             MuseumEnvironmentKit.WorldBox("Wall_Right", room, new Vector3(RoomW / 2 + 0.1f, RoomH / 2, cz), new Vector3(0.2f, RoomH, depth), ivory, 1f);
             foreach (var (p, s) in new[] { (new Vector3(0, 0.07f, BackZ + 0.01f), new Vector3(RoomW, 0.14f, 0.02f)), (new Vector3(-RoomW / 2 + 0.01f, 0.07f, cz), new Vector3(0.02f, 0.14f, depth)), (new Vector3(RoomW / 2 - 0.01f, 0.07f, cz), new Vector3(0.02f, 0.14f, depth)) })
                 NoCol(Box("GoldBand", room, p, s, gold));
+            // Quiet architectural reveal, deliberately thin rather than a repeated wall texture.
+            foreach(float side in new[]{-1f,1f})
+                NoCol(MuseumEnvironmentKit.WorldBox("WallReveal", room, new Vector3(side*(RoomW/2-0.012f),0.015f,cz), new Vector3(0.012f,0.03f,depth),charcoal,1f));
             MuseumEnvironmentKit.Door("EntranceDoor", room, new Vector3(-1.6f, 0f, BackZ), 0f);
             // front wall: main-color field + department + shift status display
             NoCol(Box("DeptField", room, new Vector3(0, 2.2f, FrontZ - 0.02f), new Vector3(5.2f, 1.9f, 0.03f), gold));
@@ -418,7 +421,7 @@ namespace MuseumOfLies.EditorTools
         }
 
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material mat)
-            => MuseumEnvironmentKit.WorldBox(name, parent, pos, size, mat, 1f, true, false);
+            => MuseumEnvironmentKit.MachineBox(name, parent, pos, size, mat, true);
 
         static GameObject NoCol(GameObject go) { var c = go.GetComponent<Collider>(); if (c) Object.DestroyImmediate(c); return go; }
 

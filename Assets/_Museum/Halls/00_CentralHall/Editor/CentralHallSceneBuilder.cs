@@ -40,12 +40,13 @@ namespace MuseumOfLies.CentralHall.EditorTools
             MuseumEnvironmentKit.ApplyGalleryLighting();
 
             var room = new GameObject("Atrium").transform;
-            var concrete = Env("Concrete");
+            var concrete = Env("GalleryWall");
             var dark = Env("ConcreteDark");
 
             // ── floor / ceiling
-            var floor = MuseumEnvironmentKit.WorldBox("Floor", room, new Vector3(0, -0.05f, 0), new Vector3(HalfW * 2, 0.1f, HalfD * 2), Env("FloorPolished"), MuseumEnvironmentKit.FloorTile);
-            MuseumEnvironmentKit.WorldBox("Ceiling", room, new Vector3(0, H + 0.05f, 0), new Vector3(HalfW * 2, 0.1f, HalfD * 2), Env("CeilingLight"), 1.8f);
+            var floor = MuseumEnvironmentKit.WorldBox("Floor", room, new Vector3(0, -0.05f, 0), new Vector3(HalfW * 2, 0.1f, HalfD * 2), Env("GalleryFloor"), MuseumEnvironmentKit.FloorTile);
+            MuseumEnvironmentKit.WorldBox("Ceiling", room, new Vector3(0, H + 0.05f, 0), new Vector3(HalfW * 2, 0.1f, HalfD * 2), Env("GalleryCeiling"), 1.8f);
+            MuseumEnvironmentKit.LinearCeiling(room,HalfW*2,HalfD*2,H,0);
 
             // ── north / south walls
             MuseumEnvironmentKit.WorldBox("Wall_North", room, new Vector3(0, H / 2, HalfD + WallT / 2), new Vector3(HalfW * 2 + 0.8f, H, WallT), concrete, CT);
@@ -331,7 +332,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
             // identical floor mark in front of every door: "stand here and it opens" (no hint about the content)
             MuseumEnvironmentKit.WorldBox("Mat_Outer", root, new Vector3(0, 0.003f, -1.1f), new Vector3(1.8f, 0.006f, 1.2f), M("Charcoal"), 1f);
-            MuseumEnvironmentKit.WorldBox("Mat_Inner", root, new Vector3(0, 0.004f, -1.1f), new Vector3(1.72f, 0.006f, 1.12f), Env("FloorPolished"), MuseumEnvironmentKit.FloorTile);
+            MuseumEnvironmentKit.WorldBox("Mat_Inner", root, new Vector3(0, 0.004f, -1.1f), new Vector3(1.72f, 0.006f, 1.12f), Env("GalleryFloor"), MuseumEnvironmentKit.FloorTile);
 
             // identical placard beside the door on the atrium side (no number, no colour, no name)
             var plc = WorldText("Placard", root, new Vector3(DoorW / 2 + 0.75f, 1.45f, -0.215f), 460, 220, MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,

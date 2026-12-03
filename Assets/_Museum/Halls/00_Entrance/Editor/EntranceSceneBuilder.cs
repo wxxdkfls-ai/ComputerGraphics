@@ -28,13 +28,14 @@ namespace MuseumOfLies.Entrance.EditorTools
             if (MuseumNarrativeKit.Prefab("PF_DialogueSystem") == null) MuseumNarrativeKit.BuildAll();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             MuseumEnvironmentKit.ApplyGalleryLighting();
-            var concrete = MuseumEnvironmentKit.Mat("Concrete"); float ct = MuseumEnvironmentKit.ConcreteTile;
+            var concrete = MuseumEnvironmentKit.Mat("GalleryWall"); float ct = MuseumEnvironmentKit.ConcreteTile;
             var ivory = MuseumInteractionKit.Base("Ivory"); var charcoal = MuseumInteractionKit.Base("Charcoal"); var black = MuseumInteractionKit.Base("Black"); var gray = MuseumInteractionKit.Base("LightGray");
 
             var room = new GameObject("Room").transform;
             float depth = FrontZ - BackZ, cz = (FrontZ + BackZ) / 2f;
-            MuseumEnvironmentKit.WorldBox("Floor", room, new Vector3(0, -0.05f, cz), new Vector3(W, 0.1f, depth), MuseumEnvironmentKit.Mat("FloorPolished"), MuseumEnvironmentKit.FloorTile);
-            MuseumEnvironmentKit.WorldBox("Ceiling", room, new Vector3(0, H + 0.05f, cz), new Vector3(W, 0.1f, depth), MuseumEnvironmentKit.Mat("CeilingLight"), MuseumEnvironmentKit.CeilingTile);
+            MuseumEnvironmentKit.WorldBox("Floor", room, new Vector3(0, -0.05f, cz), new Vector3(W, 0.1f, depth), MuseumEnvironmentKit.Mat("GalleryFloor"), MuseumEnvironmentKit.FloorTile);
+            MuseumEnvironmentKit.WorldBox("Ceiling", room, new Vector3(0, H + 0.05f, cz), new Vector3(W, 0.1f, depth), MuseumEnvironmentKit.Mat("GalleryCeiling"), MuseumEnvironmentKit.CeilingTile);
+            MuseumEnvironmentKit.LinearCeiling(room,W,depth,H,cz);
             MuseumEnvironmentKit.WorldBox("Wall_Front", room, new Vector3(0, H / 2, FrontZ + 0.1f), new Vector3(W + 0.4f, H, 0.2f), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Back", room, new Vector3(0, H / 2, BackZ - 0.1f), new Vector3(W + 0.4f, H, 0.2f), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Left", room, new Vector3(-W / 2 - 0.1f, H / 2, cz), new Vector3(0.2f, H, depth), concrete, ct);

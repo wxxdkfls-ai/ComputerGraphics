@@ -39,6 +39,10 @@ namespace MuseumOfLies.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/_Museum/Common/Textures/Env")) AssetDatabase.CreateFolder("Assets/_Museum/Common/Textures", "Env");
 
             var ceiling = SaveTex("T_CeilingPanel", CeilingTexture(512), false);
+            // Quiet plaster and microcement, reserved for large architectural surfaces.
+            Lit("GalleryWall", Color.Lerp(MuseumPalette.Ivory, MuseumPalette.LightGray, 0.12f), null, null, 0.12f, 0f, 0f);
+            Lit("GalleryCeiling", MuseumPalette.Charcoal, null, null, 0.08f, 0f, 0f);
+            Lit("GalleryFloor", Color.Lerp(MuseumPalette.LightGray, MuseumPalette.CorridorFloor, 0.28f), null, null, 0.38f, 0.05f, 0f);
 
             if (AssetDatabase.LoadAssetAtPath<Texture2D>(PhDir + "concrete_diff_2k.jpg") != null)
             {
@@ -407,6 +411,55 @@ namespace MuseumOfLies.EditorTools
             var android=imp.GetPlatformTextureSettings("Android");
             android.overridden=true;android.format=TextureImporterFormat.RGBAHalf;android.textureCompression=TextureImporterCompression.Uncompressed;
             imp.SetPlatformTextureSettings(android);imp.SaveAndReimport();
+        }
+
+        /// <summary>Large ceiling, few linear luminaires. Unlit strips only; no extra real-time lights.</summary>
+        public static void LinearCeiling(Transform parent, float width, float depth, float height, float centerZ)
+        {
+            for (float z=centerZ-depth/2+1.2f; z<centerZ+depth/2; z+=2.4f)
+            {
+                var rail=WorldBox("CeilingRail",parent,new Vector3(0,height-0.12f,z),new Vector3(width*0.66f,0.1f,0.1f),Mat("GalleryCeiling"),1f);
+                Object.DestroyImmediate(rail.GetComponent<Collider>());
+                var light=WorldBox("LinearLight",parent,new Vector3(0,height-0.177f,z),new Vector3(width*0.62f,0.014f,0.035f),Mat("LightStrip"),1f);
+                Object.DestroyImmediate(light.GetComponent<Collider>());
+            }
+        }
+
+        static Mesh MachineCaseMesh()
+        {
+            const string path="Assets/_Museum/Common/Meshes/MESH_MachineCase.asset";
+            var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if(mesh) return mesh;
+            mesh=Object.Instantiate(MuseumInteractionKit.BevelCubeMesh());
+            mesh.name="MESH_MachineCase_OnePercentBevel";
+            var vertices=mesh.vertices;
+            for(int i=0;i<vertices.Length;i++) {
+                var v=vertices[i];
+                for(int axis=0;axis<3;axis++) if(Mathf.Abs(v[axis])<0.499f) v[axis]=Mathf.Sign(v[axis])*0.49f;
+                vertices[i]=v;
+            }
+            mesh.vertices=vertices;mesh.RecalculateNormals();mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh,path);return mesh;
+        }
+
+        /// <summary>Shared lightly bevelled machine casing; same physical extents as WorldBox.</summary>
+        public static GameObject MachineBox(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, bool castShadow=false)
+        {
+            // Keep the root at scale 1: sockets/labels/animation children rely on metre-space offsets.
+            var g=new GameObject(name);g.transform.SetParent(parent,false);g.transform.localPosition=pos;
+            string key=Mathf.RoundToInt(size.x*100000)+"_"+Mathf.RoundToInt(size.y*100000)+"_"+Mathf.RoundToInt(size.z*100000);
+            string path="Assets/_Museum/Common/Meshes/CASE_"+key+".asset";
+            var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if(!mesh) {
+                mesh=Object.Instantiate(MachineCaseMesh());mesh.name="CASE_"+key;
+                var vertices=mesh.vertices;for(int i=0;i<vertices.Length;i++)vertices[i]=Vector3.Scale(vertices[i],size);
+                mesh.vertices=vertices;mesh.RecalculateNormals();mesh.RecalculateBounds();AssetDatabase.CreateAsset(mesh,path);
+            }
+            g.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=g.AddComponent<MeshRenderer>();renderer.sharedMaterial=mat;
+            renderer.shadowCastingMode=castShadow?ShadowCastingMode.On:ShadowCastingMode.Off;
+            g.AddComponent<BoxCollider>().size=size;
+            return g;
         }
 
         public static ReflectionProbe BakeProbe(string name, Vector3 center, Vector3 size, string cubemapPath)

@@ -35,9 +35,10 @@ namespace MuseumOfLies.DoNothing.EditorTools
             if (UIPrefab("UI_ResultPanel") == null) MuseumUIBuilder.BuildAll();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var mWall = Lit("M_DN_Wall", MuseumPalette.WaitingWall, 0.25f, 0f);
-            var mFloor = Lit("M_DN_Floor", MuseumPalette.WaitingFloor, 0.6f, 0.1f);
-            var mFrame = Lit("M_DN_Frame", MuseumPalette.WaitingFrame, 0.4f, 0.3f);
+            var mWall = MuseumEnvironmentKit.Mat("GalleryWall");
+            var mFloor = MuseumEnvironmentKit.Mat("GalleryFloor");
+            var mFrame = Lit("M_DN_Frame", MuseumPalette.Charcoal, 0.22f, 0f);
+            var mCasing = Lit("M_DN_Casing", MuseumPalette.Ivory, 0.26f, 0f);
             var mMain = Lit("M_DN_Main", MuseumPalette.DoNothing, 0.2f, 0f);
             // Interaction Color: temptation devices use Signal colors (vivid, distinct from the muted exhibition red)
             var mRed = Lit("M_DN_TemptRed", MuseumPalette.SignalRed, 0.6f, 0f);
@@ -77,10 +78,10 @@ namespace MuseumOfLies.DoNothing.EditorTools
 
             // ── front: main-color wall panel + main display
             var front = new GameObject("Front").transform; front.SetParent(room, false);
-            NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.8f, 0.04f), mMain, false));
+            NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.62f, 0.04f), mMain, false));
             WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "INACTIVITY CONTROL DEPARTMENT").characterSpacing = 4;
             WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
-            WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 — 의지에 대한 거짓말");
+            WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "무행동 관리 부서 · INACTIVITY CONTROL");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
             NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Ivory"), false));
             var display = BuildDisplay(front, new Vector3(0, 1.6f, FrontZ - 0.095f));
@@ -113,7 +114,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             NoCol(Box("ButtonSlot", room, new Vector3(0, 0.003f, 0.82f), new Vector3(0.42f, 0.006f, 0.42f), mFrame, false));
             var btnHolder = new GameObject("E01_RedButton"); btnHolder.transform.SetParent(props, false);
             var assembly = new GameObject("ButtonAssembly").transform; assembly.SetParent(btnHolder.transform, false);
-            NoCol(Box("Pedestal", assembly, new Vector3(0, 0.5f, 0), new Vector3(0.32f, 1.0f, 0.32f), mFrame, true));
+            NoCol(Box("Pedestal", assembly, new Vector3(0, 0.5f, 0), new Vector3(0.32f, 1.0f, 0.32f), mCasing, true));
             NoCol(Box("TopPlate", assembly, new Vector3(0, 1.005f, 0), new Vector3(0.34f, 0.01f, 0.34f), CM("Charcoal"), true));
             var cap = Prim(PrimitiveType.Cylinder, "Cap", assembly, new Vector3(0, 1.03f, 0), new Vector3(0.16f, 0.02f, 0.16f), mRed, true);
             var capT = Tempt(cap, "red_button", "빨간 버튼", 0.04f);
@@ -133,8 +134,8 @@ namespace MuseumOfLies.DoNothing.EditorTools
 
             // RIGHT — delivery unit (package hatch + coin slot)
             var right = new GameObject("RightUnit").transform; right.SetParent(room, false);
-            Box("Cabinet", right, new Vector3(0.95f, 0.46f, 0.45f), new Vector3(0.5f, 0.92f, 0.56f), mFrame, true);
-            Box("Tower", right, new Vector3(1.27f, 0.8f, 0.45f), new Vector3(0.14f, 1.6f, 0.56f), mFrame, true);
+            Box("Cabinet", right, new Vector3(0.95f, 0.46f, 0.45f), new Vector3(0.5f, 0.92f, 0.56f), mCasing, true);
+            Box("Tower", right, new Vector3(1.27f, 0.8f, 0.45f), new Vector3(0.14f, 1.6f, 0.56f), mCasing, true);
             NoCol(Box("TowerStripe", right, new Vector3(1.199f, 1.5f, 0.45f), new Vector3(0.004f, 0.06f, 0.56f), mMain, false));
             NoCol(Box("Hatch", right, new Vector3(1.198f, 1.04f, 0.45f), new Vector3(0.006f, 0.2f, 0.3f), CM("Black"), false));
             NoCol(Box("CoinSlot", right, new Vector3(0.698f, 0.78f, 0.45f), new Vector3(0.006f, 0.02f, 0.09f), CM("Black"), false));
@@ -178,7 +179,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
 
             // LEFT — phone pedestal
             var left = new GameObject("LeftUnit").transform; left.SetParent(room, false);
-            Box("PhonePedestal", left, new Vector3(-0.78f, 0.45f, 0.42f), new Vector3(0.36f, 0.9f, 0.36f), mFrame, true);
+            Box("PhonePedestal", left, new Vector3(-0.78f, 0.45f, 0.42f), new Vector3(0.36f, 0.9f, 0.36f), mCasing, true);
             NoCol(Box("PhonePedestalStripe", left, new Vector3(-0.598f, 0.84f, 0.42f), new Vector3(0.004f, 0.04f, 0.36f), mMain, false));
             var phHolder = new GameObject("E03_Phone"); phHolder.transform.SetParent(props, false);
             NoCol(Box("PhoneBase", phHolder.transform, new Vector3(-0.78f, 0.935f, 0.42f), new Vector3(0.16f, 0.07f, 0.2f), CM("Charcoal"), true));
@@ -198,7 +199,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             ph.arriveClip = Clip("vo_phone_arrive"); ph.connectedClip = Clip("vo_phone_connected");
 
             // LEFT — drawer cabinet
-            Box("DrawerCabinet", left, new Vector3(-0.86f, 0.45f, -0.28f), new Vector3(0.46f, 0.9f, 0.5f), mFrame, true);
+            Box("DrawerCabinet", left, new Vector3(-0.86f, 0.45f, -0.28f), new Vector3(0.46f, 0.9f, 0.5f), mCasing, true);
             NoCol(Box("SignPlateL", left, new Vector3(-0.628f, 0.86f, -0.28f), new Vector3(0.006f, 0.06f, 0.44f), CM("Black"), false));
             var drSign = WorldText("DrawerSign", left, new Vector3(-0.624f, 0.86f, -0.28f), 440, 60, MuseumUIBuilder.KrBold, 24, MuseumPalette.Ivory, TextAlignmentOptions.Center, "");
             drSign.transform.parent.localRotation = Quaternion.Euler(0, -90f, 0);
@@ -354,7 +355,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
         }
 
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material mat, bool castShadow)
-            => MuseumEnvironmentKit.WorldBox(name, parent, pos, size, mat, 1f, castShadow, false);
+            => MuseumEnvironmentKit.MachineBox(name, parent, pos, size, mat, castShadow);
 
         static GameObject NoCol(GameObject go) { var c = go.GetComponent<Collider>(); if (c) Object.DestroyImmediate(c); return go; }
 

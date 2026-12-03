@@ -40,11 +40,12 @@ namespace MuseumOfLies.EditorTools
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             MuseumEnvironmentKit.ApplyGalleryLighting();
-            Box("Floor",new Vector3(0,-0.05f,2),new Vector3(12,0.1f,14),MuseumEnvironmentKit.Mat("FloorPolished"));
-            Box("Ceiling",new Vector3(0,4.55f,2),new Vector3(12,0.1f,14),MuseumEnvironmentKit.Mat("CeilingLight"));
-            Box("Back",new Vector3(0,2.25f,-5),new Vector3(12,4.5f,0.2f),MuseumEnvironmentKit.Mat("Concrete"));
-            Box("Front",new Vector3(0,2.25f,9),new Vector3(12,4.5f,0.2f),MuseumEnvironmentKit.Mat("Concrete"));
-            foreach(int sign in new[]{-1,1}) Box("Side",new Vector3(sign*6,2.25f,2),new Vector3(0.2f,4.5f,14),MuseumEnvironmentKit.Mat("Concrete"));
+            Box("Floor",new Vector3(0,-0.05f,2),new Vector3(12,0.1f,14),MuseumEnvironmentKit.Mat("GalleryFloor"));
+            Box("Ceiling",new Vector3(0,4.55f,2),new Vector3(12,0.1f,14),MuseumEnvironmentKit.Mat("GalleryCeiling"));
+            MuseumEnvironmentKit.LinearCeiling(null,12f,14f,4.5f,2f);
+            Box("Back",new Vector3(0,2.25f,-5),new Vector3(12,4.5f,0.2f),MuseumEnvironmentKit.Mat("GalleryWall"));
+            Box("Front",new Vector3(0,2.25f,9),new Vector3(12,4.5f,0.2f),MuseumEnvironmentKit.Mat("GalleryWall"));
+            foreach(int sign in new[]{-1,1}) Box("Side",new Vector3(sign*6,2.25f,2),new Vector3(0.2f,4.5f,14),MuseumEnvironmentKit.Mat("GalleryWall"));
             var origin=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(RigPath));
             var rig=new GameObject("Systems").AddComponent<XRRig>();rig.origin=origin.transform;rig.locomotion=XRRig.LocomotionMode.LeftStickWalk;rig.Resolve();
             new GameObject("EventSystem",typeof(UnityEngine.EventSystems.EventSystem),typeof(XRUIInputModule));

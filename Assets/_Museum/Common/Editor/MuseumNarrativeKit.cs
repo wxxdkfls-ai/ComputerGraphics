@@ -112,8 +112,13 @@ namespace MuseumOfLies.EditorTools
             var t = root.AddComponent<MolTerminal>();
             var ivory = MuseumInteractionKit.Base("Ivory"); var charcoal = MuseumInteractionKit.Base("Charcoal"); var black = MuseumInteractionKit.Base("Black");
             Box(root.transform, "Post", new Vector3(0, 0.55f, 0), new Vector3(0.14f, 1.1f, 0.14f), charcoal, true);
+            Box(root.transform, "MonitorBase", new Vector3(0, 1.05f, -0.09f), new Vector3(0.7f, 0.06f, 0.35f), ivory, true);
+            Box(root.transform, "ScreenBezel", new Vector3(0, 1.36f, -0.037f), new Vector3(0.59f, 0.39f, 0.01f), charcoal, false);
             Box(root.transform, "Head", new Vector3(0, 1.35f, 0), new Vector3(0.62f, 0.46f, 0.08f), ivory, true);
             Box(root.transform, "Screen", new Vector3(0, 1.36f, -0.042f), new Vector3(0.54f, 0.34f, 0.004f), black, false);
+            Box(root.transform, "KeyboardTray",new Vector3(0,1.065f,-0.27f),new Vector3(0.58f,0.035f,0.21f),ivory,false);
+            for(int row=0;row<3;row++) for(int key=0;key<9;key++)
+                Box(root.transform,"Key",new Vector3(-0.22f+key*0.055f,1.089f,-0.32f+row*0.045f),new Vector3(0.045f,0.012f,0.035f),charcoal,false);
             for (int i = 0; i < 9; i++)
             {
                 var b = Box(root.transform, $"Wave{i}", new Vector3(-0.16f + i * 0.04f, 1.38f, -0.046f), new Vector3(0.018f, 0.16f, 0.004f), MuseumInteractionKit.LampOn(), false);
@@ -219,9 +224,8 @@ namespace MuseumOfLies.EditorTools
 
         static GameObject Box(Transform parent, string name, Vector3 pos, Vector3 size, Material mat, bool collider)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = name;
+            var g = MuseumEnvironmentKit.MachineBox(name,parent,pos,size,mat,true);
             if (!collider) UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
-            g.transform.SetParent(parent, false); g.transform.localPosition = pos; g.transform.localScale = size;
             var r = g.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.On;
             return g;
         }
