@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace MuseumOfLies.Weight
+{
+    [Serializable]
+    public struct WeightProductResult
+    {
+        public string objectId;
+        public WeightProductType objectCondition;
+        public float movementRatio;
+        public int assignedWeightUnit, grabCount, liftCount;
+        public Vector3 spawnPosition;
+        public float rawHandDisplacement, objectDisplacement, maxHandGap, heldSeconds;
+        public bool trackingValid;
+    }
+
+    [Serializable]
+    public sealed class WeightOrderResult
+    {
+        public string participantId, orderId, firstSelectedObject;
+        public string[] initialPlacement, firstSortOrder, finalSortOrder, deliveredObjectIds;
+        public WeightProductResult[] products;
+        public float decisionTime, orderSeconds;
+        public int scaleCheckCount, sortingCheckCount;
+        public bool orderCompleted, interrupted;
+    }
+
+    [Serializable]
+    public sealed class WeightSessionResult
+    {
+        public string participantId, museumVisitId, mode;
+        public int totalOrders, deliveries, scaleChecks;
+        public float workingSeconds;
+        public bool completed;
+        public List<WeightOrderResult> orders = new();
+    }
+
+    public static class WeightResults
+    {
+        static WeightSessionResult latest;
+        public static WeightSessionResult Latest =>
+            latest != null && latest.museumVisitId == Common.MuseumSession.VisitId ? latest : null;
+
+        internal static void Publish(WeightSessionResult session) => latest = session;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() => latest = null;
+    }
+}

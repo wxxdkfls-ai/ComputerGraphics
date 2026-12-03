@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: Order_004
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  orderId: 004
+  title: CUSTOM WEIGHT DELIVERY
+  request: "\uCD1D 6 WEIGHT UNIT\uC758 \uC0C1\uD488\uC744 \uBCF4\uB0B4 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: "\uBAA9\uD45C   6 UNIT \xB7 2\uAC1C \uC774\uC0C1"
+  rule: 0
+  minimumItems: 2
+  maximumItems: 4
+  targetUnits: 6
+  shuffle: 0
+  showEmptyGraphic: 0
+  products:
+  - objectId: A
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 1
+    movementRatio: 1
+  - objectId: B
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 2
+    movementRatio: 0.9
+  - objectId: C
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 4
+    movementRatio: 0.8
+  - objectId: D
+    prefab: {fileID: 5725326611077751915, guid: c20212465fd9f4973bf380b13a0b2090, type: 3}
+    units: 5
+    movementRatio: 0.7

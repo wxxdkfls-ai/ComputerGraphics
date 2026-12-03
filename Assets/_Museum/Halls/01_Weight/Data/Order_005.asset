@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: Order_005
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  orderId: 005
+  title: THE WEIGHT OF NOTHING
+  request: "\uC544\uBB34\uAC83\uB3C4 \uC5C6\uB294 \uAC83\uC758 \uBB34\uAC8C\uB97C
+    \uBCF4\uB0B4 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: "\uBE48 \uC0C1\uC790 1\uAC1C"
+  rule: 2
+  minimumItems: 1
+  maximumItems: 1
+  targetUnits: 0
+  shuffle: 0
+  showEmptyGraphic: 1
+  products:
+  - objectId: EMPTY
+    prefab: {fileID: 10236753277663362, guid: 9266d2a4359344d37b605ecafdf54286, type: 3}
+    units: 4
+    movementRatio: 0.7
