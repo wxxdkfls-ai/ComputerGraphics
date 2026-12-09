@@ -115,6 +115,17 @@ namespace MuseumOfLies.EditorTools
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[1].Button.onClick,controller.ReturnHall);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[2].Button.onClick,controller.NewVisit);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[3].Button.onClick,controller.Exit);
+            // ACT 4 → THE COLD INSTITUTION Void: 검은 벽·광택 검은 바닥, 빛나는 진열장, 세로 조명 슬릿 (거울상 공간에도 같은 배치)
+            MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Void);
+            MuseumInstitutionKit.WallText("ArchiveSign");
+            var slits=new GameObject("LightSlits").transform;
+            foreach(int sgn in new[]{-1,1}) foreach(float z in new[]{-4.6f,-3.22f,-1.87f,-0.52f}) {
+                MuseumInstitutionKit.Slit(slits,new Vector3(sgn*5.88f,2.25f,z),4.2f);
+                MuseumInstitutionKit.Slit(slits,new Vector3(sgn*5.88f,2.25f,2*8.9f-z),4.2f);
+            }
+            MuseumInstitutionKit.Spot(slits,new Vector3(0,0,7.9f),1.8f,4.488f); MuseumInstitutionKit.Spot(slits,new Vector3(0,0,2*8.9f-7.9f),1.8f,4.488f);   // C. 마지막 전시물 위만 밝게
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Root+"Halls/05_TruthRoom/TruthRoom.unity");
+            MuseumEnvironmentKit.BakeProbe("ReflectionProbe",new Vector3(0,2.25f,2),new Vector3(12,4.5f,14),Root+"Halls/05_TruthRoom/TruthRoom_Reflection.exr");
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Root+"Halls/05_TruthRoom/TruthRoom.unity");
         }
         static GameObject NoCol(GameObject g){ var c=g.GetComponent<Collider>(); if(c) UnityEngine.Object.DestroyImmediate(c); return g; }
@@ -193,13 +204,14 @@ namespace MuseumOfLies.EditorTools
             var cover=MuseumEnvironmentKit.WorldBox("MirrorCover",root,new Vector3(0,OH/2,Z+0.1f),new Vector3(OW,OH,0.04f),MuseumInteractionKit.Base("LightGray"),1f,false,false);
             controller.mirrorCover=cover.transform; controller.mirrorPlaneZ=Z;
             var av=new GameObject("MirrorAvatar").AddComponent<MirrorAvatar>(); av.transform.SetParent(root,false); av.planeZ=Z;
-            av.material=MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Mannequin; controller.mirrorAvatar=av;
+            av.material=MuseumInstitutionKit.GlowMannequin(); controller.mirrorAvatar=av;
 
             // exhibit sign beside the mirror: "HUMAN 인간" (dark until it lights up)
             var board=MuseumEnvironmentKit.WorldBox("SignBoard",root,new Vector3(1.55f,1.45f,Z-0.012f),new Vector3(0.92f,1.12f,0.02f),dark,1f);
             controller.signBoard=board.GetComponent<Renderer>(); controller.signOff=dark; controller.signOn=ivory;
             var sc=MuseumUIBuilder.WorldCanvas("SignContent",900,1100,false); sc.position=new Vector3(1.55f,1.45f,Z-0.025f); sc.rotation=Quaternion.identity; controller.signContent=sc.gameObject;
             var faint=MuseumPalette.Charcoal;
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",sc,MuseumPalette.Ivory).rectTransform);   // lit sign reads in the dark room
             Label(sc,"Museum","THE MUSEUM OF LIES",MuseumUIBuilder.EnRegular,26,faint,50,48,500,36);
             Label(sc,"Final","FINAL EXHIBIT",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",sc,MuseumPalette.Black).rectTransform,50,100,800,3);

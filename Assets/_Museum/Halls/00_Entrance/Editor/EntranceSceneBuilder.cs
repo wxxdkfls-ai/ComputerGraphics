@@ -113,6 +113,11 @@ namespace MuseumOfLies.Entrance.EditorTools
             ctrl.hallDoor = ad; ctrl.hallDoorPlane = doorRoot; ctrl.doorLight = light.GetComponent<Renderer>();
             ctrl.lightOff = charcoal; ctrl.lightOn = MuseumInteractionKit.LampOn(); ctrl.roomTone = tone;
 
+            // PROLOGUE 각성 (서사 기획 05): 어두운 회색 방, 정면 안내 패널 위 한 줄 조명 — THE COLD INSTITUTION Dim
+            MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Dim);
+            MuseumInstitutionKit.WallText("Logo", "LogoKr", "Slogan", "Sign", "SignKr");
+            NoCol(MuseumEnvironmentKit.WorldBox("PanelLight", room, new Vector3(0, 2.36f, 1.78f), new Vector3(1.3f, 0.025f, 0.06f), MuseumEnvironmentKit.Mat("LightStrip"), 1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("PanelLightArm", room, new Vector3(0, 2.4f, 1.8f), new Vector3(1.36f, 0.05f, 0.12f), charcoal, 1f));
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, H / 2, cz), new Vector3(W, H, depth), Dir + "Entrance_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);
