@@ -110,7 +110,7 @@ namespace MuseumOfLies.EditorTools
             MuseumEnvironmentKit.Door("EntranceDoor", room, new Vector3(-1.6f, 0f, BackZ), 0f);
             // front wall: main-color field + department + shift status display
             NoCol(Box("DeptField", room, new Vector3(0, 2.2f, FrontZ - 0.02f), new Vector3(5.2f, 1.9f, 0.03f), gold));
-            Text(room, "Dept", new Vector3(-0.6f, 3.03f, FrontZ - 0.04f), 3600, 140, MuseumUIBuilder.EnBold, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "SENSATION DEPARTMENT");
+            Text(room, "Dept", new Vector3(-0.6f, 3.03f, FrontZ - 0.04f), 3600, 140, MuseumUIBuilder.EnBold, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WEIGHT DISTRIBUTION DEPARTMENT");
             Text(room, "Motto", new Vector3(-0.6f, 2.88f, FrontZ - 0.04f), 3600, 80, MuseumUIBuilder.EnRegular, 56, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WE SELL WHAT YOU FEEL.  ·  무게 유통 부서");
             Text(room, "DeptNo", new Vector3(2.15f, 3.03f, FrontZ - 0.04f), 700, 140, MuseumUIBuilder.Numeric, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "W-01");
             NoCol(Box("StatusDisplay", room, new Vector3(0, 2.36f, FrontZ - 0.05f), new Vector3(4.6f, 0.72f, 0.04f), charcoal));

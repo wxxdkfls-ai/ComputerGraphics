@@ -99,13 +99,13 @@ namespace MuseumOfLies.EditorTools
             Text(title,"Title","FINAL EXHIBITION  /  귀하의 전시",110,100,80,5400,220);
             Box("FinalPlinth",new Vector3(0,0.5f,5.8f),new Vector3(1.6f,1,1.2f),MuseumInteractionKit.Base("Ivory"));
             var you=Panel("YOU",new Vector3(0,1.5f,5.1f),0,1400,850);
-            Text(you,"YOU","YOU.\n당신\n\n작품 유형 — 인간의 경험\n구성 요소 — 감각, 신체, 능력, 의지\n제작자 — 관람객 본인",43,65,55,1270,740);
+            controller.youText=Text(you,"YOU","<b>OBJECT 003</b>\n등록 대기",43,65,55,1270,740);   // EPILOGUE: filled at runtime
             controller.youExhibit=you.gameObject;
             controller.reflection=MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,1.8f),MuseumPalette.Charcoal);
             var end=Panel("Ending",new Vector3(0,1.5f,3.4f),0,1600,1000);controller.ending=end.gameObject;
-            Text(end,"Title","당신은 당신을 얼마나 믿습니까?",54,65,45,1470,90);
+            Text(end,"Title","THE FINAL EXHIBIT",54,65,45,1470,90);
             controller.comparison=Text(end,"Comparison","",35,65,160,1470,140);
-            Text(end,"Message","당신은 전시물을 관람하러 왔습니다.\n하지만 이 박물관의 마지막 전시물은,\n그 앞에서 반응한 당신이었습니다.",38,65,330,1470,210);
+            Text(end,"Message","마지막 전시물은 당신이었습니다.\n\n당신은 인간입니까?",40,65,330,1470,210);
             Button(end,"기록 다시 보기",65,630,650).Button.onClick.AddListener(controller.Review);
             Button(end,"중앙 홀 돌아가기",840,630,650).Button.onClick.AddListener(controller.ReturnHall);
             Button(end,"새로운 관람 시작",65,780,650).Button.onClick.AddListener(controller.NewVisit);

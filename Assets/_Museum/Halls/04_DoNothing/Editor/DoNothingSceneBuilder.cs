@@ -79,9 +79,9 @@ namespace MuseumOfLies.DoNothing.EditorTools
             // ── front: main-color wall panel + main display
             var front = new GameObject("Front").transform; front.SetParent(room, false);
             NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.62f, 0.04f), mMain, false));
-            WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "INACTIVITY CONTROL DEPARTMENT").characterSpacing = 4;
+            WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WAITING MANAGEMENT DEPARTMENT").characterSpacing = 4;
             WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
-            WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "무행동 관리 부서 · INACTIVITY CONTROL");
+            WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 · WAITING MANAGEMENT");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
             NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Ivory"), false));
             var display = BuildDisplay(front, new Vector3(0, 1.6f, FrontZ - 0.095f));

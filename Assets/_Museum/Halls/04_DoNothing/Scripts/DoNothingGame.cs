@@ -134,7 +134,7 @@ namespace MuseumOfLies.DoNothing
             {
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
-                    "EXHIBITION 04 — INACTIVITY CONTROL DEPARTMENT",
+                    "EXHIBITION 04 — WAITING MANAGEMENT DEPARTMENT",
                     "귀하에게 배정된 업무는 대기입니다",
                     $"{Mathf.RoundToInt(goalSeconds)}초 동안 정면을 바라보며 대기해 주십시오.\n\n" +
                     "•  게임 속 물체를 만지거나 고개를 허용 범위 이상 돌리면 대기 시간이 초기화됩니다.\n" +

@@ -33,6 +33,31 @@ namespace MuseumOfLies.Common
             _instance.StartCoroutine(_instance.Run(scene));
         }
 
+        /// <summary>PROLOGUE 각성: 검은 화면에서 천천히 밝아진다 (카메라 이동 없음, 점멸 없음).</summary>
+        public static void FadeFromBlack(float seconds)
+        {
+            if (_instance == null)
+            {
+                var go = new GameObject("[SceneTransition]");
+                DontDestroyOnLoad(go);
+                _instance = go.AddComponent<SceneTransition>();
+            }
+            _instance.StartCoroutine(_instance.Wake(seconds));
+        }
+
+        IEnumerator Wake(float seconds)
+        {
+            SetAlpha(1f);
+            yield return null;                       // camera ready
+            SetAlpha(1f);
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                SetAlpha(1f - Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            SetAlpha(0f);
+        }
+
         IEnumerator Run(string scene)
         {
             yield return Fade(0f, 1f);

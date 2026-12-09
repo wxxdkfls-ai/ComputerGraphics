@@ -22,13 +22,8 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uB2A5\uB825 \uC778\uC99D \uC2DC\uD5D8\uC774 \uC885\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+  - text: "\uB2A5\uB825 \uAC80\uC815\uC774 \uC885\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: dce65a84068c44ac8aa95e018344f44c, type: 3}
   - text: "\uADC0\uD558\uC758 \uC218\uD589 \uAE30\uB85D\uACFC \uC790\uAE30\uD3C9\uAC00\uB97C
-      \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4."
+      \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: fdcf75ef1c5ba403a84c184104940003, type: 3}
-  - text: "\uD765\uBBF8\uB85C\uC6B4 \uACB0\uACFC\uC785\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 7cde0b6877488429487af2c2e8218080, type: 3}
-  - text: "\uC0C1\uC138 \uAE30\uB85D\uC740 \uCD5C\uC885 \uC804\uC2DC\uC2E4\uC5D0\uC11C
-      \uD655\uC778\uD558\uC2E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 2c28b88aac9dc4570b73c5628d1a3fb7, type: 3}

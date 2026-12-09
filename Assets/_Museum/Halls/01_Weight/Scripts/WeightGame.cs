@@ -142,7 +142,7 @@ namespace MuseumOfLies.Weight
             {
                 intro.Show(true);
                 intro.SetContent("THE MUSEUM OF LIES · EXHIBITION 01 / WEIGHT",
-                    "SENSATION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
+                    "WEIGHT DISTRIBUTION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
                     "YOUR ASSIGNMENT — 상품 감별 및 판매 담당자. 고객이 요청한 무게의 상품을 찾아 배송해 주십시오.\n" +
                     "01 주문 확인  02 상품을 직접 들어 무게 비교  03 배송 위치에 배치  04 배송 버튼\n" +
                     "조작: 왼쪽 스틱 이동 · 오른쪽 스틱 회전 · 그립 = 상품 잡기 · 버튼은 손으로 누르기(또는 레이 + 트리거) · B/Y 2초 = 종료\n" +

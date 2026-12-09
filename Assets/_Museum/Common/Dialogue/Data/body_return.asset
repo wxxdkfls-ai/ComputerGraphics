@@ -22,9 +22,9 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uD655\uC7A5 \uC2E0\uCCB4 \uAC80\uC815\uC774 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+  - text: "\uCD94\uAC00 \uAD6C\uC131\uD488\uC744 \uD68C\uC218\uD569\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: c7afa4464b6bb454682f9be3a70615a9, type: 3}
-  - text: "\uC9C0\uAE09\uB41C \uCD94\uAC00 \uC2E0\uCCB4\uB97C \uD68C\uC218\uD569\uB2C8\uB2E4."
+  - text: "\uAE30\uC874 \uC2E0\uCCB4 \uAD6C\uC131\uC744 \uBCF5\uC6D0\uD569\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 3467e0a43ab014352b43f3aaad778e4a, type: 3}
   - text: "\uAE30\uC874\uC758 \uB450 \uC190\uC73C\uB85C \uCC98\uC74C\uACFC \uB3D9\uC77C\uD55C
       \uC5C5\uBB34\uB97C \uC218\uD589\uD574 \uC8FC\uC2ED\uC2DC\uC624."

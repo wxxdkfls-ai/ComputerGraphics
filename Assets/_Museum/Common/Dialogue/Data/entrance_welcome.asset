@@ -22,29 +22,13 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uAC70\uC9D3\uB9D0\uD558\uB294 \uBC15\uBB3C\uAD00\uC5D0 \uC624\uC2E0 \uAC83\uC744
-      \uD658\uC601\uD569\uB2C8\uB2E4."
+  - text: "\uC548\uB155\uD558\uC138\uC694."
     clip: {fileID: 8300000, guid: bca5fe455181549d781844a087e40736, type: 3}
+  - text: "\uC815\uC0C1\uC801\uC73C\uB85C \uAE68\uC5B4\uB098\uC168\uAD70\uC694."
+    clip: {fileID: 8300000, guid: bfa4e75a1dca945a39c9af906746cd42, type: 3}
   - text: "\uC800\uB294 \uC774\uACF3\uC758 \uC804\uC2DC\uB97C \uAD00\uB9AC\uD558\uB294
       \uC2DC\uC2A4\uD15C, M.O.L.\uC785\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: bfa4e75a1dca945a39c9af906746cd42, type: 3}
-  - text: "\uC800\uD76C \uBC15\uBB3C\uAD00\uC740 \uB2E4\uB978 \uBC15\uBB3C\uAD00\uACFC
-      \uC870\uAE08 \uB2E4\uB978 \uBC29\uC2DD\uC73C\uB85C \uC6B4\uC601\uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 2baf3976f600b41df90400972806873a, type: 3}
-  - text: "\uD604\uC7AC \uC644\uC131\uB418\uC9C0 \uC54A\uC740 \uD2B9\uBCC4 \uC804\uC2DC\uAC00
-      \uD558\uB098 \uC788\uC2B5\uB2C8\uB2E4."
+  - text: "\uBCF8\uACA9\uC801\uC778 \uAD00\uB78C\uC5D0 \uC55E\uC11C \uAC04\uB2E8\uD55C
+      \uD655\uC778 \uC808\uCC28\uB97C \uC9C4\uD589\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 465a4676d79184a4c8a28fbd14725dd2, type: 3}
-  - text: "\uC548\uD0C0\uAE5D\uAC8C\uB3C4 \uC774 \uC804\uC2DC\uB294 \uC800\uD76C\uC758
-      \uB2A5\uB825\uB9CC\uC73C\uB85C\uB294 \uC644\uC131\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 076aec00663994a2e9bcf705ddca0e0b, type: 3}
-  - text: "\uAD00\uB78C\uAC1D\uB2D8\uC758 \uB3C4\uC6C0\uC774 \uD544\uC694\uD569\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: ca5e3200d9ccf420cb15c5c4909ece37, type: 3}
-  - text: "\uB124 \uAC1C\uC758 \uC804\uC2DC\uC2E4\uC744 \uBC29\uBB38\uD558\uC5EC
-      \uAC01\uAC01\uC758 \uC5C5\uBB34\uB97C \uC644\uB8CC\uD574 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 069556e1ae09d4128be2b88b0519be83, type: 3}
-  - text: "\uAD00\uB78C \uC21C\uC11C\uB294 \uC790\uC720\uC785\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 1cabe7474aff243f19fcdda956a4f5e7, type: 3}
-  - text: "\uD2B9\uBCC4\uD55C \uC900\uBE44\uBB3C\uC740 \uD544\uC694\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: e64addde6aba8471eb29c8cda81b750a, type: 3}
-  - text: "\uB2F9\uC2E0 \uC790\uC2E0\uB9CC \uC788\uC73C\uBA74 \uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 960693c7f37554022bf59452f0b1908b, type: 3}

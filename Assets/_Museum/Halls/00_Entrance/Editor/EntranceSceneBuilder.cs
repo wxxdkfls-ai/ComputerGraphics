@@ -123,42 +123,43 @@ namespace MuseumOfLies.Entrance.EditorTools
             Debug.Log("[Museum] Entrance built: " + ScenePath);
         }
 
+        /// <summary>PROLOGUE 등록 설문 — 레퍼런스 "M.O.L. / REGISTRATION · 01 — 05 · 관람 전 확인 절차" 시안. 한 화면에 한 문항.</summary>
         static RegistrationPanel BuildRegistration(Vector3 pos)
         {
-            const float Wp = 1200, Hp = 760, P = 60;
+            const float Wp = 1200, Hp = 720, P = 64;
             var root = MuseumUIBuilder.WorldCanvas("RegistrationPanel", Wp, Hp, true);
             root.position = pos;
             var bg = MuseumUIBuilder.Img("Background", root, MuseumPalette.Ivory, true); MuseumUIBuilder.Stretch(bg.rectTransform);
-            var bar = MuseumUIBuilder.Img("Bar", root, MuseumPalette.Charcoal); MuseumUIBuilder.TopLeft(bar.rectTransform, 0, 0, Wp, 14);
             var rp = root.gameObject.AddComponent<RegistrationPanel>();
-            TMP_Text T(string n, TMP_FontAsset f, float s, Color c, float x, float y, float w, float h, string t = "")
-            { var tx = MuseumUIBuilder.Text(n, root, f, s, c, TextAlignmentOptions.TopLeft, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); tx.textWrappingMode = TextWrappingModes.NoWrap; return tx; }
-            T("Title", MuseumUIBuilder.EnBold, 56, MuseumPalette.Black, P, 40, 900, 70, "VISITOR REGISTRATION");
-            T("TitleKr", MuseumUIBuilder.KrBold, 34, MuseumPalette.Charcoal, P, 110, 600, 46, "관람객 등록");
-            string[] labels = { "VISITOR ID", "EXHIBITION STATUS", "ACCESS LEVEL", "FINAL EXHIBITION" };
-            var vals = new TMP_Text[4];
-            for (int i = 0; i < 4; i++)
-            {
-                T("L" + i, MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P + (i % 2) * 540, 180 + (i / 2) * 84, 500, 30, labels[i]);
-                vals[i] = T("V" + i, MuseumUIBuilder.Numeric, 38, MuseumPalette.Black, P + (i % 2) * 540, 208 + (i / 2) * 84, 500, 46);
-            }
-            rp.visitorId = vals[0]; rp.status = vals[1]; rp.access = vals[2]; rp.final = vals[3];
-            var rule = MuseumUIBuilder.Img("Rule", root, MuseumPalette.Black); MuseumUIBuilder.TopLeft(rule.rectTransform, P, 360, Wp - 2 * P, 3);
-            var q = T("Question", MuseumUIBuilder.KrBold, 36, MuseumPalette.Black, P, 380, Wp - 2 * P, 100, "당신은 자신의 감각과 행동을 얼마나 정확하게 알고 있다고 생각합니까?");
-            q.textWrappingMode = TextWrappingModes.Normal;
-            string[] opt = { "1", "2", "3", "4", "5" };
+            TMP_Text T(string n, TMP_FontAsset f, float s, Color c, float x, float y, float w, float h, string t = "", TextAlignmentOptions al = TextAlignmentOptions.TopLeft)
+            { var tx = MuseumUIBuilder.Text(n, root, f, s, c, al, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); tx.textWrappingMode = TextWrappingModes.NoWrap; return tx; }
+            T("Header", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, P, 44, 600, 40, "M.O.L. / REGISTRATION");
+            rp.page = T("Page", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, Wp - P - 300, 44, 300, 40, "01 — 05", TextAlignmentOptions.TopRight);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", root, MuseumPalette.Black).rectTransform, P, 100, Wp - 2 * P, 3);
+            T("Title", MuseumUIBuilder.KrBold, 62, MuseumPalette.Black, P, 136, Wp - 2 * P, 84, "관람 전 확인 절차");
+            rp.question = T("Question", MuseumUIBuilder.KrRegular, 40, MuseumPalette.Black, P, 250, Wp - 2 * P, 90);
+            float bw = (Wp - 2 * P - 4 * 16) / 5f;
             for (int i = 0; i < 5; i++)
             {
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MuseumUIBuilder.Dir + "UI_Button_Secondary.prefab"), root);
-                MuseumUIBuilder.TopLeft((RectTransform)go.transform, P + i * 180, 500, 160, 96);
-                var mb = go.GetComponent<MuseumButton>(); mb.icon = ""; mb.SetText(opt[i]);
+                MuseumUIBuilder.TopLeft((RectTransform)go.transform, P + i * (bw + 16), 360, bw, 100);
+                var mb = go.GetComponent<MuseumButton>(); mb.icon = ""; mb.SetText((i + 1).ToString());
                 rp.scale.Add(mb);
             }
-            T("Low", MuseumUIBuilder.KrRegular, 24, MuseumPalette.Charcoal, P, 604, 400, 34, "1  전혀 모른다");
-            T("High", MuseumUIBuilder.KrRegular, 24, MuseumPalette.Charcoal, P + 4 * 180 - 240, 604, 400, 34, "5  매우 정확히 안다").alignment = TextAlignmentOptions.TopRight;
+            rp.low = T("Low", MuseumUIBuilder.KrRegular, 24, MuseumPalette.Charcoal, P, 474, 460, 34, "1  전혀 그렇지 않다");
+            rp.high = T("High", MuseumUIBuilder.KrRegular, 24, MuseumPalette.Charcoal, Wp - P - 460, 474, 460, 34, "5  매우 그렇다", TextAlignmentOptions.TopRight);
+            float hw = (Wp - 2 * P - 24) / 2f;
+            foreach (var (label, i) in new[] { ("예", 0), ("아니오", 1) })
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MuseumUIBuilder.Dir + "UI_Button_Secondary.prefab"), root);
+                MuseumUIBuilder.TopLeft((RectTransform)go.transform, P + i * (hw + 24), 370, hw, 110);
+                var mb = go.GetComponent<MuseumButton>(); mb.icon = ""; mb.SetText(label);
+                rp.binary.Add(mb); go.SetActive(false);
+            }
             var c = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MuseumUIBuilder.Dir + "UI_Button_Primary.prefab"), root);
             MuseumUIBuilder.TopLeft((RectTransform)c.transform, Wp - P - 300, Hp - P - 90, 300, 90);
-            rp.confirm = c.GetComponent<MuseumButton>(); rp.confirm.SetText("등록", "✓");
+            rp.next = c.GetComponent<MuseumButton>(); rp.next.SetText("다음", "→");
+            T("Footer", MuseumUIBuilder.EnRegular, 22, MuseumPalette.Charcoal, P, Hp - P - 60, 600, 34, "REGISTRATION INTERFACE");
             return rp;
         }
 

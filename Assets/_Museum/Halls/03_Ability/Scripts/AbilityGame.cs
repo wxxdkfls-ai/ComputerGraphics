@@ -9,7 +9,7 @@ using UnityEngine.XR;
 namespace MuseumOfLies.Ability
 {
     /// <summary>
-    /// 03. 내 손이 먼저 알고 있었다 — ABILITY CERTIFICATION DEPARTMENT (기획서 03 + 상세 명세)
+    /// 03. 내 손이 먼저 알고 있었다 — ABILITY TESTING DEPARTMENT (기획서 03 + 상세 명세)
     /// ZONE A REACTION UNIT(왼쪽) → ZONE B CATCH UNIT(정면): 기본 → 능력 향상(보정) → 자기평가 → 최종 → 확인 질문 → ZONE C RECORD UNIT(오른쪽) 기록표 발급.
     /// 원안 규칙: 공의 궤적·크기·판정 범위·점수·피드백은 모든 단계에서 같다. 바뀌는 것은 보이는 손(=잡기 판정 손)의 위치뿐.
     /// 실제 컨트롤러 추적, HMD, XR Origin은 절대 바꾸지 않는다. 보정 사실은 진실의 방에서만 공개.
@@ -170,7 +170,7 @@ namespace MuseumOfLies.Ability
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
                     "THE MUSEUM OF LIES · EXHIBITION 03 / ABILITY",
-                    "ABILITY CERTIFICATION DEPARTMENT\n귀하의 능력을 검정합니다",
+                    "ABILITY TESTING DEPARTMENT\n귀하의 능력을 검정합니다",
                     "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
                     "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
                     "•  모든 검정이 끝나면 오른쪽 기록 발급기에서 능력 검정 기록표를 받습니다.\n" +
@@ -566,10 +566,12 @@ namespace MuseumOfLies.Ability
             {
                 CurrentState = State.Questions;
                 SetRays(true);
+                DialogueManager.Play("ability_selfeval");   // 수행 기록 저장 → "이 결과가 자신의 능력이라고 생각하십니까?"
                 choicePanel.Ask("ABILITY — 자기평가", "이전 검정과 비교하여 자신의 공 잡기 능력이 어떻게 달라졌다고 생각하십니까?", SelfOptions, i =>
                 {
                     _selfAssessment = i < 0 ? "미응답" : SelfOptions[i];
                     _log.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);
+                    DialogueManager.Play("ability_selfeval_saved");   // 성공·실패·미응답 모두 같은 응답
                     NextStage();
                 });
             }

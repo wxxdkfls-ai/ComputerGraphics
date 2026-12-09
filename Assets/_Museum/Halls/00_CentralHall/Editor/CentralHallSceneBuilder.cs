@@ -127,6 +127,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
             Placard(guide.transform.parent, 0.66f, 0.32f);
             MuseumEnvironmentKit.WorldBox("HowToStand", room, new Vector3(-2.3f, 0.55f, -8.55f), new Vector3(0.06f, 1.1f, 0.06f), M("Charcoal"), 1f, true);
 
+            // ── ACT 1: human-form objects — OBJECT 001 / 002 on display, OBJECT 003 empty (the player's place, never explained)
+            BuildObjects(room, -6.4f);
+
             // ── collection directory (reference: number tile · English name · Korean title · tagline), mirrors the how-to placard
             BuildCollectionBoard(room, new Vector3(2.3f, 0, -8.6f), 25f);
 
@@ -421,6 +424,114 @@ namespace MuseumOfLies.CentralHall.EditorTools
             b.transform.localPosition = root.localPosition + root.localRotation * new Vector3(0, 0, 0.012f); b.transform.localRotation = root.localRotation;
             Object.DestroyImmediate(b.GetComponent<Collider>());
             MuseumEnvironmentKit.WorldBox("CollectionStand", room, pos + root.localRotation * new Vector3(0, 0, 0.05f) + Vector3.up * 0.3f, new Vector3(0.06f, 0.6f, 0.06f), M("Charcoal"), 1f, true);
+        }
+
+        // ───────────────────────── ACT 1 / ACT 3 objects ─────────────────────────
+
+        static Material Mannequin => HallMaterial("Mannequin", MuseumPalette.CeilingPanel, 0.62f, 0f);
+
+        static GameObject Part(PrimitiveType t, string name, Transform parent, Vector3 pos, Vector3 scale, Quaternion rot)
+        {
+            var go = Prim(t, name, parent, pos, scale, Mannequin);
+            go.transform.localRotation = rot;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
+            return go;
+        }
+
+        /// <summary>Capsule limb from a to b (local space).</summary>
+        static void Limb(string name, Transform parent, Vector3 a, Vector3 b, float r)
+        {
+            var d = b - a;
+            Part(PrimitiveType.Capsule, name, parent, (a + b) / 2, new Vector3(r * 2, d.magnitude / 2 + r * 0.6f, r * 2), Quaternion.FromToRotation(Vector3.up, d.normalized));
+        }
+
+        /// <summary>Faceless jointed mannequin (sphere joints + tapered capsule limbs). Front = -Z. Returns the head pivot (neck).</summary>
+        static Transform Figure(Transform parent, bool seated)
+        {
+            var f = new GameObject(seated ? "Figure_Seated" : "Figure_Standing").transform; f.SetParent(parent, false);
+            float hip = seated ? 0.53f : 0.95f, tz = seated ? 0.06f : 0f;
+            void Ball(string n, Vector3 p, Vector3 sc) => Part(PrimitiveType.Sphere, n, f, p, sc, Quaternion.identity);
+            Ball("Pelvis", new Vector3(0, hip, tz), new Vector3(0.3f, 0.17f, 0.19f));
+            Part(PrimitiveType.Capsule, "Waist", f, new Vector3(0, hip + 0.16f, tz), new Vector3(0.22f, 0.1f, 0.15f), Quaternion.identity);
+            Ball("Chest", new Vector3(0, hip + 0.42f, tz), new Vector3(0.34f, 0.36f, 0.21f));
+            float shoulder = hip + 0.55f;
+            Part(PrimitiveType.Cylinder, "Neck", f, new Vector3(0, shoulder + 0.07f, tz), new Vector3(0.065f, 0.06f, 0.065f), Quaternion.identity);
+            var pivot = new GameObject("HeadPivot").transform; pivot.SetParent(f, false); pivot.localPosition = new Vector3(0, shoulder + 0.11f, tz);
+            Part(PrimitiveType.Sphere, "Head", pivot, new Vector3(0, 0.12f, 0), new Vector3(0.17f, 0.23f, 0.19f), Quaternion.identity);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                var sh = new Vector3(sx * 0.2f, shoulder - 0.02f, tz);
+                Ball("Shoulder", sh, Vector3.one * 0.095f);
+                Vector3 elbow, wrist, knee, ankle, hipJ = new Vector3(sx * 0.09f, hip - 0.04f, tz);
+                if (seated)
+                {
+                    elbow = new Vector3(sx * 0.24f, hip + 0.2f, -0.06f); wrist = new Vector3(sx * 0.15f, hip + 0.06f, -0.3f);
+                    knee = new Vector3(sx * 0.11f, hip + 0.01f, -0.38f); ankle = new Vector3(sx * 0.12f, 0.08f, -0.42f);
+                }
+                else
+                {
+                    elbow = new Vector3(sx * 0.25f, hip + 0.16f, 0.01f); wrist = new Vector3(sx * 0.27f, hip - 0.14f, -0.01f);
+                    knee = new Vector3(sx * 0.1f, 0.5f, 0); ankle = new Vector3(sx * 0.1f, 0.08f, 0.01f);
+                }
+                Limb("UpperArm", f, sh, elbow, 0.038f); Ball("Elbow", elbow, Vector3.one * 0.065f);
+                Limb("Forearm", f, elbow, wrist, 0.032f);
+                Part(PrimitiveType.Sphere, "Hand", f, wrist + (wrist - elbow).normalized * 0.06f, new Vector3(0.045f, 0.1f, 0.07f), Quaternion.FromToRotation(Vector3.up, (wrist - elbow).normalized));
+                Limb("Thigh", f, hipJ, knee, 0.058f); Ball("Knee", knee, Vector3.one * 0.088f);
+                Limb("Shin", f, knee, ankle, 0.043f);
+                Ball("Foot", ankle + new Vector3(0, -0.04f, -0.06f), new Vector3(0.08f, 0.06f, 0.21f));
+            }
+            return pivot;
+        }
+
+        static (Transform root, TMP_Text label) ObjectLabel(Transform parent, string name, Vector3 pos, string text)
+        {
+            MuseumEnvironmentKit.WorldBox(name + "_Stand", parent, pos + new Vector3(0, 0.45f, 0.02f), new Vector3(0.05f, 0.9f, 0.05f), M("Charcoal"), 1f, true);
+            var t = WorldText(name, parent, pos + new Vector3(0, 0.98f, 0), 460, 170, MuseumUIBuilder.KrRegular, 34, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, text);
+            t.transform.parent.localRotation = Quaternion.Euler(28f, 0, 0);
+            Placard(t.transform.parent, 0.48f, 0.19f);
+            t.margin = new Vector4(26, 22, 20, 0);
+            return (t.transform.parent, t);
+        }
+
+        static void BuildObjects(Transform room, float z)
+        {
+            var root = new GameObject("HumanObjects").transform; root.SetParent(room, false);
+            var objs = root.gameObject.AddComponent<CentralHallObjects>();
+            var ivory = M("Ivory");
+
+            // OBJECT 001 — standing figure on a round plinth
+            var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.4f, 0, z);
+            var p1 = Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
+            var f1 = new GameObject("Stand").transform; f1.SetParent(o1, false); f1.localPosition = new Vector3(0, 0.18f, 0);
+            var h1 = Figure(f1, false);
+            ObjectLabel(o1, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 001</b>\n<size=80%>전시 중</size>");
+
+            // OBJECT 002 — seated figure on a chair
+            var o2 = new GameObject("OBJECT_002").transform; o2.SetParent(root, false); o2.localPosition = new Vector3(0, 0, z);
+            MuseumEnvironmentKit.WorldBox("Plinth", o2, new Vector3(0, 0.06f, 0), new Vector3(1.3f, 0.12f, 1.3f), ivory, 1f, true);
+            var chair = new GameObject("Chair").transform; chair.SetParent(o2, false); chair.localPosition = new Vector3(0, 0.12f, 0.08f);
+            var dark = M("Charcoal");
+            MuseumEnvironmentKit.WorldBox("Seat", chair, new Vector3(0, 0.44f, 0), new Vector3(0.46f, 0.04f, 0.44f), dark, 1f, true);
+            MuseumEnvironmentKit.WorldBox("Back", chair, new Vector3(0, 0.72f, 0.21f), new Vector3(0.46f, 0.44f, 0.03f), dark, 1f, true);
+            foreach (var lp in new[] { new Vector3(-0.2f, 0.21f, -0.19f), new Vector3(0.2f, 0.21f, -0.19f), new Vector3(-0.2f, 0.21f, 0.19f), new Vector3(0.2f, 0.21f, 0.19f) })
+                MuseumEnvironmentKit.WorldBox("Leg", chair, lp, new Vector3(0.03f, 0.42f, 0.03f), dark, 1f, true);
+            var f2 = new GameObject("Sit").transform; f2.SetParent(o2, false); f2.localPosition = new Vector3(0, 0.12f, 0.02f);
+            var h2 = Figure(f2, true);
+            ObjectLabel(o2, "Label", new Vector3(0, 0, -1.05f), "<b>OBJECT 002</b>\n<size=80%>전시 중</size>");
+
+            // OBJECT 003 — the same plinth, empty. "등록 대기"
+            var o3 = new GameObject("OBJECT_003").transform; o3.SetParent(root, false); o3.localPosition = new Vector3(3.4f, 0, z);
+            MuseumEnvironmentKit.WorldBox("Plinth", o3, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.18f, 1.2f), ivory, 1f, true);
+            var lamp = MuseumEnvironmentKit.WorldBox("Lamp", o3, new Vector3(0, 0.183f, 0), new Vector3(1.0f, 0.004f, 1.0f), M("LightGray"), 1f);
+            Object.DestroyImmediate(lamp.GetComponent<Collider>());
+            var (_, l3) = ObjectLabel(o3, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 003</b>\n<size=80%>등록 대기</size>");
+
+            objs.heads = new[] { h1, h2 };
+            objs.label003 = l3;
+            objs.lamp003 = lamp.GetComponent<Renderer>();
+            objs.lampOff = M("LightGray");
+            objs.lampOn = MuseumInteractionKit.LampOn();
         }
 
         static EntrySurvey BuildEntrySurvey(Vector3 pos)

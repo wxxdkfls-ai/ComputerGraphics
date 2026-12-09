@@ -24,11 +24,5 @@ MonoBehaviour:
   lines:
   - text: "\uC2E0\uCCB4 \uD655\uC7A5 \uC5C5\uBB34\uAC00 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: f1ceb9af95cd34a699b033a26738b1cb, type: 3}
-  - text: "\uC0C8\uB85C\uC6B4 \uC2E0\uCCB4 \uAE30\uAD00\uC758 \uC0AC\uC6A9 \uAE30\uB85D\uC744
-      \uC218\uC9D1\uD588\uC2B5\uB2C8\uB2E4."
+  - text: "\uC2E0\uCCB4 \uC801\uC751 \uAE30\uB85D\uC774 \uBCF4\uC874\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: c4d6f256392774ff683890376dc172d4, type: 3}
-  - text: "\uC778\uAC04\uC740 \uC9C0\uAE09\uBC1B\uC740 \uC2E0\uCCB4\uB97C \uC0AC\uC6A9\uD558\uB294
-      \uBC29\uC2DD\uB3C4 \uD559\uC2B5\uD560 \uC218 \uC788\uAD70\uC694."
-    clip: {fileID: 8300000, guid: 9d5fe903f31954d76bb902927699d8f6, type: 3}
-  - text: "\uADC0\uD558\uC758 \uC2E0\uCCB4 \uAE30\uB85D\uC744 \uB4F1\uB85D\uD558\uACA0\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 027056d3622534fa1862ca7e291a18de, type: 3}

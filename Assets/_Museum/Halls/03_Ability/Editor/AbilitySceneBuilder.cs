@@ -13,7 +13,7 @@ namespace MuseumOfLies.Ability.EditorTools
 {
     /// <summary>
     /// Menu: Museum ▸ Build Scene ▸ 03 Ability
-    /// ABILITY CERTIFICATION DEPARTMENT (기획서 03). 무드: 하얀 라인 드로잉 실험실(레퍼런스) + 메인 컬러 #648E79 색면(정면 벽, 기계 프레임, 바닥 검정 구역, 사인).
+    /// ABILITY TESTING DEPARTMENT (기획서 03). 무드: 하얀 라인 드로잉 실험실(레퍼런스) + 메인 컬러 #648E79 색면(정면 벽, 기계 프레임, 바닥 검정 구역, 사인).
     /// ZONE A 반응 검정(책상 콘솔의 빨강·노랑·초록·파랑 버튼 + 목표 표시) / ZONE B 공 잡기(정면 발사 장치 + 검은 점수판) / ZONE C 기록표(결과 패널).
     /// 한 검정 위치에서 순차적으로 진행 (기획서 §4.3 대안). Player stands at origin facing +Z.
     /// </summary>
@@ -175,7 +175,7 @@ namespace MuseumOfLies.Ability.EditorTools
             sb.frame = frame; sb.frameNormal = MuseumPalette.Ability; sb.frameLit = MuseumPalette.LightCoolWhite;
             TMPro.TextMeshProUGUI T(RectTransform parent, string n, TMP_FontAsset f, float size, Color c, TextAlignmentOptions al, float x, float y, float w, float h, string text = "")
             { var t = MuseumUIBuilder.Text(n, parent, f, size, c, al, text); MuseumUIBuilder.TopLeft(t.rectTransform, x, y, w, h); t.textWrappingMode = TextWrappingModes.NoWrap; return t; }
-            sb.dept = T(sbCanvas, "Dept", MuseumUIBuilder.EnBold, 44, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 70, 44, 1100, 60, "ABILITY CERTIFICATION DEPARTMENT  ·  UNIT 02");
+            sb.dept = T(sbCanvas, "Dept", MuseumUIBuilder.EnBold, 44, MuseumPalette.LightGray, TextAlignmentOptions.TopLeft, 70, 44, 1100, 60, "ABILITY TESTING DEPARTMENT  ·  UNIT 02");
             sb.stageText = T(sbCanvas, "Stage", MuseumUIBuilder.Numeric, 52, MuseumPalette.Ability, TextAlignmentOptions.TopRight, 1290, 40, 800, 70);
             sb.testName = T(sbCanvas, "TestName", MuseumUIBuilder.EnBold, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, 70, 110, 1100, 120); sb.testName.characterSpacing = 6;
             sb.timeText = T(sbCanvas, "Time", MuseumUIBuilder.Numeric, 96, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, 890, 120, 1200, 120);

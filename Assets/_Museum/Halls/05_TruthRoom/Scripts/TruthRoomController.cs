@@ -15,6 +15,7 @@ namespace MuseumOfLies.TruthRoom
         public GameObject ending;
         public TMP_Text comparison;
         public GameObject youExhibit;
+        public TMP_Text youText;          // EPILOGUE: OBJECT 003 등록 카드 (관람객 번호는 실행 시 채움)
         readonly HashSet<int> viewed = new HashSet<int>();
         bool finalStarted;
         public static string Value(string key)
@@ -88,15 +89,28 @@ namespace MuseumOfLies.TruthRoom
                 DialogueManager.Play("truth_finale", AskReflection);
             }
         }
+        // ACT 4 → EPILOGUE (서사 기획 04): 확신 재질문 → 정체 공개 → "당신은 인간입니까?" 재질문 → OBJECT 003 전시.
         void AskReflection()
         {
-            reflection.Ask("FINAL REFLECTION · 1–5", "당신은 자신의 감각과 행동을 얼마나 정확하게 알고 있다고 생각합니까?", new[]{"1 · 전혀 확신하지 않음","2","3 · 보통","4","5 · 매우 확신함"}, i=> {
+            reflection.Ask("FINAL REFLECTION · 1–5", "자신의 판단을 신뢰하십니까?", new[]{"1 · 전혀 그렇지 않다","2","3","4","5 · 매우 그렇다"}, i=> {
                 if(i<0) { AskReflection(); return; }
                 MuseumSession.SetFinalConfidence(i+1);
-                comparison.text="입장 시: "+(MuseumSession.InitialConfidence<1?"응답 없음":MuseumSession.InitialConfidence+" / 5")+"     관람 후: "+(i+1)+" / 5\n확신의 증가·감소·유지는 모두 유효한 응답입니다.";
+                DialogueManager.Play("truth_exhibit", ()=>DialogueManager.Play("truth_final_question", AskHuman));
+            });
+        }
+        void AskHuman()
+        {
+            reflection.Ask("M.O.L. / FINAL CHECK", "당신은 인간입니까?", new[]{"예","아니오"}, i=> {
+                if(i<0) { AskHuman(); return; }
+                string now = i==0 ? "예" : "아니오";
+                MuseumSession.SetRecord("Epilogue.human", now);
+                string before = MuseumSession.Record("Registration.human") ?? "응답 없음";
+                string c0 = MuseumSession.InitialConfidence<1 ? "응답 없음" : MuseumSession.InitialConfidence+" / 5";
+                comparison.text = $"등록 시 — 판단 신뢰 {c0}  ·  인간입니까: {before}\n지금 — 판단 신뢰 {MuseumSession.FinalConfidence} / 5  ·  인간입니까: {now}\n어떤 응답도 정상적으로 기록됩니다.";
+                if (youText) youText.text = $"<b>OBJECT 003</b>\n<size=70%>등록 완료  ·  {MuseumSession.VisitorId}</size>\n\n분류 — 인간 모사 개체\n수집된 기록 — 감각, 신체, 능력, 의지\n본인 응답 — 인간입니까: {now}\n제작 — M.O.L.";
                 youExhibit.SetActive(true); ending.SetActive(true);
                 MuseumSession.FinishMuseum();
-                DialogueManager.Play("truth_exhibit", ()=>DialogueManager.Play("truth_goodbye"));
+                DialogueManager.Play("truth_final_recorded", ()=>DialogueManager.Play("truth_goodbye"));
             });
         }
         public void Review() { foreach(var t in recordText) t.gameObject.SetActive(true); }
