@@ -80,8 +80,9 @@ namespace MuseumOfLies.EditorTools
                 bool left=i<2; float z= i%2==0 ? 0.8f:4.8f;
                 var p=Panel("Record_"+info.id,new Vector3(left?-4.5f:4.5f,1.65f,z),left?-90:90,1650,1600);
                 var band=MuseumUIBuilder.Img("Accent",p,info.Color);MuseumUIBuilder.TopLeft(band.rectTransform,0,0,1650,18);
-                Text(p,"Title",info.Number+"  "+info.themeEn+" · "+info.themeKr+"  /  "+info.titleKr,55,65,55,1520,85);   // 진실의 방: 실제 주제 공개
-                controller.recordText[i]=Text(p,"ActualRecords","실제 기록을 불러옵니다.",31,65,165,1520,1160);
+                Text(p,"Eyebrow","M.O.L. / INDIVIDUAL RESPONSE ARCHIVE  ·  개체 반응 기록",26,65,40,1520,40);
+                Text(p,"Title",info.Number+". "+info.themeKr+"  ·  "+info.themeEn,55,65,82,1520,80);   // 진실의 방: 실제 주제 공개
+                controller.recordText[i]=Text(p,"ActualRecords","실제 기록을 불러옵니다.",31,65,175,1520,1150);
                 controller.inspectButtons[i]=Button(p,"기록 관람 / 안내 듣기",65,1430,1500);
                 if(info.id=="Body") {
                     MuseumUIBuilder.TopLeft(controller.recordText[i].rectTransform,65,165,1520,820);
@@ -95,17 +96,14 @@ namespace MuseumOfLies.EditorTools
                 var module=(GameObject)PrefabUtility.InstantiatePrefab(MuseumNarrativeKit.Prefab("PF_RecordModule"));
                 module.transform.position=new Vector3(left?-4.2f:4.2f,0.9f,z);module.GetComponent<RecordModule>().Setup(info,"DISPLAY",true);
             }
-            var title=Panel("FinalTitle",new Vector3(0,3.2f,8.85f),0,5600,400);
-            Text(title,"Title","FINAL EXHIBITION  /  귀하의 전시",110,100,80,5400,220);
-            Box("FinalPlinth",new Vector3(0,0.5f,5.8f),new Vector3(1.6f,1,1.2f),MuseumInteractionKit.Base("Ivory"));
-            var you=Panel("YOU",new Vector3(0,1.5f,5.1f),0,1400,850);
-            controller.youText=Text(you,"YOU","<b>OBJECT 003</b>\n등록 대기",43,65,55,1270,740);   // EPILOGUE: filled at runtime
-            controller.youExhibit=you.gameObject;
+            BuildArchive();                 // A. 이전 전시 개체 보관소
+            BuildFinalExhibit(controller);  // C. 마지막 전시물 — 전신 거울 + 안내판 + 마지막 질문 + 엔딩
+            var rigOrigin=UnityEngine.Object.FindFirstObjectByType<XRRig>().origin; rigOrigin.SetPositionAndRotation(new Vector3(0,0,-3.9f),Quaternion.identity);
             controller.reflection=MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,1.8f),MuseumPalette.Charcoal);
-            var end=Panel("Ending",new Vector3(0,1.5f,3.4f),0,1600,1000);controller.ending=end.gameObject;
-            Text(end,"Title","THE FINAL EXHIBIT",54,65,45,1470,90);
-            controller.comparison=Text(end,"Comparison","",35,65,160,1470,140);
-            Text(end,"Message","마지막 전시물은 당신이었습니다.\n\n당신은 인간입니까?",40,65,330,1470,210);
+            var end=Panel("Ending",new Vector3(-1.5f,1.45f,6.9f),-28,1600,1000);controller.ending=end.gameObject;
+            Text(end,"Title","THE MUSEUM OF LIES  ·  거짓말하는 박물관",48,65,45,1470,80);
+            controller.comparison=Text(end,"Comparison","",33,65,160,1470,140);
+            Text(end,"Message","관람이 종료되었습니다.",36,65,330,1470,120);
             Button(end,"기록 다시 보기",65,630,650).Button.onClick.AddListener(controller.Review);
             Button(end,"중앙 홀 돌아가기",840,630,650).Button.onClick.AddListener(controller.ReturnHall);
             Button(end,"새로운 관람 시작",65,780,650).Button.onClick.AddListener(controller.NewVisit);
@@ -119,6 +117,115 @@ namespace MuseumOfLies.EditorTools
             UnityEditor.Events.UnityEventTools.AddPersistentListener(buttons[3].Button.onClick,controller.Exit);
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Root+"Halls/05_TruthRoom/TruthRoom.unity");
         }
+        static GameObject NoCol(GameObject g){ var c=g.GetComponent<Collider>(); if(c) UnityEngine.Object.DestroyImmediate(c); return g; }
+        static TMP_Text Label(Transform canvas,string name,string text,TMP_FontAsset font,float size,Color color,float x,float y,float w,float h,TextAlignmentOptions al=TextAlignmentOptions.TopLeft)
+        { var t=MuseumUIBuilder.Text(name,canvas,font,size,color,al,text); MuseumUIBuilder.TopLeft(t.rectTransform,x,y,w,h); t.textWrappingMode=TextWrappingModes.NoWrap; return t; }
+
+        /// <summary>A. 이전 전시 개체 보관소 — 중앙 홀 조형물과 같은 형태의 마네킹이 유리 케이스 안에 보관되어 있다. 각 표지에 수집된 기록 항목.</summary>
+        static void BuildArchive()
+        {
+            var root=new GameObject("A_Archive").transform;
+            var ivory=MuseumInteractionKit.Base("Ivory"); var dark=MuseumInteractionKit.Base("Charcoal");
+            string[] ids={"A-0117","A-0118","A-0121","A-0124","A-0125","A-0129"};   // [새 제안] 보관 개체 번호
+            for(int i=0;i<6;i++)
+            {
+                bool left=i<3; float z=-3.9f+(i%3)*1.35f;
+                var c=new GameObject("Case_"+ids[i]).transform; c.SetParent(root,false);
+                c.localPosition=new Vector3(left?-5.3f:5.3f,0,z); c.localRotation=Quaternion.Euler(0,left?-90:90,0);   // front (-Z) faces the aisle
+                MuseumEnvironmentKit.WorldBox("Plinth",c,new Vector3(0,0.12f,0),new Vector3(0.9f,0.24f,0.9f),ivory,1f,true);
+                MuseumEnvironmentKit.WorldBox("Top",c,new Vector3(0,2.42f,0),new Vector3(0.9f,0.08f,0.9f),ivory,1f);
+                foreach(var p in new[]{new Vector3(-0.44f,1.33f,-0.44f),new Vector3(0.44f,1.33f,-0.44f),new Vector3(-0.44f,1.33f,0.44f),new Vector3(0.44f,1.33f,0.44f)})
+                    NoCol(MuseumEnvironmentKit.WorldBox("Edge",c,p,new Vector3(0.015f,2.18f,0.015f),dark,1f));
+                NoCol(MuseumEnvironmentKit.WorldBox("Light",c,new Vector3(0,2.37f,0),new Vector3(0.7f,0.01f,0.7f),MuseumInteractionKit.LampOn(),1f));
+                var stand=new GameObject("Figure").transform; stand.SetParent(c,false); stand.localPosition=new Vector3(0,0.24f,0);
+                MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Figure(stand,false);
+                MuseumEnvironmentKit.WorldBox("BlockCase",c,new Vector3(0,1.2f,0),new Vector3(0.9f,2.4f,0.9f),null,1f).GetComponent<MeshRenderer>().enabled=false;
+                var lab=MuseumUIBuilder.WorldCanvas("Label",520,250,false); lab.SetParent(c,false); lab.localPosition=new Vector3(0,0.62f,-0.5f); lab.localRotation=Quaternion.Euler(32,0,0);
+                MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",lab,MuseumPalette.Ivory).rectTransform);
+                Label(lab,"Id","ARCHIVED OBJECT  ·  "+ids[i],MuseumUIBuilder.EnBold,26,MuseumPalette.Black,24,20,480,36);
+                Label(lab,"Status","보관 중",MuseumUIBuilder.KrBold,24,MuseumPalette.Charcoal,24,62,480,34);
+                Label(lab,"Records","감각 반응 — 보존\n신체 적응 — 보존\n자기평가 — 보존\n행동 기록 — 보존",MuseumUIBuilder.KrRegular,22,MuseumPalette.Charcoal,24,104,480,140).textWrappingMode=TextWrappingModes.Normal;
+            }
+            var sign=MuseumUIBuilder.WorldCanvas("ArchiveSign",1400,140,false); sign.SetParent(root,false); sign.localPosition=new Vector3(0,3.4f,-4.88f); sign.localRotation=Quaternion.Euler(0,180,0);
+            Label(sign,"T","ARCHIVE  ·  이전 전시 개체 보관소",MuseumUIBuilder.EnBold,70,MuseumPalette.Black,0,20,1400,100,TextAlignmentOptions.Top);
+        }
+
+        /// <summary>C. 마지막 전시물 — 정면 벽의 전신 거울(뒤에 거울상 공간 + 플레이어를 따라하는 마네킹), 옆 안내판 "HUMAN", 마지막 질문 패널, 엔딩 시퀀스.</summary>
+        static void BuildFinalExhibit(TruthRoomController controller)
+        {
+            const float Z=8.9f, OW=1.3f, OH=2.3f;            // mirror plane = inner face of the front wall
+            var root=new GameObject("C_FinalExhibit").transform;
+            var wallMat=MuseumEnvironmentKit.Mat("GalleryWall"); var dark=MuseumInteractionKit.Base("Charcoal"); var ivory=MuseumInteractionKit.Base("Ivory");
+            var front=GameObject.Find("Front"); if(front) UnityEngine.Object.DestroyImmediate(front);
+            float sideW=6f-OW/2;
+            Box("Front_L",new Vector3(-(OW/2+sideW/2),2.25f,9),new Vector3(sideW,4.5f,0.2f),wallMat).transform.SetParent(root,true);
+            Box("Front_R",new Vector3(OW/2+sideW/2,2.25f,9),new Vector3(sideW,4.5f,0.2f),wallMat).transform.SetParent(root,true);
+            Box("Front_Top",new Vector3(0,(OH+4.5f)/2,9),new Vector3(OW,4.5f-OH,0.2f),wallMat).transform.SetParent(root,true);
+            // mirror frame
+            foreach(var (n,p,sz) in new[]{("Frame_L",new Vector3(-OW/2-0.04f,OH/2,Z-0.03f),new Vector3(0.08f,OH+0.08f,0.08f)),("Frame_R",new Vector3(OW/2+0.04f,OH/2,Z-0.03f),new Vector3(0.08f,OH+0.08f,0.08f)),("Frame_T",new Vector3(0,OH+0.04f,Z-0.03f),new Vector3(OW+0.16f,0.08f,0.08f))})
+                MuseumEnvironmentKit.WorldBox(n,root,p,sz,dark,1f);
+            var block=new GameObject("MirrorBlocker").AddComponent<BoxCollider>(); block.transform.SetParent(root,false); block.transform.position=new Vector3(0,OH/2,Z+0.1f); block.size=new Vector3(OW,OH,0.25f);
+            // reflected space behind the mirror (mirror image of the room across z = Z)
+            var refl=new GameObject("MirrorWorld").transform; refl.SetParent(root,false);
+            float zFar=2*Z+4.9f, cz=(Z+zFar)/2, dz=zFar-Z;
+            MuseumEnvironmentKit.WorldBox("Floor",refl,new Vector3(0,-0.05f,cz),new Vector3(12,0.1f,dz),MuseumEnvironmentKit.Mat("GalleryFloor"),4f);
+            MuseumEnvironmentKit.WorldBox("Ceiling",refl,new Vector3(0,4.55f,cz),new Vector3(12,0.1f,dz),MuseumEnvironmentKit.Mat("GalleryCeiling"),4f);
+            MuseumEnvironmentKit.LinearCeiling(refl,12f,dz,4.5f,cz);
+            MuseumEnvironmentKit.WorldBox("Back",refl,new Vector3(0,2.25f,zFar+0.1f),new Vector3(12,4.5f,0.2f),wallMat,4f);
+            foreach(int sgn in new[]{-1,1}) MuseumEnvironmentKit.WorldBox("Side",refl,new Vector3(sgn*6,2.25f,cz),new Vector3(0.2f,4.5f,dz),wallMat,4f);
+            foreach(int sgn in new[]{-1,1}) for(int k=0;k<3;k++)   // mirrored archive plinths at the far end (the room's reflection)
+                MuseumEnvironmentKit.WorldBox("ReflPlinth",refl,new Vector3(sgn*5.3f,0.12f,2*Z-(-3.9f+k*1.35f)),new Vector3(0.9f,0.24f,0.9f),ivory,1f);
+            foreach(int sgn in new[]{-1,1}) foreach(float rz in new[]{0.8f,4.8f})   // mirrored record panels on the side walls
+                MuseumEnvironmentKit.WorldBox("ReflPanel",refl,new Vector3(sgn*4.5f,1.65f,2*Z-rz),new Vector3(0.02f,1.6f,1.65f),ivory,1f);
+            // faint glass so the opening reads as a mirror, not a doorway
+            var glassPath=Root+"Halls/05_TruthRoom/M_MirrorGlass.mat";
+            var glass=AssetDatabase.LoadAssetAtPath<Material>(glassPath);
+            if(glass==null){
+                glass=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                glass.SetFloat("_Surface",1f); glass.SetFloat("_Blend",0f); glass.SetFloat("_ZWrite",0f);
+                glass.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha); glass.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); glass.renderQueue=3000; glass.SetOverrideTag("RenderType","Transparent");
+                var g=MuseumPalette.CeilingPanel; g.a=0.1f; glass.SetColor("_BaseColor",g); glass.SetFloat("_Smoothness",0.97f); glass.SetFloat("_Metallic",0.3f);
+                AssetDatabase.CreateAsset(glass,glassPath);
+            }
+            NoCol(MuseumEnvironmentKit.WorldBox("MirrorGlass",root,new Vector3(0,OH/2,Z-0.005f),new Vector3(OW,OH,0.004f),glass,1f));
+            // cover that hides the mirror until "마지막 전시물을 공개합니다" (slides up inside the wall)
+            var cover=MuseumEnvironmentKit.WorldBox("MirrorCover",root,new Vector3(0,OH/2,Z+0.1f),new Vector3(OW,OH,0.04f),MuseumInteractionKit.Base("LightGray"),1f,false,false);
+            controller.mirrorCover=cover.transform; controller.mirrorPlaneZ=Z;
+            var av=new GameObject("MirrorAvatar").AddComponent<MirrorAvatar>(); av.transform.SetParent(root,false); av.planeZ=Z;
+            av.material=MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Mannequin; controller.mirrorAvatar=av;
+
+            // exhibit sign beside the mirror: "HUMAN 인간" (dark until it lights up)
+            var board=MuseumEnvironmentKit.WorldBox("SignBoard",root,new Vector3(1.55f,1.45f,Z-0.012f),new Vector3(0.92f,1.12f,0.02f),dark,1f);
+            controller.signBoard=board.GetComponent<Renderer>(); controller.signOff=dark; controller.signOn=ivory;
+            var sc=MuseumUIBuilder.WorldCanvas("SignContent",900,1100,false); sc.position=new Vector3(1.55f,1.45f,Z-0.025f); sc.rotation=Quaternion.identity; controller.signContent=sc.gameObject;
+            var faint=MuseumPalette.Charcoal;
+            Label(sc,"Museum","THE MUSEUM OF LIES",MuseumUIBuilder.EnRegular,26,faint,50,48,500,36);
+            Label(sc,"Final","FINAL EXHIBIT",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",sc,MuseumPalette.Black).rectTransform,50,100,800,3);
+            Label(sc,"Human","HUMAN",MuseumUIBuilder.EnBold,150,MuseumPalette.Black,44,130,800,170);
+            Label(sc,"HumanKr","인간",MuseumUIBuilder.KrBold,60,MuseumPalette.Black,50,310,400,80);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule2",sc,MuseumPalette.LightGray).rectTransform,50,420,800,2);
+            string[,] rows={{"개체 분류","인간 모사 개체"},{"전시 상태","등록 완료"},{"수집 항목","감각 · 신체 · 자아 · 의지"},{"인간 여부","판정 불가"}};
+            for(int r=0;r<4;r++){ Label(sc,"K"+r,rows[r,0],MuseumUIBuilder.KrRegular,30,faint,50,456+r*78,350,44); Label(sc,"V"+r,rows[r,1],MuseumUIBuilder.KrRegular,30,MuseumPalette.Black,350,456+r*78,500,44,TextAlignmentOptions.TopRight); }
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule3",sc,MuseumPalette.LightGray).rectTransform,50,790,800,2);
+            Label(sc,"Note","본 전시물은 스스로를 인간으로 인식할 수 있습니다.",MuseumUIBuilder.KrRegular,30,MuseumPalette.Black,50,830,800,44);
+
+            // M.O.L. / FINAL REGISTRATION — 당신은 인간입니까?
+            var fp=MuseumUIBuilder.WorldCanvas("FinalRegistration",1200,560,true); fp.position=new Vector3(-1.5f,1.45f,6.9f); fp.rotation=Quaternion.Euler(0,-28,0);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",fp,MuseumPalette.Charcoal,true).rectTransform);
+            var dim=Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.6f);
+            Label(fp,"Header","M.O.L. / FINAL REGISTRATION",MuseumUIBuilder.EnRegular,28,dim,0,44,1200,40,TextAlignmentOptions.Top);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",fp,Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.25f)).rectTransform,50,110,1100,2);
+            Label(fp,"Question","당신은 인간입니까?",MuseumUIBuilder.KrBold,76,MuseumPalette.Ivory,0,170,1200,110,TextAlignmentOptions.Top);
+            var yes=Button(fp,"예",50,380,530,110); var no=Button(fp,"아니오",620,380,530,110);
+            foreach(var b in new[]{yes,no}) b.SetStyle(MuseumButton.Style.Secondary);
+            controller.finalPanel=fp.gameObject; controller.yesButton=yes; controller.noButton=no;
+
+            var es=new GameObject("EndingSequence").AddComponent<EndingSequence>(); es.transform.SetParent(root,false);
+            es.font=MuseumUIBuilder.KrRegular; es.titleFont=MuseumUIBuilder.EnBold; es.textColor=MuseumPalette.Ivory; controller.endingSequence=es;
+        }
+
         [MenuItem("Museum/Build Scene/StyleGuide")]
         public static void BuildStyleGuide()
         {

@@ -428,7 +428,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
         // ───────────────────────── ACT 1 / ACT 3 objects ─────────────────────────
 
-        static Material Mannequin => HallMaterial("Mannequin", MuseumPalette.CeilingPanel, 0.62f, 0f);
+        public static Material Mannequin => HallMaterial("Mannequin", MuseumPalette.CeilingPanel, 0.62f, 0f);
 
         static GameObject Part(PrimitiveType t, string name, Transform parent, Vector3 pos, Vector3 scale, Quaternion rot)
         {
@@ -447,7 +447,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
         }
 
         /// <summary>Faceless jointed mannequin (sphere joints + tapered capsule limbs). Front = -Z. Returns the head pivot (neck).</summary>
-        static Transform Figure(Transform parent, bool seated)
+        public static Transform Figure(Transform parent, bool seated)
         {
             var f = new GameObject(seated ? "Figure_Seated" : "Figure_Standing").transform; f.SetParent(parent, false);
             float hip = seated ? 0.53f : 0.95f, tz = seated ? 0.06f : 0f;
@@ -504,7 +504,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.4f, 0, z);
             var p1 = Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
             var f1 = new GameObject("Stand").transform; f1.SetParent(o1, false); f1.localPosition = new Vector3(0, 0.18f, 0);
-            var h1 = Figure(f1, false);
+            Figure(f1, false);
             ObjectLabel(o1, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 001</b>\n<size=80%>전시 중</size>");
 
             // OBJECT 002 — seated figure on a chair
@@ -517,21 +517,45 @@ namespace MuseumOfLies.CentralHall.EditorTools
             foreach (var lp in new[] { new Vector3(-0.2f, 0.21f, -0.19f), new Vector3(0.2f, 0.21f, -0.19f), new Vector3(-0.2f, 0.21f, 0.19f), new Vector3(0.2f, 0.21f, 0.19f) })
                 MuseumEnvironmentKit.WorldBox("Leg", chair, lp, new Vector3(0.03f, 0.42f, 0.03f), dark, 1f, true);
             var f2 = new GameObject("Sit").transform; f2.SetParent(o2, false); f2.localPosition = new Vector3(0, 0.12f, 0.02f);
-            var h2 = Figure(f2, true);
+            Figure(f2, true);
             ObjectLabel(o2, "Label", new Vector3(0, 0, -1.05f), "<b>OBJECT 002</b>\n<size=80%>전시 중</size>");
 
             // OBJECT 003 — the same plinth, empty. "등록 대기"
             var o3 = new GameObject("OBJECT_003").transform; o3.SetParent(root, false); o3.localPosition = new Vector3(3.4f, 0, z);
             MuseumEnvironmentKit.WorldBox("Plinth", o3, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.18f, 1.2f), ivory, 1f, true);
-            var lamp = MuseumEnvironmentKit.WorldBox("Lamp", o3, new Vector3(0, 0.183f, 0), new Vector3(1.0f, 0.004f, 1.0f), M("LightGray"), 1f);
-            Object.DestroyImmediate(lamp.GetComponent<Collider>());
-            var (_, l3) = ObjectLabel(o3, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 003</b>\n<size=80%>등록 대기</size>");
+            ObjectLabel(o3, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 003</b>\n<size=80%>등록 대기</size>");
 
-            objs.heads = new[] { h1, h2 };
-            objs.label003 = l3;
-            objs.lamp003 = lamp.GetComponent<Renderer>();
-            objs.lampOff = M("LightGray");
-            objs.lampOn = MuseumInteractionKit.LampOn();
+            BuildStatusPanel(objs, root, new Vector3(-2.2f, 0, z + 5.6f));
+        }
+
+        /// <summary>ACT 3 "M.O.L. / REGISTRATION SYSTEM" — dark status panel on a stand (small status info, not emphasised).</summary>
+        static void BuildStatusPanel(CentralHallObjects objs, Transform parent, Vector3 pos)
+        {
+            const float W = 900, Hh = 640, P = 40;
+            var c = MuseumUIBuilder.WorldCanvas("RegistrationSystem", W, Hh, false);
+            c.SetParent(parent, false); c.localPosition = pos + Vector3.up * 1.45f; c.localRotation = Quaternion.Euler(8f, 0, 0);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Background", c, MuseumPalette.Charcoal).rectTransform);
+            var faint = Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.62f);
+            var line = Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.25f);
+            TMP_Text T(string n, TMP_FontAsset f, float sz, Color col, float x, float y, float w, float h, string t = "", TextAlignmentOptions al = TextAlignmentOptions.TopLeft)
+            { var tx = MuseumUIBuilder.Text(n, c, f, sz, col, al, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); tx.textWrappingMode = TextWrappingModes.NoWrap; return tx; }
+            T("Header", MuseumUIBuilder.EnRegular, 26, faint, P, 34, 600, 36, "M.O.L. / REGISTRATION SYSTEM");
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Dot", c, MuseumPalette.Ivory).rectTransform, W - P - 14, 42, 14, 14);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", c, line).rectTransform, P, 90, W - 2 * P, 2);
+            T("StatusLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 118, 400, 34, "CURRENT STATUS");
+            objs.statusEn = T("StatusEn", MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, P, 156, W - 2 * P, 110, "VISITOR");
+            objs.statusKr = T("StatusKr", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Ivory, P, 270, 400, 42, "관람객");
+            T("RecordsLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 340, 500, 34, "COLLECTED RECORDS");
+            objs.count = T("Count", MuseumUIBuilder.EnBold, 52, MuseumPalette.Ivory, W - P - 300, 322, 300, 64, "0 / 4", TextAlignmentOptions.TopRight);
+            float sw = (W - 2 * P - 3 * 8) / 4f;
+            for (int i = 0; i < 4; i++) { var seg = MuseumUIBuilder.Img("Segment" + i, c, line); MuseumUIBuilder.TopLeft(seg.rectTransform, P + i * (sw + 8), 398, sw, 10); objs.segments[i] = seg; }
+            objs.note = T("Note", MuseumUIBuilder.KrRegular, 26, faint, P, 426, W - 2 * P, 38, "관람 기록 대기 중");
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule2", c, line).rectTransform, P, 500, W - 2 * P, 2);
+            objs.voice = T("Voice", MuseumUIBuilder.KrRegular, 28, MuseumPalette.Ivory, P, 534, W - 2 * P, 44, "ılıl  관람하실 전시를 선택해 주십시오.");
+            var back = MuseumEnvironmentKit.WorldBox("RegistrationSystem_Back", parent, Vector3.zero, new Vector3(0.92f, 0.66f, 0.03f), M("Charcoal"), 1f);
+            back.transform.localPosition = c.localPosition + c.localRotation * new Vector3(0, 0, 0.018f); back.transform.localRotation = c.localRotation;
+            Object.DestroyImmediate(back.GetComponent<Collider>());
+            MuseumEnvironmentKit.WorldBox("RegistrationSystem_Stand", parent, pos + new Vector3(0, 0.56f, 0.05f), new Vector3(0.06f, 1.12f, 0.06f), M("Charcoal"), 1f, true);
         }
 
         static EntrySurvey BuildEntrySurvey(Vector3 pos)

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using MuseumOfLies.Common;
@@ -6,7 +7,13 @@ using UnityEngine;
 
 namespace MuseumOfLies.TruthRoom
 {
-    /// <summary>Only real records; null is displayed as unmeasured, never converted to a numeric zero.</summary>
+    /// <summary>
+    /// ACT 4 진실의 방 → EPILOGUE (서사 기획 09·10). A 이전 전시 개체 보관소 → B 개체 반응 기록(실제 기록만, 없으면 미측정으로 표시)
+    /// → 확신 재질문(연구 기록) → M.O.L. "인간의 외형을 재현하는 것은…" → 정적 → "마지막 전시물을 공개합니다" → C 전신 거울:
+    /// 거울 속 마네킹이 플레이어의 움직임을 그대로 따라함 → 거울 옆 안내판 "HUMAN" 점등 → "전시되어 주셔서 감사합니다" →
+    /// M.O.L. / FINAL REGISTRATION "당신은 인간입니까?" → 엔딩 검은 화면 → (쿠키) "안녕하세요. 정상적으로 깨어나셨군요." → 종료 메뉴.
+    /// 정체가 밝혀지는 순간에도 조명·목소리는 변하지 않는다. 카메라를 움직이지 않는다.
+    /// </summary>
     public class TruthRoomController : MonoBehaviour
     {
         public TMP_Text[] recordText = new TMP_Text[4];
@@ -14,8 +21,20 @@ namespace MuseumOfLies.TruthRoom
         public ChoicePanel reflection;
         public GameObject ending;
         public TMP_Text comparison;
-        public GameObject youExhibit;
-        public TMP_Text youText;          // EPILOGUE: OBJECT 003 등록 카드 (관람객 번호는 실행 시 채움)
+        public GameObject youExhibit;     // legacy (unused when null)
+        public TMP_Text youText;          // legacy
+
+        [Header("C. 마지막 전시물")]
+        public Transform mirrorCover;     // slides up into the wall when the exhibit is revealed
+        public MirrorAvatar mirrorAvatar;
+        public float mirrorPlaneZ = 8.9f;
+        public Renderer signBoard;
+        public Material signOff, signOn;
+        public GameObject signContent;
+        public GameObject finalPanel;
+        public MuseumButton yesButton, noButton;
+        public EndingSequence endingSequence;
+
         readonly HashSet<int> viewed = new HashSet<int>();
         bool finalStarted;
         public static string Value(string key)
@@ -68,7 +87,13 @@ namespace MuseumOfLies.TruthRoom
                 int n=i; recordText[i].text=PanelText(MuseumSession.HallIds[i]);
                 inspectButtons[i].Button.onClick.AddListener(()=>Inspect(n));
             }
-            ending.SetActive(false); youExhibit.SetActive(false); reflection.Hide();
+            ending.SetActive(false); if (youExhibit) youExhibit.SetActive(false); reflection.Hide();
+            if (mirrorAvatar) mirrorAvatar.gameObject.SetActive(false);
+            if (signContent) signContent.SetActive(false);
+            if (signBoard && signOff) signBoard.sharedMaterial = signOff;
+            if (finalPanel) finalPanel.SetActive(false);
+            if (yesButton) yesButton.Button.onClick.AddListener(()=>AnswerHuman(true));
+            if (noButton) noButton.Button.onClick.AddListener(()=>AnswerHuman(false));
             DialogueManager.Play("truth_enter");
         }
         public void Inspect(int i)
@@ -86,32 +111,65 @@ namespace MuseumOfLies.TruthRoom
             else if(i==1) DialogueManager.Play("truth_body_missing");
             if(viewed.Count==4 && !finalStarted) {
                 finalStarted=true;
-                DialogueManager.Play("truth_finale", AskReflection);
+                AskReflection();
             }
         }
-        // ACT 4 → EPILOGUE (서사 기획 04): 확신 재질문 → 정체 공개 → "당신은 인간입니까?" 재질문 → OBJECT 003 전시.
+        // 연구 기록: 등록 03번과 같은 질문으로 입장 전/후 확신 비교
         void AskReflection()
         {
             reflection.Ask("FINAL REFLECTION · 1–5", "자신의 판단을 신뢰하십니까?", new[]{"1 · 전혀 그렇지 않다","2","3","4","5 · 매우 그렇다"}, i=> {
                 if(i<0) { AskReflection(); return; }
                 MuseumSession.SetFinalConfidence(i+1);
-                DialogueManager.Play("truth_exhibit", ()=>DialogueManager.Play("truth_final_question", AskHuman));
+                DialogueManager.Play("truth_finale", ()=>StartCoroutine(Reveal()));
             });
         }
-        void AskHuman()
+        IEnumerator Reveal()
         {
-            reflection.Ask("M.O.L. / FINAL CHECK", "당신은 인간입니까?", new[]{"예","아니오"}, i=> {
-                if(i<0) { AskHuman(); return; }
-                string now = i==0 ? "예" : "아니오";
-                MuseumSession.SetRecord("Epilogue.human", now);
-                string before = MuseumSession.Record("Registration.human") ?? "응답 없음";
-                string c0 = MuseumSession.InitialConfidence<1 ? "응답 없음" : MuseumSession.InitialConfidence+" / 5";
-                comparison.text = $"등록 시 — 판단 신뢰 {c0}  ·  인간입니까: {before}\n지금 — 판단 신뢰 {MuseumSession.FinalConfidence} / 5  ·  인간입니까: {now}\n어떤 응답도 정상적으로 기록됩니다.";
-                if (youText) youText.text = $"<b>OBJECT 003</b>\n<size=70%>등록 완료  ·  {MuseumSession.VisitorId}</size>\n\n분류 — 인간 모사 개체\n수집된 기록 — 감각, 신체, 능력, 의지\n본인 응답 — 인간입니까: {now}\n제작 — M.O.L.";
-                youExhibit.SetActive(true); ending.SetActive(true);
-                MuseumSession.FinishMuseum();
-                DialogueManager.Play("truth_final_recorded", ()=>DialogueManager.Play("truth_goodbye"));
-            });
+            yield return new WaitForSeconds(2.5f);                       // 잠시 정적이 흐른다
+            bool spoken=false; DialogueManager.Play("truth_integrated", ()=>spoken=true);
+            float wait=0f; while(!spoken && wait<20f) { wait+=Time.deltaTime; yield return null; }
+            if (mirrorAvatar) mirrorAvatar.gameObject.SetActive(true);
+            if (mirrorCover) {
+                Vector3 a=mirrorCover.localPosition, b=a+Vector3.up*2.4f;
+                for(float t=0;t<3f;t+=Time.deltaTime) { mirrorCover.localPosition=Vector3.Lerp(a,b,Mathf.SmoothStep(0,1,t/3f)); yield return null; }
+                mirrorCover.gameObject.SetActive(false);
+            }
+            // 플레이어가 거울 앞으로 다가가 스스로 움직여 확인할 때까지 기다린다 (대사보다 발견이 먼저)
+            var rig=XRRig.Instance; float near=0f; bool raised=false;
+            while(rig && rig.head) {
+                float d=mirrorPlaneZ-rig.head.position.z;
+                if(d<2.6f && Mathf.Abs(rig.head.position.x)<1.6f) {
+                    near+=Time.deltaTime;
+                    if(mirrorAvatar && mirrorAvatar.HandRaised) raised=true;
+                    if((raised && near>2.5f) || near>10f) break;
+                }
+                yield return null;
+            }
+            MuseumSession.SetRecord("Epilogue.mirror_seconds", near.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
+            MuseumSession.SetRecord("Epilogue.mirror_hand_raised", raised ? "yes" : "no");
+            yield return new WaitForSeconds(1f);
+            if (signBoard && signOn) signBoard.sharedMaterial=signOn;          // 거울 옆 전시물 안내판이 켜진다
+            if (signContent) signContent.SetActive(true);
+            yield return new WaitForSeconds(2.5f);
+            DialogueManager.Play("truth_exhibit", ()=>{ if(finalPanel) finalPanel.SetActive(true); });
+        }
+        void AnswerHuman(bool yes)
+        {
+            if (finalPanel==null || !finalPanel.activeSelf) return;
+            finalPanel.SetActive(false);
+            string now = yes ? "예" : "아니오";
+            MuseumSession.SetRecord("Epilogue.human", now);
+            string before = MuseumSession.Record("Registration.human") ?? "응답 없음";
+            string c0 = MuseumSession.InitialConfidence<1 ? "응답 없음" : MuseumSession.InitialConfidence+" / 5";
+            comparison.text = $"등록 시 — 판단 신뢰 {c0}  ·  당신은 인간입니까: {before}\n마지막 — 판단 신뢰 {MuseumSession.FinalConfidence} / 5  ·  당신은 인간입니까: {now}";
+            MuseumSession.FinishMuseum();
+            StartCoroutine(EndFlow());
+        }
+        IEnumerator EndFlow()
+        {
+            // 엔딩 검은 화면 → 쿠키: 검은 화면이 유지된 채 처음과 같은 목소리 "안녕하세요. 정상적으로 깨어나셨군요." → 종료 메뉴
+            if (endingSequence) yield return endingSequence.Run(done => { if (!DialogueManager.Play("cookie_awake", done)) done(); });
+            ending.SetActive(true);
         }
         public void Review() { foreach(var t in recordText) t.gameObject.SetActive(true); }
         public void ReturnHall() { SceneTransition.Load("CentralHall"); }

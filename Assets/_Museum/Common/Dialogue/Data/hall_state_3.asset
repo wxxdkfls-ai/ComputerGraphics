@@ -24,8 +24,5 @@ MonoBehaviour:
   lines:
   - text: "\uC138 \uBC88\uC9F8 \uAE30\uB85D\uC774 \uB4F1\uB85D\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 4d703b2056bc04dd28e9bf226c62d01b, type: 3}
-  - text: "\uACE7 \uB9C8\uC9C0\uB9C9 \uC804\uC2DC\uBB3C\uC744 \uACF5\uAC1C\uD560
-      \uC218 \uC788\uACA0\uAD70\uC694."
-    clip: {fileID: 8300000, guid: c67a667f42fde4d569f4449d2ec747c1, type: 3}
   - text: "\uB0A8\uC740 \uC804\uC2DC\uB97C \uAD00\uB78C\uD574 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 0501965a6e1c34840afd90652f2e2dc1, type: 3}
+    clip: {fileID: 8300000, guid: c67a667f42fde4d569f4449d2ec747c1, type: 3}

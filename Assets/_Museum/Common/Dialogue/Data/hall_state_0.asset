@@ -31,4 +31,4 @@ MonoBehaviour:
       \uC804\uC2DC\uC2E4\uC774 \uAC1C\uBC29\uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: c8e36687ad27d4093a788de7fc96cadb, type: 3}
   - text: "\uC990\uAC70\uC6B4 \uAD00\uB78C \uB418\uC2DC\uAE30 \uBC14\uB78D\uB2C8\uB2E4."
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: c6b2cfa2a7ca145dfacc513b713be88a, type: 3}
