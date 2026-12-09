@@ -36,14 +36,6 @@ namespace MuseumOfLies.Common
         public static readonly Color DoorSteel       = Hex("#A7AAAE");
         public static readonly Color LightCoolWhite  = Hex("#F4F7FF"); // ~6500K
 
-        // THE COLD INSTITUTION (서사 기획 12) — 입구·중앙 홀·진실의 방 공용 공간. 지나치게 밝고 깨끗한 기관 / 검은 진실의 방.
-        public static readonly Color InstitutionWhite     = Hex("#F5F6F7"); // 무광 흰 벽
-        public static readonly Color InstitutionFloor     = Hex("#B7BABD"); // 광택 콘크리트 바닥 (천장 조명이 비침)
-        public static readonly Color InstitutionGrid      = Hex("#17181A"); // 검은 메시 천장
-        public static readonly Color InstitutionDim       = Hex("#5E6166"); // 각성(입구) 공간 벽
-        public static readonly Color InstitutionVoid      = Hex("#101112"); // 진실의 방 벽
-        public static readonly Color InstitutionVoidFloor = Hex("#26282B"); // 진실의 방 광택 바닥
-
         // 04 DO NOTHING — THE WAITING DEPARTMENT (기획서 04 §6.2)
         public static readonly Color WaitingWall   = Hex("#D9DFDF"); // 벽 기본색
         public static readonly Color WaitingFloor  = Hex("#929FA3"); // 바닥
