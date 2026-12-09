@@ -77,7 +77,7 @@ namespace MuseumOfLies.EditorTools
             for(int i=0;i<4;i++)
             {
                 var info=MuseumExhibitions.All[i];
-                bool left=i<2; float z= i%2==0 ? 0.8f:4.8f;
+                bool left=i<2; float z= i%2==0 ? 0.3f:3.5f;   // B zone (z -1.4 … 5.2)
                 var p=Panel("Record_"+info.id,new Vector3(left?-4.5f:4.5f,1.65f,z),left?-90:90,1650,1600);
                 var band=MuseumUIBuilder.Img("Accent",p,info.Color);MuseumUIBuilder.TopLeft(band.rectTransform,0,0,1650,18);
                 Text(p,"Eyebrow","M.O.L. / INDIVIDUAL RESPONSE ARCHIVE  ·  개체 반응 기록",26,65,40,1520,40);
@@ -96,11 +96,15 @@ namespace MuseumOfLies.EditorTools
                 var module=(GameObject)PrefabUtility.InstantiatePrefab(MuseumNarrativeKit.Prefab("PF_RecordModule"));
                 module.transform.position=new Vector3(left?-4.2f:4.2f,0.9f,z);module.GetComponent<RecordModule>().Setup(info,"DISPLAY",true);
             }
+            // 진실의 방 공간 구성 (서사 기획 09 개념도): 입구 → A 보관소 → (칸막이) → B 체험 기록 → (칸막이) → C 마지막 전시물(거울 알코브)
+            TruthStructure(new GameObject("Structure").transform,false);
+            MuseumEnvironmentKit.Door("EntryDoor",null,new Vector3(0,0,-4.88f),0,1.4f,2.6f);
+            var term=UnityEngine.Object.FindFirstObjectByType<MolTerminal>(); if(term) term.transform.SetPositionAndRotation(new Vector3(-2.7f,0,-0.75f),Quaternion.Euler(0,35,0));
             BuildArchive();                 // A. 이전 전시 개체 보관소
             BuildFinalExhibit(controller);  // C. 마지막 전시물 — 전신 거울 + 안내판 + 마지막 질문 + 엔딩
-            var rigOrigin=UnityEngine.Object.FindFirstObjectByType<XRRig>().origin; rigOrigin.SetPositionAndRotation(new Vector3(0,0,-3.9f),Quaternion.identity);
+            var rigOrigin=UnityEngine.Object.FindFirstObjectByType<XRRig>().origin; rigOrigin.SetPositionAndRotation(new Vector3(0,0,-4.2f),Quaternion.identity);
             controller.reflection=MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,1.8f),MuseumPalette.Charcoal);
-            var end=Panel("Ending",new Vector3(-1.5f,1.45f,6.9f),-28,1600,1000);controller.ending=end.gameObject;
+            var end=Panel("Ending",new Vector3(-1.05f,1.45f,6.55f),-30,1600,1000);controller.ending=end.gameObject;
             Text(end,"Title","THE MUSEUM OF LIES  ·  거짓말하는 박물관",48,65,45,1470,80);
             controller.comparison=Text(end,"Comparison","",33,65,160,1470,140);
             Text(end,"Message","관람이 종료되었습니다.",36,65,330,1470,120);
@@ -121,17 +125,32 @@ namespace MuseumOfLies.EditorTools
         static TMP_Text Label(Transform canvas,string name,string text,TMP_FontAsset font,float size,Color color,float x,float y,float w,float h,TextAlignmentOptions al=TextAlignmentOptions.TopLeft)
         { var t=MuseumUIBuilder.Text(name,canvas,font,size,color,al,text); MuseumUIBuilder.TopLeft(t.rectTransform,x,y,w,h); t.textWrappingMode=TextWrappingModes.NoWrap; return t; }
 
+        /// <summary>Partitions that turn the truth room into a sequence: A | B | C alcove (z' = 2·8.9 − z when mirrored for the mirror world).</summary>
+        static void TruthStructure(Transform parent,bool mirror)
+        {
+            var wall=MuseumEnvironmentKit.Mat("GalleryWall");
+            float Zm(float z)=>mirror?2*8.9f-z:z;
+            void W(string n,float x,float y,float z,float sx,float sy,float sz)=>MuseumEnvironmentKit.WorldBox(n,parent,new Vector3(x,y,Zm(z)),new Vector3(sx,sy,sz),wall,4f);
+            // partition A | B with a 2.4 m opening
+            W("PartitionAB_L",-3.6f,2.25f,-1.4f,4.8f,4.5f,0.2f); W("PartitionAB_R",3.6f,2.25f,-1.4f,4.8f,4.5f,0.2f); W("PartitionAB_Top",0,3.75f,-1.4f,2.4f,1.5f,0.2f);
+            // partition B | C and the narrow mirror alcove (x ±2)
+            W("PartitionBC_L",-3.6f,2.25f,5.2f,4.8f,4.5f,0.2f); W("PartitionBC_R",3.6f,2.25f,5.2f,4.8f,4.5f,0.2f); W("PartitionBC_Top",0,3.75f,5.2f,2.4f,1.5f,0.2f);
+            W("Alcove_L",-2.1f,2.25f,7.05f,0.2f,4.5f,3.7f); W("Alcove_R",2.1f,2.25f,7.05f,0.2f,4.5f,3.7f);
+        }
+
         /// <summary>A. 이전 전시 개체 보관소 — 중앙 홀 조형물과 같은 형태의 마네킹이 유리 케이스 안에 보관되어 있다. 각 표지에 수집된 기록 항목.</summary>
         static void BuildArchive()
         {
             var root=new GameObject("A_Archive").transform;
             var ivory=MuseumInteractionKit.Base("Ivory"); var dark=MuseumInteractionKit.Base("Charcoal");
             string[] ids={"A-0117","A-0118","A-0121","A-0124","A-0125","A-0129"};   // [새 제안] 보관 개체 번호
+            // A zone (z -4.9 … -1.4): two cases on each side wall + two against the partition, facing whoever walks in
+            var casePos=new[]{new Vector3(-5.3f,0,-4.0f),new Vector3(-5.3f,0,-2.65f),new Vector3(-3.3f,0,-2.0f),new Vector3(3.3f,0,-2.0f),new Vector3(5.3f,0,-2.65f),new Vector3(5.3f,0,-4.0f)};
+            var caseYaw=new[]{-90f,-90f,0f,0f,90f,90f};
             for(int i=0;i<6;i++)
             {
-                bool left=i<3; float z=-3.9f+(i%3)*1.35f;
                 var c=new GameObject("Case_"+ids[i]).transform; c.SetParent(root,false);
-                c.localPosition=new Vector3(left?-5.3f:5.3f,0,z); c.localRotation=Quaternion.Euler(0,left?-90:90,0);   // front (-Z) faces the aisle
+                c.localPosition=casePos[i]; c.localRotation=Quaternion.Euler(0,caseYaw[i],0);   // front (-Z) faces the visitor
                 MuseumEnvironmentKit.WorldBox("Plinth",c,new Vector3(0,0.12f,0),new Vector3(0.9f,0.24f,0.9f),ivory,1f,true);
                 MuseumEnvironmentKit.WorldBox("Top",c,new Vector3(0,2.42f,0),new Vector3(0.9f,0.08f,0.9f),ivory,1f);
                 foreach(var p in new[]{new Vector3(-0.44f,1.33f,-0.44f),new Vector3(0.44f,1.33f,-0.44f),new Vector3(-0.44f,1.33f,0.44f),new Vector3(0.44f,1.33f,0.44f)})
@@ -173,10 +192,10 @@ namespace MuseumOfLies.EditorTools
             MuseumEnvironmentKit.LinearCeiling(refl,12f,dz,4.5f,cz);
             MuseumEnvironmentKit.WorldBox("Back",refl,new Vector3(0,2.25f,zFar+0.1f),new Vector3(12,4.5f,0.2f),wallMat,4f);
             foreach(int sgn in new[]{-1,1}) MuseumEnvironmentKit.WorldBox("Side",refl,new Vector3(sgn*6,2.25f,cz),new Vector3(0.2f,4.5f,dz),wallMat,4f);
-            foreach(int sgn in new[]{-1,1}) for(int k=0;k<3;k++)   // mirrored archive plinths at the far end (the room's reflection)
-                MuseumEnvironmentKit.WorldBox("ReflPlinth",refl,new Vector3(sgn*5.3f,0.12f,2*Z-(-3.9f+k*1.35f)),new Vector3(0.9f,0.24f,0.9f),ivory,1f);
-            foreach(int sgn in new[]{-1,1}) foreach(float rz in new[]{0.8f,4.8f})   // mirrored record panels on the side walls
+            TruthStructure(refl,true);   // partitions + alcove, mirrored
+            foreach(int sgn in new[]{-1,1}) foreach(float rz in new[]{0.3f,3.5f})   // mirrored record panels on the side walls
                 MuseumEnvironmentKit.WorldBox("ReflPanel",refl,new Vector3(sgn*4.5f,1.65f,2*Z-rz),new Vector3(0.02f,1.6f,1.65f),ivory,1f);
+            NoCol(MuseumEnvironmentKit.WorldBox("ReflStandSpot",refl,new Vector3(0,0.01f,2*Z-7.7f),new Vector3(0.9f,0.02f,0.9f),ivory,1f));
             // faint glass so the opening reads as a mirror, not a doorway
             var glassPath=Root+"Halls/05_TruthRoom/M_MirrorGlass.mat";
             var glass=AssetDatabase.LoadAssetAtPath<Material>(glassPath);
@@ -195,10 +214,12 @@ namespace MuseumOfLies.EditorTools
             var av=new GameObject("MirrorAvatar").AddComponent<MirrorAvatar>(); av.transform.SetParent(root,false); av.planeZ=Z;
             av.material=MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Mannequin; controller.mirrorAvatar=av;
 
+            // the visitor's spot: a low plinth mark in front of the mirror (C. 마지막 전시물 — the exhibit stands here)
+            NoCol(MuseumEnvironmentKit.WorldBox("StandSpot",root,new Vector3(0,0.01f,7.7f),new Vector3(0.9f,0.02f,0.9f),ivory,1f));
             // exhibit sign beside the mirror: "HUMAN 인간" (dark until it lights up)
-            var board=MuseumEnvironmentKit.WorldBox("SignBoard",root,new Vector3(1.55f,1.45f,Z-0.012f),new Vector3(0.92f,1.12f,0.02f),dark,1f);
+            var board=MuseumEnvironmentKit.WorldBox("SignBoard",root,new Vector3(1.35f,1.45f,Z-0.012f),new Vector3(0.92f,1.12f,0.02f),dark,1f);
             controller.signBoard=board.GetComponent<Renderer>(); controller.signOff=dark; controller.signOn=ivory;
-            var sc=MuseumUIBuilder.WorldCanvas("SignContent",900,1100,false); sc.position=new Vector3(1.55f,1.45f,Z-0.025f); sc.rotation=Quaternion.identity; controller.signContent=sc.gameObject;
+            var sc=MuseumUIBuilder.WorldCanvas("SignContent",900,1100,false); sc.position=new Vector3(1.35f,1.45f,Z-0.025f); sc.rotation=Quaternion.identity; controller.signContent=sc.gameObject;
             var faint=MuseumPalette.Charcoal;
             Label(sc,"Museum","THE MUSEUM OF LIES",MuseumUIBuilder.EnRegular,26,faint,50,48,500,36);
             Label(sc,"Final","FINAL EXHIBIT",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
@@ -212,7 +233,7 @@ namespace MuseumOfLies.EditorTools
             Label(sc,"Note","본 전시물은 스스로를 인간으로 인식할 수 있습니다.",MuseumUIBuilder.KrRegular,30,MuseumPalette.Black,50,830,800,44);
 
             // M.O.L. / FINAL REGISTRATION — 당신은 인간입니까?
-            var fp=MuseumUIBuilder.WorldCanvas("FinalRegistration",1200,560,true); fp.position=new Vector3(-1.5f,1.45f,6.9f); fp.rotation=Quaternion.Euler(0,-28,0);
+            var fp=MuseumUIBuilder.WorldCanvas("FinalRegistration",1200,560,true); fp.position=new Vector3(-1.05f,1.45f,6.55f); fp.rotation=Quaternion.Euler(0,-30,0);
             MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",fp,MuseumPalette.Charcoal,true).rectTransform);
             var dim=Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.6f);
             Label(fp,"Header","M.O.L. / FINAL REGISTRATION",MuseumUIBuilder.EnRegular,28,dim,0,44,1200,40,TextAlignmentOptions.Top);

@@ -91,7 +91,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
             // ── museum furniture: bench + two empty plinths (the exhibits "haven't arrived" — foreshadowing)
             var furn = new GameObject("Furniture").transform; furn.SetParent(room, false);
-            MuseumEnvironmentKit.WorldBox("Bench", furn, new Vector3(0, 0.22f, -3.2f), new Vector3(2.2f, 0.44f, 0.55f), M("Charcoal"), 1f, true);
+            // (bench moved off the axis — the centre line is the visitor's procession: objects → status → records → OBJECT 003 → final stairs)
+            MuseumEnvironmentKit.WorldBox("Bench", furn, new Vector3(-3.6f, 0.22f, -1.4f), new Vector3(0.55f, 0.44f, 2.2f), M("Charcoal"), 1f, true);
             foreach (float side in new float[0])
             {
                 var pp = new Vector3(side * 2.9f, 0, -0.6f);
@@ -127,8 +128,10 @@ namespace MuseumOfLies.CentralHall.EditorTools
             Placard(guide.transform.parent, 0.66f, 0.32f);
             MuseumEnvironmentKit.WorldBox("HowToStand", room, new Vector3(-2.3f, 0.55f, -8.55f), new Vector3(0.06f, 1.1f, 0.06f), M("Charcoal"), 1f, true);
 
-            // ── ACT 1: human-form objects — OBJECT 001 / 002 on display, OBJECT 003 empty (the player's place, never explained)
-            BuildObjects(room, -6.4f);
+            // ── ACT 1 layout — one procession axis from the entrance to the final stairs:
+            //    info boards (entry) → OBJECT 001 | OBJECT 002 flanking the path, facing it → REGISTRATION SYSTEM status (axis)
+            //    → unfinished exhibit (record slots) → OBJECT 003, the empty plinth right at the foot of the final stairs (the player's place, never explained)
+            BuildObjects(room);
 
             // ── collection directory (reference: number tile · English name · Korean title · tagline), mirrors the how-to placard
             BuildCollectionBoard(room, new Vector3(2.3f, 0, -8.6f), 25f);
@@ -154,8 +157,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
             ctrl.truthLight = truth.light; ctrl.truthLightOff = M("Charcoal"); ctrl.truthLightOn = MuseumInteractionKit.LampOn(); ctrl.truthPlacard = truth.placard;
             if (MuseumNarrativeKit.Prefab("PF_DialogueSystem") == null) MuseumNarrativeKit.BuildAll();
             MuseumNarrativeKit.AddDialogueSystem();
-            ctrl.exhibit = BuildUnfinishedExhibit(room, new Vector3(0, 0, -0.4f));
-            MuseumNarrativeKit.AddTerminal(room, new Vector3(1.9f, 0, -0.9f), -20f);
+            ctrl.exhibit = BuildUnfinishedExhibit(room, new Vector3(2.2f, 0, -1.6f));   // right of the axis, paired with the status panel on the left
+            ctrl.exhibit.transform.localRotation = Quaternion.Euler(0, 22f, 0);
+            MuseumNarrativeKit.AddTerminal(room, new Vector3(2.0f, 0, 1.5f), -25f);   // M.O.L. stands beside the empty OBJECT 003 plinth
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, H / 2, 0), new Vector3(HalfW * 2, H, HalfD * 2), HallDir + "CentralHall_Reflection.exr");
@@ -494,21 +498,21 @@ namespace MuseumOfLies.CentralHall.EditorTools
             return (t.transform.parent, t);
         }
 
-        static void BuildObjects(Transform room, float z)
+        static void BuildObjects(Transform room)
         {
             var root = new GameObject("HumanObjects").transform; root.SetParent(room, false);
             var objs = root.gameObject.AddComponent<CentralHallObjects>();
             var ivory = M("Ivory");
 
-            // OBJECT 001 — standing figure on a round plinth
-            var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.4f, 0, z);
-            var p1 = Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
+            // OBJECT 001 — standing figure on a round plinth, left of the axis, facing the path
+            var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.1f, 0, -5.6f); o1.localRotation = Quaternion.Euler(0, -90f, 0);
+            Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
             var f1 = new GameObject("Stand").transform; f1.SetParent(o1, false); f1.localPosition = new Vector3(0, 0.18f, 0);
             Figure(f1, false);
             ObjectLabel(o1, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 001</b>\n<size=80%>전시 중</size>");
 
-            // OBJECT 002 — seated figure on a chair
-            var o2 = new GameObject("OBJECT_002").transform; o2.SetParent(root, false); o2.localPosition = new Vector3(0, 0, z);
+            // OBJECT 002 — seated figure, right of the axis, facing the path
+            var o2 = new GameObject("OBJECT_002").transform; o2.SetParent(root, false); o2.localPosition = new Vector3(3.1f, 0, -5.6f); o2.localRotation = Quaternion.Euler(0, 90f, 0);
             MuseumEnvironmentKit.WorldBox("Plinth", o2, new Vector3(0, 0.06f, 0), new Vector3(1.3f, 0.12f, 1.3f), ivory, 1f, true);
             var chair = new GameObject("Chair").transform; chair.SetParent(o2, false); chair.localPosition = new Vector3(0, 0.12f, 0.08f);
             var dark = M("Charcoal");
@@ -520,12 +524,12 @@ namespace MuseumOfLies.CentralHall.EditorTools
             Figure(f2, true);
             ObjectLabel(o2, "Label", new Vector3(0, 0, -1.05f), "<b>OBJECT 002</b>\n<size=80%>전시 중</size>");
 
-            // OBJECT 003 — the same plinth, empty. "등록 대기"
-            var o3 = new GameObject("OBJECT_003").transform; o3.SetParent(root, false); o3.localPosition = new Vector3(3.4f, 0, z);
+            // OBJECT 003 — the same plinth, empty, on the axis at the foot of the final stairs. "등록 대기"
+            var o3 = new GameObject("OBJECT_003").transform; o3.SetParent(root, false); o3.localPosition = new Vector3(0, 0, 1.95f);
             MuseumEnvironmentKit.WorldBox("Plinth", o3, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.18f, 1.2f), ivory, 1f, true);
-            ObjectLabel(o3, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 003</b>\n<size=80%>등록 대기</size>");
+            ObjectLabel(o3, "Label", new Vector3(0.95f, 0, -0.45f), "<b>OBJECT 003</b>\n<size=80%>등록 대기</size>");
 
-            BuildStatusPanel(objs, root, new Vector3(-2.2f, 0, z + 5.6f));
+            BuildStatusPanel(objs, root, new Vector3(-2.2f, 0, -1.6f));   // beside the axis, turned toward it — keeps the view to OBJECT 003 and the stairs open
         }
 
         /// <summary>ACT 3 "M.O.L. / REGISTRATION SYSTEM" — dark status panel on a stand (small status info, not emphasised).</summary>
@@ -533,7 +537,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
         {
             const float W = 900, Hh = 640, P = 40;
             var c = MuseumUIBuilder.WorldCanvas("RegistrationSystem", W, Hh, false);
-            c.SetParent(parent, false); c.localPosition = pos + Vector3.up * 1.45f; c.localRotation = Quaternion.Euler(8f, 0, 0);
+            c.SetParent(parent, false); c.localPosition = pos + Vector3.up * 1.45f; c.localRotation = Quaternion.Euler(8f, -22f, 0);
             MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Background", c, MuseumPalette.Charcoal).rectTransform);
             var faint = Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.62f);
             var line = Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.25f);

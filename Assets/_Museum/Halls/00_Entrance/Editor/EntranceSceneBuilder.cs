@@ -20,7 +20,7 @@ namespace MuseumOfLies.Entrance.EditorTools
         const string Dir = "Assets/_Museum/Halls/00_Entrance/";
         const string ScenePath = Dir + "Entrance.unity";
         const string XROriginPrefab = "Assets/Samples/XR Interaction Toolkit/3.7.0/Starter Assets/Prefabs/XR Origin (XR Rig).prefab";
-        const float W = 10f, H = 4.2f, FrontZ = 6f, BackZ = -3f;
+        const float W = 7f, H = 4.2f, FrontZ = 2.0f, BackZ = -2.4f;   // PROLOGUE: a small registration room — you wake up facing the panel
 
         [MenuItem("Museum/Build Scene/00 Entrance")]
         public static void Build()
@@ -40,7 +40,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             MuseumEnvironmentKit.WorldBox("Wall_Back", room, new Vector3(0, H / 2, BackZ - 0.1f), new Vector3(W + 0.4f, H, 0.2f), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Left", room, new Vector3(-W / 2 - 0.1f, H / 2, cz), new Vector3(0.2f, H, depth), concrete, ct);
             // right wall with an opening for the automatic door to the central hall (z 1.6–3.8)
-            float doorZ = 2.7f, dw = 2.2f, dh = 3.2f;
+            float doorZ = -0.1f, dw = 2.2f, dh = 3.2f;
             MuseumEnvironmentKit.WorldBox("Wall_Right_A", room, new Vector3(W / 2 + 0.1f, H / 2, (BackZ + doorZ - dw / 2 - 0.1f) / 2), new Vector3(0.2f, H, doorZ - dw / 2 - 0.1f - BackZ), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Right_B", room, new Vector3(W / 2 + 0.1f, H / 2, (doorZ + dw / 2 + 0.1f + FrontZ) / 2), new Vector3(0.2f, H, FrontZ - doorZ - dw / 2 - 0.1f), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Right_Top", room, new Vector3(W / 2 + 0.1f, (dh + 0.1f + H) / 2, doorZ), new Vector3(0.2f, H - dh - 0.1f, dw + 0.2f), concrete, ct);
@@ -55,35 +55,26 @@ namespace MuseumOfLies.Entrance.EditorTools
             foreach (var e in MuseumExhibitions.All)
                 NoCol(MuseumEnvironmentKit.WorldBox("ColorBar_" + e.id, room, new Vector3(-0.9f + ci++ * 0.6f, 2.3f, FrontZ - 0.02f), new Vector3(0.5f, 0.05f, 0.02f), MuseumInteractionKit.Exhibition(e.exhibition), 1f));
 
-            // information desk + M.O.L. terminal + start button
-            var desk = new GameObject("InfoDesk").transform; desk.SetParent(room, false); desk.localPosition = new Vector3(0, 0, 2.4f);
-            MuseumEnvironmentKit.WorldBox("Body", desk, new Vector3(0, 0.5f, 0), new Vector3(2.4f, 1.0f, 0.7f), ivory, 1f, true);
-            MuseumEnvironmentKit.WorldBox("Top", desk, new Vector3(0, 1.02f, 0), new Vector3(2.5f, 0.04f, 0.78f), charcoal, 1f, true);
-            NoCol(MuseumEnvironmentKit.WorldBox("Kick", desk, new Vector3(0, 0.05f, -0.36f), new Vector3(2.4f, 0.1f, 0.02f), black, 1f));
-            Text(desk, "DeskLabel", new Vector3(0, 0.78f, -0.352f), 1600, 90, MuseumUIBuilder.EnBold, 56, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "INFORMATION  ·  안내").characterSpacing = 6;
-            var term = MuseumNarrativeKit.AddTerminal(desk, new Vector3(0.6f, 0.0f, 0.15f), 0f);
-            var start = MuseumDeviceKit.RoundButton(desk, "StartButton", new Vector3(-0.55f, 1.04f, -0.15f), Quaternion.Euler(-12f, 0, 0), MuseumPalette.Signal.Green, "안내 시작", "▶", null, null, 0.09f);
+            // PROLOGUE layout (서사 기획 05): no lobby desk. The registration panel is mounted on the wall right in front of where you wake up,
+            // lit by one lamp above it; the M.O.L. terminal stands beside it. The exit to the central hall is on the right, locked until registration.
+            var desk = new GameObject("RegistrationWall").transform; desk.SetParent(room, false); desk.localPosition = new Vector3(0, 0, FrontZ - 0.03f);
+            NoCol(MuseumEnvironmentKit.WorldBox("PanelBack", desk, new Vector3(0, 1.55f, 0.005f), new Vector3(1.32f, 0.84f, 0.02f), charcoal, 1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("LampHousing", desk, new Vector3(0, 2.12f, -0.09f), new Vector3(1.36f, 0.05f, 0.18f), charcoal, 1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("Lamp", desk, new Vector3(0, 2.093f, -0.09f), new Vector3(1.28f, 0.012f, 0.12f), MuseumEnvironmentKit.Mat("LightStrip"), 1f));
+            MuseumNarrativeKit.AddTerminal(room, new Vector3(1.45f, 0, 1.35f), -25f);
+            PhysicalButton start = null;
 
-            // registration panel (opens after the welcome)
-            var reg = BuildRegistration(new Vector3(0, 1.62f, 1.75f));
+            // registration panel (opens after the welcome) — on the wall
+            var reg = BuildRegistration(new Vector3(0, 1.55f, FrontZ - 0.045f));
 
             // controls & safety board (left of the desk)
             var board = new GameObject("ControlsBoard").transform; board.SetParent(room, false);
-            board.localPosition = new Vector3(-2.6f, 0, 1.6f); board.localRotation = Quaternion.Euler(0, -30f, 0);
+            board.localPosition = new Vector3(-2.35f, 0, 0.9f); board.localRotation = Quaternion.Euler(0, -48f, 0);
             MuseumEnvironmentKit.WorldBox("Stand", board, new Vector3(0, 0.6f, 0.03f), new Vector3(0.06f, 1.2f, 0.06f), charcoal, 1f, true);
             MuseumEnvironmentKit.WorldBox("Panel", board, new Vector3(0, 1.45f, 0), new Vector3(1.0f, 0.8f, 0.03f), ivory, 1f, true);
             var bt = Text(board, "Text", new Vector3(0, 1.45f, -0.02f), 940, 740, MuseumUIBuilder.KrRegular, 34, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
                 "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n<b>그립</b>  물체 잡기\n<b>트리거</b>  버튼·UI (레이)   ·   손으로 직접 누르기\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와 갑작스러운 소리가 포함될 수 있습니다. 불편하면 언제든 종료하십시오. 주변의 실제 공간을 확인한 뒤 관람을 시작해 주십시오.</size>");
             bt.textWrappingMode = TextWrappingModes.Normal; bt.margin = new Vector4(30, 24, 30, 0);
-
-            // unfinished exhibition hint (right of the desk)
-            var hint = new GameObject("UnfinishedHint").transform; hint.SetParent(room, false); hint.localPosition = new Vector3(2.7f, 0, 3.2f);
-            MuseumEnvironmentKit.WorldBox("Plinth", hint, new Vector3(0, 0.5f, 0), new Vector3(0.7f, 1.0f, 0.7f), ivory, 1f, true);
-            foreach (var e in MuseumExhibitions.All)
-                NoCol(MuseumEnvironmentKit.WorldBox("EmptySlot" + e.number, hint, new Vector3(-0.24f + (e.number - 1) * 0.16f, 1.003f, 0), new Vector3(0.12f, 0.006f, 0.2f), gray, 1f));
-            var ht = Text(hint, "Label", new Vector3(0, 0.62f, -0.352f), 640, 360, MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
-                "<size=24><b>UNFINISHED EXHIBITION</b></size>\n<b>미완성 전시</b>\n<size=26>RECORDS REQUIRED: 4\n이 전시는 관람객의 방문으로 완성됩니다.</size>");
-            ht.margin = new Vector4(26, 20, 26, 0);
 
             // automatic door to the central hall (locked until registration)
             var doorRoot = new GameObject("HallDoor").transform; doorRoot.SetParent(room, false);
