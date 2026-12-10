@@ -179,3 +179,12 @@
 4. 안전 메뉴에서 `스틱 이동` 선택 후 느림/기본/빠름이 0.8/1.0/1.2 m/s로 동작하는지 확인.
 5. DO NOTHING 도전 중 두 이동 방식이 잠기고, 도전 종료 후 이전 선택이 복구되는지 확인.
 6. 짧은 구간에서 편안함을 확인한 뒤에만 전체 체험을 진행. 실제 착용 평가는 개발자가 수행하지 않았음.
+
+## 2026-12-10 추가 인수인계 — 순간이동 반영 Quest 3 APK 재빌드
+
+- Unity Build Settings에 등록된 7개 씬을 대상으로 Android ARM64 / IL2CPP APK를 다시 빌드함.
+- 결과: 성공, 오류 0건, 경고 357건, 빌드 시간 약 76.9초, APK 약 90 MB(빌드 리포트 기준 총 데이터 약 1,212.7 MB).
+- APK 경로: `Builds/Android/MuseumOfLies_Quest3_Teleport.apk` (`Builds/`는 `.gitignore` 대상이므로 저장소 커밋에는 포함하지 않음).
+- APK ZIP 무결성 확인 통과.
+- 빌드 전 StandaloneOSX였던 플랫폼을 작업 후 복원했고, Android ABI도 빌드 전 `x86_64`로 되돌림. `ProjectSettings/ProjectSettings.asset`은 빌드 전 커밋 버전으로 복원되어 현재 변경사항이 없음.
+- 이번 APK를 Quest 3에 설치하거나 착용 상태에서 테스트하지 않음. 실제 순간이동 입력, 멀미 완화 체감, 런타임 프레임 성능은 확인되지 않음.
