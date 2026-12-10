@@ -23,4 +23,4 @@ MonoBehaviour:
   requiredCompletedCount: -1
   lines:
   - text: "정상적으로 작동하고 있습니다."
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 9bce4b9be0584029bb3ec1a8fdba2c52, type: 3}

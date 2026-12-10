@@ -109,3 +109,29 @@
 - Android Player Support는 설치되어 있으나 현재 Android ABI 설정이 `x86_64`로 읽힘. Quest용 ARM64 설정으로 전환하면 사용자 `ProjectSettings/ProjectSettings.asset` 변경을 건드릴 수 있어 여기서는 변경하지 않음. `adb`도 이 컴퓨터에서 찾지 못해 Quest 설치/실기 확인 불가.
 - Play Mode의 진실의 방 전체 연출, 눈동자/모니터 시각 품질, 음성 속도 체감, DO NOTHING 심리 효과는 별도 현장 확인 필요.
 - 프로젝트 지침과 이전 요청 사이에 DO NOTHING 규칙 차이가 있음: 현재 씬은 60초 관찰/조기 종료이며, `AGENTS.md`에는 원안 3분 타이머의 실패 후 무제한 초기화가 적혀 있음. 이번 작업에서 그 규칙은 추가 변경하지 않았음. 팀이 채택할 규칙을 정한 뒤 정합성을 맞출 것.
+
+## 2026-12-10 추가 인수인계 — M.O.L. 음성 및 Quest 3 빌드
+
+### 이번 작업
+
+- `identity_operational`의 반복 문구 “정상적으로 작동하고 있습니다.”를 한국어 음성으로 제작해 입장 확인과 최종 마네킹 동기화에서 재사용하도록 연결함. 동일한 DialogueData ID를 공유하므로 두 구간이 같은 클립을 사용함.
+- 이전 개체 기록 공개용 `truth_archive_reveal` 음성도 제작하고 DialogueData의 클립 참조를 연결함.
+- 음성은 이 컴퓨터의 macOS 한국어 Yuna 음성으로 생성한 파일임. 기존 M.O.L. 녹음과 동일한 성우라고 보장할 수는 없으며, 팀의 최종 음성 톤 승인 여부는 확인 필요.
+- Unity MCP에서 두 WAV를 AudioClip으로 로드해 각각 1.73초와 2.04초임을 확인함. 활성 씬은 Entrance이며 Play Mode는 꺼져 있음.
+- Unity MCP 빌드로 Android ARM64 APK `/tmp/MuseumOfLies_Quest3.apk`(117 MB)를 생성함. 빌드 성공, Unity 빌드 오류 0건. Build Settings 경고 349건이 보고되었으며, 주요 항목은 Input Polling 최적화 권고, 디버그 심볼 권고, 구형 PVRTC 스플래시 fallback, Sentis 정수 나머지 연산 성능 경고임.
+- APK를 연결된 Meta Quest 3에 설치하고 앱 실행 명령까지 수행함. Android 로그에서 Unity 6000.3.29f1, arm64-v8a, Oculus Quest 3 및 OpenXR Loader 초기화를 확인함. 이후 앱이 `APP_CMD_PAUSE/STOP`, `HasFocus=0` 상태가 되어 실제 착용 플레이 세션은 확인하지 못함. 기기 설치와 앱 프로세스 실행은 확인했으나, 조작·화면·성능·멀미에 대한 실기 플레이 테스트 완료로 간주하지 않음.
+- 빌드를 위해 Android ABI를 일시적으로 ARM64로 변경하고 빌드 타깃을 전환했으며, 작업 전 기준의 `ProjectSettings/ProjectSettings.asset`을 복원함. 현재 SHA-256은 작업 시작 때 기록한 값 `fc6d507f1ad339471eb79e93f072226f3b90d036ce49f2660869edf33f10424a`와 일치하고 Git 변경사항도 없음.
+
+### 추가 변경 파일
+
+- `Assets/_Museum/Common/Audio/MOL/identity_operational_0.wav` (+ `.meta`)
+- `Assets/_Museum/Common/Audio/MOL/truth_archive_reveal_0.wav` (+ `.meta`)
+- `Assets/_Museum/Common/Dialogue/Data/identity_operational.asset`
+- `Assets/_Museum/Common/Dialogue/Data/truth_archive_reveal.asset`
+- `Docs/DEVELOPMENT_HANDOFF.md`
+
+### 남은 검증 및 규칙 충돌
+
+- Quest 3를 착용한 상태에서 진입 대사, DoNothing, Ability 보정, 진실의 방, 마네킹 동기화, 음성 명료도 및 프레임 성능을 직접 확인해야 함. 앱이 포커스를 잃은 이유는 로그만으로 확정하지 못함.
+- 349개 빌드 경고는 빌드 실패를 일으키지 않았으나, Quest에서 성능 문제가 확인되면 Input Polling 및 Sentis 경고를 우선 조사할 것.
+- DO NOTHING 규칙은 문서 간 상충 상태임. 현재 구현/플레이테스트 요청은 60초 관찰 후 규칙 이탈 즉시 종료이며, 이 프로젝트의 AGENTS 지침은 원안 3분 및 실패 후 무제한 타이머 초기화라고 명시함. 이번 작업에서는 기존 60초 동작을 유지했으며 팀의 최종 규칙 확정이 필요함.

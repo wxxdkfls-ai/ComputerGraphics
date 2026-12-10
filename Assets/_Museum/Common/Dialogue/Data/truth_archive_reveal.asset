@@ -23,4 +23,4 @@ MonoBehaviour:
   requiredCompletedCount: -1
   lines:
   - text: "이전 개체들의 최종 응답 기록입니다."
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e7efe50110734bbd8319a5eb14dc7b16, type: 3}
