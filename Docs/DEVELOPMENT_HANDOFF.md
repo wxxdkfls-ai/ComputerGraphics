@@ -135,3 +135,47 @@
 - Quest 3를 착용한 상태에서 진입 대사, DoNothing, Ability 보정, 진실의 방, 마네킹 동기화, 음성 명료도 및 프레임 성능을 직접 확인해야 함. 앱이 포커스를 잃은 이유는 로그만으로 확정하지 못함.
 - 349개 빌드 경고는 빌드 실패를 일으키지 않았으나, Quest에서 성능 문제가 확인되면 Input Polling 및 Sentis 경고를 우선 조사할 것.
 - DO NOTHING 규칙은 문서 간 상충 상태임. 현재 구현/플레이테스트 요청은 60초 관찰 후 규칙 이탈 즉시 종료이며, 이 프로젝트의 AGENTS 지침은 원안 3분 및 실패 후 무제한 타이머 초기화라고 명시함. 이번 작업에서는 기존 60초 동작을 유지했으며 팀의 최종 규칙 확정이 필요함.
+
+## 2026-12-10 추가 인수인계 — 순간이동 및 멀미 완화 이동 옵션
+
+### 이번 작업
+
+- 기존 `XRRig` 이동 시스템을 확장해 순간이동을 기본 옵션으로 설정하고, 느린 연속 스틱 이동을 선택 옵션으로 유지함.
+- 순간이동 조작 안내: 왼쪽 스틱 위로 조준, 트리거로 확정, 그립으로 취소. 오른쪽 스틱 스냅 회전은 유지함.
+- 런타임에 각 전시 씬의 `Floor` 콜라이더에 XRI `TeleportationArea`를 연결하고, XRI `Teleport` 상호작용 레이어 및 기존 `TeleportationProvider`를 사용하도록 함.
+- DO NOTHING 등 `SetLocomotionActive(false)`를 사용하는 동안 순간이동 조준/회전 입력도 잠그고, 잠금 해제 시 저장된 이동 옵션을 복구함.
+- 이동 속도는 0.8 / 1.0 / 1.2 m/s로 낮춤. 기존 PlayerPrefs에 더 높은 값이 저장되어 있어도 읽을 때 범위 안으로 제한함.
+- 안전 메뉴에 순간이동 권장 및 스틱 이동 선택 버튼을 추가하고, 7개 씬(Entrance, CentralHall, Weight, Body, Ability, DoNothing, TruthRoom)에 반영함.
+- `Docs/DESIGN_GUIDELINES.md`의 이동 안내를 새 기본값에 맞게 갱신함.
+
+### 변경 파일
+
+- `Assets/_Museum/Common/Scripts/XR/XRRig.cs`
+- `Assets/_Museum/Common/Scripts/Museum/MuseumSettings.cs`
+- `Assets/_Museum/Common/Scripts/Museum/MuseumSafetyMenu.cs`
+- `Assets/_Museum/Common/Editor/MuseumIntegrationBuilder.cs`
+- `Assets/_Museum/Halls/00_Entrance/Entrance.unity`
+- `Assets/_Museum/Halls/00_CentralHall/CentralHall.unity`
+- `Assets/_Museum/Halls/01_Weight/Weight.unity`
+- `Assets/_Museum/Halls/02_Body/Body.unity`
+- `Assets/_Museum/Halls/03_Ability/Ability.unity`
+- `Assets/_Museum/Halls/04_DoNothing/DoNothing.unity`
+- `Assets/_Museum/Halls/05_TruthRoom/TruthRoom.unity`
+- `Docs/DESIGN_GUIDELINES.md`
+
+### 검증 및 미완료
+
+- 수정한 C# 파일의 Unity MCP 검사에서 컴파일 오류 0건을 확인함. (진단 경고는 이전 검사와 동일하게 분석기 경고로 보고되었으며, 컴파일 오류는 없음.)
+- 7개 씬에 공통 이동 모드 라벨과 두 선택 버튼 참조가 저장된 것을 확인함.
+- Unity Editor Play Mode, Android 재빌드, Quest 3 착용 테스트는 이번 이동 변경 후 아직 수행하지 않음. 순간이동 포인터의 실제 입력/바닥 판정과 멀미 완화 정도는 기기에서 확인해야 함.
+- 에디터가 직렬화한 빈 YAML 필드 때문에 일부 새 씬 줄에서 `git diff --check`가 trailing whitespace를 보고함. 씬 YAML의 빈 직렬화 값을 손으로 일괄 정리하지 않음.
+- 기존 폰트 에셋의 로컬 변경과 미추적 FBX `.meta`는 이번 작업 범위가 아니므로 커밋하지 않음.
+
+### Quest 3 수동 확인 순서
+
+1. 안전 메뉴에서 `순간이동 권장`이 선택되어 있는지 확인.
+2. 왼쪽 스틱 위로 텔레포트 포인터를 띄우고, 바닥에 조준한 뒤 트리거로 이동.
+3. 그립 취소와 오른쪽 스틱 스냅 회전을 확인.
+4. 안전 메뉴에서 `스틱 이동` 선택 후 느림/기본/빠름이 0.8/1.0/1.2 m/s로 동작하는지 확인.
+5. DO NOTHING 도전 중 두 이동 방식이 잠기고, 도전 종료 후 이전 선택이 복구되는지 확인.
+6. 짧은 구간에서 편안함을 확인한 뒤에만 전체 체험을 진행. 실제 착용 평가는 개발자가 수행하지 않았음.

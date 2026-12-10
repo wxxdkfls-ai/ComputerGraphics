@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Feedback;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 namespace MuseumOfLies.Common
@@ -9,7 +11,7 @@ namespace MuseumOfLies.Common
     /// <summary>
     /// Wraps the XRI Starter "XR Origin (XR Rig)" so every scene behaves the same:
     /// - finds head / hands
-    /// - movement policy  (Exhibit = no movement, Hub = LEFT stick walk + RIGHT stick snap turn, no teleport)
+    /// - movement policy  (teleport comfort mode by default, optional slow stick movement, RIGHT stick snap turn)
     /// - pointer policy   (short STRAIGHT ray, 4 m — no big curved arc when pointing at far things)
     /// - haptics policy   (all XRI default hover/select vibration OFF; only MuseumHaptics may vibrate)
     /// </summary>
@@ -25,8 +27,8 @@ namespace MuseumOfLies.Common
         public enum LocomotionMode { None, LeftStickWalk }
         [Tooltip("None = real head/body only (exhibit halls). LeftStickWalk = hub spaces (left stick walk, right stick snap turn)")]
         public LocomotionMode locomotion = LocomotionMode.None;
-        [Tooltip("Walk speed (m/s). Slow = comfortable")]
-        public float walkSpeed = 1.4f;
+        [Tooltip("Walk speed (m/s). Used only when smooth stick movement is selected.")]
+        public float walkSpeed = 1.0f;
         [Tooltip("Pointer ray length (m)")]
         public float rayLength = 4f;
 
@@ -38,16 +40,15 @@ namespace MuseumOfLies.Common
             ApplyHapticPolicy();
             if (locomotion == LocomotionMode.None) DisableLocomotion();
             else LeftStickWalk();
-            MuseumSettings.Changed += ApplyMoveSpeed;
+            MuseumSettings.Changed += ApplyMovementSettings;
         }
-        void OnDestroy() { MuseumSettings.Changed -= ApplyMoveSpeed; if (Instance == this) Instance = null; }
+        void OnDestroy() { MuseumSettings.Changed -= ApplyMovementSettings; if (Instance == this) Instance = null; }
 
         /// <summary>이동 속도 설정 (피드백 06: 기본 1.8 m/s, 느림/빠름 선택). 가속·카메라 흔들림 없음.</summary>
-        public void ApplyMoveSpeed()
+        public void ApplyMovementSettings()
         {
             walkSpeed = MuseumSettings.MoveSpeed;
-            var move = origin ? origin.GetComponentInChildren<DynamicMoveProvider>(true) : null;
-            if (move != null) move.moveSpeed = walkSpeed;
+            ApplyLocomotionPreference();
         }
 
         public void Resolve()
@@ -93,7 +94,7 @@ namespace MuseumOfLies.Common
         }
 
         // ── locomotion ──────────────────────────────────────────
-        /// <summary>Hub: LEFT stick = walk (head-relative), RIGHT stick = snap turn. Teleport, grab-move, climb, jump off.</summary>
+        /// <summary>Shared movement mode: teleport by default; optional slow left-stick walk; right stick snap-turn.</summary>
         public void LeftStickWalk()
         {
             if (origin == null) return;
@@ -101,23 +102,59 @@ namespace MuseumOfLies.Common
             if (loco != null)
             {
                 loco.gameObject.SetActive(true);
-                foreach (var n in new[] { "Grab Move", "Climb", "Jump", "Teleportation" })
+                foreach (var n in new[] { "Grab Move", "Climb", "Jump" })
                 {
                     var c = loco.Find(n);
                     if (c != null) c.gameObject.SetActive(false);
                 }
-                var move = loco.GetComponentInChildren<DynamicMoveProvider>(true);
-                if (move != null) { move.gameObject.SetActive(true); walkSpeed = MuseumSettings.MoveSpeed; move.moveSpeed = walkSpeed; }
                 var turn = loco.Find("Turn");
                 var cont = turn != null ? turn.GetComponent<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider>() : null;
                 if (cont != null) cont.enabled = false;
             }
-            SetController(leftHand, smoothMotion: true);
+            EnsureTeleportAreas();
+            ApplyLocomotionPreference();
+        }
+
+        void ApplyLocomotionPreference()
+        {
+            if (origin == null) return;
+            bool smooth = !MuseumSettings.TeleportMovement;
+            var loco = origin.Find("Locomotion");
+            var move = loco ? loco.GetComponentInChildren<DynamicMoveProvider>(true) : null;
+            if (move)
+            {
+                move.moveSpeed = MuseumSettings.MoveSpeed;
+                move.gameObject.SetActive(smooth);
+            }
+            var teleport = loco ? loco.Find("Teleportation") : null;
+            if (teleport) teleport.gameObject.SetActive(!smooth);
+            SetController(leftHand, smooth);
+            // Keep the right stick assigned to snap-turn in both comfort modes.
             SetController(rightHand, smoothMotion: false);
             foreach (var hand in new[] { leftHand, rightHand })
             {
-                var tp = hand != null ? hand.Find("Teleport Interactor") : null;
-                if (tp != null) tp.gameObject.SetActive(false);
+                var tp = hand ? hand.Find("Teleport Interactor") : null;
+                if (tp && smooth) tp.gameObject.SetActive(false);
+            }
+        }
+
+        void EnsureTeleportAreas()
+        {
+            int teleportMask = InteractionLayerMask.GetMask("Teleport");
+            if (teleportMask == 0) return;
+            var loco = origin ? origin.Find("Locomotion/Teleportation") : null;
+            var provider = loco ? loco.GetComponent<TeleportationProvider>() : null;
+            foreach (var floor in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (floor.name != "Floor") continue;
+                var col = floor.GetComponent<Collider>();
+                if (!col || col.isTrigger || col.bounds.size.y > 0.25f) continue;
+                var area = floor.GetComponent<TeleportationArea>();
+                if (!area) area = floor.gameObject.AddComponent<TeleportationArea>();
+                var layers = area.interactionLayers;
+                layers.value = teleportMask;
+                area.interactionLayers = layers;
+                if (provider) area.teleportationProvider = provider;
             }
         }
 
@@ -135,6 +172,19 @@ namespace MuseumOfLies.Common
             if (origin == null || locomotion == LocomotionMode.None) return;
             var loco = origin.Find("Locomotion");
             if (loco != null) loco.gameObject.SetActive(on);
+            if (on) ApplyLocomotionPreference();
+            else
+            {
+                // XRI's teleport aim action lives on the controller manager, outside Locomotion.
+                // Force its teleport action off while a hall explicitly locks movement.
+                SetController(leftHand, smoothMotion: true);
+                SetController(rightHand, smoothMotion: true);
+                foreach (var hand in new[] { leftHand, rightHand })
+                {
+                    var tp = hand ? hand.Find("Teleport Interactor") : null;
+                    if (tp) tp.gameObject.SetActive(false);
+                }
+            }
         }
 
         public void DisableLocomotion()
@@ -142,6 +192,8 @@ namespace MuseumOfLies.Common
             if (origin == null) return;
             var loco = origin.Find("Locomotion");
             if (loco != null) loco.gameObject.SetActive(false);
+            SetController(leftHand, smoothMotion: true);
+            SetController(rightHand, smoothMotion: true);
             foreach (var name in new[] { "Left Controller", "Right Controller" })
             {
                 var c = FindDeep(origin, name);

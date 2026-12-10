@@ -11,8 +11,15 @@ namespace MuseumOfLies.Common
     {
         public const float ClipBaseRate = 1.25f;          // speed the voice files were rendered at
         public static readonly float[] VoiceRates = { 1.0f, 1.25f, 1.5f, 2.0f };
-        public static readonly float[] MoveSpeeds = { 1.2f, 1.8f, 2.4f };   // 느림 / 기본 / 빠름
+        public static readonly float[] MoveSpeeds = { 0.8f, 1.0f, 1.2f };   // 스틱 이동 선택 시에만 사용
         public static event Action Changed;
+
+        /// <summary>Teleport is the comfort-first default. Smooth stick locomotion remains opt-in.</summary>
+        public static bool TeleportMovement
+        {
+            get => PlayerPrefs.GetInt("mol_teleport_movement", 1) != 0;
+            set { PlayerPrefs.SetInt("mol_teleport_movement", value ? 1 : 0); Changed?.Invoke(); }
+        }
 
         public static float VoiceRate
         {
@@ -21,8 +28,15 @@ namespace MuseumOfLies.Common
         }
         public static float MoveSpeed
         {
-            get => PlayerPrefs.GetFloat("mol_move_speed", 1.8f);
-            set { PlayerPrefs.SetFloat("mol_move_speed", value); Changed?.Invoke(); }
+            get
+            {
+                // Keep a speed saved by an older build from unexpectedly causing rapid optic flow.
+                var speed = Mathf.Clamp(PlayerPrefs.GetFloat("mol_move_speed", 1.0f), 0.8f, 1.2f);
+                if (!Mathf.Approximately(speed, PlayerPrefs.GetFloat("mol_move_speed", 1.0f)))
+                    PlayerPrefs.SetFloat("mol_move_speed", speed);
+                return speed;
+            }
+            set { PlayerPrefs.SetFloat("mol_move_speed", Mathf.Clamp(value, 0.8f, 1.2f)); Changed?.Invoke(); }
         }
         /// <summary>AudioSource.pitch for the chosen voice rate.</summary>
         public static float VoicePitch => VoiceRate / ClipBaseRate;

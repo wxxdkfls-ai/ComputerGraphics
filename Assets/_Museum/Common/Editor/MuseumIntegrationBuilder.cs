@@ -54,11 +54,12 @@ namespace MuseumOfLies.EditorTools
         }
         public static void AddSafety()
         {
-            if(UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>()) return;
+            var existing=UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>();
+            if(existing) { AddComfortModeControls(existing); return; }
             var menu=new GameObject("MuseumSafetyMenu").AddComponent<MuseumSafetyMenu>();
             var p=Panel("SafetyMenu",new Vector3(0,1.5f,1.5f),0,1100,1060);menu.panel=p.gameObject;
             Text(p,"Title","体験の中断 / 체험 중단",46,50,35,1000,70).text="체험 중단 · 실제 안전 메뉴";
-            Text(p,"Info","왼쪽 메뉴 버튼 / Esc로 즉시 열기·닫기\n대기 중에는 게임 시간이 멈춥니다. 실제 움직임은 자유입니다.",30,50,125,1000,120);
+            Text(p,"Info","왼쪽 메뉴 버튼 / Esc로 열기·닫기\n순간이동: 왼쪽 스틱 위로 조준 · 트리거 이동 · 그립 취소\n회전: 오른쪽 스틱 좌우",30,50,125,1000,120);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"계속하기",50,280).Button.onClick,menu.Toggle);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"중앙 홀로 중단·복귀",550,280).Button.onClick,menu.ReturnHall);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"관람 종료",50,400).Button.onClick,menu.EndVisit);
@@ -70,14 +71,57 @@ namespace MuseumOfLies.EditorTools
             menu.voiceLabel=Text(p,"VoiceLabel","음성 안내 속도  1.25×",28,50,570,1000,44);
             UnityEngine.Events.UnityAction[] vs={menu.Voice100,menu.Voice125,menu.Voice150,menu.Voice200}; string[] vl={"1.0×","1.25× 권장","1.5×","2.0×"};
             for(int i=0;i<4;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,vl[i],50+i*252,620,232,74).Button.onClick,vs[i]);
-            menu.moveLabel=Text(p,"MoveLabel","이동 속도  1.8 m/s",28,50,715,1000,44);
-            UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느림 1.2","기본 1.8","빠름 2.4"};
+            menu.moveLabel=Text(p,"MoveLabel","스틱 이동 속도  1.0 m/s",28,50,715,1000,44);
+            UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느림 0.8","기본 1.0","빠름 1.2"};
             for(int i=0;i<3;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,ml[i],50+i*336,765,316,74).Button.onClick,ms[i]);
-            Text(p,"VoiceCtl","M.O.L. 안내 방송  ·  자막은 항상 표시됩니다",28,50,860,1000,44);
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"다시 듣기",50,910,490,84).Button.onClick,menu.ReplayVoice);
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"건너뛰기",560,910,490,84).Button.onClick,menu.SkipVoice);
+            AddComfortModeControls(menu);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 다시 듣기",50,970,490,74).Button.onClick,menu.ReplayVoice);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 건너뛰기",560,970,490,74).Button.onClick,menu.SkipVoice);
             p.gameObject.SetActive(false);
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        }
+
+        static void AddComfortModeControls(MuseumSafetyMenu menu)
+        {
+            if(!menu || !menu.panel) return;
+            var panel=menu.panel.transform;
+            var info=panel.Find("Info")?.GetComponent<TMP_Text>();
+            if(info) info.text="왼쪽 메뉴 버튼 / Esc로 열기·닫기\n순간이동: 왼쪽 스틱 위로 조준 · 트리거 이동 · 그립 취소\n회전: 오른쪽 스틱 좌우";
+            if(menu.movementModeLabel) return;
+            menu.movementModeLabel=Text(panel,"MovementModeLabel","이동 방식  순간이동 · 멀미 완화 권장",28,50,840,1000,44);
+            var teleport=Button(panel,"순간이동 권장",50,885,490,74);
+            var smooth=Button(panel,"스틱 이동",560,885,490,74);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(teleport.Button.onClick,menu.UseTeleportMovement);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(smooth.Button.onClick,menu.UseSmoothMovement);
+            EditorUtility.SetDirty(menu);
+        }
+
+        [MenuItem("Museum/Upgrade Comfort Controls In All Scenes")]
+        public static void UpgradeComfortControlsInAllScenes()
+        {
+            var active=EditorSceneManager.GetActiveScene();
+            if(active.IsValid() && active.isDirty)
+            {
+                Debug.LogError("Save the current scene before upgrading shared comfort controls; no scenes were changed.");
+                return;
+            }
+            string restorePath=active.path;
+            int changed=0;
+            foreach(var path in Scenes)
+            {
+                var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
+                var menu=UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>();
+                var info=menu && menu.panel ? menu.panel.transform.Find("Info")?.GetComponent<TMP_Text>() : null;
+                if(menu && (menu.movementModeLabel==null || (info && !info.text.Contains("순간이동:"))))
+                {
+                    AddComfortModeControls(menu);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                    changed++;
+                }
+            }
+            if(!string.IsNullOrEmpty(restorePath)) EditorSceneManager.OpenScene(restorePath,OpenSceneMode.Single);
+            Debug.Log($"Comfort locomotion controls added to {changed} museum scenes.");
         }
         [MenuItem("Museum/Build Scene/05 Truth Room")]
         public static void BuildTruth()
