@@ -37,7 +37,7 @@ namespace MuseumOfLies.Common
         };
         public static readonly ExhibitionInfo Body = new ExhibitionInfo
         {
-            id = "Body", number = 2, code = "BODY", titleKr = "신체를 대여합니다", titleEn = "BODY RENTAL", tagline = "귀하에게 필요한 신체를 제공해 드립니다.", themeKr = "신체", themeEn = "EMBODIMENT", deptEn = "BODY EXTENSION DEPARTMENT", deptKr = "신체 확장 부서",
+            id = "Body", number = 2, code = "BODY", titleKr = "기본 사양", titleEn = "BASIC SPEC", tagline = "귀하의 기본 사양을 확인해 드립니다.", themeKr = "신체", themeEn = "EMBODIMENT", deptEn = "BODY EXTENSION DEPARTMENT", deptKr = "신체 확장 부서",
             role = "신규 신체 확장 프로그램 참가자", task = "지급받은 신체 확장 장치로 조립 업무를 수행하십시오.",
             module = "BODY RECORD", moduleKr = "신체 기록", exhibition = MuseumPalette.Exhibition.Body
         };

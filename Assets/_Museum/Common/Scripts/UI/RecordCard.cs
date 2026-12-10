@@ -23,16 +23,23 @@ namespace MuseumOfLies.Common
         public Image stampRing;
         public TMP_Text stampText;
 
+        /// <summary>
+        /// 공통 결과서 (서사 수정안 06): 모든 전시실이 같은 형식 — "M.O.L." · 전시 번호 · 전시실 색 막대 · 실제 주제(영문) · 기록 이름.
+        /// 각 전시실이 넘기는 머리말 문자열 대신 번호로 공통 형식을 채운다 (처음엔 기념 기록표처럼, 마지막엔 한 개체의 관찰 기록으로 읽히도록).
+        /// </summary>
         public void SetHeader(Color accent, string headerText, string titleText, string subtitleText, string hallNumber)
         {
+            ExhibitionInfo info = null;
+            foreach (var e in MuseumExhibitions.All) if (e.Number == hallNumber) info = e;
             if (topBar) topBar.color = accent;
-            if (header) header.text = headerText;
-            if (title) title.text = titleText;
-            if (subtitle) subtitle.text = subtitleText;
-            if (number) { number.text = hallNumber; number.color = accent; }
-            if (stampRing) stampRing.color = accent;
-            if (stampText) stampText.color = accent;
+            if (header) header.text = "M.O.L.";
+            if (title) title.text = info != null ? info.themeEn : titleText;
+            if (subtitle) subtitle.text = info != null ? RecordName(info.id) : subtitleText;
+            if (number) { number.text = hallNumber; number.color = MuseumPalette.Charcoal; }
+            if (stampRing) stampRing.enabled = false;
         }
+
+        public static string RecordName(string id) => id == "Weight" ? "감각 반응 기록" : id == "Body" ? "신체 인식 기록" : id == "Ability" ? "수행 능력 기록" : "행동 관찰 기록";
 
         public void SetRows(IList<string> rowLabels, IList<string> rowValues)
         {
@@ -45,7 +52,8 @@ namespace MuseumOfLies.Common
             }
         }
 
-        public void SetVisitor(string id) { if (visitor) visitor.text = id; }
-        public void SetStamp(string text, bool show) { if (stampText) { stampText.text = text; stampText.enabled = show; } if (stampRing) stampRing.enabled = show; }
+        /// <summary>개체 식별 번호 — 상품·장비 라벨과 같은 체계 (MOL-OB003-…, SN …).</summary>
+        public void SetVisitor(string id) { if (visitor) visitor.text = $"{MuseumSession.ObjectSerial}     SN {MuseumSession.SerialNumber}"; }
+        public void SetStamp(string text, bool show) { if (stampText) { stampText.text = "RECORD COLLECTED"; stampText.enabled = true; } if (stampRing) stampRing.enabled = false; }
     }
 }

@@ -45,7 +45,9 @@ namespace MuseumOfLies.TruthRoom
                 _upper[i] = P(PrimitiveType.Capsule, "UpperArm", Vector3.one);
                 _elbow[i] = P(PrimitiveType.Sphere, "Elbow", Vector3.one * 0.065f);
                 _fore[i] = P(PrimitiveType.Capsule, "Forearm", Vector3.one);
-                _hand[i] = P(PrimitiveType.Sphere, "Hand", new Vector3(0.045f, 0.1f, 0.07f));
+                var hp = new GameObject("HandPivot").transform; hp.SetParent(transform, false);
+                MannequinHand.Build(hp, material, i == 1);   // reflection of the right hand reads as a left hand (and vice versa)
+                _hand[i] = hp;
                 _thigh[i] = P(PrimitiveType.Capsule, "Thigh", Vector3.one);
                 _knee[i] = P(PrimitiveType.Sphere, "Knee", Vector3.one * 0.088f);
                 _shin[i] = P(PrimitiveType.Capsule, "Shin", Vector3.one);
@@ -105,8 +107,8 @@ namespace MuseumOfLies.TruthRoom
                 _shoulder[i].position = M(sh);
                 Limb(_upper[i], M(sh), M(elbow), 0.038f); _elbow[i].position = M(elbow);
                 Limb(_fore[i], M(elbow), M(hand), 0.032f);
-                _hand[i].position = M(hand + (hand - elbow).normalized * 0.05f);
-                _hand[i].rotation = Quaternion.FromToRotation(Vector3.up, MD(hand - elbow).normalized);
+                _hand[i].position = M(hand);
+                if (hands[i]) _hand[i].rotation = Quaternion.LookRotation(MD(hands[i].forward), MD(hands[i].up)) * Quaternion.Euler(10f, 0, 0);
                 // legs: hips → knees (slightly forward when crouching) → feet on the floor
                 Vector3 hip = pelvis + right * side * 0.09f;
                 Vector3 foot = new Vector3(hip.x, floor + 0.06f, hip.z) + right * side * 0.02f;

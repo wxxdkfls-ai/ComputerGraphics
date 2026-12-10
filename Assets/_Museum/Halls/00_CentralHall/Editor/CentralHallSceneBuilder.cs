@@ -144,6 +144,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(XRUIInputModule));
 
             var systems = new GameObject("Systems");
+            systems.AddComponent<MannequinHand>().material = MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Mannequin;   // 인공적인 손 — 처음부터 마네킹과 같은 손
             var rig = systems.AddComponent<XRRig>();
             rig.origin = origin.transform;
             rig.locomotion = XRRig.LocomotionMode.LeftStickWalk;

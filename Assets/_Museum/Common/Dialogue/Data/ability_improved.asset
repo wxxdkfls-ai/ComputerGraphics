@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: ability_improved
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: ability_improved
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC774\uC804\uBCF4\uB2E4 \uB192\uC740 \uC218\uD589 \uACB0\uACFC\uAC00
+      \uD655\uC778\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: d5eca5618111a43e68ab0b003bf8a22f, type: 3}
+  - text: "\uADC0\uD558\uC758 \uB2A5\uB825\uC774 \uD5A5\uC0C1\uB418\uC5C8\uB2E4\uACE0
+      \uC0DD\uAC01\uD558\uC2ED\uB2C8\uAE4C?"
+    clip: {fileID: 8300000, guid: 738dff4c3767e42e2bfd7fb17307ccc2, type: 3}

@@ -89,10 +89,28 @@ namespace MuseumOfLies.Weight
             selectMode = InteractableSelectMode.Multiple;   // second hand = two-handed carry
         }
 
+        /// <summary>개체 식별 번호 라벨 (서사 수정안 05): 상품에도 결과서와 같은 번호 체계 MOL-PR###-WT. 모든 상품이 같은 모양 라벨 — 무게를 암시하지 않는다.</summary>
+        void AttachSerial(string id)
+        {
+            if (transform.Find("SerialLabel")) return;
+            var rend = GetComponentInChildren<Renderer>(); if (rend == null) return;
+            var b = rend.bounds;   // front face (toward the worker), lower half — works for closed and open products alike
+            var front = transform.InverseTransformPoint(b.center + new Vector3(0, -b.extents.y * 0.45f, -b.extents.z - 0.0015f));
+            var go = new GameObject("SerialLabel"); go.transform.SetParent(transform, false);
+            go.transform.localPosition = front; go.transform.rotation = Quaternion.identity;
+            var t = go.AddComponent<TMPro.TextMeshPro>();
+            int n = 0; foreach (var ch in id ?? "") n = (n * 31 + ch) % 997;
+            t.text = $"{MuseumSession.SerialFor("PR", n, "WT")}\n<size=70%>SN 2303{n:00000}</size>";
+            t.fontSize = 0.13f; t.color = MuseumPalette.Charcoal; t.alignment = TMPro.TextAlignmentOptions.Center;
+            t.rectTransform.sizeDelta = new Vector2(0.12f, 0.04f); t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            var lossy = transform.lossyScale; go.transform.localScale = new Vector3(1f / Mathf.Max(lossy.x, 1e-4f), 1f / Mathf.Max(lossy.y, 1e-4f), 1f / Mathf.Max(lossy.z, 1e-4f));
+        }
+
         public void Initialize(WeightGame owner, string id, int units, WeightProfile profile, WeightSlot home, bool animate)
         {
             game = owner;
             ObjectId = id;
+            AttachSerial(id);
             Units = units;
             Profile = profile;
             movementRatio = profile.Gain;

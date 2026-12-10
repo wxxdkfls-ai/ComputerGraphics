@@ -25,8 +25,8 @@ MonoBehaviour:
   - text: "\uB2A5\uB825 \uAC80\uC815 \uBD80\uC11C\uC5D0 \uC624\uC2E0 \uAC83\uC744
       \uD658\uC601\uD569\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 27cee510d26244795ac9a38ec37532b1, type: 3}
-  - text: "\uADC0\uD558\uC758 \uC7A0\uC7AC \uB2A5\uB825\uC744 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uADC0\uD558\uC758 \uD604\uC7AC \uC218\uD589 \uB2A5\uB825\uC744 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 00b451ec0333041c797ce1e78a8412ba, type: 3}
-  - text: "\uCD5C\uB300\uD55C \uB9CE\uC740 \uBAA9\uD45C\uBB3C\uC744 \uD655\uBCF4\uD574
-      \uC8FC\uC2ED\uC2DC\uC624."
+  - text: "\uB0A0\uC544\uC624\uB294 \uBAA9\uD45C\uBB3C\uC744 \uCD5C\uB300\uD55C \uB9CE\uC774
+      \uD655\uBCF4\uD574 \uC8FC\uC2ED\uC2DC\uC624."
     clip: {fileID: 8300000, guid: 3e2e711f674184b67a50aee07c6c775a, type: 3}

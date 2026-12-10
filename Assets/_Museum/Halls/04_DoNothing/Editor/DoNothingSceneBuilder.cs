@@ -83,8 +83,8 @@ namespace MuseumOfLies.DoNothing.EditorTools
             WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
             WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 · WAITING MANAGEMENT");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
-            NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Ivory"), false));
-            var display = BuildDisplay(front, new Vector3(0, 1.6f, FrontZ - 0.095f));
+            NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Black"), false));
+            var eyes = BuildEyesDisplay(front, new Vector3(0, 1.6f, FrontZ - 0.095f));   // M.O.L. / OBSERVATION — two geometric eyes + timer
 
             // ── floor: waiting area marking
             var zone = new GameObject("WaitingArea").transform; zone.SetParent(room, false);
@@ -263,13 +263,18 @@ namespace MuseumOfLies.DoNothing.EditorTools
             choice.gameObject.SetActive(false);
             var exitHold = Place<Transform>("UI_ExitHold", ui, new Vector3(-0.42f, 0.95f, 0.95f), Quaternion.Euler(25f, -25f, 0f));
 
-            // ── game
-            var game = systems.AddComponent<DoNothingGame>();
-            game.rig = rig; game.display = display; game.instructionPanel = instr; game.resultPanel = result; game.choicePanel = choice;
+            // ── report (M.O.L. / OBSERVATION REPORT 04)
+            var report = BuildReport(ui, new Vector3(0, 1.45f, 1.55f));
+            report.gameObject.SetActive(false);
+            var behind = new GameObject("BehindSpeaker").AddComponent<AudioSource>(); AudioSetup(behind, 1f); behind.spatialBlend = 1f; behind.minDistance = 0.6f; behind.maxDistance = 8f;
+
+            // ── game: 1-minute observation (replaces the reset-based DoNothingGame on this branch)
+            var game = systems.AddComponent<ObservationGame>();
+            game.rig = rig; game.eyes = eyes; game.report = report; game.instructionPanel = instr; game.choicePanel = choice;
             game.exitProgress = exitHold.GetComponentInChildren<MuseumProgressBar>();
-            game.uiAudio = uiAudio; game.paAudio = pa; game.ambience = ventSrc;
-            game.events = events; game.temptations = temptations;
-            game.welcomeClip = Clip("vo_welcome"); game.resetClip = Clip("vo_reset"); game.completeClip = Clip("vo_complete");
+            game.uiAudio = uiAudio; game.ambience = ventSrc; game.behindAudio = behind;
+            game.temptations = temptations; game.redButton = btn; game.spot = zone;
+            result.gameObject.SetActive(false);
 
             MuseumNarrativeKit.AddDialogueSystem();
             var bridge = systems.gameObject.AddComponent<ExhibitionFlow>();
@@ -283,6 +288,75 @@ namespace MuseumOfLies.DoNothing.EditorTools
         }
 
         // ───────────── builders ─────────────
+
+        /// <summary>Black display: "M.O.L. / OBSERVATION" + rec dot, two geometric eyes (white ovals, dark pupils), 01:00, progress line, caption.</summary>
+        static ObservationEyes BuildEyesDisplay(Transform parent, Vector3 pos)
+        {
+            const float W = 2860, H = 1480, P = 90;
+            var root = MuseumUIBuilder.WorldCanvas("ObservationDisplay", W, H, false);
+            root.SetParent(parent, false); root.localPosition = pos;
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Screen", root, MuseumPalette.Black).rectTransform);
+            var e = root.gameObject.AddComponent<ObservationEyes>();
+            var dim = Color.Lerp(MuseumPalette.Black, MuseumPalette.Ivory, 0.55f);
+            var head = MuseumUIBuilder.Text("Header", root, MuseumUIBuilder.EnRegular, 60, dim, TextAlignmentOptions.TopLeft, "M.O.L. / OBSERVATION");
+            MuseumUIBuilder.TopLeft(head.rectTransform, P, 70, 1400, 80);
+            var rec = MuseumUIBuilder.Img("RecDot", root, MuseumPalette.DoNothing); rec.sprite = MuseumShapeSprites.Get("circle");
+            MuseumUIBuilder.TopLeft(rec.rectTransform, W - P - 40, 84, 40, 40);
+            var circle = MuseumShapeSprites.Get("circle");
+            RectTransform Eye(string n, float cx, out RectTransform pupil)
+            {
+                var eye = MuseumUIBuilder.Img(n, root, MuseumPalette.Ivory); eye.sprite = circle;
+                var rt = eye.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f); rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(440, 600); rt.anchoredPosition = new Vector2(cx, -620);
+                var p = MuseumUIBuilder.Img("Pupil", rt, MuseumPalette.Black); p.sprite = circle;
+                pupil = p.rectTransform; pupil.anchorMin = pupil.anchorMax = pupil.pivot = new Vector2(0.5f, 0.5f);
+                pupil.sizeDelta = new Vector2(150, 260); pupil.anchoredPosition = Vector2.zero;
+                return rt;
+            }
+            e.eyeL = Eye("EyeL", -360, out e.pupilL); e.eyeR = Eye("EyeR", 360, out e.pupilR);
+            e.timer = MuseumUIBuilder.Text("Timer", root, MuseumUIBuilder.EnBold, 170, MuseumPalette.Ivory, TextAlignmentOptions.Center, "01:00");
+            MuseumUIBuilder.TopLeft(e.timer.rectTransform, 0, 1000, W, 200);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Track", root, Color.Lerp(MuseumPalette.Black, MuseumPalette.Ivory, 0.2f)).rectTransform, P, 1235, W - 2 * P, 8);
+            e.progressFill = MuseumUIBuilder.Img("Fill", root, MuseumPalette.DoNothing); MuseumUIBuilder.TopLeft(e.progressFill.rectTransform, P, 1235, 0, 8);
+            e.progressWidth = W - 2 * P;
+            e.caption = MuseumUIBuilder.Text("Caption", root, MuseumUIBuilder.KrRegular, 66, dim, TextAlignmentOptions.Top, "");
+            MuseumUIBuilder.TopLeft(e.caption.rectTransform, 0, 1290, W, 100);
+            return e;
+        }
+
+        /// <summary>Ivory report: M.O.L. / OBSERVATION REPORT · 04, DoNothing bar, 행동 관찰 결과서, duration / 60.00 SEC + bar, 종료 사유, 기록 상태, message.</summary>
+        static ObservationReport BuildReport(Transform parent, Vector3 pos)
+        {
+            const float W = 1200, H = 900, P = 70;
+            var root = MuseumUIBuilder.WorldCanvas("ObservationReport", W, H, true);
+            root.SetParent(parent, false); root.localPosition = pos;
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Paper", root, MuseumPalette.Ivory, true).rectTransform);
+            var r = root.gameObject.AddComponent<ObservationReport>();
+            TMP_Text T(string n, TMP_FontAsset f, float sz, Color c, float x, float y, float w, float h, string t, TextAlignmentOptions al = TextAlignmentOptions.TopLeft)
+            { var tx = MuseumUIBuilder.Text(n, root, f, sz, c, al, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); tx.textWrappingMode = TextWrappingModes.NoWrap; return tx; }
+            T("Header", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, P, 44, 700, 40, "M.O.L. / OBSERVATION REPORT");
+            T("No", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, W - P - 200, 44, 200, 40, "04", TextAlignmentOptions.TopRight);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Bar", root, MuseumPalette.DoNothing).rectTransform, P, 96, W - 2 * P, 8);
+            T("Title", MuseumUIBuilder.KrBold, 60, MuseumPalette.Black, P, 130, W - 2 * P, 80, "행동 관찰 결과서");
+            T("DurLabel", MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, P, 232, 600, 36, "OBSERVATION DURATION");
+            r.duration = T("Duration", MuseumUIBuilder.EnBold, 120, MuseumPalette.Black, P, 270, 520, 140, "0.00");
+            T("Of", MuseumUIBuilder.EnRegular, 34, MuseumPalette.Charcoal, P + 330, 350, 400, 50, "/ 60.00 SEC");
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Track", root, MuseumPalette.LightGray).rectTransform, P, 430, W - 2 * P, 10);
+            r.barFill = MuseumUIBuilder.Img("Fill", root, MuseumPalette.DoNothing); MuseumUIBuilder.TopLeft(r.barFill.rectTransform, P, 430, 0, 10); r.barWidth = W - 2 * P;
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", root, MuseumPalette.LightGray).rectTransform, P, 474, W - 2 * P, 2);
+            T("ReasonLabel", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, P, 500, 400, 44, "종료 사유");
+            r.reason = T("Reason", MuseumUIBuilder.KrBold, 30, MuseumPalette.Black, W - P - 500, 500, 500, 44, "", TextAlignmentOptions.TopRight);
+            T("StateLabel", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Charcoal, P, 556, 400, 44, "기록 상태");
+            T("State", MuseumUIBuilder.KrBold, 30, MuseumPalette.Black, W - P - 500, 556, 500, 44, "보존 완료", TextAlignmentOptions.TopRight);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule2", root, MuseumPalette.LightGray).rectTransform, P, 622, W - 2 * P, 2);
+            T("Msg", MuseumUIBuilder.KrRegular, 32, MuseumPalette.Black, P, 650, W - 2 * P, 46, "귀하의 행동은 정상적으로 기록되었습니다.");
+            T("Thanks", MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, P, 712, 760, 36, "THANK YOU FOR YOUR COOPERATION.");
+            r.serial = T("Serial", MuseumUIBuilder.Numeric, 22, MuseumPalette.Charcoal, P, 756, 600, 32, "");
+            var btn = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MuseumUIBuilder.Dir + "UI_Button_Primary.prefab"), root);
+            MuseumUIBuilder.TopLeft((RectTransform)btn.transform, W - P - 300, H - P - 80, 300, 80);
+            r.confirm = btn.GetComponent<MuseumButton>(); r.confirm.SetText("확인", "→");
+            return r;
+        }
 
         static DoNothingDisplay BuildDisplay(Transform parent, Vector3 pos)
         {

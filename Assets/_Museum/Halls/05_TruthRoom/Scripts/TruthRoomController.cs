@@ -50,13 +50,13 @@ namespace MuseumOfLies.TruthRoom
             switch(id)
             {
                 case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율·들어 올리기 저항·속도 제한 (실제 무게는 모두 같음)"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
-                    keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","two_hand_products","experience_difference","experience_magnitude","experience_natural","experience_buglike"}; break;
+                    keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","two_hand_products","twin_recheck","experience_difference","experience_magnitude","experience_natural","experience_buglike"}; break;
                 case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
-                    keys=new[]{"status","max_hands","hand3_control","hand4_control","agency","ownership","before_after"}; break;
+                    keys=new[]{"status","spec_check","max_hands","hand3_control","hand4_control","mid_proficiency","mid_ownership","agency","ownership","before_after"}; break;
                 case "Ability": condition="가상 손 위치에 대한 제한적 보정 (실제 추적 손은 변경하지 않음)"; question="그 성공은 어디까지 자신의 능력이었을까요?";
-                    keys=new[]{"status","basic","boost","final","corrected_trials","correction_max_cm","self_assessment","awareness"}; break;
-                default: condition="호기심과 주의 전환을 유도하는 인위적인 사건"; question="아무것도 하지 않는 동안 어떤 선택을 했습니까?";
-                    keys=new[]{"status","goal","best","resets","first_reset","events_reacted","wanted","reason"}; break;
+                    keys=new[]{"status","basic","boost","final","measure_1","measure_2","corrected_trials","correction_max_cm","self_assessment","awareness"}; break;
+                default: condition="1분 동안 M.O.L.의 눈을 바라보기 — 약한 자극(깜빡임·뒤쪽 소리·질문·환풍기 정지), 행동하면 즉시 관찰 종료"; question="아무것도 하지 않는 동안 어떤 선택을 했습니까?";
+                    keys=new[]{"status","duration","goal","end_detail","reason","stimuli_heard"}; break;
             }
             var lines = keys.Select(k => Label(k) + ": " + Value(id+"."+k));
             var info = MuseumExhibitions.Get(id);
@@ -73,6 +73,9 @@ namespace MuseumOfLies.TruthRoom
                 case "basic": return "보정 전 성공률"; case "boost": return "보정 중 성공률"; case "final": return "보정 제거 후 성공률";
                 case "corrected_trials": return "보정 개입 시행 수"; case "correction_max_cm": return "최대 보정(cm)";
                 case "self_assessment": return "자기평가"; case "awareness": return "보정 인지 응답";
+                case "duration": return "관찰 지속 시간(초)"; case "end_detail": return "종료 사유 상세"; case "stimuli_heard": return "경험한 자극";
+                case "measure_1": return "1차 측정"; case "measure_2": return "2차 측정"; case "spec_check": return "기본 사양 확인";
+                case "mid_proficiency": return "추가 구성품 숙련(1–5)"; case "mid_ownership": return "추가 구성품 신체 소유감(1–5)"; case "twin_recheck": return "동일 상품 재확인";
                 case "goal": return "목표(초)"; case "best": return "최고 연속 기록(초)"; case "resets": return "초기화 횟수";
                 case "first_reset": return "첫 초기화까지(초, -1은 발생 없음)"; case "events_reacted": return "자극별 반응";
                 case "wanted": return "확인하고 싶었던 것"; case "reason": return "행동 이유";
@@ -134,14 +137,15 @@ namespace MuseumOfLies.TruthRoom
                 for(float t=0;t<3f;t+=Time.deltaTime) { mirrorCover.localPosition=Vector3.Lerp(a,b,Mathf.SmoothStep(0,1,t/3f)); yield return null; }
                 mirrorCover.gameObject.SetActive(false);
             }
-            // 플레이어가 거울 앞으로 다가가 스스로 움직여 확인할 때까지 기다린다 (대사보다 발견이 먼저)
-            var rig=XRRig.Instance; float near=0f; bool raised=false;
+            // 플레이어가 거울 앞으로 다가가 스스로 움직여 확인 — "전시 개체의 신체를 확인해 주십시오." → 손을 들면 마네킹도 든다 → "동기화가 확인되었습니다."
+            var rig=XRRig.Instance; float near=0f; bool raised=false, prompted=false;
             while(rig && rig.head) {
                 float d=mirrorPlaneZ-rig.head.position.z;
                 if(d<2.6f && Mathf.Abs(rig.head.position.x)<1.6f) {
                     near+=Time.deltaTime;
-                    if(mirrorAvatar && mirrorAvatar.HandRaised) raised=true;
-                    if((raised && near>2.5f) || near>10f) break;
+                    if(!prompted && near>2f) { prompted=true; DialogueManager.Play("truth_mirror_prompt"); }
+                    if(prompted && mirrorAvatar && mirrorAvatar.HandRaised) raised=true;
+                    if((raised && near>4f) || near>16f) break;
                 }
                 yield return null;
             }

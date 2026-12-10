@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -93,7 +94,30 @@ namespace MuseumOfLies.Body
         {
             if(CurrentStage!=Stage.Intro)return;
             intro.Show(false);DialogueManager.StopAll();if(DialogueManager.Instance)DialogueManager.Instance.skipInputEnabled=false;
+            StartCoroutine(SpecCheckThenTutorial());   // [서사 수정안 03] STEP 1 신체 확인 → 기존 튜토리얼
+        }
+        IEnumerator SpecCheckThenTutorial()
+        {
+            CurrentStage=Stage.Survey;
+            var check=gameObject.GetComponent<BodySpecCheck>()??gameObject.AddComponent<BodySpecCheck>();
+            yield return check.Run(rig);
             EnterStage(Stage.Tutorial);
+        }
+        /// <summary>[서사 수정안 03] STEP 3 — 퍼즐이 어느 정도 진행되면(3번째 손 조립 완료) 숙련과 소유감을 따로 묻는다.</summary>
+        void MidCheck()
+        {
+            CurrentStage=Stage.Survey;ClearCubes();SetButtons(false);continueButton.SetInteractable(false);
+            DialogueManager.Play("body_familiar");
+            string[] scale={"1 · 전혀 그렇지 않음","2","3 · 보통","4","5 · 매우 그러함"};
+            survey.Ask("M.O.L. / BODY CHECK · 1 / 2","추가 구성품의 사용에 익숙해지셨습니까?",scale,i=>{
+                MuseumSession.SetRecord("Body.mid_proficiency",i<0?"미응답":(i+1).ToString());Log("mid_proficiency",i.ToString());
+                survey.Ask("M.O.L. / BODY CHECK · 2 / 2","해당 구성품을 귀하의 신체 일부라고 생각하십니까?",scale,j=>{
+                    MuseumSession.SetRecord("Body.mid_ownership",j<0?"미응답":(j+1).ToString());Log("mid_ownership",j.ToString());
+                    survey.Hide();EnterStage(Stage.PracticeFourth);
+                });
+            });
+        }
+        IEnumerator Later(float s,Action a){yield return new WaitForSeconds(s);a();
         }
         public void Select(int index){selected=index;Refresh();}
         public BodyCube SpawnSelected()
@@ -113,7 +137,7 @@ namespace MuseumOfLies.Body
             if(next!=Stage.Tutorial)records.Add(current);
             if(next==Stage.PracticeThird){third.SetRegistered(true);third.ResetHand();maxHands=3;}
             if(next==Stage.PracticeFourth){fourth.SetRegistered(true);fourth.ResetHand();maxHands=4;}
-            if(next==Stage.Retest){third.SetRegistered(false,true);fourth.SetRegistered(false,true);DialogueManager.Play("body_return");}
+            if(next==Stage.Retest){third.SetRegistered(false,true);fourth.SetRegistered(false,true);DialogueManager.Play("body_return",()=>StartCoroutine(Later(3f,()=>{if(CurrentStage==Stage.Retest)DialogueManager.Play("body_enough");})));}
             if(next==Stage.PracticeThird && practiceTrial==0)DialogueManager.Play("body_hand3");
             if(next==Stage.PracticeFourth && practiceTrial==0)DialogueManager.Play("body_hand4");
             SetButtons(NeedsAssembly);continueButton.SetInteractable(false);
@@ -168,7 +192,7 @@ namespace MuseumOfLies.Body
             switch(CurrentStage){
                 case Stage.Tutorial:EnterStage(Stage.Basic);break;
                 case Stage.Basic:EnterStage(Stage.PracticeThird);break;
-                case Stage.ThreeHands:EnterStage(Stage.PracticeFourth);break;
+                case Stage.ThreeHands:MidCheck();break;
                 case Stage.FourHands:EnterStage(Stage.Retest);break;
                 case Stage.Retest:Ask(0);break;
             }

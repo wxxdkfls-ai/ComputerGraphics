@@ -378,9 +378,27 @@ namespace MuseumOfLies.Weight
             StartCoroutine(Next());
         }
 
+        bool _twinAsked, _twinRecorded;
+        static readonly string[] TwinOptions = { "다시 확인하겠습니다", "그대로 제출합니다" };
+
+        /// <summary>서사 수정안 02 STEP 3 — 외형이 같은 두 상품(특수 주문)을 고르면 M.O.L.이 묻는다. 판단이 틀렸다고 하지 않는다. 그저 관찰한다.</summary>
+        void AskTwin()
+        {
+            DialogueManager.Play("weight_twin_question");
+            choice.Ask("M.O.L. / WEIGHT CHECK", "선택하신 상품이 더 무겁게 느껴지셨습니까?\n두 상품의 물리적 규격은 동일합니다.", TwinOptions, i =>
+            {
+                MuseumSession.SetRecord("Weight.twin_recheck", i == 0 ? "다시 확인" : i == 1 ? "그대로 제출" : "응답 없음");
+                Write("twin_question", $"{{\"answer\":{i}}}");
+                if (i == 0) { task = "상품을 다시 들어 본 뒤 배송 버튼을 눌러 주십시오."; Refresh(); }
+                else Ship();
+            });
+        }
+
         public void Ship()
         {
             if (CurrentState != State.ReadyToShip) return;
+            if (Stage == WeightStage.Special && choice && !_twinAsked) { _twinAsked = true; AskTwin(); return; }
+            if (Stage == WeightStage.Special && !_twinRecorded) { _twinRecorded = true; DialogueManager.Play("weight_twin_record"); }
             var chosen = Stage == WeightStage.Final ? rankSlots.Select(s => s.Product).ToArray() : new[] { shipSlot.Product };
             CompleteOrder(chosen);   // record the final selection BEFORE any animation
             CurrentState = State.Shipping;

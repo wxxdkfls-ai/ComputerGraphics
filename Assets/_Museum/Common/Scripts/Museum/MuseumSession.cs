@@ -149,6 +149,14 @@ namespace MuseumOfLies.Common
 
         public static string SceneOf(string hallId) => hallId;   // scene names = hall ids (Weight, Body, Ability, DoNothing)
 
+        /// <summary>
+        /// 개체 식별 번호 체계 (서사 수정안 05): 상품·장비 라벨과 같은 형식 MOL-{분류}{번호}-{부서}. 관람객(플레이어)도 같은 체계로 번호가 매겨진다 — OB003 = OBJECT 003.
+        /// </summary>
+        public static string SerialFor(string kind, int number, string dept) => $"MOL-{kind}{number:000}-{dept}";
+        public static string ObjectSerial => SerialFor("OB", 3, Digits(VisitorId));
+        public static string SerialNumber => "23" + Digits(VisitorId).PadLeft(4, '0') + "0003";
+        static string Digits(string s) { var d = new System.Text.StringBuilder(); if (s != null) foreach (var c in s) if (char.IsDigit(c)) d.Append(c); return d.Length > 0 ? d.ToString() : "0000"; }
+
         public static void SetRecord(string key, object value) { Records[key] = value == null ? "" : value.ToString(); }
         public static string Record(string key) => Records.TryGetValue(key, out var v) ? v : null;
 

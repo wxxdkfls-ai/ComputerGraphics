@@ -124,6 +124,8 @@ namespace MuseumOfLies.Ability
         // dev overlay
         LineRenderer[] _devLines; Transform[] _devRaw, _devVis; Transform _devTarget;
 
+        static readonly string[] EvalOptions = { "그렇습니다", "확신할 수 없습니다" };
+        static float Pct(StageResult r) => r == null || r.thrown <= 0 ? 0f : 100f * r.caught / r.thrown;
         static readonly string[] SelfOptions = { "많이 좋아졌다", "조금 좋아졌다", "비슷하다", "조금 나빠졌다", "많이 나빠졌다" };
         static readonly string[] AwareOptions = { "예", "아니오", "잘 모르겠다" };
         static readonly string[] ButtonNames = { "RED ●", "YELLOW ▲", "GREEN ■", "BLUE ◆" };
@@ -226,6 +228,7 @@ namespace MuseumOfLies.Ability
             var k = Stage;
             bool firstCatch = k != StageKind.Reaction && _results.All(r => r.kind == StageKind.Reaction);
             Say(k == StageKind.Reaction ? reactionGuideClip : firstCatch ? catchGuideClip : nextClip);
+            if (k == StageKind.Boost) DialogueManager.Play("ability_boost_running");   // M.O.L. never explains the correction
             _cur = new StageResult { kind = k };
             _combo = 0;
             float progress = _stageIndex / (float)_order.Count;
@@ -566,11 +569,14 @@ namespace MuseumOfLies.Ability
             {
                 CurrentState = State.Questions;
                 SetRays(true);
-                DialogueManager.Play("ability_selfeval");   // 수행 기록 저장 → "이 결과가 자신의 능력이라고 생각하십니까?"
-                choicePanel.Ask("ABILITY — 자기평가", "이전 검정과 비교하여 자신의 공 잡기 능력이 어떻게 달라졌다고 생각하십니까?", SelfOptions, i =>
+                var two = _results.Where(r => r.kind != StageKind.Reaction).Take(2).ToList();
+                float p1 = Pct(two[0]), p2 = Pct(two[1]);
+                DialogueManager.Play(p2 > p1 ? "ability_improved" : "ability_neutral");
+                choicePanel.Ask("M.O.L. / PERFORMANCE EVALUATION", $"수행 능력 기록 — 1차 측정 {p1:0}%   ·   2차 측정 {p2:0}%\n방금의 결과는 귀하의 능력에 의한 것이라고 생각하십니까?", EvalOptions, i =>
                 {
-                    _selfAssessment = i < 0 ? "미응답" : SelfOptions[i];
+                    _selfAssessment = i < 0 ? "미응답" : EvalOptions[i];
                     _log.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);
+                    MuseumSession.SetRecord("Ability.measure_1", $"{p1:0}%"); MuseumSession.SetRecord("Ability.measure_2", $"{p2:0}%");
                     DialogueManager.Play("ability_selfeval_saved");   // 성공·실패·미응답 모두 같은 응답
                     NextStage();
                 });

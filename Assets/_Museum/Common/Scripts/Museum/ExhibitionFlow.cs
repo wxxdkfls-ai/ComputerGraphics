@@ -19,7 +19,9 @@ namespace MuseumOfLies.Common
         {
             if (exhibitionId != "DoNothing" || !XRRig.Instance) return;
             var g = GetComponent<DoNothingGame>();
-            bool challenge = g && (g.CurrentState == DoNothingGame.State.Ready || g.CurrentState == DoNothingGame.State.Running || g.CurrentState == DoNothingGame.State.ResetFeedback || g.CurrentState == DoNothingGame.State.RetryReady);
+            var o = GetComponent<ObservationGame>();
+            bool challenge = (g && (g.CurrentState == DoNothingGame.State.Ready || g.CurrentState == DoNothingGame.State.Running || g.CurrentState == DoNothingGame.State.ResetFeedback || g.CurrentState == DoNothingGame.State.RetryReady))
+                          || (o && o.LocksLocomotion);
             XRRig.Instance.SetLocomotionActive(!challenge);
         }
         public static void Issue(string id, bool succeeded)

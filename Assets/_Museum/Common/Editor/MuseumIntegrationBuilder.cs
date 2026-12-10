@@ -102,6 +102,7 @@ namespace MuseumOfLies.EditorTools
             var term=UnityEngine.Object.FindFirstObjectByType<MolTerminal>(); if(term) term.transform.SetPositionAndRotation(new Vector3(-2.7f,0,-0.75f),Quaternion.Euler(0,35,0));
             BuildArchive();                 // A. 이전 전시 개체 보관소
             BuildFinalExhibit(controller);  // C. 마지막 전시물 — 전신 거울 + 안내판 + 마지막 질문 + 엔딩
+            UnityEngine.Object.FindFirstObjectByType<XRRig>().gameObject.AddComponent<MannequinHand>().material=MuseumInstitutionKit.GlowMannequin();   // same hand as the mirror mannequin
             var rigOrigin=UnityEngine.Object.FindFirstObjectByType<XRRig>().origin; rigOrigin.SetPositionAndRotation(new Vector3(0,0,-4.2f),Quaternion.identity);
             controller.reflection=MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,1.8f),MuseumPalette.Charcoal);
             var end=Panel("Ending",new Vector3(-1.05f,1.45f,6.55f),-30,1600,1000);controller.ending=end.gameObject;

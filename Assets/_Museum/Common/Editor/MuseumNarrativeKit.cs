@@ -119,9 +119,16 @@ namespace MuseumOfLies.EditorTools
             Box(root.transform, "KeyboardTray",new Vector3(0,1.065f,-0.27f),new Vector3(0.58f,0.035f,0.21f),ivory,false);
             for(int row=0;row<3;row++) for(int key=0;key<9;key++)
                 Box(root.transform,"Key",new Vector3(-0.22f+key*0.055f,1.089f,-0.32f+row*0.045f),new Vector3(0.045f,0.012f,0.035f),charcoal,false);
+            // M.O.L.의 눈 (서사 수정안 05) — 대기실에서 크게 등장하는 두 눈과 같은 모양의 작은 아이콘 + 그 아래 음성 파형
+            foreach (float ex in new[] { -0.045f, 0.045f })
+            {
+                var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere); eye.name = "Eye"; UnityEngine.Object.DestroyImmediate(eye.GetComponent<Collider>());
+                eye.transform.SetParent(root.transform, false); eye.transform.localPosition = new Vector3(ex, 1.415f, -0.046f); eye.transform.localScale = new Vector3(0.045f, 0.075f, 0.004f);
+                eye.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.LampOn();
+            }
             for (int i = 0; i < 9; i++)
             {
-                var b = Box(root.transform, $"Wave{i}", new Vector3(-0.16f + i * 0.04f, 1.38f, -0.046f), new Vector3(0.018f, 0.16f, 0.004f), MuseumInteractionKit.LampOn(), false);
+                var b = Box(root.transform, $"Wave{i}", new Vector3(-0.16f + i * 0.04f, 1.31f, -0.046f), new Vector3(0.018f, 0.06f, 0.004f), MuseumInteractionKit.LampOn(), false);
                 t.bars.Add(b.transform);
             }
             var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere); lamp.name = "Lamp"; UnityEngine.Object.DestroyImmediate(lamp.GetComponent<Collider>());
