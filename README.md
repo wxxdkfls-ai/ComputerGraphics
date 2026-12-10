@@ -1,6 +1,6 @@
 # 거짓말하는 박물관 — THE MUSEUM OF LIES
 
-> **🧪 실험 브랜치 `exp/narrative-story`:** 새 서사 개편안(플레이어 = 인간 모사 개체 OBJECT 003, 각성 프롤로그, 공통 복선, 대기실 1분 관찰, 진실의 방 거울 반전)의 스토리·내용·구현 설명은 **[NARRATIVE_README.md](NARRATIVE_README.md)** 에 있습니다. 아직 합의 전 실험안이며 `main`은 바뀌지 않았습니다.
+> **📖 현재 기획 (2026-12-10 채택):** 새 서사(플레이어 = 인간 모사 개체 OBJECT 003, 각성 프롤로그, 공통 복선, 대기실 1분 관찰, 진실의 방 거울 반전)의 스토리·내용·구현 설명은 **[NARRATIVE_README.md](NARRATIVE_README.md)** 를 먼저 읽어 주세요. 아래 내용 중 서사·대기실 규칙은 이 문서가 우선합니다.
 
 > **통합 현황(2026-12-03):** [입구·네 전시실·진실의 방 연결 및 테스트 범위](Docs/INTEGRATION_STATUS.md). 앱 시작은 `Entrance`. BODY의 2→3→4→2 손 퍼즐이 연결되었으며 정식 최종 문은 4/4에서 개방됩니다. [BODY 조작·구현·검증 범위](Assets/_Museum/Halls/02_Body/README.md). 아래의 과거 프로토타입 설명보다 최신 통합 현황을 우선합니다.
 
