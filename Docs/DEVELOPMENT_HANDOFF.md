@@ -72,3 +72,40 @@
 ## 음성 제작 필요 항목
 
 현재 확인한 DialogueData에는 최초·최종에 함께 사용할 요청 문구 “정상적으로 작동하고 있습니다”의 동일 녹음이 없음. 기존 다른 대사의 오디오를 문구만 바꿔 연결하면 자막과 음성이 불일치하므로 그렇게 연결하지 않음. 녹음 또는 승인된 동일 M.O.L. 음성 에셋을 확보한 뒤 양쪽 단계에서 같은 AudioClip을 재사용해야 함.
+
+
+## 2026-12-10 추가 인수인계 — 서사 연결 및 BODY 스위치 복구
+
+### 추가 구현
+
+- 입장 시 양손/시선 작동 확인 뒤 `identity_operational` 대사를 재생하도록 연결함. 진실의 방에서는 마네킹 동기화 안내 직후 같은 ID를 재생해 자막 문구가 동일하게 반복됨: “정상적으로 작동하고 있습니다.”
+- `identity_operational`과 `truth_archive_reveal` 대사 자산을 `MOL_Library` 및 `mol_dialogue.json`에 등록함. 두 자산 모두 현재 AudioClip은 비어 있으며, 반복 음성 클립은 아직 제작되지 않음.
+- 진실의 방에서 거울/마네킹 공개 전 보관소의 가상 이전 개체 두 건을 공개함. A-0117/A-0118은 OBJECT 001/002, 자기인식 응답 “나는 인간이다”, 반응 수집/전시 등록 완료로 표시함. 이는 세계관용 고정 기록이며 실제 세션/연구 데이터와 분리됨.
+- BODY 씬에서 `BodyGame.switchB` 참조가 비어 있어 네 손 퍼즐의 스위치 B가 누락된 것을 확인함. 기존 씬을 재생성하지 않고 SwitchA의 구조를 복제해 `SwitchB`를 만들고, green 인터랙션 머티리얼, 라벨, BodyGame 참조를 설정해 저장함. 위치는 작업대 로컬 `(0.85, 1.005, 1.15)`임.
+- `BodySceneBuilder.cs`에서 주석과 같은 줄에 붙어 주석 처리된 `switchB` 생성문을 분리해, 추후 씬 빌더를 실행해도 B 스위치가 다시 생성되도록 수정함.
+
+### 이번 추가 변경 파일
+
+- `Assets/_Museum/Halls/00_Entrance/Scripts/EntranceController.cs`
+- `Assets/_Museum/Halls/02_Body/Editor/BodySceneBuilder.cs`
+- `Assets/_Museum/Halls/02_Body/Body.unity`
+- `Assets/_Museum/Halls/05_TruthRoom/Scripts/TruthRoomController.cs`
+- `Assets/_Museum/Common/Dialogue/mol_dialogue.json`
+- `Assets/_Museum/Common/Dialogue/MOL_Library.asset`
+- `Assets/_Museum/Common/Dialogue/Data/identity_operational.asset` (+ `.meta`)
+- `Assets/_Museum/Common/Dialogue/Data/truth_archive_reveal.asset` (+ `.meta`)
+
+### 검증
+
+- 세 변경 C# 파일 표준 검증: 컴파일 오류 0. 분석기 경고는 null 검사 및 기존 Update 문자열/검색 패턴 관련이며 오류는 아님.
+- Unity Editor Console 오류 조회: 0건. MCP 전송 경고는 한 차례 있었으나 이후 도구 응답 및 씬 저장/테스트는 성공함.
+- `BodyPlayValidation` 전체 시나리오 PASS: 잘못된 색상 거부, 추가 손 연습 잠금 게이트, 스위치 전원 해제 시 진행 보존, 기본/재검정, 2→3→4→2 손 복귀, 설문 건너뛰기, 기록 발급, 추가 손 회수. 가상 입력 기반 Editor 테스트이며 실제 사람/Quest 시험이 아님. 결과는 `Temp/Validation/body-play.txt`에 생성됨(임시 검증 산출물).
+- `mol_dialogue.json` JSON 파싱 및 `git diff --check` 확인.
+- 에디터 시작 씬은 Entrance로 복원함.
+
+### 아직 남은 외부/실기 항목
+
+- 동일한 M.O.L. 목소리로 “정상적으로 작동하고 있습니다.”를 녹음한 파일이 없음. 파일 경로 규칙은 `Assets/_Museum/Common/Audio/MOL/identity_operational_0.wav`; 전달되면 대사 자산에 연결해야 함. 새 아카이브 안내도 음성은 없고 자막으로 진행됨.
+- Android Player Support는 설치되어 있으나 현재 Android ABI 설정이 `x86_64`로 읽힘. Quest용 ARM64 설정으로 전환하면 사용자 `ProjectSettings/ProjectSettings.asset` 변경을 건드릴 수 있어 여기서는 변경하지 않음. `adb`도 이 컴퓨터에서 찾지 못해 Quest 설치/실기 확인 불가.
+- Play Mode의 진실의 방 전체 연출, 눈동자/모니터 시각 품질, 음성 속도 체감, DO NOTHING 심리 효과는 별도 현장 확인 필요.
+- 프로젝트 지침과 이전 요청 사이에 DO NOTHING 규칙 차이가 있음: 현재 씬은 60초 관찰/조기 종료이며, `AGENTS.md`에는 원안 3분 타이머의 실패 후 무제한 초기화가 적혀 있음. 이번 작업에서 그 규칙은 추가 변경하지 않았음. 팀이 채택할 규칙을 정한 뒤 정합성을 맞출 것.

@@ -838,6 +838,28 @@
       ]
     },
     {
+      "id": "identity_operational",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "정상적으로 작동하고 있습니다."
+      ]
+    },
+    {
+      "id": "truth_archive_reveal",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 1,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "이전 개체들의 최종 응답 기록입니다."
+      ]
+    },
+    {
       "id": "truth_answered",
       "kind": "Final",
       "priority": 3,

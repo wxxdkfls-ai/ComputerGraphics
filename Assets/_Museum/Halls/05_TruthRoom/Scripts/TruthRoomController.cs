@@ -182,6 +182,9 @@ namespace MuseumOfLies.TruthRoom
             foreach (var e in exhibits) if (e) StartCoroutine(e.ShowClassification(2.5f));
             yield return new WaitForSeconds(2.5f);
             yield return Speak("truth_final_class");
+            yield return Speak("truth_archive_reveal");
+            RevealArchivedObjectRecords();
+            yield return new WaitForSeconds(1.5f);
             // 장면 2 — 최종 공간 조명이 켜지고 거울(장치) 공개, 안에 마네킹
             if (finalLights!=null) foreach (var l in finalLights) if (l) l.enabled=true;
             for (float t=0;t<3f;t+=Time.deltaTime) {
@@ -209,6 +212,7 @@ namespace MuseumOfLies.TruthRoom
             MuseumSession.SetRecord("Epilogue.mirror_left_raised", left ? "yes" : "no");
             yield return new WaitForSeconds(0.8f);
             yield return Speak("truth_mirror_sync");
+            yield return Speak("identity_operational");
             yield return new WaitForSeconds(2.5f);                                   // 2–3초 정적
             // 장면 3 — OBJECT 003 신원 카드 (VISITOR → EXHIBIT)
             if (signBoard && signOn) signBoard.sharedMaterial=signOn;
@@ -219,6 +223,27 @@ namespace MuseumOfLies.TruthRoom
             yield return new WaitForSeconds(2.5f);                                   // 정적
             // 장면 4 — FINAL REFLECTION: 당신은 인간입니까?
             if (finalPanel) finalPanel.SetActive(true);
+        }
+
+        // Fictional archive entries are scene props, kept separate from actual visitor/session data.
+        static void RevealArchivedObjectRecords()
+        {
+            RevealArchivedObject("A-0117", "001");
+            RevealArchivedObject("A-0118", "002");
+        }
+
+        static void RevealArchivedObject(string archiveId, string objectNumber)
+        {
+            var archive = GameObject.Find("A_Archive");
+            var label = archive ? archive.transform.Find("Case_" + archiveId + "/Label") : null;
+            if (!label) return;
+
+            var id = label.Find("Id") ? label.Find("Id").GetComponent<TMP_Text>() : null;
+            var status = label.Find("Status") ? label.Find("Status").GetComponent<TMP_Text>() : null;
+            var records = label.Find("Records") ? label.Find("Records").GetComponent<TMP_Text>() : null;
+            if (id) id.text = "OBJECT " + objectNumber + "  ·  HUMAN REPLICA";
+            if (status) status.text = "인간 반응 수집 — 완료";
+            if (records) records.text = "최종 자기인식 응답\n“나는 인간이다.”\n전시 등록 — 완료";
         }
         void AnswerHuman(bool yes)
         {

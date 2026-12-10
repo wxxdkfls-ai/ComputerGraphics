@@ -82,7 +82,9 @@ namespace MuseumOfLies.Body.EditorTools
                 sw.lamp=Box("Lamp",tr,new Vector3(.095f,.006f,.09f),new Vector3(.023f,.014f,.023f),game.lampOff,false).GetComponent<Renderer>();sw.off=game.lampOff;sw.on=game.lampOn;
                 sw.label=Label("State",tr,new Vector3(0,.14f,.08f),"SWITCH "+id,320,100,29);return sw;
             }
-            game.switchA=Switch("A",-.14f,MuseumPalette.Signal.Yellow,.72f);   // 피드백 01: HAND03이 누르는 스위치를 생성 버튼 바로 위쪽으로 — 기본 두 손은 생성 버튼·퍼즐에 집중game.switchB=Switch("B",.85f,MuseumPalette.Signal.Green);
+            // HAND03 스위치는 생성 버튼 바로 위쪽에 두어 양손 조작 공간을 확보한다.
+            game.switchA=Switch("A",-.14f,MuseumPalette.Signal.Yellow,.72f);
+            game.switchB=Switch("B",.85f,MuseumPalette.Signal.Green);
             for(int i=0;i<4;i++) {
                 game.slots[i]=Point("StackSlot"+i,desk,new Vector3(.26f,1.015f+i*.092f,1.02f));
                 game.slotLamps[i]=Box("SlotIndicator"+i,desk,new Vector3(.41f,1.015f+i*.092f,1.02f),new Vector3(.025f,.025f,.025f),game.lampOff,false).GetComponent<Renderer>();

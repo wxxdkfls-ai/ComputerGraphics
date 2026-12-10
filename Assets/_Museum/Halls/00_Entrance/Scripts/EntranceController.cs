@@ -110,7 +110,8 @@ namespace MuseumOfLies.Entrance
             MuseumSession.SetRecord("Registration.look_check", lookDone ? "done" : "timeout");
             _state = State.Welcome;
             _log.Log(0, Time.time - _t0, "body_check", $"hands={MuseumSession.Record("Registration.hand_check")};look={MuseumSession.Record("Registration.look_check")}");
-            DialogueManager.Play("entrance_check_ok", () => DialogueManager.Play("entrance_safety", OpenRegistration));
+            DialogueManager.Play("entrance_check_ok", () =>
+                DialogueManager.Play("identity_operational", () => DialogueManager.Play("entrance_safety", OpenRegistration)));
         }
 
         void OpenRegistration()
