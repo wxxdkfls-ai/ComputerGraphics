@@ -161,6 +161,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
             ctrl.exhibit.transform.localRotation = Quaternion.Euler(0, 22f, 0);
             MuseumNarrativeKit.AddTerminal(room, new Vector3(2.0f, 0, 1.5f), -25f);   // M.O.L. stands beside the empty OBJECT 003 plinth
 
+            // ACT 1 평범한 박물관 → THE COLD INSTITUTION Bright: 무광 흰 벽, 광택 바닥, 검은 메시 천장 + 촘촘한 가로 선형 조명
+            MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Bright);
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, H / 2, 0), new Vector3(HalfW * 2, H, HalfD * 2), HallDir + "CentralHall_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);
