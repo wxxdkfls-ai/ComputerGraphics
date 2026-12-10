@@ -165,7 +165,7 @@ namespace MuseumOfLies.Ability
             EnterIntro(true);
         }
 
-        void Say(AudioClip c) { if (paAudio && c) { paAudio.Stop(); paAudio.clip = c; paAudio.Play(); } }
+        void Say(AudioClip c) => DialogueManager.PlayLabGuide(paAudio, c);
 
         // ───────────────────────── Intro ─────────────────────────
 

@@ -52,14 +52,19 @@ namespace MuseumOfLies.EditorTools
             MuseumNarrativeKit.AddDialogueSystem();MuseumNarrativeKit.AddTerminal(null,new Vector3(-4.5f,0,0),25);
             AddSafety();
         }
+        internal const string SafetyInstructions = "왼쪽 메뉴 버튼 / Esc로 열기·닫기\n왼쪽 스틱 이동 · 앞으로 길게 밀어 순간이동 조준\n트리거 이동 · 그립 취소 · 오른쪽 스틱 회전";
+        internal const float SafetyPanelHeight = 1150f;
+        internal const float VoiceControlsHeadingY = 978f;
+        internal const float VoiceControlsButtonY = 1030f;
+
         public static void AddSafety()
         {
             var existing=UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>();
             if(existing) { AddComfortModeControls(existing); return; }
             var menu=new GameObject("MuseumSafetyMenu").AddComponent<MuseumSafetyMenu>();
-            var p=Panel("SafetyMenu",new Vector3(0,1.5f,1.5f),0,1100,1060);menu.panel=p.gameObject;
+            var p=Panel("SafetyMenu",new Vector3(0,1.5f,1.5f),0,1100,SafetyPanelHeight);menu.panel=p.gameObject;
             Text(p,"Title","体験の中断 / 체험 중단",46,50,35,1000,70).text="체험 중단 · 실제 안전 메뉴";
-            Text(p,"Info","왼쪽 메뉴 버튼 / Esc로 열기·닫기\n순간이동: 왼쪽 스틱 위로 조준 · 트리거 이동 · 그립 취소\n회전: 오른쪽 스틱 좌우",30,50,125,1000,120);
+            Text(p,"Info",SafetyInstructions,30,50,125,1000,132);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"계속하기",50,280).Button.onClick,menu.Toggle);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"중앙 홀로 중단·복귀",550,280).Button.onClick,menu.ReturnHall);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"관람 종료",50,400).Button.onClick,menu.EndVisit);
@@ -75,8 +80,9 @@ namespace MuseumOfLies.EditorTools
             UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느림 0.8","기본 1.0","빠름 1.2"};
             for(int i=0;i<3;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,ml[i],50+i*336,765,316,74).Button.onClick,ms[i]);
             AddComfortModeControls(menu);
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 다시 듣기",50,970,490,74).Button.onClick,menu.ReplayVoice);
-            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 건너뛰기",560,970,490,74).Button.onClick,menu.SkipVoice);
+            Text(p,"VoiceCtl","음성 안내",28,50,VoiceControlsHeadingY,1000,44);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 다시 듣기",50,VoiceControlsButtonY,490,74).Button.onClick,menu.ReplayVoice);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"안내 건너뛰기",560,VoiceControlsButtonY,490,74).Button.onClick,menu.SkipVoice);
             p.gameObject.SetActive(false);
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         }
@@ -86,10 +92,10 @@ namespace MuseumOfLies.EditorTools
             if(!menu || !menu.panel) return;
             var panel=menu.panel.transform;
             var info=panel.Find("Info")?.GetComponent<TMP_Text>();
-            if(info) info.text="왼쪽 메뉴 버튼 / Esc로 열기·닫기\n순간이동: 왼쪽 스틱 위로 조준 · 트리거 이동 · 그립 취소\n회전: 오른쪽 스틱 좌우";
+            if(info) info.text=SafetyInstructions;
             if(menu.movementModeLabel) return;
-            menu.movementModeLabel=Text(panel,"MovementModeLabel","이동 방식  순간이동 · 멀미 완화 권장",28,50,840,1000,44);
-            var teleport=Button(panel,"순간이동 권장",50,885,490,74);
+            menu.movementModeLabel=Text(panel,"MovementModeLabel","이동 방식  걷기 + 순간이동",28,50,840,1000,44);
+            var teleport=Button(panel,"걷기 + 순간이동",50,885,490,74);
             var smooth=Button(panel,"스틱 이동",560,885,490,74);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(teleport.Button.onClick,menu.UseTeleportMovement);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(smooth.Button.onClick,menu.UseSmoothMovement);
@@ -112,7 +118,7 @@ namespace MuseumOfLies.EditorTools
                 var scene=EditorSceneManager.OpenScene(path,OpenSceneMode.Single);
                 var menu=UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>();
                 var info=menu && menu.panel ? menu.panel.transform.Find("Info")?.GetComponent<TMP_Text>() : null;
-                if(menu && (menu.movementModeLabel==null || (info && !info.text.Contains("순간이동:"))))
+                if(menu && (menu.movementModeLabel==null || (info && !info.text.Contains("순간이동 조준"))))
                 {
                     AddComfortModeControls(menu);
                     EditorSceneManager.MarkSceneDirty(scene);
@@ -261,7 +267,7 @@ namespace MuseumOfLies.EditorTools
             var b=MuseumUIBuilder.WorldCanvas("RecordReview",2300,860,false); b.SetParent(root,true); b.position=new Vector3(0,3.56f,5.085f); b.rotation=Quaternion.identity;
             MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",b,MuseumPalette.Black).rectTransform);
             Label(b,"Head","RECORD REVIEW",MuseumUIBuilder.EnBold,64,MuseumPalette.Ivory,70,50,1200,90);
-            controller.reviewCount=Label(b,"Count","0 / 4",MuseumUIBuilder.Numeric,120,MuseumPalette.Ivory,1500,20,730,150,TextAlignmentOptions.TopRight);
+            controller.reviewCount=Label(b,"Count","0 / 4",MuseumUIBuilder.Numeric,100,MuseumPalette.Ivory,1500,20,730,150,TextAlignmentOptions.TopRight);
             string[] kr={"감각","신체","능력","행동"};
             for(int i=0;i<4;i++){
                 var c=MuseumUIBuilder.Img("Card"+i,b,MuseumExhibitions.All[i].Color); MuseumUIBuilder.TopLeft(c.rectTransform,70+i*550,220,500,300); controller.reviewCards[i]=c;
@@ -313,7 +319,8 @@ namespace MuseumOfLies.EditorTools
             var cover=MuseumEnvironmentKit.WorldBox("MirrorCover",root,new Vector3(0,OH/2,Z+0.1f),new Vector3(OW,OH,0.04f),MuseumInteractionKit.Base("LightGray"),1f,false,false);
             controller.mirrorCover=cover.transform; controller.mirrorPlaneZ=Z;
             var av=new GameObject("MirrorAvatar").AddComponent<MirrorAvatar>(); av.transform.SetParent(root,false); av.planeZ=Z;
-            av.material=MuseumInstitutionKit.GlowMannequin(); controller.mirrorAvatar=av;
+            av.material=MuseumInstitutionKit.GlowMannequin();
+            av.modelPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(MannequinModel.AssetPath); controller.mirrorAvatar=av;
 
             // the visitor's spot: a low plinth mark in front of the mirror (C. 마지막 전시물 — the exhibit stands here)
             NoCol(MuseumEnvironmentKit.WorldBox("StandSpot",root,new Vector3(0,0.01f,7.7f),new Vector3(0.9f,0.02f,0.9f),ivory,1f));
@@ -326,7 +333,7 @@ namespace MuseumOfLies.EditorTools
             Label(sc,"Museum","THE MUSEUM OF LIES",MuseumUIBuilder.EnRegular,26,faint,50,48,500,36);
             Label(sc,"Final","IDENTITY RECORD",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",sc,MuseumPalette.Black).rectTransform,50,100,800,3);
-            Label(sc,"Object","OBJECT\n003",MuseumUIBuilder.EnBold,110,MuseumPalette.Black,44,120,520,260).textWrappingMode=TextWrappingModes.Normal;
+            Label(sc,"Object","OBJECT\n003",MuseumUIBuilder.EnBold,100,MuseumPalette.Black,44,120,520,260).textWrappingMode=TextWrappingModes.Normal;
             Label(sc,"Replica","HUMAN REPLICA",MuseumUIBuilder.EnRegular,44,MuseumPalette.Black,50,400,520,60);
             Label(sc,"ReplicaKr","인간 모사 개체",MuseumUIBuilder.KrBold,52,MuseumPalette.Black,50,462,520,70);
             // 목각 마네킹 실루엣 (카드 우측)

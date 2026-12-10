@@ -24,9 +24,16 @@ namespace MuseumOfLies.Common
         public float gapSeconds = 0.25f;
 
         public bool skipInputEnabled = true;
-        public bool IsPlaying => _current != null;
+        public bool IsPlaying => _current != null && !_suspended;
         public string CurrentId => _current?.dialogueId;
         public float VoiceLevel { get; private set; }
+
+        static readonly HashSet<InstructionPanel> VisibleInstructions = new HashSet<InstructionPanel>();
+
+        AudioSource _labVoice;
+        double _labVoiceStarts;
+        bool _suspended;
+        float _suspendedAt;
 
         DialogueData _current;
         int _line;
@@ -49,6 +56,67 @@ namespace MuseumOfLies.Common
         void OnDisable() { _skip.Disable(); }
         void OnDestroy() { if (Instance == this) Instance = null; _skip?.Dispose(); }
 
+        public static void SetInstructionVisible(InstructionPanel panel, bool visible)
+        {
+            if (visible) VisibleInstructions.Add(panel);
+            else VisibleInstructions.Remove(panel);
+            if (Instance && visible) Instance.RefreshGuidancePriority();
+        }
+
+        public static void PlayLabGuide(AudioSource source, AudioClip clip, AudioClip cue = null)
+        {
+            if (!source || !clip || !source.isActiveAndEnabled) return;
+            float delay = cue ? 0.7f : 0f;
+            source.Stop();
+            source.clip = clip;
+            if (Instance)
+            {
+                Instance._labVoice = source;
+                Instance._labVoiceStarts = AudioSettings.dspTime + delay;
+                Instance.Suspend();
+            }
+            if (cue)
+            {
+                source.PlayOneShot(cue, 0.6f);
+                source.PlayDelayed(delay);
+            }
+            else source.Play();
+        }
+
+        bool LabGuidanceActive => VisibleInstructions.Count > 0 ||
+            (_labVoice && _labVoice.isActiveAndEnabled &&
+                (_labVoice.isPlaying || AudioSettings.dspTime < _labVoiceStarts));
+
+        bool RefreshGuidancePriority()
+        {
+            if (LabGuidanceActive)
+            {
+                Suspend();
+                return true;
+            }
+            if (_suspended)
+            {
+                _suspended = false;
+                if (_current != null)
+                {
+                    _lineEnd += Time.unscaledTime - _suspendedAt;
+                    if (voice) voice.UnPause();
+                    ShowCurrentSubtitle();
+                }
+            }
+            return false;
+        }
+
+        void Suspend()
+        {
+            if (_suspended) return;
+            _suspended = true;
+            _suspendedAt = Time.unscaledTime;
+            if (voice) voice.Pause();
+            if (subtitle) subtitle.HideImmediately();
+            VoiceLevel = 0f;
+        }
+
         /// <summary>Play by id. Returns false if unknown, over its play limit, cooling down, or dropped by priority.</summary>
         public static bool Play(string id, Action onDone = null)
         {
@@ -69,12 +137,12 @@ namespace MuseumOfLies.Common
         /// <summary>음성 안내 컨트롤 (피드백 06): 지금 대사를 처음부터 다시 듣기 — 재생 중이 아니면 마지막 대사를 다시 들려준다(콜백 없이).</summary>
         public static void Replay()
         {
-            if (Instance == null) return;
+            if (Instance == null || Instance.RefreshGuidancePriority()) return;
             if (Instance._current != null) { Instance._line = -1; Instance.NextLine(); return; }
             if (Instance._last != null) { Instance._current = Instance._last; Instance._onDone = null; Instance._line = -1; Instance.NextLine(); }
         }
         /// <summary>건너뛰기 — 지금 문장을 넘긴다(건너뛸 수 있는 대사만).</summary>
-        public static void Skip() { if (Instance && Instance._current != null && Instance._current.canSkip) Instance.NextLine(); }
+        public static void Skip() { if (Instance && !Instance.RefreshGuidancePriority() && Instance._current != null && Instance._current.canSkip) Instance.NextLine(); }
         DialogueData _last;
 
         bool PlayInternal(string id, Action onDone)
@@ -85,6 +153,11 @@ namespace MuseumOfLies.Common
             if (d.cooldown > 0f && _lastPlayed.TryGetValue(id, out float t) && Time.unscaledTime - t < d.cooldown) { onDone?.Invoke(); return false; }
             if (d.requiredCompletedCount >= 0 && MuseumSession.CompletedCount != d.requiredCompletedCount) { onDone?.Invoke(); return false; }
 
+            if (RefreshGuidancePriority())
+            {
+                _queue.Enqueue((d, onDone));
+                return true;
+            }
             if (_current != null)
             {
                 if (d.priority > _current.priority) { var cb = _onDone; Stop(); cb?.Invoke(); }
@@ -118,7 +191,13 @@ namespace MuseumOfLies.Common
                 if (l.clip) { voice.clip = l.clip; voice.Play(); dur = Mathf.Max(dur * 0.6f, l.clip.length / voice.pitch + 0.15f); }
             }
             _lineEnd = Time.unscaledTime + dur;
-            if (subtitle) subtitle.Show(_current.speaker, l.text, _current.canSkip, _line + 1, _current.lines.Count);
+            ShowCurrentSubtitle();
+        }
+
+        void ShowCurrentSubtitle()
+        {
+            if (subtitle) subtitle.Show(_current.speaker, _current.lines[_line].text,
+                _current.canSkip, _line + 1, _current.lines.Count);
         }
 
         void Finish()
@@ -139,6 +218,7 @@ namespace MuseumOfLies.Common
 
         void Update()
         {
+            if (RefreshGuidancePriority()) return;
             if (voice && voice.isPlaying)
             {
                 voice.GetOutputData(_samples, 0);
@@ -151,7 +231,7 @@ namespace MuseumOfLies.Common
             if (_current == null)
             {
                 if (_gap > 0f) { _gap -= Time.unscaledDeltaTime; return; }
-                if (_queue.Count > 0) { var (d, cb) = _queue.Dequeue(); Begin(d, cb); }
+                if (_queue.Count > 0) { var (d, cb) = _queue.Dequeue(); PlayInternal(d.dialogueId, cb); }
                 return;
             }
             if (_current.canSkip && (skipInputEnabled && _skip.WasPressedThisFrame())) { NextLine(); return; }

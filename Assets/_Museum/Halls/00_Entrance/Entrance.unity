@@ -641,15 +641,17 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "<size=26><b>HOW TO VISIT</b></size>\n<b>\uC67C\uCABD \uC2A4\uD2F1</b> 
-    \uC774\uB3D9     <b>\uC624\uB978\uCABD \uC2A4\uD2F1</b>  \uD68C\uC804\n<b>\uADF8\uB9BD</b> 
-    \uBB3C\uCCB4 \uC7A1\uAE30\n<b>\uD2B8\uB9AC\uAC70</b>  \uBC84\uD2BC\xB7UI (\uB808\uC774)  
-    \xB7   \uC190\uC73C\uB85C \uC9C1\uC811 \uB204\uB974\uAE30\n<b>A / X</b>  \uC548\uB0B4
-    \uB118\uAE30\uAE30\n<b>B / Y 2\uCD08</b>  \uCCB4\uD5D8 \uC885\uB8CC\n\n<size=26><b>SAFETY</b></size>\n<size=28>\uC77C\uBD80
-    \uC804\uC2DC\uC5D0\uB294 \uAC00\uC0C1 \uC2E0\uCCB4 \uC6C0\uC9C1\uC784\uC758 \uBCC0\uD654\uC640
-    \uAC11\uC791\uC2A4\uB7EC\uC6B4 \uC18C\uB9AC\uAC00 \uD3EC\uD568\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
-    \uBD88\uD3B8\uD558\uBA74 \uC5B8\uC81C\uB4E0 \uC885\uB8CC\uD558\uC2ED\uC2DC\uC624.
-    \uC8FC\uBCC0\uC758 \uC2E4\uC81C \uACF5\uAC04\uC744 \uD655\uC778\uD55C \uB4A4
-    \uAD00\uB78C\uC744 \uC2DC\uC791\uD574 \uC8FC\uC2ED\uC2DC\uC624.</size>"
+    \uC774\uB3D9     <b>\uC624\uB978\uCABD \uC2A4\uD2F1</b>  \uD68C\uC804\n\uC67C\uCABD
+    \uC2A4\uD2F1\uC744 \uC55E\uC73C\uB85C \uAE38\uAC8C \uBC00\uBA74 \uC21C\uAC04\uC774\uB3D9
+    \uC870\uC900\n<b>\uADF8\uB9BD</b>  \uBB3C\uCCB4 \uC7A1\uAE30 \uB610\uB294 \uC21C\uAC04\uC774\uB3D9
+    \uCDE8\uC18C\n<b>\uD2B8\uB9AC\uAC70</b>  \uC21C\uAC04\uC774\uB3D9 \uD655\uC815
+    \uB610\uB294 UI \uC120\uD0DD\n<b>A / X</b>  \uC548\uB0B4 \uB118\uAE30\uAE30\n<b>B
+    / Y 2\uCD08</b>  \uCCB4\uD5D8 \uC885\uB8CC\n\n<size=26><b>SAFETY</b></size>\n<size=28>\uC77C\uBD80
+    \uC804\uC2DC\uC5D0\uB294 \uAC00\uC0C1 \uC2E0\uCCB4 \uC6C0\uC9C1\uC784\uC758 \uBCC0\uD654\uC640\n\uAC11\uC791\uC2A4\uB7EC\uC6B4
+    \uC18C\uB9AC\uAC00 \uD3EC\uD568\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uBD88\uD3B8\uD558\uBA74
+    \uC5B8\uC81C\uB4E0 \uC885\uB8CC\uD558\uC2ED\uC2DC\uC624.\n\uC8FC\uBCC0\uC758
+    \uC2E4\uC81C \uACF5\uAC04\uC744 \uD655\uC778\uD55C \uB4A4 \uAD00\uB78C\uC744
+    \uC2DC\uC791\uD574 \uC8FC\uC2ED\uC2DC\uC624.</size>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
@@ -2356,7 +2358,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1.5}
-  m_SizeDelta: {x: 1100, y: 1060}
+  m_SizeDelta: {x: 1100, y: 1150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &239213732
 GameObject:
@@ -2709,7 +2711,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7332569151313068836, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -910
+      value: -1030
       objectReference: {fileID: 0}
     - target: {fileID: 7332569151313068836, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3815,6 +3817,7 @@ MonoBehaviour:
   registration: {fileID: 1633771336}
   hallDoor: {fileID: 72937960}
   hallDoorPlane: {fileID: 72937958}
+  corridorFloor: {fileID: 767531755}
   doorLight: {fileID: 522427167}
   lightOff: {fileID: 2100000, guid: e8a3da19cdc464dbfbdd8ea022d90bad, type: 2}
   lightOn: {fileID: 2100000, guid: 4f50164141d1e4f5bbe33d19f3dd3348, type: 2}
@@ -4846,8 +4849,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 220
-  m_fontSizeBase: 220
+  m_fontSize: 200
+  m_fontSizeBase: 200
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -7846,7 +7849,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7332569151313068836, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -910
+      value: -1030
       objectReference: {fileID: 0}
     - target: {fileID: 7332569151313068836, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -9666,7 +9669,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 50, y: -860}
+  m_AnchoredPosition: {x: 50, y: -978}
   m_SizeDelta: {x: 1000, y: 44}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1438661297
@@ -10731,8 +10734,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC774\uB3D9 \uBC29\uC2DD  \uC21C\uAC04\uC774\uB3D9 \xB7 \uBA40\uBBF8
-    \uC644\uD654 \uAD8C\uC7A5"
+  m_text: "\uC774\uB3D9 \uBC29\uC2DD  \uAC77\uAE30 + \uC21C\uAC04\uC774\uB3D9"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
@@ -10973,7 +10975,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5475452774508980249, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_text
-      value: "\uC21C\uAC04\uC774\uB3D9 \uAD8C\uC7A5"
+      value: "\uAC77\uAE30 + \uC21C\uAC04\uC774\uB3D9"
       objectReference: {fileID: 0}
     - target: {fileID: 6046820466606222281, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_Name
@@ -12203,7 +12205,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 50, y: -125}
-  m_SizeDelta: {x: 1000, y: 120}
+  m_SizeDelta: {x: 1000, y: 132}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1690775746
 MonoBehaviour:
@@ -12225,10 +12227,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC67C\uCABD \uBA54\uB274 \uBC84\uD2BC / Esc\uB85C \uC5F4\uAE30\xB7\uB2EB\uAE30\n\uC21C\uAC04\uC774\uB3D9:
-    \uC67C\uCABD \uC2A4\uD2F1 \uC704\uB85C \uC870\uC900 \xB7 \uD2B8\uB9AC\uAC70 \uC774\uB3D9
-    \xB7 \uADF8\uB9BD \uCDE8\uC18C\n\uD68C\uC804: \uC624\uB978\uCABD \uC2A4\uD2F1
-    \uC88C\uC6B0"
+  m_text: "\uC67C\uCABD \uBA54\uB274 \uBC84\uD2BC / Esc\uB85C \uC5F4\uAE30\xB7\uB2EB\uAE30\n\uC67C\uCABD
+    \uC2A4\uD2F1 \uC774\uB3D9 \xB7 \uC55E\uC73C\uB85C \uAE38\uAC8C \uBC00\uC5B4 \uC21C\uAC04\uC774\uB3D9
+    \uC870\uC900\n\uD2B8\uB9AC\uAC70 \uC774\uB3D9 \xB7 \uADF8\uB9BD \uCDE8\uC18C
+    \xB7 \uC624\uB978\uCABD \uC2A4\uD2F1 \uD68C\uC804"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}

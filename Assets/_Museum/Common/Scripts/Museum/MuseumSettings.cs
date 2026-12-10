@@ -14,11 +14,11 @@ namespace MuseumOfLies.Common
         public static readonly float[] MoveSpeeds = { 0.8f, 1.0f, 1.2f };   // 스틱 이동 선택 시에만 사용
         public static event Action Changed;
 
-        /// <summary>Teleport is the comfort-first default. Smooth stick locomotion remains opt-in.</summary>
-        public static bool TeleportMovement
+        /// <summary>Walking is always available. Hold-to-aim teleport can be disabled in the safety menu.</summary>
+        public static bool HoldToTeleport
         {
-            get => PlayerPrefs.GetInt("mol_teleport_movement", 1) != 0;
-            set { PlayerPrefs.SetInt("mol_teleport_movement", value ? 1 : 0); Changed?.Invoke(); }
+            get => PlayerPrefs.GetInt("mol_hold_to_teleport", 1) != 0;
+            set { PlayerPrefs.SetInt("mol_hold_to_teleport", value ? 1 : 0); Changed?.Invoke(); }
         }
 
         public static float VoiceRate

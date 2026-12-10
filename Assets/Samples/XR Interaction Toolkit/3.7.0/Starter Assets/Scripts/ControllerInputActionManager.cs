@@ -130,6 +130,84 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
             }
         }
 
+        const float TeleportHoldSeconds = 0.55f;
+        DynamicMoveProvider m_HybridMoveProvider;
+        XRInputValueReader.InputSourceMode m_WalkInputMode;
+        float m_ForwardHold;
+        bool m_HybridAim;
+        bool m_WaitForStickRelease;
+
+        public void ConfigureHybridMovement(DynamicMoveProvider moveProvider)
+        {
+            if (m_HybridMoveProvider == moveProvider) return;
+            ResetHybridAim();
+            m_HybridMoveProvider = moveProvider;
+            if (moveProvider) m_WalkInputMode = moveProvider.leftHandMoveInput.inputSourceMode;
+            if (m_TeleportInteractor != null)
+            {
+                var trigger = m_TeleportInteractor.activateInput;
+                var select = m_TeleportInteractor.selectInput;
+                select.inputActionReferencePerformed = moveProvider ? trigger.inputActionReferencePerformed : m_TeleportMode;
+                select.inputActionReferenceValue = moveProvider ? trigger.inputActionReferenceValue : m_TeleportMode;
+            }
+            UpdateLocomotionActions();
+        }
+
+        void ResetHybridAim()
+        {
+            if (m_HybridAim) OnCancelTeleport(default);
+            if (m_HybridMoveProvider) m_HybridMoveProvider.leftHandMoveInput.inputSourceMode = m_WalkInputMode;
+            m_ForwardHold = 0f;
+            m_WaitForStickRelease = false;
+        }
+
+        void UpdateHybridAim()
+        {
+            if (!m_HybridMoveProvider) return;
+
+            var move = GetInputAction(m_Move);
+            var stick = move != null && move.enabled ? move.ReadValue<Vector2>() : Vector2.zero;
+            if (Time.timeScale == 0f || !Application.isFocused)
+            {
+                ResetHybridAim();
+                m_WaitForStickRelease = true;
+                return;
+            }
+
+            UpdateHybridAim(stick, Time.deltaTime);
+        }
+
+        void UpdateHybridAim(Vector2 stick, float deltaTime)
+        {
+            if (m_WaitForStickRelease)
+            {
+                if (stick.sqrMagnitude > 0.04f) return;
+                ResetHybridAim();
+                return;
+            }
+
+            if (m_HybridAim)
+            {
+                if (stick.y < 0.4f) OnCancelTeleport(default);
+                return;
+            }
+
+            bool forward = stick.y >= 0.65f && stick.y > Mathf.Abs(stick.x);
+            if (!forward || (m_NearFarInteractor != null && m_NearFarInteractor.hasSelection) ||
+                (m_RayInteractor != null && m_RayInteractor.hasSelection))
+            {
+                m_ForwardHold = 0f;
+                return;
+            }
+
+            m_ForwardHold += deltaTime;
+            if (m_ForwardHold < TeleportHoldSeconds) return;
+
+            m_HybridAim = true;
+            m_HybridMoveProvider.leftHandMoveInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
+            OnStartTeleport(default);
+        }
+
         bool m_StartCalled;
         bool m_PostponedDeactivateTeleport;
         bool m_PostponedNearRegionLocomotion;
@@ -265,6 +343,12 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
         void OnCancelTeleport(InputAction.CallbackContext context)
         {
+            if (m_HybridMoveProvider)
+            {
+                if (!m_HybridAim) return;
+                m_HybridAim = false;
+                m_WaitForStickRelease = true;
+            }
             // Do not deactivate the teleport interactor in this callback.
             // We delay turning off the teleport interactor in this callback so that
             // the teleport interactor has a chance to complete the teleport if needed.
@@ -406,6 +490,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
         protected void OnDisable()
         {
+            ResetHybridAim();
             TeardownInteractorEvents();
         }
 
@@ -421,6 +506,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
         protected void Update()
         {
+            UpdateHybridAim();
+
             // Since this behavior has the default execution order, it runs after the XRInteractionManager,
             // so selection events have been finished by now this frame. This means that the teleport interactor
             // has had a chance to process its select interaction event and teleport if needed.
@@ -459,8 +546,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
         {
             // Disable/enable Teleport and Turn when Move is enabled/disabled.
             SetEnabled(m_Move, m_SmoothMotionEnabled);
-            SetEnabled(m_TeleportMode, !m_SmoothMotionEnabled);
-            SetEnabled(m_TeleportModeCancel, !m_SmoothMotionEnabled);
+            SetEnabled(m_TeleportMode, !m_SmoothMotionEnabled && !m_HybridMoveProvider);
+            SetEnabled(m_TeleportModeCancel, !m_SmoothMotionEnabled || m_HybridMoveProvider);
 
             // Disable ability to turn when using continuous movement
             SetEnabled(m_Turn, !m_SmoothMotionEnabled && m_SmoothTurnEnabled);

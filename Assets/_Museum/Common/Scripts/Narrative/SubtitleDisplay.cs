@@ -40,6 +40,13 @@ namespace MuseumOfLies.Common
 
         public void Hide() { _visible = false; }
 
+        public void HideImmediately()
+        {
+            _visible = false;
+            _alpha = 0f;
+            if (group) group.alpha = 0f;
+        }
+
         public void SetLevel(float v)
         {
             for (int i = 0; i < bars.Count; i++)

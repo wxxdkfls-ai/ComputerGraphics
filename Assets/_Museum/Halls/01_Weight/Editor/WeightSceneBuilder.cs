@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using MuseumOfLies.Ability.EditorTools;
 using MuseumOfLies.Common;
 using MuseumOfLies.Weight;
 using TMPro;
@@ -112,7 +113,7 @@ namespace MuseumOfLies.EditorTools
             NoCol(Box("DeptField", room, new Vector3(0, 2.2f, FrontZ - 0.02f), new Vector3(5.2f, 1.9f, 0.03f), gold));
             Text(room, "Dept", new Vector3(-0.6f, 3.03f, FrontZ - 0.04f), 3600, 140, MuseumUIBuilder.EnBold, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WEIGHT DISTRIBUTION DEPARTMENT");
             Text(room, "Motto", new Vector3(-0.6f, 2.88f, FrontZ - 0.04f), 3600, 80, MuseumUIBuilder.EnRegular, 56, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WE SELL WHAT YOU FEEL.  ·  무게 유통 부서");
-            Text(room, "DeptNo", new Vector3(2.15f, 3.03f, FrontZ - 0.04f), 700, 140, MuseumUIBuilder.Numeric, 110, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "W-01");
+            Text(room, "DeptNo", new Vector3(2.15f, 3.03f, FrontZ - 0.04f), 700, 140, MuseumUIBuilder.Numeric, 93, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "W-01");
             NoCol(Box("StatusDisplay", room, new Vector3(0, 2.36f, FrontZ - 0.05f), new Vector3(4.6f, 0.72f, 0.04f), charcoal));
             var ui = new GameObject("WeightUI").AddComponent<WeightUI>();
             var st = Canvas(room, "StatusCanvas", new Vector3(0, 2.36f, FrontZ - 0.075f), 4500, 700);
@@ -289,8 +290,7 @@ namespace MuseumOfLies.EditorTools
             game.rig = rig;
             game.researchBaseline = research;
             game.benchParts = new[] { top.transform, table };
-            game.leftVisual = Find(origin.transform, "Left Controller Visual");
-            game.rightVisual = Find(origin.transform, "Right Controller Visual");
+            BuildHandVisuals(game);
             game.sfx = systems.gameObject.AddComponent<AudioSource>(); game.sfx.playOnAwake = false; game.sfx.spatialBlend = 0f; game.sfx.volume = 0.7f;
             var paGo = new GameObject("PA_Speaker"); paGo.transform.position = new Vector3(0, 2.9f, 1.5f);
             game.pa = paGo.AddComponent<AudioSource>(); game.pa.playOnAwake = false; game.pa.spatialBlend = 0.4f; game.pa.minDistance = 3f;
@@ -460,6 +460,26 @@ namespace MuseumOfLies.EditorTools
             var t = new GameObject(name).transform;
             if (parent) t.SetParent(parent, false);
             return t;
+        }
+
+        internal static void BuildHandVisuals(WeightGame game)
+        {
+            game.rig.Resolve();
+            var material = MuseumInteractionKit.Base("Ivory");
+
+            Transform Build(Transform controller, bool isLeft)
+            {
+                string side = isLeft ? "Left" : "Right";
+                var controllerVisual = Find(controller, side + " Controller Visual");
+                if (controllerVisual) controllerVisual.gameObject.SetActive(false);
+
+                var hand = AbilitySceneBuilder.BuildHand(controller, isLeft, controller, material);
+                // Weight correction moves only the model. Tracking, grab, poke and rays stay on the controller.
+                return hand.transform.Find("Model");
+            }
+
+            game.leftVisual = Build(game.rig.leftHand, true);
+            game.rightVisual = Build(game.rig.rightHand, false);
         }
 
         static Transform Find(Transform root, string name)

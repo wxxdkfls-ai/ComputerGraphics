@@ -22,6 +22,9 @@ namespace MuseumOfLies.Common
             if (primaryButton && buttonText != null) primaryButton.SetText(buttonText, "▶");
         }
 
+        void OnEnable() => DialogueManager.SetInstructionVisible(this, true);
+        void OnDisable() => DialogueManager.SetInstructionVisible(this, false);
+
         public void Show(bool on) { gameObject.SetActive(on); }
     }
 }

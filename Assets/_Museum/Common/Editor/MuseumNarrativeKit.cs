@@ -192,7 +192,7 @@ namespace MuseumOfLies.EditorTools
             T("TaskLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 450, 400, 30).text = "YOUR TASK";
             ep.task = T("Task", MuseumUIBuilder.KrRegular, 34, MuseumPalette.Black, P, 482, W - 2 * P, 90, true);
             T("HowLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 580, 400, 30).text = "HOW TO PLAY";
-            ep.howTo = T("HowTo", MuseumUIBuilder.KrRegular, 29, MuseumPalette.Charcoal, P, 614, W - 2 * P, 250, true);
+            ep.howTo = T("HowTo", MuseumUIBuilder.KrRegular, 29, MuseumPalette.Charcoal, P, 614, W - 2 * P, 190, true);
             ep.howTo.lineSpacing = 8;
             var btn = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(MuseumUIBuilder.Dir + "UI_Button_Primary.prefab"), root);
             MuseumUIBuilder.TopLeft((RectTransform)btn.transform, W - P - 460, H - P - 96, 460, 96);

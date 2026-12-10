@@ -44,11 +44,11 @@ namespace MuseumOfLies.Entrance.EditorTools
             MuseumEnvironmentKit.WorldBox("Wall_Right_A", room, new Vector3(W / 2 + 0.1f, H / 2, (BackZ + doorZ - dw / 2 - 0.1f) / 2), new Vector3(0.2f, H, doorZ - dw / 2 - 0.1f - BackZ), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Right_B", room, new Vector3(W / 2 + 0.1f, H / 2, (doorZ + dw / 2 + 0.1f + FrontZ) / 2), new Vector3(0.2f, H, FrontZ - doorZ - dw / 2 - 0.1f), concrete, ct);
             MuseumEnvironmentKit.WorldBox("Wall_Right_Top", room, new Vector3(W / 2 + 0.1f, (dh + 0.1f + H) / 2, doorZ), new Vector3(0.2f, H - dh - 0.1f, dw + 0.2f), concrete, ct);
-            MuseumEnvironmentKit.WorldBox("Corridor", room, new Vector3(W / 2 + 1.6f, -0.05f, doorZ), new Vector3(3f, 0.1f, dw + 0.4f), MuseumEnvironmentKit.Mat("CorridorFloor"), 1f);
+            var corridor = MuseumEnvironmentKit.WorldBox("Corridor", room, new Vector3(W / 2 + 1.6f, -0.05f, doorZ), new Vector3(3f, 0.1f, dw + 0.4f), MuseumEnvironmentKit.Mat("CorridorFloor"), 1f);
             MuseumEnvironmentKit.WorldBox("CorridorEnd", room, new Vector3(W / 2 + 3.1f, H / 2, doorZ), new Vector3(0.2f, H, dw + 0.6f), MuseumEnvironmentKit.Mat("CorridorWall"), 1f);
 
             // logo wall
-            Text(room, "Logo", new Vector3(0, 3.35f, FrontZ - 0.01f), 6000, 260, MuseumUIBuilder.EnBold, 220, MuseumPalette.Black, TextAlignmentOptions.Center, "THE MUSEUM OF LIES").characterSpacing = 10;
+            Text(room, "Logo", new Vector3(0, 3.35f, FrontZ - 0.01f), 6000, 260, MuseumUIBuilder.EnBold, 200, MuseumPalette.Black, TextAlignmentOptions.Center, "THE MUSEUM OF LIES").characterSpacing = 10;
             Text(room, "LogoKr", new Vector3(0, 2.9f, FrontZ - 0.01f), 4000, 140, MuseumUIBuilder.KrBold, 110, MuseumPalette.Black, TextAlignmentOptions.Center, "거짓말하는 박물관");
             Text(room, "Slogan", new Vector3(0, 2.55f, FrontZ - 0.01f), 4000, 100, MuseumUIBuilder.KrRegular, 64, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "당신은 당신을 얼마나 믿습니까?");
             int ci = 0;
@@ -73,7 +73,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             MuseumEnvironmentKit.WorldBox("Stand", board, new Vector3(0, 0.6f, 0.03f), new Vector3(0.06f, 1.2f, 0.06f), charcoal, 1f, true);
             MuseumEnvironmentKit.WorldBox("Panel", board, new Vector3(0, 1.45f, 0), new Vector3(1.0f, 0.8f, 0.03f), ivory, 1f, true);
             var bt = Text(board, "Text", new Vector3(0, 1.45f, -0.02f), 940, 740, MuseumUIBuilder.KrRegular, 34, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft,
-                "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n<b>그립</b>  물체 잡기\n<b>트리거</b>  버튼·UI (레이)   ·   손으로 직접 누르기\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와 갑작스러운 소리가 포함될 수 있습니다. 불편하면 언제든 종료하십시오. 주변의 실제 공간을 확인한 뒤 관람을 시작해 주십시오.</size>");
+                ControlsBoardText);
             bt.textWrappingMode = TextWrappingModes.Normal; bt.margin = new Vector4(30, 24, 30, 0);
 
             // automatic door to the central hall (locked until registration)
@@ -102,7 +102,7 @@ namespace MuseumOfLies.Entrance.EditorTools
 
             var ctrl = systems.AddComponent<EntranceController>();
             ctrl.rig = rig; ctrl.desk = desk; ctrl.startButton = start; ctrl.registration = reg;
-            ctrl.hallDoor = ad; ctrl.hallDoorPlane = doorRoot; ctrl.doorLight = light.GetComponent<Renderer>();
+            ctrl.hallDoor = ad; ctrl.hallDoorPlane = doorRoot; ctrl.corridorFloor = corridor.GetComponent<Collider>(); ctrl.doorLight = light.GetComponent<Renderer>();
             ctrl.lightOff = charcoal; ctrl.lightOn = MuseumInteractionKit.LampOn(); ctrl.roomTone = tone;
 
             // PROLOGUE 각성 (서사 기획 05): 어두운 회색 방, 정면 안내 패널 위 한 줄 조명 — THE COLD INSTITUTION Dim
@@ -120,6 +120,8 @@ namespace MuseumOfLies.Entrance.EditorTools
         }
 
         /// <summary>PROLOGUE 등록 설문 — 레퍼런스 "M.O.L. / REGISTRATION · 01 — 05 · 관람 전 확인 절차" 시안. 한 화면에 한 문항.</summary>
+        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n왼쪽 스틱을 앞으로 길게 밀면 순간이동 조준\n<b>그립</b>  물체 잡기 또는 순간이동 취소\n<b>트리거</b>  순간이동 확정 또는 UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n주변의 실제 공간을 확인한 뒤 관람을 시작해 주십시오.</size>";
+
         static RegistrationPanel BuildRegistration(Vector3 pos)
         {
             const float Wp = 1200, Hp = 720, P = 64;

@@ -344,9 +344,9 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 var h = MuseumEnvironmentKit.WorldBox("Line_H", leaf, new Vector3(s * (half - inset - hlen / 2 + lw / 2) , DoorH / 2 - inset, -0.032f), new Vector3(hlen, lw, 0.004f), M("LightGray"), 1f, false, false);
                 foreach (var go in new[] { lv, h }) { Object.DestroyImmediate(go.GetComponent<BoxCollider>()); lines.Add(go.GetComponent<Renderer>()); }
             }
-            var digitL = WorldText("Digit", l.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 860, MuseumPalette.Ivory, TextAlignmentOptions.MidlineRight, "0");
+            var digitL = WorldText("Digit", l.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 780, MuseumPalette.Ivory, TextAlignmentOptions.MidlineRight, "0");
             digitL.margin = new Vector4(0, 0, 28, 0); digitL.textWrappingMode = TextWrappingModes.NoWrap;
-            var digitR = WorldText("Digit", r.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 860, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, "0");
+            var digitR = WorldText("Digit", r.transform, new Vector3(0, 0.4f, -0.036f), DoorW / 2 * 1000, 1000, MuseumUIBuilder.EnBold, 780, MuseumPalette.Ivory, TextAlignmentOptions.MidlineLeft, "0");
             digitR.margin = new Vector4(28, 0, 0, 0); digitR.textWrappingMode = TextWrappingModes.NoWrap;
             gate.leaves = new[] { l.GetComponent<Renderer>(), r.GetComponent<Renderer>() };
             gate.leafLines = lines.ToArray();
@@ -437,58 +437,42 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
         public static Material Mannequin => HallMaterial("Mannequin", MuseumPalette.CeilingPanel, 0.62f, 0f);
 
-        static GameObject Part(PrimitiveType t, string name, Transform parent, Vector3 pos, Vector3 scale, Quaternion rot)
-        {
-            var go = Prim(t, name, parent, pos, scale, Mannequin);
-            go.transform.localRotation = rot;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.On;
-            return go;
-        }
-
-        /// <summary>Capsule limb from a to b (local space).</summary>
-        static void Limb(string name, Transform parent, Vector3 a, Vector3 b, float r)
-        {
-            var d = b - a;
-            Part(PrimitiveType.Capsule, name, parent, (a + b) / 2, new Vector3(r * 2, d.magnitude / 2 + r * 0.6f, r * 2), Quaternion.FromToRotation(Vector3.up, d.normalized));
-        }
-
-        /// <summary>Faceless jointed mannequin (sphere joints + tapered capsule limbs). Front = -Z. Returns the head pivot (neck).</summary>
         public static Transform Figure(Transform parent, bool seated)
         {
-            var f = new GameObject(seated ? "Figure_Seated" : "Figure_Standing").transform; f.SetParent(parent, false);
-            float hip = seated ? 0.53f : 0.95f, tz = seated ? 0.06f : 0f;
-            void Ball(string n, Vector3 p, Vector3 sc) => Part(PrimitiveType.Sphere, n, f, p, sc, Quaternion.identity);
-            Ball("Pelvis", new Vector3(0, hip, tz), new Vector3(0.3f, 0.17f, 0.19f));
-            Part(PrimitiveType.Capsule, "Waist", f, new Vector3(0, hip + 0.16f, tz), new Vector3(0.22f, 0.1f, 0.15f), Quaternion.identity);
-            Ball("Chest", new Vector3(0, hip + 0.42f, tz), new Vector3(0.34f, 0.36f, 0.21f));
-            float shoulder = hip + 0.55f;
-            Part(PrimitiveType.Cylinder, "Neck", f, new Vector3(0, shoulder + 0.07f, tz), new Vector3(0.065f, 0.06f, 0.065f), Quaternion.identity);
-            var pivot = new GameObject("HeadPivot").transform; pivot.SetParent(f, false); pivot.localPosition = new Vector3(0, shoulder + 0.11f, tz);
-            Part(PrimitiveType.Sphere, "Head", pivot, new Vector3(0, 0.12f, 0), new Vector3(0.17f, 0.23f, 0.19f), Quaternion.identity);
-            foreach (float sx in new[] { -1f, 1f })
+            var figure = new GameObject(seated ? "Figure_Seated" : "Figure_Standing").transform;
+            figure.SetParent(parent, false);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MannequinModel.AssetPath);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, figure);
+            var model = new MannequinModel(instance, Mannequin, -figure.forward);
+            var bounds = model.MeshBounds(figure);
+            model.Root.localScale *= 1.82f / bounds.size.y;
+
+            for (int i = 0; i < 2; i++)
             {
-                var sh = new Vector3(sx * 0.2f, shoulder - 0.02f, tz);
-                Ball("Shoulder", sh, Vector3.one * 0.095f);
-                Vector3 elbow, wrist, knee, ankle, hipJ = new Vector3(sx * 0.09f, hip - 0.04f, tz);
-                if (seated)
-                {
-                    elbow = new Vector3(sx * 0.24f, hip + 0.2f, -0.06f); wrist = new Vector3(sx * 0.15f, hip + 0.06f, -0.3f);
-                    knee = new Vector3(sx * 0.11f, hip + 0.01f, -0.38f); ankle = new Vector3(sx * 0.12f, 0.08f, -0.42f);
-                }
-                else
-                {
-                    elbow = new Vector3(sx * 0.25f, hip + 0.16f, 0.01f); wrist = new Vector3(sx * 0.27f, hip - 0.14f, -0.01f);
-                    knee = new Vector3(sx * 0.1f, 0.5f, 0); ankle = new Vector3(sx * 0.1f, 0.08f, 0.01f);
-                }
-                Limb("UpperArm", f, sh, elbow, 0.038f); Ball("Elbow", elbow, Vector3.one * 0.065f);
-                Limb("Forearm", f, elbow, wrist, 0.032f);
-                Part(PrimitiveType.Sphere, "Hand", f, wrist + (wrist - elbow).normalized * 0.06f, new Vector3(0.045f, 0.1f, 0.07f), Quaternion.FromToRotation(Vector3.up, (wrist - elbow).normalized));
-                Limb("Thigh", f, hipJ, knee, 0.058f); Ball("Knee", knee, Vector3.one * 0.088f);
-                Limb("Shin", f, knee, ankle, 0.043f);
-                Ball("Foot", ankle + new Vector3(0, -0.04f, -0.06f), new Vector3(0.08f, 0.06f, 0.21f));
+                float side = i == 0 ? 1f : -1f;
+                MannequinModel.Aim(model.Arm[i], model.Forearm[i],
+                    figure.TransformDirection(new Vector3(side * 0.1f, -1f, seated ? -0.25f : 0.03f)));
+                MannequinModel.Aim(model.Forearm[i], model.Hand[i],
+                    figure.TransformDirection(seated ? new Vector3(-side * 0.18f, -0.25f, -1f) : Vector3.down));
+                if (!seated) continue;
+
+                Quaternion footRotation = model.Foot[i].rotation;
+                MannequinModel.Aim(model.Thigh[i], model.Shin[i], -figure.forward);
+                MannequinModel.Aim(model.Shin[i], model.Foot[i], -figure.up - 0.16f * figure.forward);
+                model.Foot[i].rotation = footRotation;
             }
-            return pivot;
+
+            bounds = model.MeshBounds(figure);
+            if (seated)
+            {
+                var hips = figure.InverseTransformPoint(model.Hips.position);
+                model.Root.localPosition += new Vector3(-hips.x, 0.52f - hips.y, 0.06f - hips.z);
+            }
+            else
+            {
+                model.Root.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+            }
+            return model.Head;
         }
 
         static (Transform root, TMP_Text label) ObjectLabel(Transform parent, string name, Vector3 pos, string text)
@@ -551,7 +535,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Dot", c, MuseumPalette.Ivory).rectTransform, W - P - 14, 42, 14, 14);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", c, line).rectTransform, P, 90, W - 2 * P, 2);
             T("StatusLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 118, 400, 34, "CURRENT STATUS");
-            objs.statusEn = T("StatusEn", MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, P, 156, W - 2 * P, 110, "VISITOR");
+            objs.statusEn = T("StatusEn", MuseumUIBuilder.EnBold, 84, MuseumPalette.Ivory, P, 156, W - 2 * P, 110, "VISITOR");
             objs.statusKr = T("StatusKr", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Ivory, P, 270, 400, 42, "관람객님");
             T("RecordsLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 340, 500, 34, "COLLECTED RECORDS");
             objs.count = T("Count", MuseumUIBuilder.EnBold, 52, MuseumPalette.Ivory, W - P - 300, 322, 300, 64, "0 / 4", TextAlignmentOptions.TopRight);

@@ -115,11 +115,7 @@ namespace MuseumOfLies.DoNothing
         public void Announce(AudioClip clip, string text)
         {
             if (display && !string.IsNullOrEmpty(text)) display.SetMessage(text);
-            if (paAudio == null || clip == null) return;
-            paAudio.Stop();
-            paAudio.PlayOneShot(_paTone, 0.6f);
-            paAudio.clip = clip;
-            paAudio.PlayDelayed(0.7f);
+            DialogueManager.PlayLabGuide(paAudio, clip, _paTone);
         }
 
         // ───────────────────────── States ─────────────────────────

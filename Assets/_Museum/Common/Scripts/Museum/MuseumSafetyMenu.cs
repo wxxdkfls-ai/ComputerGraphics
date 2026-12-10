@@ -41,7 +41,7 @@ namespace MuseumOfLies.Common
         {
             if (voiceLabel) voiceLabel.text = $"음성 안내 속도  {MuseumSettings.VoiceRate:0.##}×";
             if (moveLabel) moveLabel.text = $"스틱 이동 속도  {MuseumSettings.MoveSpeed:0.0} m/s";
-            if (movementModeLabel) movementModeLabel.text = MuseumSettings.TeleportMovement ? "이동 방식  순간이동 · 멀미 완화 권장" : "이동 방식  스틱 이동";
+            if (movementModeLabel) movementModeLabel.text = MuseumSettings.HoldToTeleport ? "이동 방식  걷기 + 순간이동" : "이동 방식  스틱 이동";
         }
         void Start() => RefreshLabels();
         public void Voice100() { MuseumSettings.VoiceRate = 1.0f; RefreshLabels(); }
@@ -51,8 +51,8 @@ namespace MuseumOfLies.Common
         public void MoveSlow() { MuseumSettings.MoveSpeed = 0.8f; RefreshLabels(); }
         public void MoveNormal() { MuseumSettings.MoveSpeed = 1.0f; RefreshLabels(); }
         public void MoveFast() { MuseumSettings.MoveSpeed = 1.2f; RefreshLabels(); }
-        public void UseTeleportMovement() { MuseumSettings.TeleportMovement = true; RefreshLabels(); }
-        public void UseSmoothMovement() { MuseumSettings.TeleportMovement = false; RefreshLabels(); }
+        public void UseTeleportMovement() { MuseumSettings.HoldToTeleport = true; RefreshLabels(); }
+        public void UseSmoothMovement() { MuseumSettings.HoldToTeleport = false; RefreshLabels(); }
         public void ReplayVoice() => DialogueManager.Replay();
         public void SkipVoice() => DialogueManager.Skip();
 

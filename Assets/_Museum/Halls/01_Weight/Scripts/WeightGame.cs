@@ -797,7 +797,7 @@ namespace MuseumOfLies.Weight
             twoHanded = x.UsedTwoHands, twoHandSeconds = x.TwoHandSeconds, dragDistance = x.DragDistance
         }).ToArray();
 
-        void Say(AudioClip c) { if (pa && c) { pa.Stop(); pa.clip = c; pa.Play(); } }
+        void Say(AudioClip c) => DialogueManager.PlayLabGuide(pa, c);
         void Play(AudioClip c) { if (sfx && c) sfx.PlayOneShot(c); }
 
         void Write(string evt, string data)

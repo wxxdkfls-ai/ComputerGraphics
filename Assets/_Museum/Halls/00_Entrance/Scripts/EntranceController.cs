@@ -18,6 +18,7 @@ namespace MuseumOfLies.Entrance
         public RegistrationPanel registration;
         public AutoDoor hallDoor;
         public Transform hallDoorPlane;        // +Z points through the door
+        public Collider corridorFloor;
         public Renderer doorLight;
         public Material lightOff, lightOn;
         public AudioSource roomTone;
@@ -73,7 +74,7 @@ namespace MuseumOfLies.Entrance
                 _yawMin = Mathf.Min(_yawMin, yaw); _yawMax = Mathf.Max(_yawMax, yaw);
                 if (_yawMax - _yawMin > lookRangeNeeded || Time.time - _stepT > checkTimeout) FinishChecks(_yawMax - _yawMin > lookRangeNeeded);
             }
-            if (_state == State.Registered && hallDoorPlane && hallDoor && hallDoor.IsOpen)
+            if (_state == State.Registered && hallDoorPlane && hallDoor && !hallDoor.locked)
             {
                 var local = hallDoorPlane.InverseTransformPoint(rig.head.position);
                 if (Mathf.Abs(local.x) < 1.2f && local.z > 0.6f) Leave();
@@ -132,6 +133,7 @@ namespace MuseumOfLies.Entrance
             DialogueManager.Play("entrance_registered", () =>
             {
                 if (hallDoor) hallDoor.locked = false;
+                if (rig) rig.EnsureTeleportArea(corridorFloor);
                 if (doorLight && lightOn) doorLight.sharedMaterial = lightOn;
             });
         }

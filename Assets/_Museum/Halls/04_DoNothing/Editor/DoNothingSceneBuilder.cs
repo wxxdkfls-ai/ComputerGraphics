@@ -80,7 +80,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var front = new GameObject("Front").transform; front.SetParent(room, false);
             NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.62f, 0.04f), mMain, false));
             WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WAITING MANAGEMENT DEPARTMENT").characterSpacing = 4;
-            WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
+            WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 80, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
             WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 · WAITING MANAGEMENT");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
             NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Black"), false));
@@ -314,7 +314,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
                 return rt;
             }
             e.eyeL = Eye("EyeL", -360, out e.pupilL); e.eyeR = Eye("EyeR", 360, out e.pupilR);
-            e.timer = MuseumUIBuilder.Text("Timer", root, MuseumUIBuilder.EnBold, 170, MuseumPalette.Ivory, TextAlignmentOptions.Center, "01:00");
+            e.timer = MuseumUIBuilder.Text("Timer", root, MuseumUIBuilder.EnBold, 155, MuseumPalette.Ivory, TextAlignmentOptions.Center, "01:00");
             MuseumUIBuilder.TopLeft(e.timer.rectTransform, 0, 1000, W, 200);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Track", root, Color.Lerp(MuseumPalette.Black, MuseumPalette.Ivory, 0.2f)).rectTransform, P, 1235, W - 2 * P, 8);
             e.progressFill = MuseumUIBuilder.Img("Fill", root, MuseumPalette.DoNothing); MuseumUIBuilder.TopLeft(e.progressFill.rectTransform, P, 1235, 0, 8);
@@ -339,7 +339,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Bar", root, MuseumPalette.DoNothing).rectTransform, P, 96, W - 2 * P, 8);
             T("Title", MuseumUIBuilder.KrBold, 60, MuseumPalette.Black, P, 130, W - 2 * P, 80, "행동 관찰 결과서");
             T("DurLabel", MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, P, 232, 600, 36, "OBSERVATION DURATION");
-            r.duration = T("Duration", MuseumUIBuilder.EnBold, 120, MuseumPalette.Black, P, 270, 520, 140, "0.00");
+            r.duration = T("Duration", MuseumUIBuilder.EnBold, 108, MuseumPalette.Black, P, 270, 520, 140, "0.00");
             T("Of", MuseumUIBuilder.EnRegular, 34, MuseumPalette.Charcoal, P + 330, 350, 400, 50, "/ 60.00 SEC");
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Track", root, MuseumPalette.LightGray).rectTransform, P, 430, W - 2 * P, 10);
             r.barFill = MuseumUIBuilder.Img("Fill", root, MuseumPalette.DoNothing); MuseumUIBuilder.TopLeft(r.barFill.rectTransform, P, 430, 0, 10); r.barWidth = W - 2 * P;

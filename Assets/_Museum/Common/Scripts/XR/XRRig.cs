@@ -11,7 +11,7 @@ namespace MuseumOfLies.Common
     /// <summary>
     /// Wraps the XRI Starter "XR Origin (XR Rig)" so every scene behaves the same:
     /// - finds head / hands
-    /// - movement policy  (teleport comfort mode by default, optional slow stick movement, RIGHT stick snap turn)
+    /// - movement policy  (left-stick walking and hold-to-aim teleport, right-stick snap turn)
     /// - pointer policy   (short STRAIGHT ray, 4 m — no big curved arc when pointing at far things)
     /// - haptics policy   (all XRI default hover/select vibration OFF; only MuseumHaptics may vibrate)
     /// </summary>
@@ -94,7 +94,7 @@ namespace MuseumOfLies.Common
         }
 
         // ── locomotion ──────────────────────────────────────────
-        /// <summary>Shared movement mode: teleport by default; optional slow left-stick walk; right stick snap-turn.</summary>
+        /// <summary>Left-stick walking with optional hold-to-aim teleport and right-stick snap-turn.</summary>
         public void LeftStickWalk()
         {
             if (origin == null) return;
@@ -118,44 +118,44 @@ namespace MuseumOfLies.Common
         void ApplyLocomotionPreference()
         {
             if (origin == null) return;
-            bool smooth = !MuseumSettings.TeleportMovement;
+            bool hybrid = MuseumSettings.HoldToTeleport;
             var loco = origin.Find("Locomotion");
             var move = loco ? loco.GetComponentInChildren<DynamicMoveProvider>(true) : null;
             if (move)
             {
                 move.moveSpeed = MuseumSettings.MoveSpeed;
-                move.gameObject.SetActive(smooth);
+                move.gameObject.SetActive(true);
             }
             var teleport = loco ? loco.Find("Teleportation") : null;
-            if (teleport) teleport.gameObject.SetActive(!smooth);
-            SetController(leftHand, smooth);
+            if (teleport) teleport.gameObject.SetActive(hybrid);
+            if (leftHand && leftHand.TryGetComponent<ControllerInputActionManager>(out var leftController))
+                leftController.ConfigureHybridMovement(hybrid ? move : null);
+            SetController(leftHand, smoothMotion: true);
             // Keep the right stick assigned to snap-turn in both comfort modes.
             SetController(rightHand, smoothMotion: false);
-            foreach (var hand in new[] { leftHand, rightHand })
-            {
-                var tp = hand ? hand.Find("Teleport Interactor") : null;
-                if (tp && smooth) tp.gameObject.SetActive(false);
-            }
+            var rightTeleport = rightHand ? rightHand.Find("Teleport Interactor") : null;
+            if (rightTeleport) rightTeleport.gameObject.SetActive(false);
         }
 
         void EnsureTeleportAreas()
         {
+            foreach (var floor in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (floor.name == "Floor") EnsureTeleportArea(floor.GetComponent<Collider>());
+        }
+
+        public void EnsureTeleportArea(Collider surface)
+        {
+            if (!surface || surface.isTrigger || surface.bounds.size.y > 0.25f) return;
             int teleportMask = InteractionLayerMask.GetMask("Teleport");
             if (teleportMask == 0) return;
             var loco = origin ? origin.Find("Locomotion/Teleportation") : null;
             var provider = loco ? loco.GetComponent<TeleportationProvider>() : null;
-            foreach (var floor in FindObjectsByType<Transform>(FindObjectsSortMode.None))
-            {
-                if (floor.name != "Floor") continue;
-                var col = floor.GetComponent<Collider>();
-                if (!col || col.isTrigger || col.bounds.size.y > 0.25f) continue;
-                var area = floor.GetComponent<TeleportationArea>();
-                if (!area) area = floor.gameObject.AddComponent<TeleportationArea>();
-                var layers = area.interactionLayers;
-                layers.value = teleportMask;
-                area.interactionLayers = layers;
-                if (provider) area.teleportationProvider = provider;
-            }
+            var area = surface.GetComponent<TeleportationArea>();
+            if (!area) area = surface.gameObject.AddComponent<TeleportationArea>();
+            var layers = area.interactionLayers;
+            layers.value = teleportMask;
+            area.interactionLayers = layers;
+            if (provider) area.teleportationProvider = provider;
         }
 
         static void SetController(Transform hand, bool smoothMotion)
@@ -177,6 +177,8 @@ namespace MuseumOfLies.Common
             {
                 // XRI's teleport aim action lives on the controller manager, outside Locomotion.
                 // Force its teleport action off while a hall explicitly locks movement.
+                if (leftHand && leftHand.TryGetComponent<ControllerInputActionManager>(out var leftController))
+                    leftController.ConfigureHybridMovement(null);
                 SetController(leftHand, smoothMotion: true);
                 SetController(rightHand, smoothMotion: true);
                 foreach (var hand in new[] { leftHand, rightHand })

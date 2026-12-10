@@ -109,7 +109,7 @@ namespace MuseumOfLies.Ability.EditorTools
 
             // ── front: department panel (main color field)
             NoColBox("FrontPanel", room, new Vector3(0, 1.85f, FrontZ - 0.02f), new Vector3(6.6f, 3.0f, 0.03f), mGreenFlat);
-            var dept = WorldText("Dept", room, new Vector3(-2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.EnBold, 104, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE ABILITY\nDEPARTMENT");
+            var dept = WorldText("Dept", room, new Vector3(-2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.EnBold, 100, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "THE ABILITY\nDEPARTMENT");
             dept.characterSpacing = 4;
             WorldText("DeptSub", room, new Vector3(-2.25f, 2.66f, FrontZ - 0.04f), 1900, 160, MuseumUIBuilder.KrRegular, 50, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "능력 검정 부서\nHOW MUCH OF YOUR ABILITY IS YOURS?");
             WorldText("DeptNo", room, new Vector3(2.25f, 2.95f, FrontZ - 0.04f), 1900, 260, MuseumUIBuilder.Numeric, 150, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "AD-03");
