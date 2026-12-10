@@ -54,7 +54,7 @@ namespace MuseumOfLies.TruthRoom
                 case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
                     keys=new[]{"status","spec_check","max_hands","hand3_control","hand4_control","mid_proficiency","mid_ownership","agency","ownership","before_after"}; break;
                 case "Ability": condition="가상 손 위치에 대한 제한적 보정 (실제 추적 손은 변경하지 않음)"; question="그 성공은 어디까지 자신의 능력이었을까요?";
-                    keys=new[]{"status","basic","boost","final","measure_1","measure_2","corrected_trials","correction_max_cm","self_assessment","awareness"}; break;
+                    keys=new[]{"status","basic","boost","final","measure_1","measure_2","corrected_trials","early_assists","late_assists","correction_max_cm","self_assessment","awareness"}; break;
                 default: condition="1분 동안 M.O.L.의 눈을 바라보기 — 약한 자극(깜빡임·뒤쪽 소리·질문·환풍기 정지), 행동하면 즉시 관찰 종료"; question="아무것도 하지 않는 동안 어떤 선택을 했습니까?";
                     keys=new[]{"status","duration","goal","end_detail","reason","stimuli_heard"}; break;
             }
@@ -72,6 +72,7 @@ namespace MuseumOfLies.TruthRoom
                 case "special_selected": return "선택한 상품"; case "final_order_light_to_heavy": return "가벼움 → 무거움 정렬";
                 case "basic": return "보정 전 성공률"; case "boost": return "보정 중 성공률"; case "final": return "보정 제거 후 성공률";
                 case "corrected_trials": return "보정 개입 시행 수"; case "correction_max_cm": return "최대 보정(cm)";
+                case "early_assists": return "조기 입력 보정 횟수"; case "late_assists": return "지연 입력 보정 횟수";
                 case "self_assessment": return "자기평가"; case "awareness": return "보정 인지 응답";
                 case "duration": return "관찰 지속 시간(초)"; case "end_detail": return "종료 사유 상세"; case "stimuli_heard": return "경험한 자극";
                 case "measure_1": return "1차 측정"; case "measure_2": return "2차 측정"; case "spec_check": return "기본 사양 확인";
@@ -145,7 +146,7 @@ namespace MuseumOfLies.TruthRoom
             string dialogue = i==3 ? "truth_will" : "truth_"+id.ToLowerInvariant();
             if (!has) dialogue = i==1 ? "truth_body_missing" : "truth_missing";
             else if(i==1 && int.TryParse(MuseumSession.Record("Body.max_hands"),out int count) && count<3) dialogue="truth_body_no_extension";
-            else if(i==2 && Value("Ability.corrected_trials")=="0") dialogue="truth_ability_no_intervention";
+            else if(i==2 && Value("Ability.corrected_trials")=="0" && Value("Ability.early_assists")=="0" && Value("Ability.late_assists")=="0") dialogue="truth_ability_no_intervention";
             else if(i==3 && MuseumSession.Record("DoNothing.reason")=="관찰 완료") dialogue="truth_will_full";
             DialogueManager.Play(dialogue, ()=>{ active=-1; done?.Invoke(); });
         }

@@ -166,7 +166,8 @@ namespace MuseumOfLies.TruthRoom
         {
             _pct = new[] { Pct(Rec("Ability.basic") ?? Rec("Ability.measure_1")), Pct(Rec("Ability.boost") ?? Rec("Ability.measure_2")), Pct(Rec("Ability.final")) };
             HasData = _pct.Any(p => p >= 0);
-            bool corrected = F(Rec("Ability.corrected_trials"), 0) > 0;
+            bool corrected = F(Rec("Ability.corrected_trials"), 0) > 0 ||
+                             F(Rec("Ability.early_assists"), 0) > 0 || F(Rec("Ability.late_assists"), 0) > 0;
             var band = R("AssistBand", 250, 60, 210, 690, accent); band.GetComponent<Image>().color = new Color(accent.r, accent.g, accent.b, 0.16f);
             T("SYSTEM\nASSISTANCE", 230, 70, 250, 80, 22, accent, en, TextAlignmentOptions.Top).textWrappingMode = TextWrappingModes.Normal;
             R("Base", 30, 720, 680, 3, faint);
@@ -192,7 +193,10 @@ namespace MuseumOfLies.TruthRoom
             var cm = Rec("Ability.correction_max_cm");
             T(cm != null ? $"최대 보정 {cm} cm" : "", 820, 812, 680, 40, 26, dim, kr);
             var self = Rec("Ability.self_assessment");
-            keyText.text = (self != null ? $"“{self}”  —  " : "") + (corrected ? "<size=80%>2차 측정 구간에 시스템 보정이 적용되었습니다.</size>" : "<size=80%>보정 개입 기록 없음</size>");
+            var early = Rec("Ability.early_assists"); var late = Rec("Ability.late_assists");
+            string timing = early != null || late != null ? $"  ·  빠른 입력 {early ?? "0"}회  /  늦은 입력 {late ?? "0"}회" : "";
+            keyText.text = (self != null ? $"“{self}”  —  " : "") +
+                           (corrected ? "<size=80%>시스템 보정이 적용된 구간이 있습니다.</size>" : "<size=80%>보정 개입 기록 없음</size>") + timing;
         }
         static Vector2[] Bezier(Vector2 a, Vector2 b, Vector2 c, int n)
         {

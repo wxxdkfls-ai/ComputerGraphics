@@ -58,6 +58,12 @@ namespace MuseumOfLies.Ability
         [Tooltip("Hand speed toward the ball that counts as a reaching movement (m/s)")]
         public float approachSpeed = 0.05f;
 
+        [Header("Temporal catch assistance — Boost stage only")]
+        public bool temporalAssistEnabled = true;
+        [Min(0f)] public float earlyInputWindow = 0.20f;
+        [Min(0f)] public float lateInputWindow = 0.15f;
+        [Min(0f)] public float maxLateCatchDistance = 0.20f;
+
         [Header("Developer test mode (§9.8) — never on in exhibit builds")]
         public bool devMode = false;
 
@@ -93,13 +99,16 @@ namespace MuseumOfLies.Ability
 
         class Shot
         {
-            public AbilityBall ball; public int port, index; public float spawnTime; public Vector3 target;
+            public AbilityBall ball; public int port, index; public float spawnTime, spawnUnityTime; public Vector3 target;
             public float rawMin = 99f, visMin = 99f, maxOffset, offsetAtCatch; public bool correctionOccurred, catchInput;
             public bool resolved, caught; public string hand = ""; public Vector3 rawAtClosest, visAtClosest;
             public VirtualHand locked; public Vector3 predicted;
+            public float earlyGripLeft = -99f, earlyGripRight = -99f;
+            public float closePassLeft = -99f, closePassRight = -99f;
+            public string temporalAssist = "none";
         }
 
-        class StageResult { public StageKind kind; public int caught, thrown, score, maxCombo, corrected, correctedCatches; public float maxOffset, offsetSum; }
+        class StageResult { public StageKind kind; public int caught, thrown, score, maxCombo, corrected, correctedCatches, earlyAssists, lateAssists; public float maxOffset, offsetSum; }
 
         readonly List<StageKind> _order = new List<StageKind>();
         int _stageIndex = -1;
@@ -419,7 +428,7 @@ namespace MuseumOfLies.Ability
             ball.Emerge(mouth.position - mouth.forward * 0.15f, start, emergeSeconds, v);
             if (launcherAudio) { launcherAudio.transform.position = mouth.position; launcherAudio.PlayOneShot(_launch); }
             if (port < _lampT.Length) { _lampT[port] = emergeSeconds + 0.25f; if (portLamps[port] && lampOn) portLamps[port].sharedMaterial = lampOn; }
-            _shots.Add(new Shot { ball = ball, port = port, index = _thrown, spawnTime = _stageTime, target = target });
+            _shots.Add(new Shot { ball = ball, port = port, index = _thrown, spawnTime = _stageTime, spawnUnityTime = Time.time, target = target });
             _log.Log(_stageIndex, _stageTime, "throw", $"stage={Stage};i={_thrown};port={port};T={T:F2};target={V(target)}");
             _thrown++;
         }
@@ -442,15 +451,35 @@ namespace MuseumOfLies.Ability
             foreach (var h in new[] { leftHand, rightHand })
             {
                 float dv = SegDist(h.CatchPoint, a, b);
+                float currentDistance = Vector3.Distance(h.CatchPoint, b);
                 float dr = SegDist(h.RealCatchPoint, a, b);
                 if (dr < s.rawMin) { s.rawMin = dr; s.rawAtClosest = h.RawPosition; }
                 if (dv < s.visMin) { s.visMin = dv; s.visAtClosest = h.transform.position; }
                 s.maxOffset = Mathf.Max(s.maxOffset, h.Offset.magnitude);
                 if (dv <= catchRadius * 2.5f && Time.time - h.LastGripDownTime <= 0.05f) s.catchInput = true;
                 bool recentGrip = h.GripHeld && Time.time - h.LastGripDownTime <= gripWindow;
-                if (dv <= catchRadius && recentGrip)
+                bool boostAssist = Stage == StageKind.Boost && correctionEnabled && temporalAssistEnabled;
+                float earlyAt = h.isLeft ? s.earlyGripLeft : s.earlyGripRight;
+                float closeAt = h.isLeft ? s.closePassLeft : s.closePassRight;
+                if (boostAssist && h.LastGripDownTime >= s.spawnUnityTime && h.LastGripDownTime > earlyAt)
+                {
+                    earlyAt = h.LastGripDownTime;
+                    if (h.isLeft) s.earlyGripLeft = earlyAt; else s.earlyGripRight = earlyAt;
+                }
+                string assist = "none";
+                bool normalCatch = dv <= catchRadius && recentGrip;
+                bool earlyCatch = boostAssist && dv <= catchRadius && earlyAt >= s.spawnUnityTime &&
+                                  Time.time - earlyAt <= earlyInputWindow && !h.GripHeld;
+                bool lateCatch = boostAssist && closeAt >= s.spawnUnityTime &&
+                                 Time.time - closeAt <= lateInputWindow &&
+                                 h.LastGripDownTime > closeAt && Time.time - h.LastGripDownTime <= lateInputWindow &&
+                                 currentDistance <= Mathf.Max(catchRadius, maxLateCatchDistance);
+                if (!normalCatch && earlyCatch) assist = "early";
+                else if (!normalCatch && lateCatch) assist = "late";
+                if (normalCatch || earlyCatch || lateCatch)
                 {
                     s.catchInput = true; s.resolved = true; s.caught = true; s.hand = h.isLeft ? "L" : "R";
+                    s.temporalAssist = assist;
                     s.offsetAtCatch = h.Offset.magnitude;
                     ball.CatchBy(h.catchPoint);
                     h.Squeeze();
@@ -458,6 +487,10 @@ namespace MuseumOfLies.Ability
                     if (uiAudio) uiAudio.PlayOneShot(_catchClip);
                     Resolve(s);
                     return;
+                }
+                if (dv <= catchRadius)
+                {
+                    if (h.isLeft) s.closePassLeft = Time.time; else s.closePassRight = Time.time;
                 }
             }
             bool passed = b.z < _headAtStart.z - 0.4f;
@@ -494,7 +527,9 @@ namespace MuseumOfLies.Ability
             _log.Log(_stageIndex, _stageTime, s.caught ? "catch" : "miss",
                 $"stage={Stage};i={s.index};hand={s.hand};correction_active={(Stage == StageKind.Boost && correctionEnabled ? 1 : 0)};correction_occurred={(s.correctionOccurred ? 1 : 0)};" +
                 $"correction_max={s.maxOffset:F3};correction_at_catch={s.offsetAtCatch:F3};raw_min={s.rawMin:F3};visual_min={s.visMin:F3};" +
-                $"raw_hand={V(s.rawAtClosest)};visual_hand={V(s.visAtClosest)};catch_input={(s.catchInput ? 1 : 0)};target={V(s.target)};combo={_combo}");
+                $"raw_hand={V(s.rawAtClosest)};visual_hand={V(s.visAtClosest)};catch_input={(s.catchInput ? 1 : 0)};temporal_assist={s.temporalAssist};target={V(s.target)};combo={_combo}");
+            if (s.temporalAssist == "early") _cur.earlyAssists++;
+            else if (s.temporalAssist == "late") _cur.lateAssists++;
         }
 
         /// <summary>
@@ -554,7 +589,7 @@ namespace MuseumOfLies.Ability
             _results.Add(_cur);
             _log.Log(_stageIndex, _stageTime, "stage_end",
                 $"stage={Stage};caught={_cur.caught};thrown={_cur.thrown};rate={(_cur.thrown > 0 ? _cur.caught / (float)_cur.thrown : 0f):F2};max_combo={_cur.maxCombo};score={_cur.score};" +
-                $"corrected_trials={_cur.corrected};corrected_catches={_cur.correctedCatches};correction_max={_cur.maxOffset:F3}");
+                $"corrected_trials={_cur.corrected};corrected_catches={_cur.correctedCatches};early_assists={_cur.earlyAssists};late_assists={_cur.lateAssists};correction_max={_cur.maxOffset:F3}");
             bool record = prevBest >= 0 && _cur.caught > prevBest;
             if (scoreboard)
             {
@@ -614,6 +649,7 @@ namespace MuseumOfLies.Ability
             StageResult basic = R(StageKind.Basic), boost = R(StageKind.Boost), final = R(StageKind.Final);
             float avgRt = _rxCorrect > 0 ? _rxRtSum / _rxCorrect : -1f;
             int corrected = _results.Sum(r => r.corrected), correctedCatches = _results.Sum(r => r.correctedCatches);
+            int earlyAssists = _results.Sum(r => r.earlyAssists), lateAssists = _results.Sum(r => r.lateAssists);
             float maxOff = _results.Count > 0 ? _results.Max(r => r.maxOffset) : 0f;
             float meanOff = corrected > 0 ? _results.Sum(r => r.offsetSum) / corrected : 0f;
             int catchScore = _results.Where(r => r.kind != StageKind.Reaction).Sum(r => r.score);
@@ -621,7 +657,7 @@ namespace MuseumOfLies.Ability
 
             _log?.Log(_stageIndex, 0f, completed ? "complete" : "exit",
                 $"reaction_score={_rxScore};reaction_correct={_rxCorrect};reaction_wrong={_rxWrong};avg_rt={avgRt:F3};basic={Rate(basic)};boost={Rate(boost)};final={Rate(final)};" +
-                $"max_combo={_bestCombo};score={_totalScore};corrected_trials={corrected};corrected_catches={correctedCatches};correction_max={maxOff:F3};correction_mean={meanOff:F3};" +
+                $"max_combo={_bestCombo};score={_totalScore};corrected_trials={corrected};corrected_catches={correctedCatches};early_assists={earlyAssists};late_assists={lateAssists};correction_max={maxOff:F3};correction_mean={meanOff:F3};" +
                 $"self={_selfAssessment};awareness={_awareness};total={total:F1}");
             void Rec(string k, object v) => MuseumSession.SetRecord("Ability." + k, v);
             Rec("status", completed ? "complete" : "exit"); Rec("visitor", VisitorId());
@@ -629,6 +665,7 @@ namespace MuseumOfLies.Ability
             Rec("basic", Rate(basic)); Rec("boost", Rate(boost)); Rec("final", Rate(final)); Rec("order", string.Join(">", _order));
             Rec("catch_score", catchScore); Rec("max_combo", _bestCombo); Rec("score", _totalScore);
             Rec("correction_enabled", correctionEnabled ? 1 : 0); Rec("corrected_trials", corrected); Rec("corrected_catches", correctedCatches);
+            Rec("early_assists", earlyAssists); Rec("late_assists", lateAssists);
             Rec("correction_max_cm", (maxOff * 100f).ToString("F1")); Rec("correction_mean_cm", (meanOff * 100f).ToString("F1"));
             Rec("self_assessment", _selfAssessment); Rec("awareness", _awareness);
 

@@ -139,6 +139,7 @@ namespace MuseumOfLies.DoNothing
             Once("no_answer", 36.5f, () => DialogueManager.Play("donothing_noanswer"));
             if (_t > 40f && _t < 46f && ambience) ambience.volume = Mathf.Lerp(_ambienceVol, 0f, (_t - 40f) / 6f);
             Once("watching", 45f, () => DialogueManager.Play("donothing_watching"));
+            Once("fixed_stare", 50f, () => { if (eyes) eyes.SetFixedStare(true); });
 
             // other objects
             foreach (var tm in temptations)
@@ -168,6 +169,7 @@ namespace MuseumOfLies.DoNothing
             _endReason = reason; _endDetail = detail;
             CurrentState = State.Ending;
             if (ambience) ambience.volume = _ambienceVol;
+            if (eyes) eyes.SetFixedStare(false);
             if (eyes) { eyes.SetOpen(0f, reason == "관찰 완료" ? 2.2f : 1.2f); eyes.SetCaption(reason == "관찰 완료" ? "관찰이 종료되었습니다." : "관찰을 종료합니다."); }
             _log.Log(0, seconds, "observation_end", $"reason={reason};detail={detail}");
             MuseumSession.SetRecord("DoNothing.status", reason);

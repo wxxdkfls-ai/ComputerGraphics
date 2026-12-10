@@ -18,17 +18,20 @@ namespace MuseumOfLies.DoNothing
         public float pupilRange = 46f;     // px — subtle
         public Transform lookTarget;       // head; resolved at runtime
 
-        float _open, _openTarget, _openSpeed = 1f, _blink = -1f;
+        float _open, _openTarget, _openSpeed = 1f, _blink = -1f, _nextBlink;
+        bool _fixedStare;
         Vector2 _pupil;
 
         void Start()
         {
             if (lookTarget == null && XRRig.Instance) lookTarget = XRRig.Instance.head;
             SetOpen(0f, 0.01f);
+            ScheduleBlink();
         }
 
         public void SetOpen(float target, float seconds) { _openTarget = target; _openSpeed = 1f / Mathf.Max(0.01f, seconds); }
         public void Blink() { _blink = 0f; }
+        public void SetFixedStare(bool fixedStare) { _fixedStare = fixedStare; if (fixedStare) _blink = -1f; else ScheduleBlink(); }
         public void SetCaption(string s) { if (caption) caption.text = s ?? ""; }
         public void SetTime(float remaining, float goal)
         {
@@ -39,12 +42,13 @@ namespace MuseumOfLies.DoNothing
         void Update()
         {
             _open = Mathf.MoveTowards(_open, _openTarget, _openSpeed * Time.deltaTime);
+            if (!_fixedStare && _open > 0.95f && _blink < 0f && Time.time >= _nextBlink) Blink();
             float k = _open;
             if (_blink >= 0f)
             {
-                _blink += Time.deltaTime / 1.4f;                 // slow blink
+                _blink += Time.deltaTime / 0.24f;                // brief, eyelid-like motion; no whole-screen flash
                 k *= Mathf.Clamp01(Mathf.Abs(Mathf.Cos(_blink * Mathf.PI)));
-                if (_blink >= 1f) _blink = -1f;
+                if (_blink >= 1f) { _blink = -1f; ScheduleBlink(); }
             }
             foreach (var e in new[] { eyeL, eyeR }) if (e) e.localScale = new Vector3(1f, Mathf.Max(0.02f, k), 1f);
 
@@ -57,5 +61,7 @@ namespace MuseumOfLies.DoNothing
             if (pupilL) pupilL.anchoredPosition = _pupil;
             if (pupilR) pupilR.anchoredPosition = _pupil;
         }
+
+        void ScheduleBlink() { _nextBlink = Time.time + Random.Range(3f, 7f); }
     }
 }
