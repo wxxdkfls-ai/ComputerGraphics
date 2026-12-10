@@ -32,6 +32,8 @@ namespace MuseumOfLies.Body
         public PhysicalButton[] colorButtons=new PhysicalButton[4];
         public PhysicalButton spawnButton,continueButton,resetHandsButton,hintButton,recycleButton;
         public XRGrabInteractable frameHandle;
+        [Tooltip("작업대 — HAND 04 이동·고정 좌표의 기준 (로컬 X = 좌우, 로컬 Z = 앞뒤)")]
+        public Transform workbench;
         public TMP_Text stageText,missionText,sequenceText,registrationText,switchText,spawnerText;
         public ExhibitionIntroPanel intro;
         public ChoicePanel survey;
@@ -41,6 +43,7 @@ namespace MuseumOfLies.Body
         public RecordModuleIssuer issuer;
         public AudioSource audioSource;
         public float poseSampleInterval=0.2f;
+        public float Elapsed=>elapsed;
         public Stage CurrentStage {get;private set;}
         public bool IsRetest=>CurrentStage==Stage.Retest;
         public bool TrackingReady {get;private set;}=true;
@@ -60,11 +63,15 @@ namespace MuseumOfLies.Body
         readonly List<StageRecord> records=new List<StageRecord>();
         readonly string[] colors={"RED ●","YELLOW ▲","GREEN ■","BLUE ◆"};
         int[] target={0,1,2,3};
-        int selected,placed,practiceTrial,removedInputs,hints,maxHands=2;
+        int selected,placed,practiceTrial,removedInputs,removedInputs3,removedInputs4,hints,maxHands=2;
         float elapsed,stageSeconds,holdSeconds,sampleAt,exitHold,hintUntil;
         StageRecord current;
         bool finished,trackingWasValid=true,practiceReady;
-        string adaptation="미응답",agency="미응답",ownership="미응답";
+        string adaptation="미응답",agency="미응답",ownership="미응답",ownership3="미응답",ownership4="미응답";
+        bool hand4Confirmed;
+        // 오른쪽 스틱 스냅 회전 — HAND 04 조작 모드 동안만 정지, 그 외(해제·회수·종료·씬 전환)에는 원래 상태로 복원
+        UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider[] turns;bool[] turnsWereEnabled;bool turnSuppressed;
+        TextMeshPro modeTag;
         ExperimentLogger log;
         InputAction exit;
         AudioClip confirmClip,errorClip;
@@ -73,8 +80,10 @@ namespace MuseumOfLies.Body
             MuseumSession.EnsureStarted();
             if(MuseumSession.CurrentHall!="Body")MuseumSession.EnterExhibition("Body");
             log=new ExperimentLogger("Body",MuseumSession.ValidationMode?"editor_validation":mode==Mode.Research && config.researchAutomaticHands?"research_auto":"direct_control");
-            log.Log(0,0,"arrival","visitor="+MuseumSession.VisitorId+";snap="+config.snapRadius+";mapping=X_head_A_midpoint");
+            log.Log(0,0,"arrival","visitor="+MuseumSession.VisitorId+";snap="+config.snapRadius+";mapping=X_head_RStick_A_lock");
+            if(!workbench){var d=GameObject.Find("BODY UNIT 01 Workstation");if(d)workbench=d.transform;}
             third.game=fourth.game=this;third.Initialize();fourth.Initialize();third.ResetHand();fourth.ResetHand();
+            BuildModeTag();
             for(int i=0;i<4;i++){int c=i;colorButtons[i].Pressed+=()=>Select(c);}
             spawnButton.Pressed+=()=>SpawnSelected();continueButton.Pressed+=Continue;
             resetHandsButton.Pressed+=ResetHands;hintButton.Pressed+=Hint;recycleButton.Pressed+=RecycleCubes;
@@ -86,7 +95,7 @@ namespace MuseumOfLies.Body
             foreach(var h in new[]{rig.leftHand,rig.rightHand}) foreach(var tr in h.GetComponentsInChildren<Transform>(true))
                 if(tr.name.Contains("Controller Visual"))foreach(var renderer in tr.GetComponentsInChildren<Renderer>(true))renderer.enabled=false;
             if(paper)paper.SetActive(false);result.Show(false);survey.Hide();
-            intro.Apply(MuseumExhibitions.Body,"1. 그립으로 큐브를 잡고 표시된 순서대로 쌓으세요.\n2. X를 누르는 동안 고개로 HAND 03 조작, 놓으면 고정.\n3. A를 누르는 동안 양손 중점으로 HAND 04 조작, 놓으면 고정.\n왼쪽 스틱 이동 · 오른쪽 스냅 회전 · B/Y 2초 종료.\n추가 손을 처음에는 도구처럼 느껴도 정상입니다. 무리한 동작은 피하세요.");
+            intro.Apply(MuseumExhibitions.Body,"1. 그립으로 큐브를 잡고 표시된 순서대로 쌓으세요.\n2. HAND 03 — X를 누르는 동안 고개로 조작, 놓으면 고정.\n3. HAND 04 — 오른쪽 스틱으로 이동 · A로 누르기/고정 · 스틱 누르기로 조작 모드 전환.\n왼쪽 스틱 이동 · 오른쪽 스냅 회전(HAND 04 조작 중 정지) · B/Y 2초 종료.\n추가 손을 처음에는 도구처럼 느껴도 정상입니다. 무리한 동작은 피하세요.");
             CurrentStage=Stage.Intro;SetButtons(false);continueButton.SetInteractable(false);
             DialogueManager.Play("body_intro");Refresh();
         }
@@ -119,6 +128,13 @@ namespace MuseumOfLies.Body
         }
         IEnumerator Later(float s,Action a){yield return new WaitForSeconds(s);a();
         }
+        IEnumerator RemoveExtras()
+        {
+            yield return new WaitForSeconds(3.2f);   // "지급된 구성품을 회수하겠습니다." 이후
+            if(third.Registered){third.SetRegistered(false,true);Log("hand_removed","3");PlayConfirm();}
+            yield return new WaitForSeconds(1.2f);
+            if(fourth.Registered){fourth.SetRegistered(false,true);Log("hand_removed","4");PlayConfirm();}
+        }
         public void Select(int index){selected=index;Refresh();}
         public BodyCube SpawnSelected()
         {
@@ -136,10 +152,20 @@ namespace MuseumOfLies.Body
             current=new StageRecord{stage=next.ToString()+(next==Stage.PracticeThird || next==Stage.PracticeFourth?"_"+(practiceTrial+1):"")};
             if(next!=Stage.Tutorial)records.Add(current);
             if(next==Stage.PracticeThird){third.SetRegistered(true);third.ResetHand();maxHands=3;}
-            if(next==Stage.PracticeFourth){fourth.SetRegistered(true);fourth.ResetHand();maxHands=4;}
-            if(next==Stage.Retest){third.SetRegistered(false,true);fourth.SetRegistered(false,true);DialogueManager.Play("body_return",()=>StartCoroutine(Later(3f,()=>{if(CurrentStage==Stage.Retest)DialogueManager.Play("body_enough");})));}
+            if(next==Stage.PracticeFourth){
+                fourth.SetRegistered(true);fourth.ResetHand();maxHands=4;
+                if(config.hand04AutoControlOnIssue)fourth.SetControlMode(true,"issue");
+            }
+            if(next==Stage.Retest){
+                // 추가 신체 회수: 안내 후 HAND 03 → HAND 04 순서로 비활성화, 기본 신체 구성 복원
+                StartCoroutine(RemoveExtras());
+                DialogueManager.Play("body_return",()=>StartCoroutine(Later(3f,()=>{if(CurrentStage==Stage.Retest)DialogueManager.Play("body_enough");})));
+            }
+            if(next==Stage.Basic)DialogueManager.Play("body_basic");
             if(next==Stage.PracticeThird && practiceTrial==0)DialogueManager.Play("body_hand3");
+            if(next==Stage.ThreeHands)DialogueManager.Play("body_hand3_hold");
             if(next==Stage.PracticeFourth && practiceTrial==0)DialogueManager.Play("body_hand4");
+            if(next==Stage.FourHands)DialogueManager.Play("body_all");
             SetButtons(NeedsAssembly);continueButton.SetInteractable(false);
             if(next==Stage.Tutorial){selected=3;SpawnSelected();}
             Log("stage_start",current.stage);Refresh();
@@ -147,6 +173,8 @@ namespace MuseumOfLies.Body
         void Update()
         {
             if(log==null || Time.timeScale==0)return;
+            SuppressTurn(fourth && fourth.Registered && fourth.ControlMode);
+            UpdateModeTag();
             bool valid=TrackingValid();TrackingReady=valid;
             if(valid!=trackingWasValid){Log(valid?"tracking_resume":"tracking_pause","");trackingWasValid=valid;}
             if(exit.IsPressed() && CurrentStage!=Stage.Record && CurrentStage!=Stage.Done) {exitHold+=Time.unscaledDeltaTime;if(exitHold>=2){Exit();return;}} else exitHold=0;
@@ -158,7 +186,10 @@ namespace MuseumOfLies.Body
                 var hand=CurrentStage==Stage.PracticeThird?third:fourth;var sw=CurrentStage==Stage.PracticeThird?switchA:switchB;
                 bool held=hand.Locked && sw.HeldBy==hand.number;
                 holdSeconds=held?holdSeconds+Time.deltaTime:0;
-                if(holdSeconds>=0.5f && !practiceReady){practiceReady=true;continueButton.SetInteractable(true);PlayConfirm();}
+                if(holdSeconds>=0.5f && !practiceReady){
+                    practiceReady=true;continueButton.SetInteractable(true);PlayConfirm();
+                    if(hand==fourth && !hand4Confirmed){hand4Confirmed=true;DialogueManager.Play("body_hand4_ok");}   // 실제 이동·누르기·고정이 확인된 경우에만
+                }
             }
             if(NeedsAssembly) {
                 foreach(var c in cubes.ToArray()) {
@@ -201,10 +232,14 @@ namespace MuseumOfLies.Body
         {
             CurrentStage=Stage.Survey;ClearCubes();SetButtons(false);continueButton.SetInteractable(false);
             if(DialogueManager.Instance)DialogueManager.Instance.skipInputEnabled=true;
-            if(question>=3){IssueRecord(true);return;}
-            string[] prompts={"추가 손을 조작하는 데 얼마나 익숙해졌습니까?","추가 손의 움직임을 자신이 직접 만들어 냈다고 느꼈습니까?","추가 손이 자신의 신체 일부처럼 느껴졌습니까?"};
-            survey.Ask("BODY EXPERIENCE · "+(question+1)+" / 3",prompts[question],new[]{"1 · 전혀 그렇지 않음","2","3 · 보통","4","5 · 매우 그러함"},i=>{
-                string value=i<0?"미응답":(i+1).ToString();if(question==0)adaptation=value;else if(question==1)agency=value;else ownership=value;
+            // 조작 적응 · 행위 주체감 · 신체 소유감(HAND 03 / HAND 04 구분)을 따로 묻는다. 부정 응답도 정상 기록.
+            int total=maxHands>=4?4:maxHands>=3?3:2;
+            if(question>=total){ownership=maxHands>=4?$"HAND03 {ownership3} / HAND04 {ownership4}":ownership3;IssueRecord(true);return;}
+            string[] prompts={"체험을 진행할수록 추가된 손을 조종하는 것이 자연스러워졌습니까?","추가된 손의 움직임이 자신의 의도에 따라 이루어진다고 느끼셨습니까?",
+                "HAND 03 — 고개로 조종한 세 번째 손이\n자신의 신체 일부처럼 느껴졌습니까?","HAND 04 — 조이스틱으로 조종한 네 번째 손이\n자신의 신체 일부처럼 느껴졌습니까?"};
+            survey.Ask("BODY EXPERIENCE · "+(question+1)+" / "+total,prompts[question],new[]{"1 · 전혀 그렇지 않음","2","3 · 보통","4","5 · 매우 그러함"},i=>{
+                string value=i<0?"미응답":(i+1).ToString();
+                if(question==0)adaptation=value;else if(question==1)agency=value;else if(question==2)ownership3=value;else ownership4=value;
                 Log("experience_response",question+"="+value);Ask(question+1);
             });
         }
@@ -238,7 +273,20 @@ namespace MuseumOfLies.Body
             R("hand3_control",maxHands>=3?third.ControlSeconds.ToString("F1",CultureInfo.InvariantCulture):"미지급");
             R("hand4_control",maxHands>=4?fourth.ControlSeconds.ToString("F1",CultureInfo.InvariantCulture):"미지급");
             R("hand3_locks",third.LockCount);R("hand4_locks",fourth.LockCount);R("hand3_lock_seconds",third.LockSeconds.ToString("F1"));R("hand4_lock_seconds",fourth.LockSeconds.ToString("F1"));
-            R("mapping","HAND03: HMD direction + X; HAND04: controller midpoint + A; release to lock");
+            R("mapping","HAND01: left controller; HAND02: right controller; HAND03: HMD direction while X held, release to lock; HAND04: right stick (workbench XZ) in HAND04 control mode, A to press/lock, A again to release, stick click toggles mode");
+            string S(float v)=>v<0?"":v.ToString("F1",CultureInfo.InvariantCulture);
+            string Trials(string stage)=>string.Join("|",records.Where(x=>x.stage.StartsWith(stage+"_") && x.complete).Select(x=>x.seconds.ToString("F1",CultureInfo.InvariantCulture)));
+            R("hand3_moves",third.Moves);R("hand4_moves",fourth.Moves);R("hand3_unlocks",third.Unlocks);R("hand4_unlocks",fourth.Unlocks);
+            R("hand3_lock_max",maxHands>=3?S(third.LongestLockNow):"");R("hand4_lock_max",maxHands>=4?S(fourth.LongestLockNow):"");
+            R("hand3_first_lock",S(third.FirstLock));
+            R("hand4_first_input",S(fourth.FirstInput));R("hand4_first_move",S(fourth.FirstMove));R("hand4_first_reach",S(fourth.FirstReach));R("hand4_first_lock",S(fourth.FirstLock));
+            R("hand4_move_to_lock",fourth.FirstMove>=0 && fourth.FirstLock>=0?S(fourth.FirstLock-fourth.FirstMove):"");
+            R("hand4_press_fails",fourth.InteractFails);R("hand4_mode_activations",fourth.ModeActivations);R("hand4_mode_toggles",fourth.ModeToggles);
+            R("hand3_practice",Trials("PracticeThird"));R("hand4_practice",Trials("PracticeFourth"));
+            var three=records.FirstOrDefault(x=>x.stage=="ThreeHands");var four=records.FirstOrDefault(x=>x.stage=="FourHands");
+            R("three_hands_seconds",three!=null && three.complete?S(three.seconds):"");R("four_hands_seconds",four!=null && four.complete?S(four.seconds):"");
+            R("after_removal_inputs_hand3",removedInputs3);R("after_removal_inputs_hand4",removedInputs4);
+            R("ownership_hand3",ownership3);R("ownership_hand4",maxHands>=4?ownership4:"미지급");
             R("condition",mode==Mode.Research && config.researchAutomaticHands?"research_auto":"direct");R("adaptation",adaptation);R("agency",agency);R("ownership",ownership);R("after_removal_inputs",removedInputs);R("hints",hints);
             var a=records.FirstOrDefault(x=>x.stage=="Basic");var b=records.FirstOrDefault(x=>x.stage=="Retest");
             R("basic_seconds",a!=null && a.complete?a.seconds.ToString("F1",CultureInfo.InvariantCulture):"");
@@ -254,10 +302,39 @@ namespace MuseumOfLies.Body
             Log("cube_recycle",count.ToString());PlayConfirm();
         }
         public void ResetHands(){third.ResetHand();fourth.ResetHand();Log("reset_hands","");}
-        public void Hint(){hints++;hintUntil=Time.time+8;missionText.text=Instruction()+"\n힌트: 누르는 동안 이동, 놓으면 고정. '손 복구'로 위치를 되돌릴 수 있습니다.";Log("hint",CurrentStage.ToString());}
+        public void Hint(){hints++;hintUntil=Time.time+8;missionText.text=Instruction()+"\n힌트: HAND 03은 X를 누르는 동안 이동·놓으면 고정, HAND 04는 스틱으로 이동·A로 누르기/해제. '손 복구'로 위치를 되돌릴 수 있습니다.";Log("hint",CurrentStage.ToString());}
         public void CubeGrab(int hand){if(current==null)return;if(hand==1)current.leftUses++;if(hand==2)current.rightUses++;Log("cube_grab",hand.ToString());}
         public void CubeDropped(){if(current==null)return;current.drops++;Log("cube_drop","");}
-        public void RecordRemovedInput(int number){removedInputs++;Log("input_after_removal",number.ToString());}
+        public void RecordRemovedInput(int number){removedInputs++;if(number==3)removedInputs3++;else removedInputs4++;Log("input_after_removal",number.ToString());}
+        public void PlayDeny(){if(audioSource && errorClip)audioSource.PlayOneShot(errorClip,0.18f);}
+        AudioClip cueClip;
+        public void PlayCue(){if(!audioSource)return;if(!cueClip)cueClip=ProceduralSfx.Ding();audioSource.PlayOneShot(cueClip,0.12f);}
+
+        void SuppressTurn(bool on)
+        {
+            if(on==turnSuppressed || rig==null || rig.origin==null)return;
+            if(turns==null){turns=rig.origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider>(true);turnsWereEnabled=turns.Select(t=>t.enabled).ToArray();}
+            turnSuppressed=on;
+            for(int i=0;i<turns.Length;i++) if(turns[i]) turns[i].enabled=on?false:turnsWereEnabled[i];
+            Log("snap_turn",on?"suppressed_hand04_control":"restored");
+        }
+        void BuildModeTag()
+        {
+            if(!rig || !rig.rightHand)return;
+            var go=new GameObject("HAND04_ModeTag");go.transform.SetParent(rig.rightHand,false);go.transform.localPosition=new Vector3(0,0.07f,0.03f);
+            modeTag=go.AddComponent<TextMeshPro>();modeTag.fontSize=0.16f;modeTag.alignment=TextAlignmentOptions.Center;modeTag.textWrappingMode=TextWrappingModes.NoWrap;
+            modeTag.rectTransform.sizeDelta=new Vector2(0.3f,0.06f);go.SetActive(false);
+        }
+        void UpdateModeTag()
+        {
+            if(!modeTag)return;
+            bool show=fourth && fourth.Registered && CurrentStage!=Stage.Record && CurrentStage!=Stage.Done;
+            if(modeTag.gameObject.activeSelf!=show)modeTag.gameObject.SetActive(show);
+            if(!show)return;
+            modeTag.text=fourth.ControlMode?"<b>HAND 04 CONTROL</b>\n<size=75%>네 번째 손 조작 중 · 스틱 누르기 = 해제</size>":"<b>NORMAL MODE</b>\n<size=75%>일반 이동 · 스틱 누르기 = HAND 04</size>";
+            modeTag.color=fourth.ControlMode?MuseumPalette.Body:MuseumPalette.LightGray;
+            if(rig.head)modeTag.transform.rotation=Quaternion.LookRotation(modeTag.transform.position-rig.head.position,Vector3.up);
+        }
         public void Log(string evt,string detail){log?.Log((int)CurrentStage,stageSeconds,evt,detail);}
         public void PlayConfirm(){if(audioSource && confirmClip)audioSource.PlayOneShot(confirmClip,0.3f);}
         static string Pose(Vector3 p)=>p.x.ToString("F3",CultureInfo.InvariantCulture)+":"+p.y.ToString("F3",CultureInfo.InvariantCulture)+":"+p.z.ToString("F3",CultureInfo.InvariantCulture);
@@ -271,8 +348,8 @@ namespace MuseumOfLies.Body
                 case Stage.Basic:return "색 선택 → 생성 → 그립으로 큐브를 옮겨 아래부터 RED → YELLOW → GREEN → BLUE 순서로 쌓으세요.";
                 case Stage.PracticeThird:return practiceReady?"HAND 03 고정 확인! '다음 업무' 버튼을 누르세요.":"X를 누른 채 고개로 HAND 03을 SWITCH A에 옮기고, X를 놓아 고정하세요.";
                 case Stage.ThreeHands:return "HAND 03으로 SWITCH A를 고정한 뒤 큐브를 생성하고 순서대로 쌓으세요.";
-                case Stage.PracticeFourth:return practiceReady?"HAND 04 고정 확인! '다음 업무' 버튼을 누르세요.":"A를 누른 채 양손을 함께 움직여 HAND 04를 SWITCH B로 옮기고, A를 놓아 고정하세요.";
-                case Stage.FourHands:return "HAND03→A, HAND04→B 고정 · 왼손 그립으로 프레임 손잡이를 유지하며 오른손으로 큐브를 배치하세요.";
+                case Stage.PracticeFourth:return practiceReady?"HAND 04 고정 확인! '다음 업무' 버튼을 누르세요.":"오른쪽 스틱으로 HAND 04를 SWITCH B 위로 옮기고, A를 눌러 스위치를 누른 채 고정하세요.";
+                case Stage.FourHands:return "HAND 03→SWITCH A, HAND 04→SWITCH B 고정 · 왼손 그립으로 프레임을 유지하며 오른손으로 큐브를 배치하세요.";
                 case Stage.Retest:return "추가 손을 회수했습니다. 처음과 동일한 순서와 스냅 범위로 큐브를 다시 쌓으세요.";
                 default:return "오른쪽 기록 발급기에서 신체 사용 기록을 확인하세요.";
             }
@@ -281,8 +358,9 @@ namespace MuseumOfLies.Body
         {
             if(stageText)stageText.text="BODY EXPANSION TEST · "+CurrentStage+"\n"+stageSeconds.ToString("F1")+" s";
             if(missionText && Time.time>=hintUntil)missionText.text=Instruction();
-            if(sequenceText)sequenceText.text=NeedsAssembly?string.Join(" → ",target.Select((c,i)=>(i<placed?"✓ ":"")+colors[c])):"X = HAND03 · A = HAND04 · 놓으면 고정";
-            if(registrationText)registrationText.text="REGISTERED HANDS  "+(2+(third.Registered?1:0)+(fourth.Registered?1:0)).ToString("00")+" / 04\nHAND01 / 02  ACTIVE\nHAND03  "+third.State+"\nHAND04  "+fourth.State;
+            if(sequenceText)sequenceText.text=NeedsAssembly?string.Join(" → ",target.Select((c,i)=>(i<placed?"✓ ":"")+colors[c])):"X+고개 = HAND03 · 오른쪽 스틱 + A = HAND04";
+            if(registrationText)registrationText.text="REGISTERED HANDS  "+(2+(third.Registered?1:0)+(fourth.Registered?1:0)).ToString("00")+" / 04\nHAND01 / 02  ACTIVE\nHAND03  "+third.StatusText+"\nHAND04  "+fourth.StatusText
+                +(fourth.Registered?"\nMODE  "+(fourth.ControlMode?"HAND 04 CONTROL":"NORMAL"):"");
             if(switchText)switchText.text="A: "+(switchA.HeldBy>0?"HAND"+switchA.HeldBy:"OFF")+"   B: "+(switchB.HeldBy>0?"HAND"+switchB.HeldBy:"OFF")+"\n프레임: "+(FrameHeld?"왼손 유지":"대기")+"   조립: "+(Powered?"ON":"전원/프레임 확인");
             if(spawnerText)spawnerText.text="CUBE SPAWNER · "+colors[selected]+"\nLIVE "+cubes.Count+" / "+config.maxCubes;
         }
@@ -299,9 +377,11 @@ namespace MuseumOfLies.Body
             return true;
 #endif
         }
+        void OnDisable(){SuppressTurn(false);}
         void OnDestroy()
         {
             if(!finished && log!=null && CurrentStage!=Stage.Intro){if(current!=null)current.seconds=stageSeconds;Publish("interrupted");}
+            SuppressTurn(false);
             log?.Close();exit?.Dispose();
             if(DialogueManager.Instance)DialogueManager.Instance.skipInputEnabled=true;
         }

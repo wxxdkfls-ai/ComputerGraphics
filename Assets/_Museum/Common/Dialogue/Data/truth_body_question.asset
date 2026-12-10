@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: truth_body_question
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: truth_body_question
+  speaker: M.O.L.
+  kind: 7
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uADF8\uB807\uB2E4\uBA74 \uCC98\uC74C \uC9C0\uAE09\uB41C \uB450 \uAC1C\uC758
+      \uC190\uC740"
+    clip: {fileID: 8300000, guid: d8f60f2027c474ddcb72b23ca4bab4d4, type: 3}
+  - text: "\uC5B8\uC81C\uBD80\uD130 \uADC0\uD558\uC758 \uAC83\uC774\uC5C8\uC2B5\uB2C8\uAE4C?"
+    clip: {fileID: 8300000, guid: c76a97db9123a447194fc2d65e908a22, type: 3}

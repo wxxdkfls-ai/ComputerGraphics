@@ -27,8 +27,6 @@ namespace MuseumOfLies.TruthRoom
 
         Color ivory, dim, faint, accent;
         float _t;
-        // body
-        Image[] _extra; TMP_Text[] _steps; TMP_Text _bodyCount;
         // ability
         RectTransform[] _bars; float[] _pct; Vector2[] _pathReal, _pathFix; RectTransform _dotReal, _dotFix;
         // will
@@ -49,7 +47,7 @@ namespace MuseumOfLies.TruthRoom
         public void SetChecked(bool on)
         {
             Checked = on;
-            if (statusText) { statusText.text = on ? (index == 0 && HasData ? "PERCEPTION RECORDED  ·  보존 완료" : "RECORD CHECKED  ·  확인 완료") : "확인 전"; statusText.color = on ? accent : dim; }
+            if (statusText) { statusText.text = on ? (index == 0 && HasData ? "PERCEPTION RECORDED  ·  보존 완료" : index == 1 && HasData ? "EMBODIMENT RECORD PRESERVED  ·  보존 완료" : "RECORD CHECKED  ·  확인 완료") : "확인 전"; statusText.color = on ? accent : dim; }
             if (checkButton) checkButton.SetText(on ? "다시 듣기" : "확인하기", "▶");
         }
         /// <summary>Restart the graphic animation (when the exhibit is played).</summary>
@@ -82,42 +80,6 @@ namespace MuseumOfLies.TruthRoom
             return rt;
         }
         static void Place(RectTransform rt, float cx, float cy) => rt.anchoredPosition = new Vector2(cx, -cy);
-
-        // ── 02 신체: 2 → 3 → 4 → 2 ──
-        void BuildBody()
-        {
-            var max = Rec("Body.max_hands"); HasData = max != null;
-            float cx = 755, top = 40;
-            R("Head", cx - 55, top, 110, 110, ivory, true);
-            R("Torso", cx - 7, top + 120, 14, 250, ivory);
-            Line(new Vector2(cx, top + 370), new Vector2(cx - 90, top + 600), 14, ivory); Line(new Vector2(cx, top + 370), new Vector2(cx + 90, top + 600), 14, ivory);
-            Line(new Vector2(cx, top + 170), new Vector2(cx - 190, top + 320), 14, ivory); Line(new Vector2(cx, top + 170), new Vector2(cx + 190, top + 320), 14, ivory);
-            var weightColor = MuseumPalette.Weight;   // 추가 구성품 = 01 체험관 색
-            _extra = new[] {
-                Line(new Vector2(cx, top + 215), new Vector2(cx - 230, top + 140), 14, weightColor).GetComponent<Image>(),
-                Line(new Vector2(cx, top + 215), new Vector2(cx + 230, top + 140), 14, weightColor).GetComponent<Image>() };
-            _steps = new TMP_Text[4]; string[] lab = { "02", "03", "04", "02" };
-            for (int i = 0; i < 4; i++) _steps[i] = T(lab[i], 420 + i * 180, 700, 140, 70, 54, faint, numeric, TextAlignmentOptions.Top);
-            for (int i = 0; i < 3; i++) T("→", 540 + i * 180, 708, 60, 60, 40, faint, en, TextAlignmentOptions.Top);
-            _bodyCount = T("02", 60, 300, 300, 160, 140, ivory, numeric);
-            T("CONFIGURATION", 60, 460, 400, 40, 26, dim, en);
-            string mh = HasData ? int.TryParse(max, out int m) ? m.ToString("00") : max : "—";
-            keyText.text = $"최대 신체 구성 <color=#{ColorUtility.ToHtmlStringRGB(accent)}>{mh}</color>   ·   현재 신체 구성 02";
-        }
-        void AnimateBody()
-        {
-            float c = Mathf.Repeat(_t, 8f); int stage = Mathf.Min(3, (int)(c / 2f)); float local = c - stage * 2f;
-            int arms = stage == 1 ? 3 : stage == 2 ? 4 : 2;
-            float fade = Mathf.SmoothStep(0, 1, Mathf.Clamp01(local / 0.7f));
-            int prev = stage == 0 ? 2 : stage == 1 ? 2 : stage == 2 ? 3 : 4;
-            for (int i = 0; i < 2; i++)
-            {
-                float target = arms >= 3 + i ? 1f : 0f, from = prev >= 3 + i ? 1f : 0f;
-                var col = _extra[i].color; col.a = Mathf.Lerp(from, target, fade); _extra[i].color = col;
-            }
-            for (int i = 0; i < 4; i++) _steps[i].color = Color.Lerp(faint, i == stage ? ivory : faint, fade);
-            _bodyCount.text = arms.ToString("00");
-        }
 
         // ── 03 능력: 1차 / 2차(보정) / 3차 + 실제 손 경로 vs 보정된 가상 손 경로 ──
         static float Pct(string v)

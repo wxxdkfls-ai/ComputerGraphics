@@ -125,6 +125,25 @@ namespace MuseumOfLies.Common
             return false;
         }
 
+        /// <summary>
+        /// 실행 중에 만든 한 줄 대사(실제 기록 수치 포함)를 재생한다. clip이 없으면 자막만 표시.
+        /// 다른 대사가 재생 중이면 끝난 뒤 재생된다(호출자는 onDone을 기다린다).
+        /// </summary>
+        public static bool PlayComposed(string id, string text, AudioClip clip, Action onDone = null)
+        {
+            if (Instance == null) { onDone?.Invoke(); return false; }
+            var d = ScriptableObject.CreateInstance<DialogueData>();
+            d.dialogueId = id; d.kind = DialogueData.Kind.Final; d.priority = 3; d.canSkip = true;
+            d.lines.Add(new DialogueData.Line { text = text, clip = clip });
+            Instance.StartCoroutine(Instance.ComposedWhenFree(d, onDone));
+            return true;
+        }
+        System.Collections.IEnumerator ComposedWhenFree(DialogueData d, Action onDone)
+        {
+            while (_current != null || _queue.Count > 0 || LabGuidanceActive) yield return null;
+            Begin(d, onDone);
+        }
+
         /// <summary>True if this dialogue would still play (unknown ids → false).</summary>
         public static bool CanPlay(string id)
         {

@@ -135,7 +135,7 @@ namespace MuseumOfLies.TruthRoom
         public void Inspect(int i)
         {
             if (active==i) { DialogueManager.Skip(); return; }
-            if (active==0 || (i==0 && active>=0)) return;
+            if (active>=0 && active!=i) return;          // 한 번에 하나의 전시물만 (음성 겹침 방지)
             if (finalStarted && viewed.Count==4) { PlayExhibit(i, null); return; }          // 재생 중 버튼 = 건너뛰기
             PlayExhibit(i, ()=>MarkChecked(i));
         }
@@ -145,6 +145,11 @@ namespace MuseumOfLies.TruthRoom
             if (i == 0 && exhibits[i])
             {
                 StartCoroutine(PlayWeightObservation(exhibits[i], done));
+                return;
+            }
+            if (i == 1 && exhibits[i] && exhibits[i].BodyMaxHands >= 3)
+            {
+                StartCoroutine(PlayBodyObservation(exhibits[i], done));
                 return;
             }
             string id=MuseumSession.HallIds[i];
@@ -187,6 +192,60 @@ namespace MuseumOfLies.TruthRoom
             }
             active = -1;
             done?.Invoke();
+        }
+
+        // 02 EMBODIMENT RECORD — 신체 기록 호출 → 지급 과정 → 실제 사용 기록 → 회수 → 제어 방식·자기평가 → 기본 두 손 → 보존.
+        // 관찰 기록·반전 대사는 느리게 녹음되어 있고(1.0× / 0.92×), 문장 사이 정적을 둔다. 카메라·손 모델은 건드리지 않는다.
+        IEnumerator PlayBodyObservation(ResultExhibit e, System.Action done)
+        {
+            e.BodyBeginPlayback();
+            yield return Speak("truth_body_call");
+            e.BodyIssue(2); yield return new WaitForSeconds(1.0f);
+            e.BodyIssue(3); yield return new WaitForSeconds(1.0f);
+            if (e.BodyMaxHands >= 4) { e.BodyIssue(4); yield return new WaitForSeconds(0.8f); }
+            yield return Speak(e.BodyMaxHands >= 4 ? "truth_body_issued_4" : "truth_body_issued_3");
+            yield return new WaitForSeconds(0.6f);
+            int spoken = 0;
+            for (int k = 0; k < e.BodyFacts.Count; k++)
+            {
+                var f = e.BodyFacts[k]; e.BodyShowFact(k);
+                bool must = f.dialogue == "truth_body_after_removal";
+                if (spoken >= 3 && !must) { yield return new WaitForSeconds(0.8f); continue; }   // 모든 수치를 읽지 않는다 — 화면에만 표시
+                if (f.dialogue != null) yield return Speak(f.dialogue);
+                else yield return SpeakComposed("truth_body_fact_" + k, f.spoken, f.parts);
+                spoken++;
+                yield return new WaitForSeconds(0.5f);
+            }
+            yield return new WaitForSeconds(0.8f);
+            e.BodyRemoveExtras();
+            yield return Speak("truth_body_removed");
+            yield return new WaitForSeconds(1.5f);
+            yield return Speak("truth_body_base_only");
+            yield return new WaitForSeconds(2.0f);
+            e.BodyHighlightControl();
+            yield return Speak("truth_body_control_3");
+            if (e.BodyMaxHands >= 4) { yield return Speak("truth_body_control_4"); yield return Speak("truth_body_both_issued"); }
+            if (e.BodyOwnership != null)
+            {
+                e.BodyShowOwnership();
+                yield return Speak("truth_body_own_" + e.BodyOwnership);
+                yield return Speak("truth_body_keep");
+            }
+            yield return new WaitForSeconds(1.8f);                 // 잠시 정적
+            e.BodyHighlightBase();
+            yield return Speak("truth_body_question");
+            yield return new WaitForSeconds(3.5f);                 // 자신의 손을 내려다볼 시간 (강제 없음)
+            e.BodyPreserve();
+            yield return Speak("truth_body_preserved");
+            active = -1;
+            done?.Invoke();
+        }
+        IEnumerator SpeakComposed(string id, string text, System.Collections.Generic.List<string> parts)
+        {
+            bool finished = false;
+            var clip = parts != null ? MolVoiceComposer.Compose(parts) : null;
+            DialogueManager.PlayComposed(id, text, clip, () => finished = true);
+            float t = 0f; while (!finished && t < 30f) { t += Time.deltaTime; yield return null; }
         }
 
         void MarkChecked(int i)

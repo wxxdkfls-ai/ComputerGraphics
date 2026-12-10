@@ -515,12 +515,10 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "현재의 신체 구성은 일부 작업을 수행하기에 비효율적입니다.",
-        "추가 구성품을 지급하겠습니다.",
-        "낯설게 느껴지실 수 있습니다.",
-        "적응하시면 됩니다.",
-        "X 버튼을 누른 채 고개를 움직여 손을 전력 스위치로 옮겨 주십시오.",
-        "X 버튼을 놓으면 손의 위치가 고정됩니다."
+        "추가 신체가 지급되었습니다.",
+        "고개의 움직임을 이용하여 세 번째 손을 조종해 주십시오.",
+        "X 버튼을 누른 채 고개를 움직이고, 버튼을 놓으면 위치가 고정됩니다.",
+        "낯설게 느껴지실 수 있습니다. 적응하시면 됩니다."
       ]
     },
     {
@@ -531,9 +529,11 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "추가 구성품 02를 지급합니다.",
-        "A 버튼을 누른 채 양손을 함께 움직여 새 손을 조작하십시오.",
-        "A 버튼을 놓으면 위치가 고정됩니다. 두 스위치를 유지한 채 조립 업무를 완료해 주십시오."
+        "추가 신체가 한 개 더 지급되었습니다.",
+        "이번 신체는 오른쪽 조이스틱으로 조종할 수 있습니다.",
+        "기존 오른손은 그대로 사용하실 수 있습니다.",
+        "네 번째 신체를 지정된 위치로 이동해 주십시오.",
+        "A 버튼을 눌러 해당 위치에서 신체를 고정해 주십시오."
       ]
     },
     {
@@ -544,9 +544,9 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "업무가 완료되었습니다.",
-        "추가 구성품을 회수하겠습니다.",
-        "기존 신체 구성을 복원합니다.",
+        "추가 신체의 사용이 종료되었습니다.",
+        "지급된 구성품을 회수하겠습니다.",
+        "기본 신체 구성을 복원합니다.",
         "기존의 두 손으로 처음과 동일한 업무를 수행해 주십시오."
       ]
     },
@@ -982,6 +982,232 @@
       "lines": [
         "응답이 정상적으로 기록되었습니다.",
         "전시되어 주셔서 감사합니다."
+      ]
+    },
+    {
+      "id": "body_basic",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 1,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "기본 신체 구성을 확인하겠습니다.",
+        "현재 지급된 두 개의 손을 사용해 주십시오."
+      ]
+    },
+    {
+      "id": "body_hand3_hold",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 1,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체를 지정된 위치에 유지해 주십시오.",
+        "기존 신체는 계속 사용하실 수 있습니다."
+      ]
+    },
+    {
+      "id": "body_hand4_ok",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 1,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체가 정상적으로 작동하고 있습니다."
+      ]
+    },
+    {
+      "id": "body_all",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 1,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "현재 지급된 모든 신체를 활용해 주십시오.",
+        "작업을 계속 진행하시면 됩니다."
+      ]
+    },
+    {
+      "id": "truth_body_call",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하의 신체 사용 기록을 불러오겠습니다."
+      ]
+    },
+    {
+      "id": "truth_body_issued_4",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하에게는 총 네 개의 신체 구성품이 지급되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_issued_3",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하에게는 총 세 개의 신체 구성품이 지급되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_adapted",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체의 두 번째 작업은 첫 번째 작업보다 짧은 시간에 완료되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_after_removal",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체가 회수된 이후에도",
+        "해당 신체를 제어하는 입력이 확인되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_removed",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "추가 신체는 모두 회수되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_base_only",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "현재 기본 신체 구성만 남아 있습니다."
+      ]
+    },
+    {
+      "id": "truth_body_control_3",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "세 번째 신체는 고개의 움직임으로 제어되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_control_4",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "네 번째 신체는 조이스틱의 입력으로 제어되었습니다."
+      ]
+    },
+    {
+      "id": "truth_body_both_issued",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "두 신체 모두 귀하에게 지급된 구성품입니다."
+      ]
+    },
+    {
+      "id": "truth_body_own_yes",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하는 지급된 신체가 자신의 신체 일부처럼 느껴졌다고 응답하셨습니다."
+      ]
+    },
+    {
+      "id": "truth_body_own_no",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하는 지급된 신체를 자신의 신체 일부로 인식하지 않았다고 응답하셨습니다."
+      ]
+    },
+    {
+      "id": "truth_body_own_mid",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하는 지급된 신체가 자신의 신체 일부인지 판단을 보류하셨습니다."
+      ]
+    },
+    {
+      "id": "truth_body_keep",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "해당 응답을 보존하겠습니다."
+      ]
+    },
+    {
+      "id": "truth_body_question",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "그렇다면 처음 지급된 두 개의 손은",
+        "언제부터 귀하의 것이었습니까?"
+      ]
+    },
+    {
+      "id": "truth_body_preserved",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "기본 신체 구성은 유지하겠습니다.",
+        "신체 인식 기록. 보존 완료."
       ]
     }
   ]

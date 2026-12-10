@@ -61,10 +61,14 @@ namespace MuseumOfLies.Body.EditorTools
                 var hand=AbilitySceneBuilder.BuildHand(hands,false,null,Base("Ivory"));var t=hand.transform;t.name="ExtraHand"+no;Object.DestroyImmediate(hand);
                 var e=t.gameObject.AddComponent<BodyExtraHand>();e.number=no;e.game=game;e.model=t.Find("Model");e.model.localRotation=Quaternion.Euler(0,0,90);e.model.localPosition=Vector3.up*.055f;
                 Box("BodyIDBand",e.model,new Vector3(0,0,-.075f),new Vector3(.04f,.065f,.015f),Blue,false);
-                e.label=Label("Registration",t,new Vector3(0,.18f,0),"HAND "+no,360,70,28);return e;
+                e.label=Label("Registration",t,new Vector3(0,.19f,0),"HAND "+no,420,150,26);return e;
             }
             game.third=Extra(3);game.fourth=Extra(4);game.third.model.gameObject.SetActive(false);game.fourth.model.gameObject.SetActive(false);game.third.label.gameObject.SetActive(false);game.fourth.label.gameObject.SetActive(false);
             var desk=Point("BODY UNIT 01 Workstation",room,Vector3.zero);
+            game.workbench=desk;   // HAND 04 조이스틱 이동·고정 좌표 기준
+            // 기본 손에도 추가 손과 같은 식별 번호 — 네 손 모두 "지급된 구성품"으로 보이게 (색이 아니라 번호로 구분)
+            Label("WristID",left.transform,new Vector3(0,.035f,-.075f),"HAND 01",160,40,15);
+            Label("WristID",right.transform,new Vector3(0,.035f,-.075f),"HAND 02",160,40,15);
             Box("Top",desk,new Vector3(0,.91f,.95f),new Vector3(2.6f,.1f,1.4f),Base("Ivory"));
             foreach(int side in new[]{-1,1}){
                 Box("BlueLeg",desk,new Vector3(side*1.12f,.43f,1),new Vector3(.15f,.86f,1.2f),Blue);
