@@ -6,7 +6,7 @@
 - Unity Editor: `6000.3.29f1`, URP 프로젝트
 - XR Interaction Toolkit `3.7.0`, OpenXR `1.19.0`
 - Unity MCP 연결 확인. 현재 활성 씬은 `Assets/_Museum/Halls/00_Entrance/Entrance.unity`, Play Mode는 꺼져 있음.
-- 공유 브랜치 기준 커밋: `717dd36` (`cg/main`).
+- 작업 시작 기준 커밋: `717dd36`; 이번 수정은 `751d424`로 `cg/main`에 반영됨.
 - 별도 Desktop 복사본은 미커밋 변경이 많아 이번 작업에서 수정하지 않음.
 - 활성 프로젝트에도 기존 미커밋 폰트 에셋, ProjectSettings 및 미추적 FBX `.meta`가 있었음. 이 파일들은 보존함.
 
@@ -19,7 +19,7 @@
 | BODY | IMPLEMENTED / NEEDS TEST | 확장 손 퍼즐과 기록 연결은 기존 구현. 사용자 요청 위치 조정 여부는 해당 씬/빌더 Inspector 검증이 필요함. |
 | ABILITY | PARTIAL | 반응·공 잡기 라운드, 실제/가상 손 보정, 자기평가, 성공률 및 보정 기록이 있음. 별도 시간 보정은 없었음. |
 | DO NOTHING | IMPLEMENTED / NEEDS TEST | HMD 방향 기반 60초 관찰, 이탈 종료, 사유 및 시간 기록, 안전 종료가 있음. 플레이어 위치 추적 눈동자는 있었으나 자동 깜빡임/후반 응시 상태는 빠져 있었음. |
-| 결과 인포그래픽 | IMPLEMENTED / PARTIAL | 네 종류의 런타임 그래픽, 실제 기록 연결, 4/4 자동 최종 진행이 있음. 이전 가상 개체 기록 공개는 미확인/미구현. |
+| 결과 인포그래픽 | IMPLEMENTED / PARTIAL | 네 종류의 런타임 그래픽, 실제 기록 연결, 4/4 자동 최종 진행이 있음. 진실의 방에는 보존소와 여섯 개의 일반 아카이브 개체가 있지만, 최종 장면에서 이전 개체의 자기인식 응답을 현재 번호와 이어 공개하지는 않음. |
 | FINAL REFLECTION | PARTIAL / NEEDS TEST | 미러 마네킹, 양손 확인, 번호 카드, 인간 여부 질문, 엔딩 및 쿠키 흐름이 있음. “정상적으로 작동하고 있습니다” 동일 음성 반복과 이전 개체 서사는 아직 연결되지 않음. |
 | 음성 속도/이동 | IMPLEMENTED / NEEDS TEST | 1.0/1.25/1.5/2.0 속도 UI, pitch 보정, 이동 속도 설정(기본 1.8 m/s)이 있음. 실제 Quest 편안함 검증은 별도. |
 
@@ -57,6 +57,7 @@
 - 수정한 C# 파일 5개에 Unity MCP standard script validation 실행: 각 파일 errors 0. 분석기에서 Update 문자열 연결 관련 경고 1건씩 보고했으며, 진단에 파일/행 정보가 없어 기존 구간인지 이번 변경인지 구분 불가.
 - `Museum/Validate 24 Visit Orders` 실행 결과 PASS: 24개 방문 순서, 중복 완료, 최종 잠금, 조기 종료, 모듈, 누락 데이터, 세션 ID 검사.
 - Play Mode 입력·물리 판정은 아직 확인하지 않았음.
+- 현재 컴퓨터에서 `adb`를 찾지 못했고 연결 기기도 확인되지 않아 이번 변경의 Quest 설치/실기 검증은 진행하지 못함.
 - 아직 Play Mode 시나리오 테스트, Android 빌드, 실제 Quest 3 착용 테스트는 수행하지 않음.
 - Unity MCP가 외부 파일 변경 상태를 보고하고 있어, 씬/빌더의 Inspector 참조와 런타임 화면은 별도 확인해야 함.
 
