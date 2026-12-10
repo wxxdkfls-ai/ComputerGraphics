@@ -1,17 +1,17 @@
-EDITOR FIXTURE 2026-12-04 00:40: scripted identical hand paths (1.0 s move + 1.0 s hold), real interactors + production WeightCube code.
+EDITOR FIXTURE 2026-12-10 23:44: scripted identical hand paths (1.0 s move + 1.0 s hold), real interactors + production WeightCube code.
 Measures virtual product displacement only. NOT a perceived-weight result; no Quest 3 wearing test.
 
 case                                   | obj Δy @0.25s | @0.50s | end Δy | end Δxz | max hand–grip gap | back at rest | note
-LIGHT   one hand, lift 30 cm           |    4.7 cm |  15.0 cm |  30.0 cm |   0.0 cm |   0.2 cm | yes | 
-MEDIUM  one hand, lift 30 cm           |    0.5 cm |   6.2 cm |  21.0 cm |   0.0 cm |   9.2 cm | yes | 
-HEAVY   one hand, lift 30 cm           |    0.2 cm |   1.7 cm |  14.0 cm |   0.0 cm |  16.2 cm | yes | 
-EXTREME one hand, lift 30 cm           |    0.0 cm |   0.0 cm |   0.0 cm |   0.0 cm |  30.0 cm | yes |  released by safety;
-LIGHT   one hand, lift 10 cm           |    1.6 cm |   5.0 cm |  10.0 cm |   0.0 cm |   0.1 cm | yes | 
-MEDIUM  one hand, lift 10 cm           |    0.0 cm |   0.9 cm |   4.2 cm |   0.0 cm |   5.9 cm | yes | 
-HEAVY   one hand, lift 10 cm           |    0.2 cm |   1.2 cm |   0.5 cm |   0.0 cm |   9.6 cm | yes | 
-HEAVY   two hands, lift 30 cm          |    0.2 cm |   5.3 cm |  19.2 cm |   0.0 cm |  10.9 cm | yes | 
-EXTREME two hands, lift 30 cm          |    0.3 cm |   4.0 cm |  18.2 cm |   0.0 cm |  11.9 cm | yes | 
-EXTREME one hand, drag 30 cm sideways  |    0.0 cm |   0.0 cm |   0.0 cm |   8.0 cm |  22.1 cm | yes | 
+LIGHT   one hand, lift 30 cm           |    4.3 cm |  14.5 cm |  30.0 cm |   0.0 cm |   2.5 cm | yes |
+MEDIUM  one hand, lift 30 cm           |    0.5 cm |   6.3 cm |  21.0 cm |   0.0 cm |   9.6 cm | yes |
+HEAVY   one hand, lift 30 cm           |    0.1 cm |   1.1 cm |  14.0 cm |   0.0 cm |  16.6 cm | yes |
+EXTREME one hand, lift 30 cm           |    0.0 cm |   0.1 cm |   0.0 cm |   0.0 cm |  30.0 cm | yes |  released by safety;
+LIGHT   one hand, lift 10 cm           |    1.5 cm |   4.9 cm |  10.0 cm |   0.0 cm |   0.2 cm | yes |
+MEDIUM  one hand, lift 10 cm           |    0.0 cm |   0.9 cm |   4.2 cm |   0.0 cm |   5.9 cm | yes |
+HEAVY   one hand, lift 10 cm           |    0.0 cm |   0.0 cm |   0.5 cm |   0.0 cm |   9.6 cm | yes |
+HEAVY   two hands, lift 30 cm          |    0.2 cm |   5.5 cm |  19.2 cm |   0.0 cm |  11.4 cm | yes |
+EXTREME two hands, lift 30 cm          |    0.2 cm |   4.1 cm |  18.2 cm |   0.0 cm |  12.4 cm | yes |
+EXTREME one hand, drag 30 cm sideways  |    0.0 cm |   0.0 cm |   0.0 cm |   8.0 cm |  22.5 cm | yes |
 
 PASS: same 30 cm lift → object rise LIGHT 30.0 > MEDIUM 21.0 > HEAVY 14.0 > EXTREME 0.0 cm
 PASS: same 10 cm lift → LIGHT > MEDIUM > HEAVY

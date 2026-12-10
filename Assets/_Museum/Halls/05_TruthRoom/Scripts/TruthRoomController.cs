@@ -49,7 +49,7 @@ namespace MuseumOfLies.TruthRoom
             string[] keys; string condition, question;
             switch(id)
             {
-                case "Weight": condition="가상 물체가 실제 손을 따라오는 이동 비율·들어 올리기 저항·속도 제한 (실제 무게는 모두 같음)"; question="당신은 무엇을 기준으로 무게를 판단했습니까?";
+                case "Weight": condition="상품별 손 추종 비율, 들기 저항, 속도 제한과 피드백"; question=ResultExhibit.WeightResearchQuestion;
                     keys=new[]{"status","orders","special_products","special_selected","final_order_light_to_heavy","two_hand_products","twin_recheck","experience_difference","experience_magnitude","experience_natural","experience_buglike"}; break;
                 case "Body": condition="가상 손의 개수와 입력 연결 방식"; question="그 손은 도구였습니까, 자신의 몸이었습니까?";
                     keys=new[]{"status","spec_check","max_hands","hand3_control","hand4_control","mid_proficiency","mid_ownership","agency","ownership","before_after"}; break;
@@ -76,7 +76,7 @@ namespace MuseumOfLies.TruthRoom
                 case "self_assessment": return "자기평가"; case "awareness": return "보정 인지 응답";
                 case "duration": return "관찰 지속 시간(초)"; case "end_detail": return "종료 사유 상세"; case "stimuli_heard": return "경험한 자극";
                 case "measure_1": return "1차 측정"; case "measure_2": return "2차 측정"; case "spec_check": return "기본 사양 확인";
-                case "mid_proficiency": return "추가 구성품 숙련(1–5)"; case "mid_ownership": return "추가 구성품 신체 소유감(1–5)"; case "twin_recheck": return "동일 상품 재확인";
+                case "mid_proficiency": return "추가 구성품 숙련(1–5)"; case "mid_ownership": return "추가 구성품 신체 소유감(1–5)"; case "twin_recheck": return "상품 재확인 요청";
                 case "goal": return "목표(초)"; case "best": return "최고 연속 기록(초)"; case "resets": return "초기화 횟수";
                 case "first_reset": return "첫 초기화까지(초, -1은 발생 없음)"; case "events_reacted": return "자극별 반응";
                 case "wanted": return "확인하고 싶었던 것"; case "reason": return "행동 이유";
@@ -134,13 +134,19 @@ namespace MuseumOfLies.TruthRoom
 
         public void Inspect(int i)
         {
-            if (finalStarted && viewed.Count==4) { PlayExhibit(i, null); return; }
-            if (active==i) { DialogueManager.Skip(); return; }          // 재생 중 버튼 = 건너뛰기
+            if (active==i) { DialogueManager.Skip(); return; }
+            if (active==0 || (i==0 && active>=0)) return;
+            if (finalStarted && viewed.Count==4) { PlayExhibit(i, null); return; }          // 재생 중 버튼 = 건너뛰기
             PlayExhibit(i, ()=>MarkChecked(i));
         }
         void PlayExhibit(int i, System.Action done)
         {
             active=i; if (exhibits[i]) exhibits[i].Replay();
+            if (i == 0 && exhibits[i])
+            {
+                StartCoroutine(PlayWeightObservation(exhibits[i], done));
+                return;
+            }
             string id=MuseumSession.HallIds[i];
             bool has= MuseumSession.Records.Keys.Any(k=>k.StartsWith(id+"."));
             string dialogue = i==3 ? "truth_will" : "truth_"+id.ToLowerInvariant();
@@ -150,6 +156,39 @@ namespace MuseumOfLies.TruthRoom
             else if(i==3 && MuseumSession.Record("DoNothing.reason")=="관찰 완료") dialogue="truth_will_full";
             DialogueManager.Play(dialogue, ()=>{ active=-1; done?.Invoke(); });
         }
+        IEnumerator PlayWeightObservation(ResultExhibit exhibit, System.Action done)
+        {
+            exhibit.SetWeightPhase(0);
+            if (!exhibit.HasData)
+                yield return Speak("truth_missing");
+            else
+            {
+                yield return Speak("truth_weight");
+                exhibit.SetWeightPhase(1);
+                if (exhibit.HasWeightSelection)
+                    yield return Speak(exhibit.HasWeightJudgment ? "truth_weight_choice" : "truth_weight_selection");
+                else yield return new WaitForSecondsRealtime(1.2f);
+                exhibit.SetWeightPhase(2);
+                yield return Speak(exhibit.HasRepeatedWeightLift ? "truth_weight_repeated" : "truth_weight_behavior");
+                yield return new WaitForSecondsRealtime(0.8f);
+                exhibit.SetWeightPhase(3);
+                yield return Speak("truth_weight_conditions");
+                exhibit.SetWeightPhase(4);
+                yield return Speak("truth_weight_real");
+                yield return new WaitForSecondsRealtime(1.2f);
+                exhibit.SetWeightPhase(5);
+                yield return Speak("truth_weight_known");
+                yield return new WaitForSecondsRealtime(1.6f);
+                yield return Speak("truth_weight_products");
+                yield return new WaitForSecondsRealtime(2.2f);
+                yield return Speak("truth_weight_judgment");
+                exhibit.SetWeightPhase(6);
+                yield return Speak("truth_weight_preserved");
+            }
+            active = -1;
+            done?.Invoke();
+        }
+
         void MarkChecked(int i)
         {
             if (viewed.Add(i)) MuseumSession.SetRecord("Truth.checked_"+MuseumSession.HallIds[i], Time.timeSinceLevelLoad.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));

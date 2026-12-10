@@ -12,7 +12,7 @@ namespace MuseumOfLies.TruthRoom
     /// 0 감각(무게) · 1 신체 · 2 능력 · 3 행동. 기록이 없으면 "미측정"으로 표시하고 지어낸 값은 쓰지 않는다.
     /// 그래픽은 런타임에 UI Image로 그린다(점멸 없음 — 모든 변화는 부드러운 이동/페이드).
     /// </summary>
-    public class ResultExhibit : MonoBehaviour
+    public partial class ResultExhibit : MonoBehaviour
     {
         public int index;
         public RectTransform graphic;
@@ -27,8 +27,6 @@ namespace MuseumOfLies.TruthRoom
 
         Color ivory, dim, faint, accent;
         float _t;
-        // weight
-        RectTransform _handA, _handB, _boxA, _boxB; float _gainB = 0.4f, _gainA = 1f;
         // body
         Image[] _extra; TMP_Text[] _steps; TMP_Text _bodyCount;
         // ability
@@ -51,7 +49,7 @@ namespace MuseumOfLies.TruthRoom
         public void SetChecked(bool on)
         {
             Checked = on;
-            if (statusText) { statusText.text = on ? "RECORD CHECKED  ·  확인 완료" : "확인 전"; statusText.color = on ? accent : dim; }
+            if (statusText) { statusText.text = on ? (index == 0 && HasData ? "PERCEPTION RECORDED  ·  보존 완료" : "RECORD CHECKED  ·  확인 완료") : "확인 전"; statusText.color = on ? accent : dim; }
             if (checkButton) checkButton.SetText(on ? "다시 듣기" : "확인하기", "▶");
         }
         /// <summary>Restart the graphic animation (when the exhibit is played).</summary>
@@ -84,40 +82,6 @@ namespace MuseumOfLies.TruthRoom
             return rt;
         }
         static void Place(RectTransform rt, float cx, float cy) => rt.anchoredPosition = new Vector2(cx, -cy);
-
-        // ── 01 감각: 같은 손 이동, 다른 물체 이동 ──
-        void BuildWeight()
-        {
-            var raw = Rec("Weight.special_products") ?? Rec("Weight.final_products");
-            if (raw != null)
-            {
-                var gains = raw.Split('|').Select(p => { var g = p.Split(':').FirstOrDefault(x => x.StartsWith("gain")); return g == null ? -1f : F(g.Substring(4)); }).Where(g => g > 0).ToArray();
-                if (gains.Length >= 2) { _gainA = gains.Max(); _gainB = gains.Min(); HasData = true; }
-            }
-            string pa = HasData ? $"{_gainA * 100f:0}%" : "—", pb = HasData ? $"{_gainB * 100f:0}%" : "—";
-            for (int s = 0; s < 2; s++)
-            {
-                float cx = s == 0 ? 380 : 1130;
-                T(s == 0 ? "PRODUCT A" : "PRODUCT B", cx - 300, 10, 600, 50, 34, dim, en, TextAlignmentOptions.Top);
-                R("Floor", cx - 260, 650, 520, 3, faint);
-                for (int k = 0; k < 9; k++) R("Track", cx + 170, 250 + k * 44, 3, 22, faint);            // dashed hand travel
-                var hand = R("Hand", cx + 145, 0, 54, 26, dim, true); var box = R("Box", cx - 110, 0, 220, 220, s == 0 ? ivory : accent);
-                var serial = T(s == 0 ? "MOL-PR\n·A" : "MOL-PR\n·B", 0, 0, 200, 80, 26, MuseumPalette.Charcoal, en, TextAlignmentOptions.Center);
-                serial.rectTransform.SetParent(box, false); serial.rectTransform.anchorMin = serial.rectTransform.anchorMax = serial.rectTransform.pivot = new Vector2(0.5f, 0.5f); serial.rectTransform.anchoredPosition = Vector2.zero;
-                T(s == 0 ? pa : pb, cx - 300, 680, 600, 110, 96, s == 0 ? ivory : accent, numeric, TextAlignmentOptions.Top);
-                T(s == 0 ? "물체 이동 / 손 이동" : "물체 이동 / 손 이동", cx - 300, 800, 600, 40, 28, dim, kr, TextAlignmentOptions.Top);
-                if (s == 0) { _handA = hand; _boxA = box; } else { _handB = hand; _boxB = box; }
-            }
-            keyText.text = HasData ? $"같은 손 움직임 · 물체 이동 <color=#{ColorUtility.ToHtmlStringRGB(accent)}>{_gainB * 100f:0}%</color>" : "감각 기록 미측정";
-        }
-        void AnimateWeight()
-        {
-            float c = Mathf.Repeat(_t, 4.4f), u = c < 1.8f ? Mathf.SmoothStep(0, 1, c / 1.8f) : c < 2.6f ? 1f : 1f - Mathf.SmoothStep(0, 1, (c - 2.6f) / 1.8f);
-            const float lift = 360f, rest = 540f;   // box centre at rest (bottom on the floor line 700)
-            float ga = HasData ? _gainA : 1f, gb = HasData ? _gainB : 0.4f;
-            Place(_handA, 380 + 172, rest + 97 - u * lift); Place(_handB, 1130 + 172, rest + 97 - u * lift);
-            Place(_boxA, 380, rest - u * lift * ga); Place(_boxB, 1130, rest - u * lift * gb);
-        }
 
         // ── 02 신체: 2 → 3 → 4 → 2 ──
         void BuildBody()

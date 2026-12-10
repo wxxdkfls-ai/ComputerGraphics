@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: truth_weight_selection
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: truth_weight_selection
+  speaker: M.O.L.
+  kind: 7
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId:
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uADC0\uD558\uC758 \uC0C1\uD488 \uC120\uD0DD \uAE30\uB85D\uC785\uB2C8\uB2E4.
+      \uD654\uBA74\uC5D0 \uD45C\uC2DC\uB41C \uD56D\uBAA9\uC774 \uBCF4\uC874\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 2d072b54a4b8d4210a66a53804ddc962, type: 3}

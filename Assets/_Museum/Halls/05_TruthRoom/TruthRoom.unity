@@ -22003,7 +22003,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "01 / PERCEPTION  \xB7  SENSORY ANALYSIS"
+  m_text: 01 / PERCEPTION OBSERVATION RECORD
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9a5152c2594c34078942de08a1733546, type: 2}
   m_sharedMaterial: {fileID: -2356968366420343986, guid: 9a5152c2594c34078942de08a1733546, type: 2}
@@ -57061,8 +57061,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB2F9\uC2E0\uC740 \uBB34\uC5C7\uC744 \uAE30\uC900\uC73C\uB85C \uBB34\uAC8C\uB97C
-    \uB290\uAF08\uC2B5\uB2C8\uAE4C?"
+  m_text: "\uBB3C\uCCB4\uAC00 \uC190\uC744 \uB2E4\uB974\uAC8C \uB530\uB77C\uC654\uC744
+    \uB54C, \uADF8 \uCC28\uC774\uB97C \uBB3C\uCCB4\uC758 \uBB34\uAC8C\uB77C\uACE0
+    \uB290\uB07C\uB294\uAC00?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
@@ -65329,7 +65330,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB2F9\uC2E0\uC774 \uB290\uB080 \uBB34\uAC8C"
+  m_text: "\uAC10\uAC01 \uAD00\uCC30 \uAE30\uB85D"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb25bbab19c394dcc8415dccab4e77da, type: 2}
   m_sharedMaterial: {fileID: 7068272054512235350, guid: fb25bbab19c394dcc8415dccab4e77da, type: 2}

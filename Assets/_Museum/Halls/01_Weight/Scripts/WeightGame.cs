@@ -75,6 +75,7 @@ namespace MuseumOfLies.Weight
         System.Random random;
         int orderIndex = -1, specialCounter;
         float shiftStarted, orderStarted, inspectStarted, exitHold;
+        float activeDecisionSeconds;
         Vector3 leftAtRest, rightAtRest, boxRest;
         Quaternion lidRest;
         bool leftAligned, rightAligned, ready, warnedUninspected;
@@ -146,7 +147,7 @@ namespace MuseumOfLies.Weight
                     "YOUR ASSIGNMENT — 상품 감별 및 판매 담당자. 고객이 요청한 무게의 상품을 찾아 배송해 주십시오.\n" +
                     "01 주문 확인  02 상품을 직접 들어 무게 비교  03 배송 위치에 배치  04 배송 버튼\n" +
                     "조작: 왼쪽 스틱 이동 · 오른쪽 스틱 회전 · 그립 = 상품 잡기 · 버튼은 손으로 누르기(또는 레이 + 트리거) · B/Y 2초 = 종료\n" +
-                    "안내: 체험 중 실제 손과 가상 물체의 움직임이 다르게 보일 수 있습니다. 불편하면 언제든 중단하십시오.",
+                    "안내: 익명 행동 기록을 저장합니다. 손과 물체의 움직임이 다를 수 있습니다. 불편하면 언제든 중단할 수 있습니다.",
                     MuseumPalette.Weight, "업무 시작  START SHIFT");
             }
             SetButtons(false, false, false, false);
@@ -166,7 +167,8 @@ namespace MuseumOfLies.Weight
                 participantId = Guid.NewGuid().ToString("N"),
                 museumVisitId = MuseumSession.VisitId,
                 mode = researchMode ? "Research" : "Visitor",
-                totalOrders = orders.Count(o => o.stage != WeightStage.Tutorial)
+                totalOrders = orders.Count(o => o.stage != WeightStage.Tutorial),
+                hasActiveWorkTime = true
             };
             WeightResults.Publish(session);
             shiftStarted = Time.unscaledTime;
@@ -185,6 +187,7 @@ namespace MuseumOfLies.Weight
             warnedUninspected = false;
             record = new WeightOrderResult { participantId = session.participantId, orderId = Order.orderId, stage = Stage.ToString(), decisionTime = -1f };
             orderStarted = Time.unscaledTime;
+            inspectStarted = activeDecisionSeconds = 0f;
             ResetBox();
             if (Stage == WeightStage.Tutorial)
             {
@@ -384,8 +387,9 @@ namespace MuseumOfLies.Weight
         /// <summary>서사 수정안 02 STEP 3 — 외형이 같은 두 상품(특수 주문)을 고르면 M.O.L.이 묻는다. 판단이 틀렸다고 하지 않는다. 그저 관찰한다.</summary>
         void AskTwin()
         {
+            record.firstConfirmedProduct = shipSlot.Product ? shipSlot.Product.ObjectId : null;
             DialogueManager.Play("weight_twin_question");
-            choice.Ask("M.O.L. / WEIGHT CHECK", "선택하신 상품이 더 무겁게 느껴지셨습니까?\n두 상품의 물리적 규격은 동일합니다.", TwinOptions, i =>
+            choice.Ask("M.O.L. / WEIGHT CHECK", "선택하신 상품이 더 무겁게 느껴지셨습니까?\n최초 선택은 기록되었습니다.", TwinOptions, i =>
             {
                 MuseumSession.SetRecord("Weight.twin_recheck", i == 0 ? "다시 확인" : i == 1 ? "그대로 제출" : "응답 없음");
                 Write("twin_question", $"{{\"answer\":{i}}}");
@@ -420,7 +424,10 @@ namespace MuseumOfLies.Weight
             if (Stage == WeightStage.Final) { record.perceivedOrder = record.selectedProducts; record.perceivedOrderGains = record.selectedGains; record.finalSortOrder = record.selectedProducts; }
             record.resetCount = products.Sum(p => p.ResetCount);
             record.products = Snapshot();
+            record.hasActiveDecisionTime = inspectStarted > 0f && record.products.All(p => p.trackingValid);
+            record.activeDecisionSeconds = activeDecisionSeconds;
             session.orders.Add(record);
+            MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
             session.deliveries++;
             session.workingSeconds = Time.unscaledTime - shiftStarted;
             Write("order_completed", JsonUtility.ToJson(record));
@@ -547,6 +554,7 @@ namespace MuseumOfLies.Weight
         void PublishRecords()
         {
             void Rec(string k, object v) => MuseumSession.SetRecord("Weight." + k, v);
+            MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
             Rec("status", session.completionStatus);
             Rec("orders", $"{session.deliveries}/{session.totalOrders}");
             Rec("lifts", session.totalLifts); Rec("inspected", session.productsInspected); Rec("resets", session.resets);
@@ -650,6 +658,15 @@ namespace MuseumOfLies.Weight
         {
             if (!ready) return;
             UpdateEnvironment();
+            if (session != null && Application.isFocused && Time.timeScale > 0f &&
+                Time.unscaledDeltaTime <= 0.1f && exitHold == 0f && !exitAction.IsPressed())
+            {
+                if (CurrentState is State.Tutorial or State.WaitingForInbound or State.Arriving or
+                    State.Inspecting or State.ReadyToShip or State.Shipping or State.OrderCompleted)
+                    session.activeWorkSeconds += Time.unscaledDeltaTime;
+                if (CurrentState is (State.Inspecting or State.ReadyToShip) && products.All(p => p.TrackingValid))
+                    activeDecisionSeconds += Time.unscaledDeltaTime;
+            }
             if (leftVisual && (!leftAligned || !correctHandVisuals))
                 leftVisual.localPosition = Vector3.Lerp(leftVisual.localPosition, leftAtRest, visualReturnSpeed * Time.unscaledDeltaTime);
             if (rightVisual && (!rightAligned || !correctHandVisuals))
@@ -780,6 +797,7 @@ namespace MuseumOfLies.Weight
             record.products = Snapshot();
             if (Stage != WeightStage.Tutorial) session.orders.Add(record);
             session.workingSeconds = Time.unscaledTime - shiftStarted;
+            MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
             Write("order_interrupted", JsonUtility.ToJson(record));
         }
 
@@ -788,6 +806,17 @@ namespace MuseumOfLies.Weight
             objectId = x.ObjectId, label = x.Label, objectCondition = x.productType,
             condition = $"{x.productType}@{(x.Profile ? x.Profile.name : "")}:{x.movementRatio:0.00}",
             movementRatio = x.movementRatio, spawnPosition = x.SpawnPosition,
+            hasObservationSettings = x.Profile && x.PhysicsBody,
+            mass = x.PhysicsBody ? x.PhysicsBody.mass : 0f,
+            useGravity = x.PhysicsBody && x.PhysicsBody.useGravity,
+            kinematic = x.PhysicsBody && x.PhysicsBody.isKinematic,
+            sceneGravity = Physics.gravity,
+            liftResistance = x.Profile ? x.Profile.Lift : 0f,
+            followSpeed = x.Profile ? Mathf.Min(x.Profile.Speed, 6f) : 0f,
+            inertia = x.Profile ? x.Profile.Inertia : 0f,
+            hapticAmplitude = x.Profile ? x.Profile.hapticAmplitude : 0f,
+            impactPitch = x.Profile ? x.Profile.impactPitch : 0f,
+            validLiftCount = x.ValidLiftCount,
             grabCount = x.GrabCount, liftCount = x.LiftCount, inspected = x.Inspected,
             rawHandDisplacement = x.PeakHandLift, objectDisplacement = x.PeakObjectLift,
             maxHandGap = x.PeakGap, heldSeconds = x.HeldSeconds, trackingValid = x.TrackingValid,

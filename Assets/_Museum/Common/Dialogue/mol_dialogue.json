@@ -274,8 +274,122 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "저희는 물체의 움직임을 조절했습니다.",
-        "귀하가 느낀 무게는 물체의 물리적 무게와 일치하지 않을 수 있습니다."
+        "무게 감별 기록을 불러오겠습니다.",
+        "귀하의 판단 과정이 보존되어 있습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_choice",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하께서 가장 무겁다고 판단하신 상품입니다."
+      ]
+    },
+    {
+      "id": "truth_weight_selection",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하의 상품 선택 기록입니다. 화면에 표시된 항목이 보존되었습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_repeated",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하가 해당 상품을 반복적으로 들어 올린 기록입니다.",
+        "상품별 횟수와 제출 기록을 표시합니다."
+      ]
+    },
+    {
+      "id": "truth_weight_behavior",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "귀하가 상품을 확인한 과정입니다. 화면에 기록된 항목을 표시합니다."
+      ]
+    },
+    {
+      "id": "truth_weight_conditions",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "화면에 상품별 손 추종 설정을 표시합니다.",
+        "상품은 이 설정에 따라 귀하의 손을 따라왔습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_real",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "현실에서 귀하가 들고 있던 컨트롤러의 무게는 변하지 않았습니다.",
+        "가상 상품에 해당하는 실제 하중은 귀하의 손에 전달되지 않았습니다.",
+        "그렇다면 귀하께서 판단하신 무게는 어디에서 비롯된 것일까요?"
+      ]
+    },
+    {
+      "id": "truth_weight_known",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "상품에 적용한 설정값은 이미 저희가 알고 있었습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_products",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "상품을 감별할 필요는 없었습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_judgment",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "저희에게 필요했던 것은 귀하의 판단이었습니다."
+      ]
+    },
+    {
+      "id": "truth_weight_preserved",
+      "kind": "Final",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "감각 기록. 보존 완료."
       ]
     },
     {
@@ -543,8 +657,7 @@
       "cooldown": 0,
       "lines": [
         "선택하신 상품이 더 무겁게 느껴지셨습니까?",
-        "흥미롭군요.",
-        "두 상품의 물리적 규격은 동일합니다.",
+        "최초 선택은 기록되었습니다.",
         "다시 확인하시겠습니까?"
       ]
     },
@@ -556,8 +669,8 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "귀하의 감각과 저희의 기록이 일치하지 않습니다.",
-        "그럼에도 귀하의 판단을 기록하겠습니다."
+        "최종 선택도 기록했습니다.",
+        "확인 과정은 함께 보존하겠습니다."
       ]
     },
     {

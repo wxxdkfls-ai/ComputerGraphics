@@ -44,7 +44,7 @@ namespace MuseumOfLies.Weight
         Vector3 refHand, refObject, pLocal, vLocal, lastHand, startObject;
         Quaternion gripRotation, rotLocal;
         float releasedAt, heldAt, strainBudget, nextStrain, nextDrag;
-        bool countedLift, docking, loose, observedTrackedControl, limitedThisGrab, liftConsumed, wasFree;
+        bool countedLift, countedObjectLift, docking, loose, observedTrackedControl, limitedThisGrab, liftConsumed, wasFree;
         Transform lastHandReleased;
 
         public WeightProfile Profile { get; private set; }
@@ -61,6 +61,8 @@ namespace MuseumOfLies.Weight
         bool DragMode => Profile && Profile.oneHandDragOnly && holders.Count == 1;
         public int GrabCount { get; private set; }
         public int LiftCount { get; private set; }
+        public int ValidLiftCount { get; private set; }
+        internal Rigidbody PhysicsBody => body;
         public float PeakHandLift { get; private set; }
         public float PeakObjectLift { get; private set; }
         public float PeakGap { get; private set; }
@@ -170,6 +172,7 @@ namespace MuseumOfLies.Weight
                 strainBudget = 2.5f;
                 observedTrackedControl = driver && driver.trackingStateInput.action?.activeControl != null;
                 GrabCount++;
+                countedObjectLift = false;
                 loose = false;
                 body.isKinematic = true;
                 ClearSlot();
@@ -396,6 +399,11 @@ namespace MuseumOfLies.Weight
             PeakObjectLift = Mathf.Max(PeakObjectLift, objLift);
             PeakGap = Mathf.Max(PeakGap, (world - natural).magnitude);
             if (!countedLift && delta.y >= minimumLift) { LiftCount++; countedLift = true; }
+            if (!countedObjectLift && free && objLift >= 0.02f)
+            {
+                ValidLiftCount++;
+                countedObjectLift = true;
+            }
             if (!Inspected && delta.y >= inspectLift && Time.unscaledTime - heldAt >= inspectHold)
             {
                 Inspected = true;

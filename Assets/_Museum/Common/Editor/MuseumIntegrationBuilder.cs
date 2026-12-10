@@ -224,9 +224,9 @@ namespace MuseumOfLies.EditorTools
         /// <summary>B. 인간-사물 분석 결과 전시물 4개 (01 감각 좌·앞, 02 신체 우·앞, 03 능력 좌·뒤, 04 행동 우·뒤) + 통로 끝 RECORD REVIEW.</summary>
         static void BuildResultExhibits(TruthRoomController controller)
         {
-            string[] eyebrow={"PERCEPTION  ·  SENSORY ANALYSIS","EMBODIMENT  ·  BODY CONFIGURATION","AGENCY  ·  PERFORMANCE ANALYSIS","VOLITION  ·  BEHAVIORAL ANALYSIS"};
-            string[] title={"당신이 느낀 무게","당신에게 지급된 신체","당신이 믿었던 능력","당신이 선택한 행동"};
-            string[] question={"당신은 무엇을 기준으로 무게를 느꼈습니까?","처음 지급된 두 손은 정말 당신의 것입니까?","어디까지가 당신의 능력이었습니까?","아무것도 하지 않아도 되는 동안, 당신은 무엇을 선택했습니까?"};
+            string[] eyebrow={"PERCEPTION OBSERVATION RECORD","EMBODIMENT  ·  BODY CONFIGURATION","AGENCY  ·  PERFORMANCE ANALYSIS","VOLITION  ·  BEHAVIORAL ANALYSIS"};
+            string[] title={"감각 관찰 기록","당신에게 지급된 신체","당신이 믿었던 능력","당신이 선택한 행동"};
+            string[] question={ResultExhibit.WeightResearchQuestion,"처음 지급된 두 손은 정말 당신의 것입니까?","어디까지가 당신의 능력이었습니까?","아무것도 하지 않아도 되는 동안, 당신은 무엇을 선택했습니까?"};
             var dim=Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.55f);
             var circle=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             var root=new GameObject("B_ResultExhibits").transform;
