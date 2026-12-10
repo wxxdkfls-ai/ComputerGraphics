@@ -56,7 +56,7 @@ namespace MuseumOfLies.EditorTools
         {
             if(UnityEngine.Object.FindFirstObjectByType<MuseumSafetyMenu>()) return;
             var menu=new GameObject("MuseumSafetyMenu").AddComponent<MuseumSafetyMenu>();
-            var p=Panel("SafetyMenu",new Vector3(0,1.5f,1.5f),0,1100,560);menu.panel=p.gameObject;
+            var p=Panel("SafetyMenu",new Vector3(0,1.5f,1.5f),0,1100,1060);menu.panel=p.gameObject;
             Text(p,"Title","体験の中断 / 체험 중단",46,50,35,1000,70).text="체험 중단 · 실제 안전 메뉴";
             Text(p,"Info","왼쪽 메뉴 버튼 / Esc로 즉시 열기·닫기\n대기 중에는 게임 시간이 멈춥니다. 실제 움직임은 자유입니다.",30,50,125,1000,120);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"계속하기",50,280).Button.onClick,menu.Toggle);
@@ -65,6 +65,17 @@ namespace MuseumOfLies.EditorTools
             var preview=Button(p,"개발용: 진실의 방 미리보기",550,400);
             menu.developmentPreview=preview.gameObject;
             UnityEditor.Events.UnityEventTools.AddPersistentListener(preview.Button.onClick,menu.PreviewTruth);
+            // ACCESSIBILITY / 체험 설정 (피드백 06): 음성 안내 속도 · 이동 속도 · 음성 안내 컨트롤
+            Text(p,"AccessTitle","ACCESSIBILITY  ·  체험 설정",30,50,515,1000,50);
+            menu.voiceLabel=Text(p,"VoiceLabel","음성 안내 속도  1.25×",28,50,570,1000,44);
+            UnityEngine.Events.UnityAction[] vs={menu.Voice100,menu.Voice125,menu.Voice150,menu.Voice200}; string[] vl={"1.0×","1.25× 권장","1.5×","2.0×"};
+            for(int i=0;i<4;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,vl[i],50+i*252,620,232,74).Button.onClick,vs[i]);
+            menu.moveLabel=Text(p,"MoveLabel","이동 속도  1.8 m/s",28,50,715,1000,44);
+            UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느림 1.2","기본 1.8","빠름 2.4"};
+            for(int i=0;i<3;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,ml[i],50+i*336,765,316,74).Button.onClick,ms[i]);
+            Text(p,"VoiceCtl","M.O.L. 안내 방송  ·  자막은 항상 표시됩니다",28,50,860,1000,44);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"다시 듣기",50,910,490,84).Button.onClick,menu.ReplayVoice);
+            UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,"건너뛰기",560,910,490,84).Button.onClick,menu.SkipVoice);
             p.gameObject.SetActive(false);
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
         }
@@ -74,28 +85,7 @@ namespace MuseumOfLies.EditorTools
             System.IO.Directory.CreateDirectory(Root+"Halls/05_TruthRoom");
             Shell("TruthRoom");
             var controller=new GameObject("TruthRoomController").AddComponent<TruthRoomController>();
-            for(int i=0;i<4;i++)
-            {
-                var info=MuseumExhibitions.All[i];
-                bool left=i<2; float z= i%2==0 ? 0.3f:3.5f;   // B zone (z -1.4 … 5.2)
-                var p=Panel("Record_"+info.id,new Vector3(left?-4.5f:4.5f,1.65f,z),left?-90:90,1650,1600);
-                var band=MuseumUIBuilder.Img("Accent",p,info.Color);MuseumUIBuilder.TopLeft(band.rectTransform,0,0,1650,18);
-                Text(p,"Eyebrow","M.O.L. / INDIVIDUAL RESPONSE ARCHIVE  ·  개체 반응 기록",26,65,40,1520,40);
-                Text(p,"Title",info.Number+". "+info.themeKr+"  ·  "+info.themeEn,55,65,82,1520,80);   // 진실의 방: 실제 주제 공개
-                controller.recordText[i]=Text(p,"ActualRecords","실제 기록을 불러옵니다.",31,65,175,1520,1150);
-                controller.inspectButtons[i]=Button(p,"기록 관람 / 안내 듣기",65,1430,1500);
-                if(info.id=="Body") {
-                    MuseumUIBuilder.TopLeft(controller.recordText[i].rectTransform,65,165,1520,820);
-                    var plot=p.gameObject.AddComponent<MuseumRecordBars>();plot.keys=new[]{"Body.hand3_control","Body.hand4_control","Body.basic_seconds","Body.retest_seconds"};
-                    plot.labels=new[]{"HAND03 조작","HAND04 조작","초기 검정","재검정"};plot.fills=new UnityEngine.UI.Image[4];plot.values=new TMP_Text[4];plot.width=1450;
-                    for(int j=0;j<4;j++) {
-                        plot.values[j]=Text(p,"MeasuredValue"+j,"미측정",27,65,1010+j*92,1450,44);
-                        var fill=MuseumUIBuilder.Img("MeasuredBar"+j,p,info.Color);MuseumUIBuilder.TopLeft(fill.rectTransform,65,1055+j*92,1450,12);plot.fills[j]=fill;
-                    }
-                }
-                var module=(GameObject)PrefabUtility.InstantiatePrefab(MuseumNarrativeKit.Prefab("PF_RecordModule"));
-                module.transform.position=new Vector3(left?-4.2f:4.2f,0.9f,z);module.GetComponent<RecordModule>().Setup(info,"DISPLAY",true);
-            }
+            BuildResultExhibits(controller);   // 피드백 02·03: 중앙 통로 양옆 2×2 그래픽 결과 전시물 + RECORD REVIEW 0/4
             // 진실의 방 공간 구성 (서사 기획 09 개념도): 입구 → A 보관소 → (칸막이) → B 체험 기록 → (칸막이) → C 마지막 전시물(거울 알코브)
             TruthStructure(new GameObject("Structure").transform,false);
             MuseumEnvironmentKit.Door("EntryDoor",null,new Vector3(0,0,-4.88f),0,1.4f,2.6f);
@@ -181,6 +171,61 @@ namespace MuseumOfLies.EditorTools
             Label(sign,"T","ARCHIVE  ·  이전 전시 개체 보관소",MuseumUIBuilder.EnBold,70,MuseumPalette.Black,0,20,1400,100,TextAlignmentOptions.Top);
         }
 
+        /// <summary>B. 인간-사물 분석 결과 전시물 4개 (01 감각 좌·앞, 02 신체 우·앞, 03 능력 좌·뒤, 04 행동 우·뒤) + 통로 끝 RECORD REVIEW.</summary>
+        static void BuildResultExhibits(TruthRoomController controller)
+        {
+            string[] eyebrow={"PERCEPTION  ·  SENSORY ANALYSIS","EMBODIMENT  ·  BODY CONFIGURATION","AGENCY  ·  PERFORMANCE ANALYSIS","VOLITION  ·  BEHAVIORAL ANALYSIS"};
+            string[] title={"당신이 느낀 무게","당신에게 지급된 신체","당신이 믿었던 능력","당신이 선택한 행동"};
+            string[] question={"당신은 무엇을 기준으로 무게를 느꼈습니까?","처음 지급된 두 손은 정말 당신의 것입니까?","어디까지가 당신의 능력이었습니까?","아무것도 하지 않아도 되는 동안, 당신은 무엇을 선택했습니까?"};
+            var dim=Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.55f);
+            var circle=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            var root=new GameObject("B_ResultExhibits").transform;
+            for(int i=0;i<4;i++)
+            {
+                var info=MuseumExhibitions.All[i];
+                bool left=i%2==0; float z=i<2?0.3f:3.5f;
+                var p=MuseumUIBuilder.WorldCanvas("Exhibit_"+info.id,1650,1700,true); p.SetParent(root,true);
+                p.position=new Vector3(left?-4.5f:4.5f,1.75f,z); p.rotation=Quaternion.Euler(0,left?-90:90,0);
+                MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Background",p,MuseumPalette.Charcoal,true).rectTransform);
+                MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Accent",p,info.Color).rectTransform,0,0,1650,16);
+                Label(p,"Eyebrow",info.Number+" / "+eyebrow[i],MuseumUIBuilder.EnRegular,34,dim,70,58,1500,46);
+                Label(p,"Title",title[i],MuseumUIBuilder.KrBold,92,MuseumPalette.Ivory,70,112,1500,130);
+                var g=MuseumUIBuilder.Img("Graphic",p,new Color(0,0,0,0)).rectTransform; MuseumUIBuilder.TopLeft(g,70,280,1510,900);
+                var ex=p.gameObject.AddComponent<ResultExhibit>(); ex.index=i; ex.graphic=g; ex.circle=circle;
+                ex.numeric=MuseumUIBuilder.Numeric; ex.en=MuseumUIBuilder.EnRegular; ex.kr=MuseumUIBuilder.KrRegular; ex.krBold=MuseumUIBuilder.KrBold;
+                ex.keyText=Label(p,"Key","",MuseumUIBuilder.KrBold,54,MuseumPalette.Ivory,70,1210,1510,80);
+                var q=Label(p,"Question",question[i],MuseumUIBuilder.KrRegular,42,dim,70,1312,1510,120); q.textWrappingMode=TextWrappingModes.Normal;
+                MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",p,Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.2f)).rectTransform,70,1468,1510,2);
+                ex.checkButton=Button(p,"확인하기",70,1520,640,120); ex.checkButton.SetStyle(MuseumButton.Style.Secondary);
+                ex.statusText=Label(p,"Status","확인 전",MuseumUIBuilder.KrBold,36,dim,760,1556,820,60,TextAlignmentOptions.TopRight);
+                // 장면 1 — FINAL CLASSIFICATION overlay (hidden until all four are checked)
+                var ov=MuseumUIBuilder.Img("FinalClassification",p,MuseumPalette.Black,false); MuseumUIBuilder.Stretch(ov.rectTransform);
+                ex.classification=ov.gameObject.AddComponent<CanvasGroup>(); ex.classification.blocksRaycasts=false;
+                Label(ov.transform,"H","M.O.L.  /  FINAL CLASSIFICATION",MuseumUIBuilder.EnBold,60,MuseumPalette.Ivory,0,240,1650,80,TextAlignmentOptions.Top);
+                string[] th={"PERCEPTION","EMBODIMENT","AGENCY","VOLITION"};
+                for(int k=0;k<4;k++){
+                    MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Dot"+k,ov.transform,MuseumExhibitions.All[k].Color).rectTransform,330,452+k*120,28,28);
+                    Label(ov.transform,"R"+k,th[k],MuseumUIBuilder.Numeric,50,MuseumPalette.Ivory,390,430+k*120,560,70);
+                    Label(ov.transform,"S"+k,"RECORDED",MuseumUIBuilder.Numeric,50,dim,960,430+k*120,400,70);
+                }
+                Label(ov.transform,"Ready","개체 등록 준비 완료",MuseumUIBuilder.KrBold,96,MuseumPalette.Ivory,0,1040,1650,140,TextAlignmentOptions.Top);
+                ov.gameObject.SetActive(false);
+                controller.exhibits[i]=ex;
+                controller.recordText[i]=null; controller.inspectButtons[i]=null;
+            }
+            // RECORD REVIEW 0/4 — 최종 공간 입구 위 (통로 끝에서 멀리서도 보임)
+            var b=MuseumUIBuilder.WorldCanvas("RecordReview",2300,860,false); b.SetParent(root,true); b.position=new Vector3(0,3.56f,5.085f); b.rotation=Quaternion.identity;
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",b,MuseumPalette.Black).rectTransform);
+            Label(b,"Head","RECORD REVIEW",MuseumUIBuilder.EnBold,64,MuseumPalette.Ivory,70,50,1200,90);
+            controller.reviewCount=Label(b,"Count","0 / 4",MuseumUIBuilder.Numeric,120,MuseumPalette.Ivory,1500,20,730,150,TextAlignmentOptions.TopRight);
+            string[] kr={"감각","신체","능력","행동"};
+            for(int i=0;i<4;i++){
+                var c=MuseumUIBuilder.Img("Card"+i,b,MuseumExhibitions.All[i].Color); MuseumUIBuilder.TopLeft(c.rectTransform,70+i*550,220,500,300); controller.reviewCards[i]=c;
+                controller.reviewCardText[i]=Label(c.transform,"T",kr[i],MuseumUIBuilder.KrBold,96,MuseumPalette.Ivory,0,90,500,130,TextAlignmentOptions.Top);
+            }
+            controller.reviewMessage=Label(b,"Message","모든 검증 결과를 확인해 주십시오.",MuseumUIBuilder.KrRegular,84,MuseumPalette.Ivory,0,580,2300,130,TextAlignmentOptions.Top);
+        }
+
         /// <summary>C. 마지막 전시물 — 정면 벽의 전신 거울(뒤에 거울상 공간 + 플레이어를 따라하는 마네킹), 옆 안내판 "HUMAN", 마지막 질문 패널, 엔딩 시퀀스.</summary>
         static void BuildFinalExhibit(TruthRoomController controller)
         {
@@ -233,23 +278,40 @@ namespace MuseumOfLies.EditorTools
             controller.signBoard=board.GetComponent<Renderer>(); controller.signOff=dark; controller.signOn=ivory;
             var sc=MuseumUIBuilder.WorldCanvas("SignContent",900,1100,false); sc.position=new Vector3(1.35f,1.45f,Z-0.025f); sc.rotation=Quaternion.identity; controller.signContent=sc.gameObject;
             var faint=MuseumPalette.Charcoal;
-            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",sc,MuseumPalette.Ivory).rectTransform);   // lit sign reads in the dark room
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",sc,MuseumPalette.Ivory).rectTransform);   // 장면 3 — OBJECT 003 신원 카드
             Label(sc,"Museum","THE MUSEUM OF LIES",MuseumUIBuilder.EnRegular,26,faint,50,48,500,36);
-            Label(sc,"Final","FINAL EXHIBIT",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
+            Label(sc,"Final","IDENTITY RECORD",MuseumUIBuilder.EnRegular,26,faint,450,48,400,36,TextAlignmentOptions.TopRight);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",sc,MuseumPalette.Black).rectTransform,50,100,800,3);
-            Label(sc,"Human","HUMAN",MuseumUIBuilder.EnBold,150,MuseumPalette.Black,44,130,800,170);
-            Label(sc,"HumanKr","인간",MuseumUIBuilder.KrBold,60,MuseumPalette.Black,50,310,400,80);
-            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule2",sc,MuseumPalette.LightGray).rectTransform,50,420,800,2);
-            string[,] rows={{"개체 분류","인간 모사 개체"},{"전시 상태","등록 완료"},{"수집 항목","감각 · 신체 · 자아 · 의지"},{"인간 여부","판정 불가"}};
-            for(int r=0;r<4;r++){ Label(sc,"K"+r,rows[r,0],MuseumUIBuilder.KrRegular,30,faint,50,456+r*78,350,44); Label(sc,"V"+r,rows[r,1],MuseumUIBuilder.KrRegular,30,MuseumPalette.Black,350,456+r*78,500,44,TextAlignmentOptions.TopRight); }
-            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule3",sc,MuseumPalette.LightGray).rectTransform,50,790,800,2);
-            Label(sc,"Note","본 전시물은 스스로를 인간으로 인식할 수 있습니다.",MuseumUIBuilder.KrRegular,30,MuseumPalette.Black,50,830,800,44);
+            Label(sc,"Object","OBJECT\n003",MuseumUIBuilder.EnBold,110,MuseumPalette.Black,44,120,520,260).textWrappingMode=TextWrappingModes.Normal;
+            Label(sc,"Replica","HUMAN REPLICA",MuseumUIBuilder.EnRegular,44,MuseumPalette.Black,50,400,520,60);
+            Label(sc,"ReplicaKr","인간 모사 개체",MuseumUIBuilder.KrBold,52,MuseumPalette.Black,50,462,520,70);
+            // 목각 마네킹 실루엣 (카드 우측)
+            var knob=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd"); var wood=MuseumPalette.Weight;
+            void Part(string n,float x,float y,float w,float h,bool round){ var im=MuseumUIBuilder.Img(n,sc,wood); if(round) im.sprite=knob; MuseumUIBuilder.TopLeft(im.rectTransform,x,y,w,h); }
+            Part("MHead",688,130,84,104,true); Part("MNeck",720,232,20,24,false); Part("MChest",680,254,100,120,true); Part("MWaist",700,370,60,60,true);
+            Part("MPelvis",684,424,92,70,true); Part("MArmL",646,262,30,170,true); Part("MArmR",784,262,30,170,true);
+            Part("MLegL",692,490,34,150,true); Part("MLegR",734,490,34,150,true);
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule2",sc,MuseumPalette.LightGray).rectTransform,50,670,800,2);
+            string[,] rows={{"기존 분류","<s>VISITOR</s>"},{"최종 분류","EXHIBIT"},{"등록 상태","완료"}};
+            for(int r=0;r<3;r++){ Label(sc,"K"+r,rows[r,0],MuseumUIBuilder.KrRegular,34,faint,50,700+r*90,350,50); Label(sc,"V"+r,rows[r,1],r==1?MuseumUIBuilder.EnBold:MuseumUIBuilder.KrBold,40,MuseumPalette.Black,350,696+r*90,500,56,TextAlignmentOptions.TopRight); }
+            MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule3",sc,MuseumPalette.LightGray).rectTransform,50,980,800,2);
+            controller.identitySerial=Label(sc,"Serial","MOL-OB003",MuseumUIBuilder.Numeric,28,faint,50,1010,800,44);
+
+            // 최종 공간 조명 (장면 2 — 천천히 켜짐). 거울상 공간에도 같은 조명.
+            var lights=new List<Light>();
+            foreach(float lz in new[]{7.5f,2*Z-7.5f}){
+                var lg=new GameObject("FinalLight").AddComponent<Light>(); lg.transform.SetParent(root,false);
+                lg.transform.position=new Vector3(0,4.3f,lz); lg.transform.rotation=Quaternion.Euler(90,0,0);
+                lg.type=LightType.Spot; lg.spotAngle=75; lg.range=7f; lg.intensity=2.2f; lg.color=MuseumPalette.LightCoolWhite; lg.shadows=LightShadows.None;
+                lg.lightmapBakeType=LightmapBakeType.Realtime; lights.Add(lg);
+            }
+            controller.finalLights=lights.ToArray();
 
             // M.O.L. / FINAL REGISTRATION — 당신은 인간입니까?
-            var fp=MuseumUIBuilder.WorldCanvas("FinalRegistration",1200,560,true); fp.position=new Vector3(-1.05f,1.45f,6.55f); fp.rotation=Quaternion.Euler(0,-30,0);
+            var fp=MuseumUIBuilder.WorldCanvas("FinalRegistration",1200,560,true); fp.position=new Vector3(0,1.45f,8.5f); fp.rotation=Quaternion.identity;   // 장면 4: 거울 앞에 선 플레이어의 정면
             MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",fp,MuseumPalette.Charcoal,true).rectTransform);
             var dim=Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.6f);
-            Label(fp,"Header","M.O.L. / FINAL REGISTRATION",MuseumUIBuilder.EnRegular,28,dim,0,44,1200,40,TextAlignmentOptions.Top);
+            Label(fp,"Header","FINAL REFLECTION",MuseumUIBuilder.EnRegular,28,dim,0,44,1200,40,TextAlignmentOptions.Top);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule",fp,Color.Lerp(MuseumPalette.Charcoal,MuseumPalette.Ivory,0.25f)).rectTransform,50,110,1100,2);
             Label(fp,"Question","당신은 인간입니까?",MuseumUIBuilder.KrBold,76,MuseumPalette.Ivory,0,170,1200,110,TextAlignmentOptions.Top);
             var yes=Button(fp,"예",50,380,530,110); var no=Button(fp,"아니오",620,380,530,110);

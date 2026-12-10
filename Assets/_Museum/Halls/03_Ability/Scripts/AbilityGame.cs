@@ -124,7 +124,7 @@ namespace MuseumOfLies.Ability
         // dev overlay
         LineRenderer[] _devLines; Transform[] _devRaw, _devVis; Transform _devTarget;
 
-        static readonly string[] EvalOptions = { "그렇습니다", "확신할 수 없습니다" };
+        static readonly string[] EvalOptions = { "그렇습니다", "아닙니다", "잘 모르겠습니다" };
         static float Pct(StageResult r) => r == null || r.thrown <= 0 ? 0f : 100f * r.caught / r.thrown;
         static readonly string[] SelfOptions = { "많이 좋아졌다", "조금 좋아졌다", "비슷하다", "조금 나빠졌다", "많이 나빠졌다" };
         static readonly string[] AwareOptions = { "예", "아니오", "잘 모르겠다" };
@@ -572,7 +572,7 @@ namespace MuseumOfLies.Ability
                 var two = _results.Where(r => r.kind != StageKind.Reaction).Take(2).ToList();
                 float p1 = Pct(two[0]), p2 = Pct(two[1]);
                 DialogueManager.Play(p2 > p1 ? "ability_improved" : "ability_neutral");
-                choicePanel.Ask("M.O.L. / PERFORMANCE EVALUATION", $"수행 능력 기록 — 1차 측정 {p1:0}%   ·   2차 측정 {p2:0}%\n방금의 결과는 귀하의 능력에 의한 것이라고 생각하십니까?", EvalOptions, i =>
+                choicePanel.Ask("M.O.L. / PERFORMANCE EVALUATION", "판이 거듭될수록 자신의 실력이 향상되었다고 느끼셨습니까?"  /* 피드백 01: 실제 수치는 진실의 방에서 공개 */, EvalOptions, i =>
                 {
                     _selfAssessment = i < 0 ? "미응답" : EvalOptions[i];
                     _log.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);

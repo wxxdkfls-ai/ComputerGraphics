@@ -11,6 +11,11 @@ namespace MuseumOfLies.Common
         public TMP_Text status;
         public Renderer lamp;
         public Material lampIdle, lampActive;
+        [Tooltip("M.O.L.의 눈동자 — 플레이어 머리 방향을 미묘하게 따라간다 (피드백 05-A)")]
+        public List<Transform> pupils = new List<Transform>();
+        public float pupilRangeX = 0.011f, pupilRangeY = 0.016f;
+        readonly List<Vector3> _pupilBase = new List<Vector3>();
+        void Awake() { foreach (var p in pupils) _pupilBase.Add(p ? p.localPosition : Vector3.zero); }
 
         void Update()
         {
@@ -23,7 +28,20 @@ namespace MuseumOfLies.Common
             }
             bool active = dm && dm.IsPlaying;
             if (lamp && lampIdle && lampActive) lamp.sharedMaterial = active ? lampActive : lampIdle;
-            if (status) status.text = active ? "M.O.L.  SPEAKING" : "M.O.L.  STANDBY";
+            if (status) status.text = active ? "M.O.L.  SPEAKING" : "OBSERVATION ACTIVE  ·  " + MuseumAddress.Kr;
+            var cam = Camera.main;
+            if (cam && pupils.Count > 0)
+            {
+                Vector3 lp = transform.InverseTransformPoint(cam.transform.position) - new Vector3(0, 1.415f, 0);
+                // terminal faces -Z: a viewer at -Z in front; map their x/y offset to a small pupil shift
+                float dx = Mathf.Clamp(lp.x / Mathf.Max(0.5f, -lp.z), -1f, 1f), dy = Mathf.Clamp(lp.y / Mathf.Max(0.5f, -lp.z), -1f, 1f);
+                for (int i = 0; i < pupils.Count && i < _pupilBase.Count; i++)
+                {
+                    if (!pupils[i]) continue;
+                    var target = _pupilBase[i] + new Vector3(dx * pupilRangeX, dy * pupilRangeY, 0);
+                    pupils[i].localPosition = Vector3.Lerp(pupils[i].localPosition, target, Time.unscaledDeltaTime * 2.5f);
+                }
+            }
         }
     }
 }

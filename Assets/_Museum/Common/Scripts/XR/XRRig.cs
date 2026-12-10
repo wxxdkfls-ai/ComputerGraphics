@@ -38,6 +38,16 @@ namespace MuseumOfLies.Common
             ApplyHapticPolicy();
             if (locomotion == LocomotionMode.None) DisableLocomotion();
             else LeftStickWalk();
+            MuseumSettings.Changed += ApplyMoveSpeed;
+        }
+        void OnDestroy() { MuseumSettings.Changed -= ApplyMoveSpeed; if (Instance == this) Instance = null; }
+
+        /// <summary>이동 속도 설정 (피드백 06: 기본 1.8 m/s, 느림/빠름 선택). 가속·카메라 흔들림 없음.</summary>
+        public void ApplyMoveSpeed()
+        {
+            walkSpeed = MuseumSettings.MoveSpeed;
+            var move = origin ? origin.GetComponentInChildren<DynamicMoveProvider>(true) : null;
+            if (move != null) move.moveSpeed = walkSpeed;
         }
 
         public void Resolve()
@@ -97,7 +107,7 @@ namespace MuseumOfLies.Common
                     if (c != null) c.gameObject.SetActive(false);
                 }
                 var move = loco.GetComponentInChildren<DynamicMoveProvider>(true);
-                if (move != null) { move.gameObject.SetActive(true); move.moveSpeed = walkSpeed; }
+                if (move != null) { move.gameObject.SetActive(true); walkSpeed = MuseumSettings.MoveSpeed; move.moveSpeed = walkSpeed; }
                 var turn = loco.Find("Turn");
                 var cont = turn != null ? turn.GetComponent<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider>() : null;
                 if (cont != null) cont.enabled = false;

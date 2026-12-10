@@ -511,7 +511,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.1f, 0, -5.6f); o1.localRotation = Quaternion.Euler(0, -90f, 0);
             Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
             var f1 = new GameObject("Stand").transform; f1.SetParent(o1, false); f1.localPosition = new Vector3(0, 0.18f, 0);
-            Figure(f1, false);
+            var h1 = Figure(f1, false);
             ObjectLabel(o1, "Label", new Vector3(0, 0, -1.0f), "<b>OBJECT 001</b>\n<size=80%>전시 중</size>");
 
             // OBJECT 002 — seated figure, right of the axis, facing the path
@@ -524,7 +524,8 @@ namespace MuseumOfLies.CentralHall.EditorTools
             foreach (var lp in new[] { new Vector3(-0.2f, 0.21f, -0.19f), new Vector3(0.2f, 0.21f, -0.19f), new Vector3(-0.2f, 0.21f, 0.19f), new Vector3(0.2f, 0.21f, 0.19f) })
                 MuseumEnvironmentKit.WorldBox("Leg", chair, lp, new Vector3(0.03f, 0.42f, 0.03f), dark, 1f, true);
             var f2 = new GameObject("Sit").transform; f2.SetParent(o2, false); f2.localPosition = new Vector3(0, 0.12f, 0.02f);
-            Figure(f2, true);
+            var h2 = Figure(f2, true);
+            objs.heads = new[] { h1, h2 };
             ObjectLabel(o2, "Label", new Vector3(0, 0, -1.05f), "<b>OBJECT 002</b>\n<size=80%>전시 중</size>");
 
             // OBJECT 003 — the same plinth, empty, on the axis at the foot of the final stairs. "등록 대기"
@@ -551,7 +552,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", c, line).rectTransform, P, 90, W - 2 * P, 2);
             T("StatusLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 118, 400, 34, "CURRENT STATUS");
             objs.statusEn = T("StatusEn", MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, P, 156, W - 2 * P, 110, "VISITOR");
-            objs.statusKr = T("StatusKr", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Ivory, P, 270, 400, 42, "관람객");
+            objs.statusKr = T("StatusKr", MuseumUIBuilder.KrRegular, 30, MuseumPalette.Ivory, P, 270, 400, 42, "관람객님");
             T("RecordsLabel", MuseumUIBuilder.EnRegular, 24, faint, P, 340, 500, 34, "COLLECTED RECORDS");
             objs.count = T("Count", MuseumUIBuilder.EnBold, 52, MuseumPalette.Ivory, W - P - 300, 322, 300, 64, "0 / 4", TextAlignmentOptions.TopRight);
             float sw = (W - 2 * P - 3 * 8) / 4f;

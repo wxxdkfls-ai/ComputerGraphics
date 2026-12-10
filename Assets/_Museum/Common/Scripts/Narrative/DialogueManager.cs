@@ -66,6 +66,17 @@ namespace MuseumOfLies.Common
 
         public static void StopAll() { if (Instance) { Instance.Stop(); Instance._queue.Clear(); } }
 
+        /// <summary>음성 안내 컨트롤 (피드백 06): 지금 대사를 처음부터 다시 듣기 — 재생 중이 아니면 마지막 대사를 다시 들려준다(콜백 없이).</summary>
+        public static void Replay()
+        {
+            if (Instance == null) return;
+            if (Instance._current != null) { Instance._line = -1; Instance.NextLine(); return; }
+            if (Instance._last != null) { Instance._current = Instance._last; Instance._onDone = null; Instance._line = -1; Instance.NextLine(); }
+        }
+        /// <summary>건너뛰기 — 지금 문장을 넘긴다(건너뛸 수 있는 대사만).</summary>
+        public static void Skip() { if (Instance && Instance._current != null && Instance._current.canSkip) Instance.NextLine(); }
+        DialogueData _last;
+
         bool PlayInternal(string id, Action onDone)
         {
             var d = library ? library.Find(id) : null;
@@ -86,7 +97,7 @@ namespace MuseumOfLies.Common
 
         void Begin(DialogueData d, Action onDone)
         {
-            _current = d; _onDone = onDone; _line = -1;
+            _current = d; _last = d; _onDone = onDone; _line = -1;
             MuseumSession.MarkDialogue(d.dialogueId);
             _lastPlayed[d.dialogueId] = Time.unscaledTime;
             NextLine();
@@ -98,11 +109,13 @@ namespace MuseumOfLies.Common
             if (_current == null) return;
             if (_line >= _current.lines.Count) { Finish(); return; }
             var l = _current.lines[_line];
-            float dur = Mathf.Max(minLineSeconds, (l.text?.Length ?? 0) * secondsPerChar);
+            float rate = MuseumSettings.VoiceRate;
+            float dur = Mathf.Max(minLineSeconds / rate, (l.text?.Length ?? 0) * secondsPerChar / rate);
             if (voice)
             {
                 voice.Stop();
-                if (l.clip) { voice.clip = l.clip; voice.Play(); dur = Mathf.Max(dur * 0.6f, l.clip.length + 0.2f); }
+                voice.pitch = MuseumSettings.VoicePitch;
+                if (l.clip) { voice.clip = l.clip; voice.Play(); dur = Mathf.Max(dur * 0.6f, l.clip.length / voice.pitch + 0.15f); }
             }
             _lineEnd = Time.unscaledTime + dur;
             if (subtitle) subtitle.Show(_current.speaker, l.text, _current.canSkip, _line + 1, _current.lines.Count);

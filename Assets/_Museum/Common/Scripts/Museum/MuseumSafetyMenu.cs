@@ -35,6 +35,24 @@ namespace MuseumOfLies.Common
             open = !open; panel.SetActive(open);
             Time.timeScale = open ? 0f : 1f;
         }
+        // ── ACCESSIBILITY / 체험 설정 (피드백 06)
+        public TMPro.TMP_Text voiceLabel, moveLabel;
+        void RefreshLabels()
+        {
+            if (voiceLabel) voiceLabel.text = $"음성 안내 속도  {MuseumSettings.VoiceRate:0.##}×";
+            if (moveLabel) moveLabel.text = $"이동 속도  {MuseumSettings.MoveSpeed:0.0} m/s";
+        }
+        void Start() => RefreshLabels();
+        public void Voice100() { MuseumSettings.VoiceRate = 1.0f; RefreshLabels(); }
+        public void Voice125() { MuseumSettings.VoiceRate = 1.25f; RefreshLabels(); }
+        public void Voice150() { MuseumSettings.VoiceRate = 1.5f; RefreshLabels(); }
+        public void Voice200() { MuseumSettings.VoiceRate = 2.0f; RefreshLabels(); }
+        public void MoveSlow() { MuseumSettings.MoveSpeed = 1.2f; RefreshLabels(); }
+        public void MoveNormal() { MuseumSettings.MoveSpeed = 1.8f; RefreshLabels(); }
+        public void MoveFast() { MuseumSettings.MoveSpeed = 2.4f; RefreshLabels(); }
+        public void ReplayVoice() => DialogueManager.Replay();
+        public void SkipVoice() => DialogueManager.Skip();
+
         public void ReturnHall()
         {
             Time.timeScale = 1f;

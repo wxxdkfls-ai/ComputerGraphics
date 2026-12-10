@@ -17,8 +17,9 @@ namespace MuseumOfLies.CentralHall
         public Image[] segments = new Image[4];
 
         // [새 제안] 1/4–4/4 호칭·문구 (기획서는 시작 상태와 "관람객 → 참여자 → 관찰 대상" 흐름만 정의)
-        static readonly string[] En = { "VISITOR", "PARTICIPANT", "PARTICIPANT", "SUBJECT", "SUBJECT" };
-        static readonly string[] Kr = { "관람객", "참여자", "참여자", "관찰 대상", "관찰 대상" };
+        // 호칭 (피드백 05-C): 관람객님 → 관람객님 → 참여자님 → 귀하 → 등록 대상 — MuseumAddress
+        [Tooltip("[새 제안·선택] 체험관에서 돌아올 때마다 고개 방향이 미묘하게 달라지는 마네킹 머리 (눈앞에서는 절대 움직이지 않음)")]
+        public Transform[] heads = new Transform[0];
         static readonly string[] Note = { "관람 기록 대기 중", "관람 기록 1건 등록", "관람 기록 2건 등록", "관찰 기록 3건 등록", "등록 절차 준비 완료" };
         static readonly string[] Voice = { "관람하실 전시를 선택해 주십시오.", "다음 전시를 선택해 주십시오.", "기록이 정상적으로 수집되고 있습니다.", "남은 전시를 관람해 주십시오.", "마지막 전시물의 등록 절차를 시작합니다." };
 
@@ -27,14 +28,18 @@ namespace MuseumOfLies.CentralHall
             MuseumSession.EnsureStarted();
             int n = Mathf.Clamp(MuseumSession.CompletedCount, 0, 4);
             int s = MuseumSession.FinalUnlocked ? 4 : Mathf.Min(n, 3);
-            if (statusEn) statusEn.text = En[s];
-            if (statusKr) statusKr.text = Kr[s];
+            if (statusEn) statusEn.text = MuseumAddress.En;
+            if (statusKr) statusKr.text = MuseumAddress.Kr;
+            // 씬을 불러올 때 한 번만 적용 — 플레이어 앞에서 움직이는 모습은 보이지 않는다
+            float[] yaw = { 0f, 9f, 9f, 16f, 16f }, yaw2 = { 0f, 0f, -8f, -8f, -14f };
+            for (int i = 0; i < heads.Length; i++)
+                if (heads[i]) heads[i].localRotation *= Quaternion.Euler(i == 0 ? 3f * Mathf.Min(n, 2) : 0f, i == 0 ? yaw[n] : yaw2[n], 0f);
             if (count) count.text = $"{n} / 4";
             if (note) note.text = Note[s];
             if (voice) voice.text = "ılıl  " + Voice[s];
             for (int i = 0; i < segments.Length; i++)
                 if (segments[i]) segments[i].color = i < n ? MuseumPalette.Ivory : Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.2f);
-            MuseumSession.SetRecord("CentralHall.status", Kr[s]);
+            MuseumSession.SetRecord("CentralHall.status", MuseumAddress.Kr);
         }
     }
 }

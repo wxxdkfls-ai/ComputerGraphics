@@ -58,10 +58,9 @@ namespace MuseumOfLies.TruthRoom
         public IEnumerator Run(Action<Action> onBlack)
         {
             Build();
-            yield return Fade(0, 1, 2.5f, Black);
+            yield return Fade(0, 1, 4f, Black);
             yield return new WaitForSeconds(1f);
-            foreach (var l in Lines) yield return Show(l, 0.5f, 1.6f);
-            yield return Show(Question, 0.62f, 3.5f);
+            // 피드백 04: 긴 철학 문장 없이 — 천천히 어두워진 뒤 타이틀만
             yield return Show("<b>THE MUSEUM OF LIES</b>\n<size=50%>거짓말하는 박물관</size>", 0.9f, 3.5f, titleFont);
             yield return new WaitForSeconds(1.5f);
             bool done = onBlack == null;

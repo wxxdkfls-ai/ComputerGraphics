@@ -21,6 +21,8 @@ namespace MuseumOfLies.TruthRoom
         Transform[] _thigh = new Transform[2], _shin = new Transform[2], _knee = new Transform[2], _foot = new Transform[2];
 
         public bool HandRaised { get; private set; }
+        public bool LeftRaised { get; private set; }
+        public bool RightRaised { get; private set; }
 
         Transform P(PrimitiveType t, string n, Vector3 scale)
         {
@@ -88,14 +90,14 @@ namespace MuseumOfLies.TruthRoom
             _waist.position = M(waist); _waist.rotation = _chest.rotation;
             _pelvis.position = M(pelvis); _pelvis.rotation = _chest.rotation;
 
-            HandRaised = false;
+            HandRaised = LeftRaised = RightRaised = false;
             var hands = new[] { _rig.leftHand, _rig.rightHand };
             for (int i = 0; i < 2; i++)
             {
                 float side = i == 0 ? -1f : 1f;
                 Vector3 sh = neckBase + right * side * 0.2f + Vector3.down * 0.04f;
                 Vector3 hand = hands[i] ? hands[i].position : sh + Vector3.down * 0.55f;
-                if (hands[i] && hand.y > head.position.y - 0.05f) HandRaised = true;
+                if (hands[i] && hand.y > head.position.y - 0.05f) { HandRaised = true; if (i == 0) LeftRaised = true; else RightRaised = true; }
                 // two-bone arm with the elbow bending down / outward / back
                 Vector3 to = hand - sh; float d = Mathf.Clamp(to.magnitude, 0.05f, upperArm + foreArm - 0.001f);
                 Vector3 dir = to.normalized; hand = sh + dir * d;

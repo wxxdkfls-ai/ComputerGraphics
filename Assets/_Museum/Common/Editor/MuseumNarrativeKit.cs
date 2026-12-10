@@ -125,6 +125,8 @@ namespace MuseumOfLies.EditorTools
                 var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere); eye.name = "Eye"; UnityEngine.Object.DestroyImmediate(eye.GetComponent<Collider>());
                 eye.transform.SetParent(root.transform, false); eye.transform.localPosition = new Vector3(ex, 1.415f, -0.046f); eye.transform.localScale = new Vector3(0.045f, 0.075f, 0.004f);
                 eye.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.LampOn();
+                var pupil = Box(root.transform, "Pupil", new Vector3(ex, 1.415f, -0.0485f), new Vector3(0.016f, 0.03f, 0.002f), black, false);   // 머리를 따라가는 눈동자
+                t.pupils.Add(pupil.transform);
             }
             for (int i = 0; i < 9; i++)
             {
@@ -135,7 +137,7 @@ namespace MuseumOfLies.EditorTools
             lamp.transform.SetParent(root.transform, false); lamp.transform.localPosition = new Vector3(0.25f, 1.55f, -0.04f); lamp.transform.localScale = Vector3.one * 0.03f;
             t.lamp = lamp.GetComponent<Renderer>(); t.lampIdle = charcoal; t.lampActive = MuseumInteractionKit.LampOn(); t.lamp.sharedMaterial = charcoal;
             var c = MuseumUIBuilder.WorldCanvas("Status", 520, 50, false); c.SetParent(root.transform, false); c.localPosition = new Vector3(0, 1.235f, -0.047f);
-            t.status = MuseumUIBuilder.Text("Text", c, MuseumUIBuilder.Numeric, 26, MuseumPalette.LightGray, TextAlignmentOptions.Center, "M.O.L.  STANDBY");
+            t.status = MuseumUIBuilder.Text("Text", c, MuseumUIBuilder.Numeric, 26, MuseumPalette.LightGray, TextAlignmentOptions.Center, "OBSERVATION ACTIVE");
             MuseumUIBuilder.Stretch(t.status.rectTransform);
             var l = MuseumUIBuilder.WorldCanvas("Label", 600, 60, false); l.SetParent(root.transform, false); l.localPosition = new Vector3(0, 1.62f, -0.041f);
             var lt = MuseumUIBuilder.Text("Text", l, MuseumUIBuilder.EnBold, 30, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "M.O.L.  ·  MUSEUM OF LIES SYSTEM"); MuseumUIBuilder.Stretch(lt.rectTransform);
