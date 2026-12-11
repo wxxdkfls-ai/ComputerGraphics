@@ -43,6 +43,15 @@ namespace MuseumOfLies.TruthRoom
         AudioSource _sfx;
         static string F1(float v) => v.ToString("F1", CultureInfo.InvariantCulture);
 
+        /// <summary>개발자 이동 메뉴 "엔딩부터" — 네 기록 확인을 건너뛰고 최종 등록부터 (개발 빌드 전용).</summary>
+        IEnumerator DevSkipToFinal()
+        {
+            if (!Debug.isDebugBuild) yield break;
+            yield return new WaitForSeconds(1f);
+            DialogueManager.StopAll();
+            for (int i = 0; i < 4; i++) MarkChecked(i);
+        }
+
         void InitArchive()
         {
             SetLamps(archiveLamps, false); SetLamps(pendingLamps, false);

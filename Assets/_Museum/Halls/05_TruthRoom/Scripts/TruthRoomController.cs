@@ -117,6 +117,7 @@ namespace MuseumOfLies.TruthRoom
             if (identitySerial) identitySerial.text = MuseumSession.ObjectSerial;
             InitArchive();
             DialogueManager.Play("truth_enter");
+            if (MuseumSession.Record("Dev.skip_to_final") == "1") { MuseumSession.SetRecord("Dev.skip_to_final", ""); StartCoroutine(DevSkipToFinal()); }
         }
 
         // 다가가면 재생 (음성이 겹치지 않음 — 다른 음성이 끝난 뒤에만)
