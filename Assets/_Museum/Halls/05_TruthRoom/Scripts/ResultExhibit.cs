@@ -166,7 +166,14 @@ namespace MuseumOfLies.TruthRoom
                 _pupils[s] = R("Pupil" + s, ex - 23, cy - 60, 46, 74, MuseumPalette.Black, true);
             }
             _secText = T("", 0, 770, 800, 90, 60, ivory, numeric, TextAlignmentOptions.Top);
-            var reason = Rec("DoNothing.end_detail") ?? Rec("DoNothing.reason");
+            var reason = (Rec("DoNothing.end_detail") ?? Rec("DoNothing.reason")) switch
+            {
+                "controller_input:left" => "왼쪽 컨트롤러 입력",
+                "controller_input:right" => "오른쪽 컨트롤러 입력",
+                "controller_motion:left" => "왼쪽 컨트롤러 움직임",
+                "controller_motion:right" => "오른쪽 컨트롤러 움직임",
+                var existing => existing
+            };
             T("OBSERVATION RECORD", 880, 140, 620, 40, 28, dim, en);
             T("관찰 종료 사유", 880, 220, 620, 50, 34, dim, kr);
             var r = T(reason ?? "미측정", 880, 280, 620, 200, 64, accent, krBold); r.textWrappingMode = TextWrappingModes.Normal;

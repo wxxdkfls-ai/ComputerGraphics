@@ -7,7 +7,7 @@ namespace MuseumOfLies.Body
 {
     /// <summary>
     /// 추가로 지급된 손. 실제 HMD·컨트롤러 추적은 읽기만 하고 절대 바꾸지 않는다.
-    /// HAND 03 (왼손 모양): HMD 방향이 작업대와 만나는 지점을 부드럽게 따라간다 · 왼쪽 트리거 = 아래 버튼 누르기 (고개만으로는 입력되지 않음).
+    /// HAND 03 (왼손 모양): 지급 시 고개 방향을 기준으로 버튼 줄 위를 따라간다 · 왼쪽 트리거 = 아래 버튼 누르기 (고개만으로는 입력되지 않음).
     /// HAND 04 (오른손 모양): HAND 02가 고정된 뒤 오른쪽 컨트롤러의 위치·회전을 받는다 — 기존 손과 다른 위치에서 시작(고정 오프셋) · 그립 = 큐브 집기/놓기.
     /// </summary>
     public class BodyExtraHand : MonoBehaviour
@@ -36,7 +36,12 @@ namespace MuseumOfLies.Body
         public PhysicalButton LastPressed {get;private set;}
         public float LastPressTime {get;private set;}=-99f;
 
-        Vector3 offset; BodyCube held; Transform catchPoint; float pressAnim;
+        Vector3 offset;
+        Vector2 headNeutral, headStart;
+        bool controllerReady;
+        BodyCube held;
+        Transform catchPoint;
+        float pressAnim;
 
         public void Initialize()
         {
@@ -65,13 +70,18 @@ namespace MuseumOfLies.Body
         public void ResetHand()
         {
             if(held)Release();
-            if(number==3) transform.position=game.WorkPoint(new Vector2(-0.1f,0.45f),0.06f);
-            else {
-                var anchor=game.WorkPoint(game.config.hand04Start,0.16f);
-                var ctrl=game.rig.rightHand;
-                offset=ctrl?anchor-ctrl.position:Vector3.zero;
-                transform.position=anchor;
-                if(ctrl)transform.rotation=ctrl.rotation;
+            if (number == 3)
+            {
+                var anchor = game.spawnButton ? game.spawnButton.transform.position : game.WorkPoint(new Vector2(-0.1f, 0.38f), 0f);
+                var local = game.workbench ? game.workbench.InverseTransformPoint(anchor) : anchor;
+                headStart = new Vector2(local.x, local.z);
+                headNeutral = HeadAngles();
+                transform.position = game.WorkPoint(headStart, 0.06f);
+            }
+            else
+            {
+                controllerReady = false;
+                RecenterControllerHand();
             }
             game.Log("extra_reset",number.ToString());
         }
@@ -137,24 +147,50 @@ namespace MuseumOfLies.Body
             }
             return best;
         }
-        Vector3 HeadTarget()
+        Vector2 HeadAngles()
         {
-            var ray=new Ray(game.rig.head.position,game.rig.head.forward);
-            var plane=new Plane(Vector3.up,new Vector3(0,game.config.workspaceMin.y,0));
-            if(plane.Raycast(ray,out float d) && d>0 && d<8) {
-                var p=ray.GetPoint(d);p.x*=game.config.headGain;return p;
-            }
-            return transform.position;
+            var forward = game.rig.head.forward;
+            if (game.workbench) forward = game.workbench.InverseTransformDirection(forward);
+            return new Vector2(Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg,
+                Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg);
         }
 
-        // ── HAND 04 — 오른쪽 컨트롤러 (오프셋) ─────────────────────────────
+        Vector3 HeadTarget()
+        {
+            var angles = HeadAngles();
+            float yaw = Mathf.Clamp(Mathf.DeltaAngle(headNeutral.x, angles.x), -30f, 30f);
+            float pitch = Mathf.Clamp(angles.y - headNeutral.y, -20f, 20f);
+            return game.WorkPoint(headStart + new Vector2(yaw * 0.038f, pitch * 0.019f), 0.06f);
+        }
+
+        // HAND 04 starts at the output tray. Releasing the grip used to lock HAND 02
+        // sets the neutral controller pose and makes the next grip a fresh grab.
+        void RecenterControllerHand()
+        {
+            var ctrl = game.rig.rightHand;
+            if (!ctrl) return;
+            var anchor = game.spawnPoint
+                ? game.spawnPoint.position + Vector3.up * 0.035f
+                : game.WorkPoint(game.config.hand04Start, 0.12f);
+            transform.SetPositionAndRotation(anchor, ctrl.rotation);
+            transform.position += anchor - GrabPoint();
+            offset = transform.position - ctrl.position;
+        }
+
         void TickController()
         {
-            var ctrl=game.rig.rightHand;if(!ctrl)return;
-            transform.SetPositionAndRotation(ctrl.position+offset,ctrl.rotation);
-            if(input.WasPressedThisFrame() && !held)TryGrab();
-            if(held && !input.IsPressed())Release();
-            if(held)held.transform.SetPositionAndRotation(GrabPoint(),transform.rotation);
+            var ctrl = game.rig.rightHand;
+            if (!ctrl) return;
+            if (!controllerReady)
+            {
+                if (input.IsPressed()) return;
+                RecenterControllerHand();
+                controllerReady = true;
+            }
+            transform.SetPositionAndRotation(ctrl.position + offset, ctrl.rotation);
+            if (input.WasPressedThisFrame() && !held) TryGrab();
+            if (held && !input.IsPressed()) Release();
+            if (held) held.transform.SetPositionAndRotation(GrabPoint(), transform.rotation);
         }
         Vector3 GrabPoint()=>catchPoint?catchPoint.position:transform.position;
         /// <summary>에디터 검증용 — HAND 04를 큐브 위로 옮겨 그립으로 집은 것과 같은 경로, 그리고 지정 위치에 놓기.</summary>

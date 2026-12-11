@@ -34,18 +34,18 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 874cf8ad3f42c402db582b3f6c413263, type: 3}
     pauseAfter: 0
     skipPlayback: 1
-  - text: "\uc9c0\uc815\ub41c \uc704\uce58\ub85c \uc774\ub3d9\ud574 \uc8fc\uc2ed\uc2dc\uc624."
+  - text: "\uc9c0\uc815\ub41c \uc704\uce58\ub97c \uc720\uc9c0\ud574 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: b2b8a2853fd0a4948987efdc814f3c16, type: 3}
     pauseAfter: 0
-  - text: "\uadf8\uc800 1\ubd84 \ub3d9\uc548 \uc81c \ub208\uc744 \ubc14\ub77c\ubd10 \uc8fc\uc2ed\uc2dc\uc624."
+  - text: "\uc815\uba74\uc744 \ubc14\ub77c\ubcf4\uc2e0 \ucc44 \uc77c \ubd84\uac04 \uae30\ub2e4\ub824 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: d635227a32526427e9d0527277f28313, type: 3}
     pauseAfter: 0
-  - text: "\uc544\ubb34\uac83\ub3c4 \ud558\uc9c0 \uc54a\uc73c\uc154\ub3c4 \ub429\ub2c8\ub2e4."
+  - text: "\uc591\ucabd \ucee8\ud2b8\ub864\ub7ec\ub97c \uadf8\ub300\ub85c \ub450\uc2dc\uace0, \ubc84\ud2bc\uacfc \uc2a4\ud2f1\uc744 \uc870\uc791\ud558\uc9c0 \ub9c8\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: 8bd779aacb6b64d8192febd054f9f785, type: 3}
     pauseAfter: 0
-  - text: "\ub2e4\ub978 \ud589\ub3d9\uc774 \ud655\uc778\ub418\uba74 \ud574\ub2f9 \uc2dc\uc810\uc5d0\uc11c \uac80\uc99d\uc744 \uc885\ub8cc\ud558\uaca0\uc2b5\ub2c8\ub2e4."
+  - text: "\uc6c0\uc9c1\uc784\uc774\ub098 \uc785\ub825\uc774 \ud655\uc778\ub418\uba74 \uadf8 \uc2dc\uc810\uae4c\uc9c0\uc758 \uae30\ub85d\uc744 \ubcf4\uc874\ud558\uaca0\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 2db534c6760414de5b00b1170e18d157, type: 3}
     pauseAfter: 0
-  - text: "\uc900\ube44\ub418\uc168\ub2e4\uba74 \uc2dc\uc791\ud574 \uc8fc\uc2ed\uc2dc\uc624."
+  - text: "\uc9c0\uae08\ubd80\ud130 \uad00\ucc30\ud558\uaca0\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: b7472c84a7fb747fe8faa98b5ddb7e8d, type: 3}
     pauseAfter: 0

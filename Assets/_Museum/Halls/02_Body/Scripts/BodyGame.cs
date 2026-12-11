@@ -180,6 +180,7 @@ namespace MuseumOfLies.Body
         {
             bool any=LeftBase!=null && LeftBase.State==BodyBaseHand.HandState.Locked || RightBase!=null && RightBase.State==BodyBaseHand.HandState.Locked;
             LeftBase?.Unlock(elapsed);RightBase?.Unlock(elapsed);
+            SuppressTurn(false);
             if(any){unlockAt=elapsed;Log("base_hands_returned","");PlayConfirm();}
             switchA.awaitingLock=switchB.awaitingLock=false;
         }
@@ -245,7 +246,13 @@ namespace MuseumOfLies.Body
         void IssueFourth()
         {
             switchB.awaitingLock=false;
-            if(!fourth.Registered){fourth.SetRegistered(true);maxHands=4;DialogueManager.Play("body_hand4");}
+            if (!fourth.Registered)
+            {
+                SuppressTurn(true);
+                fourth.SetRegistered(true);
+                maxHands = 4;
+                DialogueManager.Play("body_hand4");
+            }
         }
         void SpawnPracticeCube(){selected=practiceTrial==0?0:2;var c=SpawnSelected();if(c)Log("practice4_cube",selected.ToString());}
         void Update()

@@ -236,11 +236,11 @@
         "행동 조절 검증실에 오신 것을 환영합니다.",
         "기록 수집원에게는 업무를 수행하는 능력뿐만 아니라 대기할 수 있는 능력도 필요합니다.",
         "이번 검증은 매우 간단합니다.",
-        "지정된 위치로 이동해 주십시오.",
-        "그저 1분 동안 제 눈을 바라봐 주십시오.",
-        "아무것도 하지 않으셔도 됩니다.",
-        "다른 행동이 확인되면 해당 시점에서 검증을 종료하겠습니다.",
-        "준비되셨다면 시작해 주십시오."
+        "지정된 위치를 유지해 주십시오.",
+        "정면을 바라보신 채 일 분간 기다려 주십시오.",
+        "양쪽 컨트롤러를 그대로 두시고, 버튼과 스틱을 조작하지 마십시오.",
+        "움직임이나 입력이 확인되면 그 시점까지의 기록을 보존하겠습니다.",
+        "지금부터 관찰하겠습니다."
       ],
       "profile": "G",
       "skipLines": [
@@ -1017,7 +1017,7 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "아직 정면을 향하고 계시는군요."
+        "아직 기록할 움직임이 없습니다. 이 상태도 남겨 두겠습니다."
       ],
       "profile": "S"
     },
@@ -1029,7 +1029,7 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "확인했습니다.",
+        "기다려 주셔서 감사합니다. 입력이 없었던 시간도 보존하겠습니다.",
         "귀하의 대기 기록이 정상적으로 확보되었습니다."
       ],
       "profile": "S",
@@ -1046,7 +1046,7 @@
       "cooldown": 0,
       "lines": [
         "확인했습니다. [1.5]",
-        "그 반응도 필요했습니다.",
+        "여기까지의 반응만으로 충분합니다.",
         "관찰을 종료합니다."
       ],
       "profile": "S",
@@ -2231,6 +2231,74 @@
       "profile": "S",
       "voiceFiles": [
         "body_return_2.wav"
+      ]
+    },
+    {
+      "id": "donothing_input_left",
+      "kind": "Main",
+      "priority": 4,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "왼쪽 컨트롤러에서 입력이 확인되었습니다. [2]",
+        "여기까지의 반응만으로 충분합니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "donothing_input_left_0.wav",
+        "donothing_detected_1.wav"
+      ]
+    },
+    {
+      "id": "donothing_input_right",
+      "kind": "Main",
+      "priority": 4,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "오른쪽 컨트롤러에서 입력이 확인되었습니다. [2]",
+        "여기까지의 반응만으로 충분합니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "donothing_input_right_0.wav",
+        "donothing_detected_1.wav"
+      ]
+    },
+    {
+      "id": "donothing_motion_left",
+      "kind": "Main",
+      "priority": 4,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "왼쪽 컨트롤러의 움직임이 확인되었습니다. [2]",
+        "여기까지의 반응만으로 충분합니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "donothing_motion_left_0.wav",
+        "donothing_detected_1.wav"
+      ]
+    },
+    {
+      "id": "donothing_motion_right",
+      "kind": "Main",
+      "priority": 4,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "오른쪽 컨트롤러의 움직임이 확인되었습니다. [2]",
+        "여기까지의 반응만으로 충분합니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "donothing_motion_right_0.wav",
+        "donothing_detected_1.wav"
       ]
     }
   ]

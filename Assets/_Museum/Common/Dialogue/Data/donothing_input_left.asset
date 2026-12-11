@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: donothing_input_left
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: donothing_input_left
+  speaker: M.O.L.
+  kind: 0
+  priority: 4
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId:
+  requiredCompletedCount: -1
+  voiceProfile: 4
+  lines:
+  - text: "\uc67c\ucabd \ucee8\ud2b8\ub864\ub7ec\uc5d0\uc11c \uc785\ub825\uc774 \ud655\uc778\ub418\uc5c8\uc2b5\ub2c8\ub2e4."
+    clip: {fileID: 8300000, guid: 477485f909fb4c68980a9fd118c1d187, type: 3}
+    pauseAfter: 2
+  - text: "\uc5ec\uae30\uae4c\uc9c0\uc758 \ubc18\uc751\ub9cc\uc73c\ub85c \ucda9\ubd84\ud569\ub2c8\ub2e4."
+    clip: {fileID: 8300000, guid: a8e2310ab38cf4db5a00f1cdba5c9a74, type: 3}
+    pauseAfter: 0

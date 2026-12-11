@@ -4,17 +4,13 @@ using MuseumOfLies.Common;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using XrUsage = UnityEngine.XR.CommonUsages;
 
 namespace MuseumOfLies.DoNothing
 {
     /// <summary>
     /// 잠시만 기다려 주십시오 — WAITING DEPARTMENT / VOLITION (서사 수정안 01).
-    /// 규칙: 지정된 위치에 서서 1분 동안 정면의 M.O.L. 눈을 바라본다. 아무것도 하지 않아도 된다.
-    /// 뒤를 돌아보거나(HMD 방향 기준, 허용 범위 넘게 지속), 지정 위치를 벗어나거나, 다른 물체를 조작하면 즉시 관찰 종료 — 초기화 없음, "실패" 표현 없음.
-    /// 60초 동안의 자극은 약하고 이유를 알 수 없게: 10–20초 느린 깜빡임 + "잘하고 계십니다." / 20–30초 뒤쪽에서 작은 물체 떨어지는 소리 /
-    /// 30–40초 "불편하십니까?" … "대답하지 않으셔도 됩니다." / 40–50초 환풍기 소리가 서서히 줄고 "저는 계속 보고 있습니다." / 50–60초 아무 일 없음.
-    /// 점프 스케어 없음. 안전을 위한 체험 종료(B/Y 2초)는 항상 별도로 보장. 추적 손실 동안 타이머 정지.
-    /// [원안 변경 — 사용자 결정 2026-12-10] 기존 "실패 시 타이머 무제한 초기화"를 "행동 시 즉시 관찰 종료 + 관찰 결과서"로 대체 (실험 브랜치).
+    /// 관찰 중 정면을 유지하며 손과 조작 입력을 멈춘다. 유효 행동은 관찰을 종료하고 안전 종료는 별도로 처리한다.
     /// </summary>
     public class ObservationGame : MonoBehaviour
     {
@@ -28,14 +24,12 @@ namespace MuseumOfLies.DoNothing
         [Tooltip("Leaving the floor mark by more than this (m, horizontal) ends the observation")]
         public float spotRadius = 0.6f;
         public float exitHoldSeconds = 2f;
-        [Header("Controllers — 관찰 중 컨트롤러 움직임·버튼 입력도 행동")]
-        [Tooltip("관찰 시작 때 위치에서 이만큼(m) 벗어나면 행동 — 손 떨림은 이보다 작다")]
-        public float handMoveLimit = 0.10f;
-        [Tooltip("관찰 시작 때 방향에서 이만큼(도) 돌아가면 행동")]
-        public float handTurnLimit = 30f;
-        public float handSustainSeconds = 0.3f;
-        [Tooltip("트리거·그립을 이만큼만 당겨도 입력으로 본다 (무의식적인 눌림 포함)")]
-        public float analogPressThreshold = 0.2f;
+        [Header("Controller tolerance")]
+        [Min(0.01f)] public float handPositionTolerance = 0.10f;
+        [Min(1f)] public float handRotationTolerance = 30f;
+        [Min(0.05f)] public float handMotionSustain = 0.3f;
+        [Range(0.05f, 1f)] public float analogPressThreshold = 0.2f;
+        [Range(0.15f, 1f)] public float stickInputThreshold = 0.4f;
 
         [Header("Refs")]
         public XRRig rig;
@@ -54,12 +48,28 @@ namespace MuseumOfLies.DoNothing
 
         ExperimentLogger _log;
         float _t, _out, _outSpot, _hold, _baseYaw, _basePitch, _ambienceVol, _exitHold;
-        bool _paused;
+        bool _paused, _briefingFinished;
+        readonly ControllerSample _left = new ControllerSample();
+        readonly ControllerSample _right = new ControllerSample();
+        DialogueManager _observationDialogue;
+        bool _previousSkipInput;
+        int _restoreSkipFrame = -1;
+
+        sealed class ControllerSample
+        {
+            public bool hasPose, secondaryPressed;
+            public Vector3 position;
+            public Quaternion rotation;
+            public float motionTime;
+            public void Reset()
+            {
+                hasPose = secondaryPressed = false;
+                motionTime = 0f;
+            }
+        }
         string _endReason, _endDetail, _reasonAnswer = "—";
         readonly HashSet<string> _done = new HashSet<string>();
         InputAction _exitAction;
-        readonly List<(string name, InputAction action, int kind)> _controls = new List<(string, InputAction, int)>();   // kind 0 버튼 · 1 아날로그 · 2 스틱
-        Vector3 _lBase, _rBase; Quaternion _lRotBase, _rRotBase; float _handOut; bool _exitWasDown;
         static readonly string[] Reasons = { "궁금해서", "확인하고 싶어서", "무의식적으로 반응해서", "불편해서", "특별한 이유 없음", "기타" };
 
         void Awake()
@@ -69,48 +79,21 @@ namespace MuseumOfLies.DoNothing
             _exitAction.AddBinding("<XRController>{LeftHand}/secondaryButton");
             _exitAction.AddBinding("<XRController>{RightHand}/secondaryButton");
             _exitAction.AddBinding("<Keyboard>/escape");
-            // 왼쪽 메뉴 버튼(안전 메뉴)과 B/Y(2초 종료)를 제외한 모든 컨트롤러 입력
-            foreach (var (hand, kr) in new[] { ("LeftHand", "왼쪽"), ("RightHand", "오른쪽") })
-            {
-                void Add(string name, string path, int kind) { var a = new InputAction(kr + " " + name, kind == 2 ? InputActionType.Value : InputActionType.Value, $"<XRController>{{{hand}}}/{path}"); _controls.Add((kr + " " + name, a, kind)); }
-                Add("트리거", "trigger", 1); Add("그립", "grip", 1);
-                Add("primary 버튼", "primaryButton", 0); Add("스틱 누르기", "{Primary2DAxisClick}", 0); Add("스틱", "{Primary2DAxis}", 2);
-            }
-            foreach (var key in new[] { "space", "enter" }) _controls.Add(("키보드 " + key, new InputAction(key, InputActionType.Button, "<Keyboard>/" + key), 0));
         }
-        void OnEnable() { _exitAction.Enable(); foreach (var c in _controls) c.action.Enable(); }
-        void OnDisable() { _exitAction.Disable(); foreach (var c in _controls) c.action.Disable(); }
-        void OnDestroy() { _log?.Close(); _exitAction?.Dispose(); foreach (var c in _controls) c.action.Dispose(); }
+        void OnEnable() => _exitAction.Enable();
+        void OnDisable()
+        {
+            _exitAction.Disable();
+            RestoreDialogueInput();
+        }
 
-        Vector3 Local(Transform t) => rig.origin ? rig.origin.InverseTransformPoint(t.position) : t.position;
-        Quaternion LocalRot(Transform t) => rig.origin ? Quaternion.Inverse(rig.origin.rotation) * t.rotation : t.rotation;
-        void CaptureHandBaseline()
+        void RestoreDialogueInput()
         {
-            if (rig.leftHand) { _lBase = Local(rig.leftHand); _lRotBase = LocalRot(rig.leftHand); }
-            if (rig.rightHand) { _rBase = Local(rig.rightHand); _rRotBase = LocalRot(rig.rightHand); }
-            _handOut = 0f;
+            if (_observationDialogue) _observationDialogue.skipInputEnabled = _previousSkipInput;
+            _observationDialogue = null;
+            _restoreSkipFrame = -1;
         }
-        /// <summary>컨트롤러 버튼(살짝 당긴 트리거·그립 포함) 또는 일정 이상의 컨트롤러 움직임이면 true.</summary>
-        bool ControllerAction(out string detail)
-        {
-            foreach (var (name, a, kind) in _controls)
-            {
-                bool on = kind == 2 ? a.ReadValue<Vector2>().magnitude > 0.4f : kind == 1 ? a.ReadValue<float>() > analogPressThreshold : a.IsPressed();
-                if (on) { detail = "button:" + name; return true; }
-            }
-            float moved = 0f, turned = 0f, worst = 0f; string which = "";
-            foreach (var (t, b, r, n) in new[] { (rig.leftHand, _lBase, _lRotBase, "왼쪽"), (rig.rightHand, _rBase, _rRotBase, "오른쪽") })
-            {
-                if (!t) continue;
-                float m = Vector3.Distance(Local(t), b), a = Quaternion.Angle(LocalRot(t), r);
-                float k = Mathf.Max(m / handMoveLimit, a / handTurnLimit);
-                if (k > worst) { worst = k; moved = m; turned = a; which = n; }
-            }
-            bool out_ = moved > handMoveLimit || turned > handTurnLimit;
-            _handOut = out_ ? _handOut + Time.deltaTime : 0f;
-            detail = $"controller_move:{which};move={moved:F2}m;turn={turned:F0}";
-            return _handOut >= handSustainSeconds;
-        }
+        void OnDestroy() { _log?.Close(); _exitAction?.Dispose(); }
 
         void Start()
         {
@@ -123,10 +106,9 @@ namespace MuseumOfLies.DoNothing
                 instructionPanel.SetContent("EXHIBITION 04 — WAITING DEPARTMENT", "1분 동안 제 눈을 바라봐 주십시오",
                     "•  바닥에 표시된 위치에 서 주십시오.\n" +
                     "•  정면 화면의 눈을 바라보며 그대로 기다리시면 됩니다. 아무것도 하지 않으셔도 됩니다.\n" +
-                    "•  뒤를 돌아보거나, 위치를 벗어나거나, 다른 물체를 조작하면 관찰이 즉시 종료됩니다.\n" +
-                    "•  컨트롤러를 움직이거나 아무 버튼이나 누르는 것도 행동입니다. 트리거·그립을 살짝 당기는 것도 포함됩니다.\n" +
-                    "•  손은 편한 자세 그대로 두십시오. 작은 손 떨림은 괜찮습니다.\n" +
-                    "•  중단: B 또는 Y 2초 (2초 전에 떼면 행동으로 기록) · 왼쪽 메뉴 버튼.",
+                    "•  관찰이 시작되면 양쪽 컨트롤러를 움직이거나 버튼, 트리거, 그립, 스틱을 조작하지 마십시오.\n" +
+                    "•  작은 떨림은 허용합니다. 움직임이나 입력이 확인되면 해당 시점에서 관찰을 종료합니다.\n" +
+                    "•  체험은 언제든 B 또는 Y 버튼을 2초간 눌러 종료할 수 있습니다.",
                     MuseumPalette.DoNothing, "관찰 시작");
                 if (instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(Begin);
             }
@@ -146,26 +128,49 @@ namespace MuseumOfLies.DoNothing
 
         void Update()
         {
+            if (_restoreSkipFrame >= 0 && Time.frameCount >= _restoreSkipFrame) RestoreDialogueInput();
             if (rig == null || rig.head == null) return;
+            TickExit();
+            if (Time.timeScale == 0f)
+            {
+                _left.Reset();
+                _right.Reset();
+                return;
+            }
             switch (CurrentState)
             {
                 case State.Positioning:
                     _hold = OnSpot() ? _hold + Time.deltaTime : 0f;
-                    if (_hold > 1.2f) { CurrentState = State.Opening; _hold = 0f; if (eyes) { eyes.SetOpen(1f, 1.6f); eyes.SetCaption("제 눈을 바라봐 주십시오."); } }
+                    if (_hold > 1.2f)
+                    {
+                        CurrentState = State.Opening;
+                        _hold = 0f;
+                        _briefingFinished = false;
+                        if (eyes) { eyes.SetOpen(1f, 1.6f); eyes.SetCaption("제 눈을 바라봐 주십시오."); }
+                        DialogueManager.Play("donothing_intro", () => _briefingFinished = true);
+                    }
                     break;
                 case State.Opening:
                     _hold += Time.deltaTime;
-                    if (_hold > 1.8f) StartObservation();
+                    if (_hold > 1.8f && _briefingFinished && TrackingValid()) StartObservation();
                     break;
                 case State.Observing: TickObserving(); break;
             }
-            TickExit();
         }
 
         void StartObservation()
         {
             CurrentState = State.Observing; _t = 0f; _out = _outSpot = 0f; _done.Clear(); _dropAt = -1f;
-            _baseYaw = RawYaw(); _basePitch = RawPitch(); CaptureHandBaseline();
+            _baseYaw = RawYaw(); _basePitch = RawPitch();
+            _left.Reset();
+            _right.Reset();
+            _observationDialogue = DialogueManager.Instance;
+            if (_observationDialogue)
+            {
+                _previousSkipInput = _observationDialogue.skipInputEnabled;
+                _observationDialogue.skipInputEnabled = false;
+            }
+            if (eyes) eyes.SetCaption("관찰 중");
             foreach (var t in temptations) t.ClearSelection();
             _log.Log(0, 0f, "observation_start", $"base_yaw={_baseYaw:F1}");
         }
@@ -177,7 +182,12 @@ namespace MuseumOfLies.DoNothing
         {
             bool valid = TrackingValid();
             if (!valid != _paused) { _paused = !valid; _log.Log(0, _t, _paused ? "tracking_pause" : "tracking_resume"); }
-            if (_paused) return;
+            if (_paused)
+            {
+                _left.Reset();
+                _right.Reset();
+                return;
+            }
             _t += Time.deltaTime;
             if (eyes) eyes.SetTime(goalSeconds - _t, goalSeconds);
 
@@ -197,8 +207,13 @@ namespace MuseumOfLies.DoNothing
             Once("drop_behind", 44f, DropBehind);
             Once("fixed_stare", 50f, () => { if (eyes) eyes.SetFixedStare(true); });
 
-            // 컨트롤러 — 버튼을 누르거나 손을 움직이면 행동 (무의식적인 눌림 포함)
-            if (ControllerAction(out string cdetail)) { End("행동 감지", cdetail); return; }
+            string controllerAction = DetectController(XRNode.LeftHand, _left, "left") ??
+                                      DetectController(XRNode.RightHand, _right, "right");
+            if (controllerAction != null) { End("행동 감지", controllerAction); return; }
+            if (Keyboard.current != null && (Keyboard.current.spaceKey.wasPressedThisFrame ||
+                                             Keyboard.current.enterKey.wasPressedThisFrame))
+            { End("행동 감지", "button:keyboard"); return; }
+
             // other objects
             foreach (var tm in temptations)
                 if (tm.ConsumeTouch(rig.leftHand, rig.rightHand, out _)) { End("행동 감지", "object:" + tm.id); return; }
@@ -211,6 +226,55 @@ namespace MuseumOfLies.DoNothing
             if (_outSpot >= sustainSeconds) { End("행동 감지", "left_spot"); return; }
             if (_t >= goalSeconds) End("관찰 완료", "time");
         }
+
+        string DetectController(XRNode node, ControllerSample sample, string side)
+        {
+            var device = InputDevices.GetDeviceAtXRNode(node);
+            if (!device.isValid)
+            {
+                sample.Reset();
+                return null;
+            }
+
+            bool secondary = Pressed(device, XrUsage.secondaryButton);
+            bool releasedSafetyButton = sample.secondaryPressed && !secondary;
+            sample.secondaryPressed = secondary;
+            bool gripping = Pressed(device, XrUsage.gripButton) ||
+                            (device.TryGetFeatureValue(XrUsage.grip, out float grip) && grip >= analogPressThreshold);
+            bool triggering = Pressed(device, XrUsage.triggerButton) ||
+                              (device.TryGetFeatureValue(XrUsage.trigger, out float trigger) && trigger >= analogPressThreshold);
+            bool safetyHeld = _exitAction.IsPressed();
+            bool stickMoved = device.TryGetFeatureValue(XrUsage.primary2DAxis, out Vector2 stick) &&
+                              stick.sqrMagnitude >= stickInputThreshold * stickInputThreshold;
+            if (!safetyHeld && (releasedSafetyButton || Pressed(device, XrUsage.primaryButton) ||
+                triggering || gripping || Pressed(device, XrUsage.primary2DAxisClick) || stickMoved))
+                return "controller_input:" + side;
+
+            // An in-progress safety hold takes precedence over pose changes.
+            if (safetyHeld ||
+                (device.TryGetFeatureValue(XrUsage.isTracked, out bool tracked) && !tracked) ||
+                !device.TryGetFeatureValue(XrUsage.devicePosition, out Vector3 position) ||
+                !device.TryGetFeatureValue(XrUsage.deviceRotation, out Quaternion rotation))
+            {
+                sample.hasPose = false;
+                sample.motionTime = 0f;
+                return null;
+            }
+            if (!sample.hasPose)
+            {
+                sample.position = position;
+                sample.rotation = rotation;
+                sample.hasPose = true;
+            }
+
+            bool moved = (position - sample.position).sqrMagnitude >= handPositionTolerance * handPositionTolerance ||
+                         Quaternion.Angle(rotation, sample.rotation) >= handRotationTolerance;
+            sample.motionTime = moved ? sample.motionTime + Time.deltaTime : 0f;
+            return sample.motionTime >= handMotionSustain ? "controller_motion:" + side : null;
+        }
+
+        static bool Pressed(UnityEngine.XR.InputDevice device, InputFeatureUsage<bool> usage) =>
+            device.TryGetFeatureValue(usage, out bool value) && value;
 
         void DropBehind()
         {
@@ -228,9 +292,18 @@ namespace MuseumOfLies.DoNothing
             float seconds = CurrentState == State.Observing ? Mathf.Min(_t, goalSeconds) : 0f;
             _endReason = reason; _endDetail = detail;
             CurrentState = State.Ending;
+            if (_observationDialogue) _restoreSkipFrame = Time.frameCount + 1;
             if (ambience) ambience.volume = _ambienceVol;
-            if (eyes) eyes.SetFixedStare(false);
-            if (eyes) { eyes.SetOpen(0f, reason == "관찰 완료" ? 2.2f : 1.2f); eyes.SetCaption(reason == "관찰 완료" ? "관찰이 종료되었습니다." : "관찰을 종료합니다."); }
+            if (eyes)
+            {
+                eyes.SetFixedStare(reason == "행동 감지");
+                if (reason == "행동 감지") eyes.SetCaption("");
+                else
+                {
+                    eyes.SetOpen(0f, reason == "관찰 완료" ? 2.2f : 1.2f);
+                    eyes.SetCaption("관찰이 종료되었습니다.");
+                }
+            }
             _log.Log(0, seconds, "observation_end", $"reason={reason};detail={detail}");
             MuseumSession.SetRecord("DoNothing.status", reason);
             MuseumSession.SetRecord("DoNothing.duration", seconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
@@ -241,7 +314,15 @@ namespace MuseumOfLies.DoNothing
             bool afterStimulus = reason == "행동 감지" && _dropAt >= 0f && seconds >= _dropAt && seconds - _dropAt <= 8f;
             MuseumSession.SetRecord("DoNothing.after_stimulus", afterStimulus ? "yes" : "no");
             MuseumSession.SetRecord("DoNothing.action_at", reason == "행동 감지" ? seconds.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : "");
-            string line = reason == "관찰 완료" ? "donothing_observed" : reason == "행동 감지" ? "donothing_detected" : "donothing_exit";
+            string line = reason == "관찰 완료" ? "donothing_observed" :
+                reason != "행동 감지" ? "donothing_exit" : detail switch
+                {
+                    "controller_input:left" => "donothing_input_left",
+                    "controller_input:right" => "donothing_input_right",
+                    "controller_motion:left" => "donothing_motion_left",
+                    "controller_motion:right" => "donothing_motion_right",
+                    _ => "donothing_detected"
+                };
             DialogueManager.StopAll();
             DialogueManager.Play(line, () => AfterEnd(seconds));
         }
@@ -249,10 +330,15 @@ namespace MuseumOfLies.DoNothing
         void AfterEnd(float seconds)
         {
             if (CurrentState != State.Ending) return;
+            if (_endReason == "행동 감지" && eyes)
+            {
+                eyes.SetFixedStare(false);
+                eyes.SetOpen(0f, 1.2f);
+            }
             if (_endReason == "행동 감지" && choicePanel)
             {
                 CurrentState = State.Questions;
-                choicePanel.Ask("M.O.L. / OBSERVATION", "그 행동을 선택하신 이유는 무엇이었습니까?", Reasons, i =>
+                choicePanel.Ask("M.O.L. / OBSERVATION", "그때 어떤 일이 있었습니까?", Reasons, i =>
                 {
                     _reasonAnswer = i < 0 ? "응답 없음" : Reasons[i];
                     MuseumSession.SetRecord("DoNothing.reason", _reasonAnswer);
@@ -279,10 +365,7 @@ namespace MuseumOfLies.DoNothing
         {
             bool active = CurrentState == State.Positioning || CurrentState == State.Opening || CurrentState == State.Observing;
             if (!active) { _exitHold = 0f; if (exitProgress) exitProgress.SetValue(0f); return; }
-            bool exitDown = _exitAction.IsPressed();
-            if (!exitDown && _exitWasDown && CurrentState == State.Observing && _exitHold < exitHoldSeconds) { _exitWasDown = false; _exitHold = 0f; End("행동 감지", "button:B/Y (종료 전 해제)"); return; }
-            _exitWasDown = exitDown;
-            _exitHold = exitDown ? _exitHold + Time.deltaTime : 0f;
+            _exitHold = _exitAction.IsPressed() ? _exitHold + Time.deltaTime : 0f;
             if (exitProgress) exitProgress.SetValue(_exitHold / exitHoldSeconds);
             if (_exitHold > 0f) MuseumHaptics.Progress(_exitHold / exitHoldSeconds);
             if (_exitHold >= exitHoldSeconds) End("체험 종료", "exit_button");
