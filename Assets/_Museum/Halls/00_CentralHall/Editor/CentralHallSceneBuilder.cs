@@ -437,7 +437,42 @@ namespace MuseumOfLies.CentralHall.EditorTools
 
         public static Material Mannequin => HallMaterial("Mannequin", MuseumPalette.CeilingPanel, 0.62f, 0f);
 
-        public static Transform Figure(Transform parent, bool seated)
+        public static Transform Figure(Transform parent, bool seated) => FigureModel(parent, seated).Head;
+
+        /// <summary>
+        /// 중앙 홀 마네킹의 단계별 자세 (완료한 검증 수 0–4). 각 단계는 미리 만든 별도 자세이고, 홀에 들어올 때 하나만 켜진다 —
+        /// 플레이어 앞에서 움직이는 모습은 절대 보이지 않는다. yaw/pitch: 머리(도), arms: 0 차렷 · 1 오른팔 앞으로 · 2 두 손을 앞에 들고 내려다봄 · 3 왼팔 위로.
+        /// </summary>
+        static GameObject PoseVariant(Transform parent, int n, bool seated, float headYaw, float headPitch, int arms, Vector3 offset = default, float bodyYaw = 0f)
+        {
+            var v = new GameObject("Pose_" + n).transform; v.SetParent(parent, false);
+            v.localPosition = offset; v.localRotation = Quaternion.Euler(0, bodyYaw, 0);
+            var m = FigureModel(v, seated);
+            var fig = v.GetChild(0);
+            Vector3 fwd = -fig.forward, up = Vector3.up, right = Vector3.Cross(up, fwd);
+            if (arms == 1)
+            {
+                MannequinModel.Aim(m.Arm[1], m.Forearm[1], fwd * 0.75f - up * 0.55f + right * 0.1f);
+                MannequinModel.Aim(m.Forearm[1], m.Hand[1], fwd * 0.8f + up * 0.35f - right * 0.1f);
+            }
+            if (arms == 2)
+                for (int i = 0; i < 2; i++)
+                {
+                    float s = i == 0 ? -1f : 1f;   // 0 = 왼팔 (마네킹의 왼쪽 = -right)
+                    MannequinModel.Aim(m.Arm[i], m.Forearm[i], fwd * 0.35f - up * 0.9f + right * s * 0.12f);
+                    MannequinModel.Aim(m.Forearm[i], m.Hand[i], fwd * 0.75f + up * 0.55f - right * s * 0.35f);
+                }
+            if (arms == 3)
+            {
+                MannequinModel.Aim(m.Arm[0], m.Forearm[0], up * 0.95f - right * 0.3f);
+                MannequinModel.Aim(m.Forearm[0], m.Hand[0], up);
+            }
+            m.Head.rotation = Quaternion.AngleAxis(headYaw, up) * Quaternion.AngleAxis(headPitch, right) * m.Head.rotation;
+            v.gameObject.SetActive(n == 0);
+            return v.gameObject;
+        }
+
+        static MannequinModel FigureModel(Transform parent, bool seated)
         {
             var figure = new GameObject(seated ? "Figure_Seated" : "Figure_Standing").transform;
             figure.SetParent(parent, false);
@@ -472,7 +507,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
             {
                 model.Root.localPosition -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             }
-            return model.Head;
+            return model;
         }
 
         static (Transform root, TMP_Text label) ObjectLabel(Transform parent, string name, Vector3 pos, string text)
@@ -495,7 +530,10 @@ namespace MuseumOfLies.CentralHall.EditorTools
             var o1 = new GameObject("OBJECT_001").transform; o1.SetParent(root, false); o1.localPosition = new Vector3(-3.1f, 0, -5.6f); o1.localRotation = Quaternion.Euler(0, -90f, 0);
             Prim(PrimitiveType.Cylinder, "Plinth", o1, new Vector3(0, 0.09f, 0), new Vector3(1.2f, 0.09f, 1.2f), ivory);
             var f1 = new GameObject("Stand").transform; f1.SetParent(o1, false); f1.localPosition = new Vector3(0, 0.18f, 0);
-            var h1 = Figure(f1, false);
+            // 0 차렷 → 1 고개가 조금 돌아감 → 2 더 돌아가고 숙임 → 3 오른팔을 앞으로 → 4 두 손을 앞에 들고 내려다봄
+            objs.poses001 = new[] {
+                PoseVariant(f1, 0, false, 0f, 0f, 0), PoseVariant(f1, 1, false, 14f, 0f, 0), PoseVariant(f1, 2, false, 28f, 7f, 0),
+                PoseVariant(f1, 3, false, 28f, 4f, 1), PoseVariant(f1, 4, false, 6f, 28f, 2) };
             ObjectLabel(o1, "Label", new Vector3(0, 0, -1.0f), "<b>A-0117</b>\n<size=80%>REGISTRATION COMPLETE</size>");
 
             // OBJECT 002 — seated figure, right of the axis, facing the path
@@ -508,8 +546,12 @@ namespace MuseumOfLies.CentralHall.EditorTools
             foreach (var lp in new[] { new Vector3(-0.2f, 0.21f, -0.19f), new Vector3(0.2f, 0.21f, -0.19f), new Vector3(-0.2f, 0.21f, 0.19f), new Vector3(0.2f, 0.21f, 0.19f) })
                 MuseumEnvironmentKit.WorldBox("Leg", chair, lp, new Vector3(0.03f, 0.42f, 0.03f), dark, 1f, true);
             var f2 = new GameObject("Sit").transform; f2.SetParent(o2, false); f2.localPosition = new Vector3(0, 0.12f, 0.02f);
-            var h2 = Figure(f2, true);
-            objs.heads = new[] { h1, h2 };
+            // 0 앉음 → 1 앉은 채 고개를 돌림 → 2 의자 옆에 서 있음 → 3 서서 왼팔을 들어 올림 → 4 몸을 통로 쪽으로 돌리고 왼팔을 든 채 고개를 돌림
+            var beside = new Vector3(0.45f, 0f, -0.22f);
+            objs.poses002 = new[] {
+                PoseVariant(f2, 0, true, 0f, 0f, 0), PoseVariant(f2, 1, true, -18f, 3f, 0), PoseVariant(f2, 2, false, 0f, 0f, 0, beside),
+                PoseVariant(f2, 3, false, -12f, 0f, 3, beside), PoseVariant(f2, 4, false, -30f, 5f, 3, beside, 35f) };
+            objs.heads = new Transform[0];
             ObjectLabel(o2, "Label", new Vector3(0, 0, -1.05f), "<b>A-0118</b>\n<size=80%>REGISTRATION COMPLETE</size>");
 
             // OBJECT 003 — the same plinth, empty, on the axis at the foot of the final stairs. "등록 대기"
