@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: entrance_check_intro
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: entrance_check_intro
+  speaker: M.O.L.
+  kind: 2
+  priority: 2
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uAC80\uC99D\uC5D0 \uC55E\uC11C \uAE30\uBCF8\uC801\uC778 \uC791\uB3D9
+      \uC0C1\uD0DC\uB97C \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: a6a7504141df54dd1b28d9802a4abd99, type: 3}
+    pauseAfter: 0

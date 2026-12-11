@@ -22,10 +22,13 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uC2E0\uCCB4 \uD655\uC7A5 \uC5C5\uBB34\uB97C \uC885\uB8CC\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uC2E0\uCCB4 \uC801\uC751 \uAC80\uC99D\uC744 \uC885\uB8CC\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 0f85d7e709a0243ddac47f56fe3b8385, type: 3}
-  - text: "\uD604\uC7AC\uAE4C\uC9C0\uC758 \uC0AC\uC6A9 \uAE30\uB85D\uC744 \uB4F1\uB85D\uD588\uC2B5\uB2C8\uB2E4."
+    pauseAfter: 0
+  - text: "\uD604\uC7AC\uAE4C\uC9C0\uC758 \uC0AC\uC6A9 \uAE30\uB85D\uC744 \uBCF4\uC874\uD588\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 0a6875a95d3624d6eae0ebf1cca150a0, type: 3}
-  - text: "\uBBF8\uC644\uB8CC \uAC80\uC815\uC740 \uBBF8\uC644\uB8CC \uC0C1\uD0DC\uB85C
-      \uBCF4\uC874\uB429\uB2C8\uB2E4."
+    pauseAfter: 0
+  - text: "\uC644\uB8CC\uD558\uC9C0 \uC54A\uC740 \uB2E8\uACC4\uB294 \uC644\uB8CC\uD558\uC9C0
+      \uC54A\uC740 \uC0C1\uD0DC\uB85C \uBCF4\uC874\uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 79159cb4501f741ae8640353ad99636a, type: 3}
+    pauseAfter: 0

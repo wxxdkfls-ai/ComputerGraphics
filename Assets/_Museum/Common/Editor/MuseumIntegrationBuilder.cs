@@ -148,7 +148,7 @@ namespace MuseumOfLies.EditorTools
             var end=Panel("Ending",new Vector3(-1.05f,1.45f,6.55f),-30,1600,1000);controller.ending=end.gameObject;
             Text(end,"Title","THE MUSEUM OF LIES  ·  거짓말하는 박물관",48,65,45,1470,80);
             controller.comparison=Text(end,"Comparison","",33,65,160,1470,140);
-            Text(end,"Message","관람이 종료되었습니다.",36,65,330,1470,120);
+            Text(end,"Message","HUMAN ARCHIVE PROJECT  ·  등록이 완료되었습니다.",36,65,330,1470,120);
             Button(end,"기록 다시 보기",65,630,650).Button.onClick.AddListener(controller.Review);
             Button(end,"중앙 홀 돌아가기",840,630,650).Button.onClick.AddListener(controller.ReturnHall);
             Button(end,"새로운 관람 시작",65,780,650).Button.onClick.AddListener(controller.NewVisit);
@@ -163,6 +163,7 @@ namespace MuseumOfLies.EditorTools
             // ACT 4 → THE COLD INSTITUTION Void: 검은 벽·광택 검은 바닥, 빛나는 진열장, 세로 조명 슬릿 (거울상 공간에도 같은 배치)
             MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Void);
             MuseumInstitutionKit.WallText("ArchiveSign");
+            controller.cinemaHide=new[]{GameObject.Find("/Back"),GameObject.Find("/EntryDoor")};   // 엔딩 시네마틱 카메라에서만 숨김
             var slits=new GameObject("LightSlits").transform;
             foreach(int sgn in new[]{-1,1}) foreach(float z in new[]{-4.7f,-3.32f,-1.95f,-0.2f,1.9f}) {   // between the archive cases (A) and the record panels (B)
                 MuseumInstitutionKit.Slit(slits,new Vector3(sgn*5.88f,2.25f,z),4.2f);
@@ -190,74 +191,92 @@ namespace MuseumOfLies.EditorTools
             W("Alcove_L",-2.1f,2.25f,7.05f,0.2f,4.5f,3.7f); W("Alcove_R",2.1f,2.25f,7.05f,0.2f,4.5f,3.7f);
         }
 
-        /// <summary>A. 이전 전시 개체 보관소 — 중앙 홀 조형물과 같은 형태의 마네킹이 유리 케이스 안에 보관되어 있다. 각 표지에 수집된 기록 항목.</summary>
+        /// <summary>
+        /// A. 이전 등록자 보관소 (통합 기획 20) — 칸막이 앞 일렬 일곱 칸, 입구를 향한다: A-0117 … A-0122(마네킹) + 빈 일곱 번째(A-0123, 처음에는 번호 없이 RESERVED).
+        /// 처음에는 램프·조명이 꺼져 있고 앞면은 짙은 유리라 내부가 잘 보이지 않는다. 최종 등록 때 하나씩 켜진다.
+        /// </summary>
+        public static readonly string[] ArchiveIds={"A-0117","A-0118","A-0119","A-0120","A-0121","A-0122"};
+        static readonly float[] ArchiveX={-5.25f,-4.1f,-2.95f,-1.8f,1.8f,2.95f};
+        const float PendingCaseX=4.1f, ArchiveZ=-1.95f;
         static void BuildArchive(TruthRoomController controller)
         {
             var root=new GameObject("A_Archive").transform;
-            var ivory=MuseumInteractionKit.Base("Ivory"); var dark=MuseumInteractionKit.Base("Charcoal");
-            string[] ids={"A-0117","A-0118","A-0121","A-0124","A-0125","A-0129"};   // [새 제안] 보관 개체 번호
-            // A zone (z -4.9 … -1.4): two cases on each side wall + two against the partition, facing whoever walks in
-            var casePos=new[]{new Vector3(-5.3f,0,-4.0f),new Vector3(-5.3f,0,-2.65f),new Vector3(-3.3f,0,-2.0f),new Vector3(3.3f,0,-2.0f),new Vector3(5.3f,0,-2.65f),new Vector3(5.3f,0,-4.0f)};
-            var caseYaw=new[]{-90f,-90f,0f,0f,90f,90f};
+            controller.archiveRoot=root;
+            var lamps=new List<Renderer>(); var lights=new List<Light>(); var ids=new List<TMP_Text>(); var stats=new List<TMP_Text>(); var recs=new List<TMP_Text>();
             for(int i=0;i<6;i++)
             {
-                var c=new GameObject("Case_"+ids[i]).transform; c.SetParent(root,false);
-                c.localPosition=casePos[i]; c.localRotation=Quaternion.Euler(0,caseYaw[i],0);   // front (-Z) faces the visitor
-                MuseumEnvironmentKit.WorldBox("Plinth",c,new Vector3(0,0.12f,0),new Vector3(0.9f,0.24f,0.9f),ivory,1f,true);
-                MuseumEnvironmentKit.WorldBox("Top",c,new Vector3(0,2.42f,0),new Vector3(0.9f,0.08f,0.9f),ivory,1f);
-                foreach(var p in new[]{new Vector3(-0.44f,1.33f,-0.44f),new Vector3(0.44f,1.33f,-0.44f),new Vector3(-0.44f,1.33f,0.44f),new Vector3(0.44f,1.33f,0.44f)})
-                    NoCol(MuseumEnvironmentKit.WorldBox("Edge",c,p,new Vector3(0.015f,2.18f,0.015f),dark,1f));
-                NoCol(MuseumEnvironmentKit.WorldBox("Light",c,new Vector3(0,2.37f,0),new Vector3(0.7f,0.01f,0.7f),MuseumInteractionKit.LampOn(),1f));
+                var c=ArchiveCase(root,"Case_"+ArchiveIds[i],new Vector3(ArchiveX[i],0,ArchiveZ));
                 var stand=new GameObject("Figure").transform; stand.SetParent(c,false); stand.localPosition=new Vector3(0,0.24f,0);
                 MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Figure(stand,false);
-                MuseumEnvironmentKit.WorldBox("BlockCase",c,new Vector3(0,1.2f,0),new Vector3(0.9f,2.4f,0.9f),null,1f).GetComponent<MeshRenderer>().enabled=false;
-                var lab=MuseumUIBuilder.WorldCanvas("Label",520,250,false); lab.SetParent(c,false); lab.localPosition=new Vector3(0,0.62f,-0.5f); lab.localRotation=Quaternion.Euler(32,0,0);
-                MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",lab,MuseumPalette.Ivory).rectTransform);
-                Label(lab,"Id","ARCHIVED OBJECT  ·  "+ids[i],MuseumUIBuilder.EnBold,26,MuseumPalette.Black,24,20,480,36);
-                Label(lab,"Status","보관 중",MuseumUIBuilder.KrBold,24,MuseumPalette.Charcoal,24,62,480,34);
-                Label(lab,"Records","감각 반응 — 보존\n신체 적응 — 보존\n자기평가 — 보존\n행동 기록 — 보존",MuseumUIBuilder.KrRegular,22,MuseumPalette.Charcoal,24,104,480,140).textWrappingMode=TextWrappingModes.Normal;
+                lamps.Add(c.Find("Light").GetComponent<Renderer>()); lights.Add(c.Find("CaseLight").GetComponent<Light>());
+                var (id,st,rc)=CaseLabel(c,ArchiveIds[i],"REGISTRATION COMPLETE  ·  등록 완료","감각 — 보존\n신체 — 보존\n능력 — 보존\n행동 — 보존");
+                ids.Add(id); stats.Add(st); recs.Add(rc);
             }
-            // 엔딩: 보관소 한가운데의 빈 유리관 — 입구를 향해 서 있다 (등록 대기). 엔딩 암전 중 플레이어가 이 안으로 옮겨진다.
-            var lamps=new List<Renderer>();
-            foreach(Transform c in root) { var l=c.Find("Light"); if(l) lamps.Add(l.GetComponent<Renderer>()); }
-            controller.archiveLamps=lamps.ToArray();
-            var pc=PendingCase(root,new Vector3(0,0,PendingCaseZ),true);
-            controller.pendingLights=null; controller.pendingLamps=null; AddPendingRefs(controller,pc);
+            controller.archiveLamps=lamps.ToArray(); controller.archiveLights=lights.ToArray();
+            controller.archiveIds=ids.ToArray(); controller.archiveStatus=stats.ToArray(); controller.archiveRecords=recs.ToArray();
+            // 일곱 번째 — 비어 있는 유리관
+            var pc=ArchiveCase(root,"Case_A-0123",new Vector3(PendingCaseX,0,ArchiveZ));
             controller.pendingCase=pc; controller.pendingBlock=pc.Find("BlockCase").GetComponent<Collider>();
-            controller.lampOn=MuseumInteractionKit.LampOn(); controller.lampOff=dark;
-            var plab=MuseumUIBuilder.WorldCanvas("Label",520,250,false); plab.SetParent(pc,false); plab.localPosition=new Vector3(0,0.62f,-0.5f); plab.localRotation=Quaternion.Euler(32,0,0);
-            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",plab,MuseumPalette.Ivory).rectTransform);
-            controller.pendingId=Label(plab,"Id","PENDING OBJECT  ·  A-0123",MuseumUIBuilder.EnBold,26,MuseumPalette.Black,24,20,480,36);
-            controller.pendingStatus=Label(plab,"Status","등록 대기",MuseumUIBuilder.KrBold,24,MuseumPalette.Charcoal,24,62,480,34);
-            var pr=Label(plab,"Records","감각 반응 — 수집 중\n신체 적응 — 수집 중\n자기평가 — 수집 중\n행동 기록 — 수집 중",MuseumUIBuilder.KrRegular,22,MuseumPalette.Charcoal,24,104,480,140);
-            pr.textWrappingMode=TextWrappingModes.Normal; controller.pendingRecords=pr;
-            var sign=MuseumUIBuilder.WorldCanvas("ArchiveSign",1400,140,false); sign.SetParent(root,false); sign.localPosition=new Vector3(0,3.4f,-4.88f); sign.localRotation=Quaternion.Euler(0,180,0);
-            Label(sign,"T","ARCHIVE  ·  이전 전시 개체 보관소",MuseumUIBuilder.EnBold,70,MuseumPalette.Black,0,20,1400,100,TextAlignmentOptions.Top);
+            controller.pendingLights=new[]{pc.Find("CaseLight").GetComponent<Light>()}; controller.pendingLamps=new[]{pc.Find("Light").GetComponent<Renderer>()};
+            controller.lampOn=MuseumInteractionKit.LampOn(); controller.lampOff=MuseumInteractionKit.Base("Charcoal");
+            var (pid,pst,prc)=CaseLabel(pc,"RESERVED","등록 대기","—");
+            controller.pendingId=pid; controller.pendingStatus=pst; controller.pendingRecords=prc;
+            controller.mannequinPrefab=AssetDatabase.LoadAssetAtPath<GameObject>(MannequinModel.AssetPath);
+            controller.mannequinMaterial=MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Mannequin;
+            // 보관소 전체를 비추는 낮은 조명 (최종 등록 때 켜짐)
+            var amb=new GameObject("ArchiveAmbient").AddComponent<Light>(); amb.transform.SetParent(root,false);
+            amb.transform.position=new Vector3(0,4.3f,-3.3f); amb.transform.rotation=Quaternion.Euler(70,0,0);
+            amb.type=LightType.Spot; amb.spotAngle=110; amb.range=9f; amb.intensity=0f; amb.color=MuseumPalette.LightCoolWhite; amb.shadows=LightShadows.None;
+            amb.lightmapBakeType=LightmapBakeType.Realtime; amb.enabled=false; controller.archiveAmbient=amb;
+            // 기관 안내 문구 (복선 D) — 칸막이 위, 입구 쪽을 향함
+            var sign=MuseumUIBuilder.WorldCanvas("ArchiveSign",1800,140,false); sign.SetParent(root,false); sign.localPosition=new Vector3(0,3.55f,-1.52f); sign.localRotation=Quaternion.identity;
+            Label(sign,"T","PREVIOUS REGISTRATIONS  ·  ARCHIVE STORAGE",MuseumUIBuilder.EnBold,64,MuseumPalette.Black,0,20,1800,100,TextAlignmentOptions.Top);
+            // 엔딩 시네마틱 전용 바닥 (뒷벽 너머에서 일곱 유리관을 한 화면에 담는다 — 평소에는 꺼져 있음)
+            var cf=MuseumEnvironmentKit.WorldBox("CinemaFloor",root,new Vector3(0,-0.05f,-8f),new Vector3(14,0.1f,6.2f),MuseumEnvironmentKit.Mat("GalleryFloor"),4f);
+            NoCol(cf); cf.SetActive(false); controller.cinemaFloor=cf;
         }
 
-        const float PendingCaseZ=-2.85f;
-        /// <summary>빈 유리관 (마네킹 없음). 램프는 꺼진 상태, 조명은 엔딩에서 켜진다. real=false → 거울상 공간용 (콜라이더·표지 없음).</summary>
-        static Transform PendingCase(Transform parent,Vector3 pos,bool real)
+        static Material ArchiveGlass()
         {
-            var ivory=MuseumInteractionKit.Base("Ivory"); var dark=MuseumInteractionKit.Base("Charcoal");
-            var c=new GameObject("Case_A-0123").transform; c.SetParent(parent,false); c.position=pos; c.rotation=Quaternion.identity;
-            var plinth=MuseumEnvironmentKit.WorldBox("Plinth",c,new Vector3(0,0.12f,0),new Vector3(0.9f,0.24f,0.9f),ivory,1f,true);
-            if(!real) NoCol(plinth);
+            string path=Root+"Halls/05_TruthRoom/M_ArchiveGlass.mat";
+            var m=AssetDatabase.LoadAssetAtPath<Material>(path); if(m) return m;
+            m=new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetFloat("_Surface",1f); m.SetFloat("_Blend",0f); m.SetFloat("_ZWrite",0f);
+            m.SetFloat("_SrcBlend",(float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend",(float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue=3000; m.SetOverrideTag("RenderType","Transparent");
+            var g=MuseumPalette.Black; g.a=0.5f; m.SetColor("_BaseColor",g); m.SetFloat("_Smoothness",0.92f); m.SetFloat("_Metallic",0.2f);
+            AssetDatabase.CreateAsset(m,path); return m;
+        }
+
+        /// <summary>유리관 한 칸 (앞면 −Z). 짙은 유리 앞·옆면, 꺼진 램프, 꺼진 내부 조명.</summary>
+        static Transform ArchiveCase(Transform parent,string name,Vector3 pos)
+        {
+            var ivory=MuseumInteractionKit.Base("Ivory"); var dark=MuseumInteractionKit.Base("Charcoal"); var glass=ArchiveGlass();
+            var c=new GameObject(name).transform; c.SetParent(parent,false); c.position=pos; c.rotation=Quaternion.identity;
+            MuseumEnvironmentKit.WorldBox("Plinth",c,new Vector3(0,0.12f,0),new Vector3(0.9f,0.24f,0.9f),ivory,1f,true);
             NoCol(MuseumEnvironmentKit.WorldBox("Top",c,new Vector3(0,2.42f,0),new Vector3(0.9f,0.08f,0.9f),ivory,1f));
             foreach(var p in new[]{new Vector3(-0.44f,1.33f,-0.44f),new Vector3(0.44f,1.33f,-0.44f),new Vector3(-0.44f,1.33f,0.44f),new Vector3(0.44f,1.33f,0.44f)})
                 NoCol(MuseumEnvironmentKit.WorldBox("Edge",c,p,new Vector3(0.015f,2.18f,0.015f),dark,1f));
-            var lamp=NoCol(MuseumEnvironmentKit.WorldBox("Light",c,new Vector3(0,2.37f,0),new Vector3(0.7f,0.01f,0.7f),dark,1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("GlassFront",c,new Vector3(0,1.33f,-0.44f),new Vector3(0.87f,2.16f,0.006f),glass,1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("GlassL",c,new Vector3(-0.44f,1.33f,0),new Vector3(0.006f,2.16f,0.87f),glass,1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("GlassR",c,new Vector3(0.44f,1.33f,0),new Vector3(0.006f,2.16f,0.87f),glass,1f));
+            NoCol(MuseumEnvironmentKit.WorldBox("Light",c,new Vector3(0,2.37f,0),new Vector3(0.7f,0.01f,0.7f),dark,1f));
             var lg=new GameObject("CaseLight").AddComponent<Light>(); lg.transform.SetParent(c,false);
-            lg.transform.localPosition=new Vector3(0,2.3f,0); lg.transform.localRotation=Quaternion.Euler(90,0,0);
-            lg.type=LightType.Spot; lg.spotAngle=70; lg.range=3.2f; lg.intensity=0f; lg.color=MuseumPalette.LightCoolWhite; lg.shadows=LightShadows.None;
+            lg.transform.localPosition=new Vector3(0,2.3f,-0.1f); lg.transform.localRotation=Quaternion.Euler(90,0,0);
+            lg.type=LightType.Spot; lg.spotAngle=75; lg.range=3.2f; lg.intensity=0f; lg.color=MuseumPalette.LightCoolWhite; lg.shadows=LightShadows.None;
             lg.lightmapBakeType=LightmapBakeType.Realtime; lg.enabled=false;
-            if(real) MuseumEnvironmentKit.WorldBox("BlockCase",c,new Vector3(0,1.2f,0),new Vector3(0.9f,2.4f,0.9f),null,1f).GetComponent<MeshRenderer>().enabled=false;
+            MuseumEnvironmentKit.WorldBox("BlockCase",c,new Vector3(0,1.2f,0),new Vector3(0.9f,2.4f,0.9f),null,1f).GetComponent<MeshRenderer>().enabled=false;
             return c;
         }
-        static void AddPendingRefs(TruthRoomController controller,Transform c)
+
+        static (TMP_Text,TMP_Text,TMP_Text) CaseLabel(Transform c,string id,string status,string records)
         {
-            controller.pendingLights=(controller.pendingLights??new Light[0]).Concat(new[]{c.Find("CaseLight").GetComponent<Light>()}).ToArray();
-            controller.pendingLamps=(controller.pendingLamps??new Renderer[0]).Concat(new[]{c.Find("Light").GetComponent<Renderer>()}).ToArray();
+            var lab=MuseumUIBuilder.WorldCanvas("Label",520,250,false); lab.SetParent(c,false); lab.localPosition=new Vector3(0,0.62f,-0.5f); lab.localRotation=Quaternion.Euler(32,0,0);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",lab,MuseumPalette.Ivory).rectTransform);
+            var a=Label(lab,"Id",id,MuseumUIBuilder.EnBold,30,MuseumPalette.Black,24,18,480,40);
+            var b=Label(lab,"Status",status,MuseumUIBuilder.KrBold,22,MuseumPalette.Charcoal,24,64,480,34);
+            var r=Label(lab,"Records",records,MuseumUIBuilder.KrRegular,22,MuseumPalette.Charcoal,24,104,480,140); r.textWrappingMode=TextWrappingModes.Normal;
+            return (a,b,r);
         }
 
         /// <summary>B. 인간-사물 분석 결과 전시물 4개 (01 감각 좌·앞, 02 신체 우·앞, 03 능력 좌·뒤, 04 행동 우·뒤) + 통로 끝 RECORD REVIEW.</summary>
@@ -297,6 +316,7 @@ namespace MuseumOfLies.EditorTools
                     Label(ov.transform,"R"+k,th[k],MuseumUIBuilder.Numeric,50,MuseumPalette.Ivory,390,430+k*120,560,70);
                     Label(ov.transform,"S"+k,"RECORDED",MuseumUIBuilder.Numeric,50,dim,960,430+k*120,400,70);
                 }
+                Label(ov.transform,"Ready","READY FOR REGISTRATION",MuseumUIBuilder.EnBold,54,MuseumPalette.Ivory,0,960,1650,80,TextAlignmentOptions.Top);
                 Label(ov.transform,"Ready","개체 등록 준비 완료",MuseumUIBuilder.KrBold,96,MuseumPalette.Ivory,0,1040,1650,140,TextAlignmentOptions.Top);
                 ov.gameObject.SetActive(false);
                 controller.exhibits[i]=ex;
@@ -341,7 +361,6 @@ namespace MuseumOfLies.EditorTools
             TruthStructure(refl,true);   // partitions + alcove, mirrored
             foreach(int sgn in new[]{-1,1}) foreach(float rz in new[]{0.3f,3.5f})   // mirrored record panels on the side walls
                 MuseumEnvironmentKit.WorldBox("ReflPanel",refl,new Vector3(sgn*4.5f,1.65f,2*Z-rz),new Vector3(0.02f,1.6f,1.65f),ivory,1f);
-            AddPendingRefs(controller,PendingCase(refl,new Vector3(0,0,2*Z-PendingCaseZ),false));   // 빈 유리관의 거울상 — 거울 속, 플레이어 뒤쪽 축 끝
             NoCol(MuseumEnvironmentKit.WorldBox("ReflStandSpot",refl,new Vector3(0,0.01f,2*Z-7.7f),new Vector3(0.9f,0.02f,0.9f),ivory,1f));
             // faint glass so the opening reads as a mirror, not a doorway
             var glassPath=Root+"Halls/05_TruthRoom/M_MirrorGlass.mat";

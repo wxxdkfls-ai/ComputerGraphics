@@ -25,6 +25,10 @@ MonoBehaviour:
   - text: "\uC774\uC804\uBCF4\uB2E4 \uB192\uC740 \uC218\uD589 \uACB0\uACFC\uAC00
       \uD655\uC778\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: d5eca5618111a43e68ab0b003bf8a22f, type: 3}
-  - text: "\uADC0\uD558\uC758 \uB2A5\uB825\uC774 \uD5A5\uC0C1\uB418\uC5C8\uB2E4\uACE0
-      \uC0DD\uAC01\uD558\uC2ED\uB2C8\uAE4C?"
+    pauseAfter: 0
+  - text: "\uC0C8\uB85C\uC6B4 \uAE30\uB85D\uC744 \uC800\uC7A5\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 738dff4c3767e42e2bfd7fb17307ccc2, type: 3}
+    pauseAfter: 0
+  - text: "\uD55C \uAC00\uC9C0 \uC9C8\uBB38\uC744 \uB4DC\uB9AC\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 1698bb62fe2684d77b8fc6c4e6c5a14d, type: 3}
+    pauseAfter: 0

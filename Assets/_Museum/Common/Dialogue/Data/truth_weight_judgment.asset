@@ -19,9 +19,9 @@ MonoBehaviour:
   maxPlayCount: 0
   cooldown: 0
   canSkip: 1
-  requiredExhibitionId:
+  requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uC800\uD76C\uC5D0\uAC8C \uD544\uC694\uD588\uB358 \uAC83\uC740 \uADC0\uD558\uC758
-      \uD310\uB2E8\uC774\uC5C8\uC2B5\uB2C8\uB2E4."
+  - text: "\uADC0\uD558\uC758 \uAC10\uAC01\uC744 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: d4d03e6357d2c4ab5bb3e49b57a653e6, type: 3}
+    pauseAfter: 0

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: weight_relift
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: weight_relift
+  speaker: M.O.L.
+  kind: 4
+  priority: 0
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uB2E4\uC2DC \uD655\uC778\uD558\uC2DC\uB294\uAD70\uC694."
+    clip: {fileID: 8300000, guid: b71cb02c3ca604fc7a53cdd22ba379a9, type: 3}
+    pauseAfter: 0
+  - text: "\uCDA9\uBD84\uD788 \uBE44\uAD50\uD558\uC154\uB3C4 \uB429\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 249a02e7fb3904b9c9cf06d193cba5bd, type: 3}
+    pauseAfter: 0

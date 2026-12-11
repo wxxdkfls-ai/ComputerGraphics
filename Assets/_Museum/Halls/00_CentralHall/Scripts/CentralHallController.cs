@@ -85,11 +85,25 @@ namespace MuseumOfLies.CentralHall
             if (MuseumSession.AnnouncedProgress != state)
             {
                 MuseumSession.AnnouncedProgress = state;
-                DialogueManager.Play("hall_state_" + state);
+                // 3/4 — 짧은 내부 통신 뒤 아무 일 없었다는 듯 정상 안내로 돌아온다 (통합 기획 06)
+                if (state == 3) DialogueManager.Play("hall_state_3", () => StartCoroutine(InternalReport()));
+                else DialogueManager.Play("hall_state_" + state);
                 _log.Log(0, Time.time - _t0, "progress_state", $"{state}");
             }
             MuseumSession.CurrentHall = null;
             if (roomTone) { roomTone.clip = ProceduralSfx.RoomTone(); roomTone.loop = true; roomTone.Play(); }
+        }
+
+        System.Collections.IEnumerator InternalReport()
+        {
+            yield return new WaitForSeconds(1.2f);
+            MolTerminal.SetEyesVisible(false);
+            yield return new WaitForSeconds(0.8f);
+            bool done = false; if (!DialogueManager.Play("internal_hall_3", () => done = true)) done = true;
+            while (!done) yield return null;
+            yield return new WaitForSeconds(1.0f);
+            MolTerminal.SetEyesVisible(true);
+            DialogueManager.Play("hall_state_3_resume");
         }
 
         void ApplyFinalDoor()

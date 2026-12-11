@@ -24,10 +24,11 @@ MonoBehaviour:
   lines:
   - text: "\uD589\uB3D9\uC774 \uD655\uC778\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: cadd307beabc34d09b86645515b147b1, type: 3}
-  - text: "\uC608\uC0C1 \uAC00\uB2A5\uD55C \uBC18\uC751\uC785\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: a8e2310ab38cf4db5a00f1cdba5c9a74, type: 3}
+    pauseAfter: 1.5
   - text: "\uB354 \uC774\uC0C1 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC73C\uC154\uB3C4
       \uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: fb4ab572a27c14afba48a48c0e9f6eba, type: 3}
+    clip: {fileID: 8300000, guid: a8e2310ab38cf4db5a00f1cdba5c9a74, type: 3}
+    pauseAfter: 0
   - text: "\uAD00\uCC30\uC744 \uC885\uB8CC\uD569\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 68043a934288a48dd96bd2d863b3df89, type: 3}
+    clip: {fileID: 8300000, guid: fb4ab572a27c14afba48a48c0e9f6eba, type: 3}
+    pauseAfter: 0

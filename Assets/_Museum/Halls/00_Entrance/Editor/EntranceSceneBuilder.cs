@@ -48,12 +48,14 @@ namespace MuseumOfLies.Entrance.EditorTools
             MuseumEnvironmentKit.WorldBox("CorridorEnd", room, new Vector3(W / 2 + 3.1f, H / 2, doorZ), new Vector3(0.2f, H, dw + 0.6f), MuseumEnvironmentKit.Mat("CorridorWall"), 1f);
 
             // logo wall
-            Text(room, "Logo", new Vector3(0, 3.35f, FrontZ - 0.01f), 6000, 260, MuseumUIBuilder.EnBold, 200, MuseumPalette.Black, TextAlignmentOptions.Center, "THE MUSEUM OF LIES").characterSpacing = 10;
-            Text(room, "LogoKr", new Vector3(0, 2.9f, FrontZ - 0.01f), 4000, 140, MuseumUIBuilder.KrBold, 110, MuseumPalette.Black, TextAlignmentOptions.Center, "거짓말하는 박물관");
-            Text(room, "Slogan", new Vector3(0, 2.55f, FrontZ - 0.01f), 4000, 100, MuseumUIBuilder.KrRegular, 64, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "당신은 당신을 얼마나 믿습니까?");
-            int ci = 0;
+            // 타이틀 — 처음에는 보이지 않고, 중앙 홀 문이 열릴 때 나타난다 (통합 기획 05 SCENE 08)
+            var titles = new List<TMP_Text>();
+            var logo = Text(room, "Logo", new Vector3(0, 3.35f, FrontZ - 0.01f), 6000, 260, MuseumUIBuilder.EnBold, 200, MuseumPalette.Black, TextAlignmentOptions.Center, "THE MUSEUM OF LIES"); logo.characterSpacing = 10; titles.Add(logo);
+            titles.Add(Text(room, "LogoKr", new Vector3(0, 2.9f, FrontZ - 0.01f), 4000, 140, MuseumUIBuilder.KrBold, 110, MuseumPalette.Black, TextAlignmentOptions.Center, "거짓말하는 박물관"));
+            titles.Add(Text(room, "Slogan", new Vector3(0, 2.55f, FrontZ - 0.01f), 4000, 100, MuseumUIBuilder.KrRegular, 64, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "당신은 당신을 얼마나 믿습니까?"));
+            var bars = new List<Renderer>(); int ci = 0;
             foreach (var e in MuseumExhibitions.All)
-                NoCol(MuseumEnvironmentKit.WorldBox("ColorBar_" + e.id, room, new Vector3(-0.9f + ci++ * 0.6f, 2.3f, FrontZ - 0.02f), new Vector3(0.5f, 0.05f, 0.02f), MuseumInteractionKit.Exhibition(e.exhibition), 1f));
+                bars.Add(NoCol(MuseumEnvironmentKit.WorldBox("ColorBar_" + e.id, room, new Vector3(-0.9f + ci++ * 0.6f, 2.3f, FrontZ - 0.02f), new Vector3(0.5f, 0.05f, 0.02f), MuseumInteractionKit.Exhibition(e.exhibition), 1f)).GetComponent<Renderer>());
 
             // PROLOGUE layout (서사 기획 05): no lobby desk. The registration panel is mounted on the wall right in front of where you wake up,
             // lit by one lamp above it; the M.O.L. terminal stands beside it. The exit to the central hall is on the right, locked until registration.
@@ -62,10 +64,10 @@ namespace MuseumOfLies.Entrance.EditorTools
             NoCol(MuseumEnvironmentKit.WorldBox("LampHousing", desk, new Vector3(0, 2.12f, -0.09f), new Vector3(1.36f, 0.05f, 0.18f), charcoal, 1f));
             NoCol(MuseumEnvironmentKit.WorldBox("Lamp", desk, new Vector3(0, 2.093f, -0.09f), new Vector3(1.28f, 0.012f, 0.12f), MuseumEnvironmentKit.Mat("LightStrip"), 1f));
             MuseumNarrativeKit.AddTerminal(room, new Vector3(1.45f, 0, 1.35f), -25f);
-            PhysicalButton start = null;
 
-            // registration panel (opens after the welcome) — on the wall
-            var reg = BuildRegistration(new Vector3(0, 1.55f, FrontZ - 0.045f));
+            // 정면 안내 화면 (HUMAN ARCHIVE PROJECT · 네 가지 검증 · 등록 번호) + 사전 자기 평가 선택지 — 같은 벽면
+            var boardUi = EntranceBoardBuilder.Build(room, new Vector3(0, 1.55f, FrontZ - 0.045f));
+            var selfEval = MuseumUIBuilder.BuildChoicePanel(room, new Vector3(0, 1.5f, FrontZ - 0.06f), MuseumPalette.Charcoal);
 
             // controls & safety board (left of the desk)
             var board = new GameObject("ControlsBoard").transform; board.SetParent(room, false);
@@ -101,7 +103,8 @@ namespace MuseumOfLies.Entrance.EditorTools
             var tone = systems.AddComponent<AudioSource>(); tone.spatialBlend = 0f; tone.volume = 0.2f; tone.playOnAwake = false;
 
             var ctrl = systems.AddComponent<EntranceController>();
-            ctrl.rig = rig; ctrl.desk = desk; ctrl.startButton = start; ctrl.registration = reg;
+            ctrl.rig = rig; ctrl.desk = desk; ctrl.board = boardUi; ctrl.selfEval = selfEval;
+            ctrl.titleTexts = titles.ToArray(); ctrl.titleBars = bars.ToArray();
             ctrl.hallDoor = ad; ctrl.hallDoorPlane = doorRoot; ctrl.corridorFloor = corridor.GetComponent<Collider>(); ctrl.doorLight = light.GetComponent<Renderer>();
             ctrl.lightOff = charcoal; ctrl.lightOn = MuseumInteractionKit.LampOn(); ctrl.roomTone = tone;
 
@@ -120,7 +123,7 @@ namespace MuseumOfLies.Entrance.EditorTools
         }
 
         /// <summary>PROLOGUE 등록 설문 — 레퍼런스 "M.O.L. / REGISTRATION · 01 — 05 · 관람 전 확인 절차" 시안. 한 화면에 한 문항.</summary>
-        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n왼쪽 스틱을 앞으로 길게 밀면 순간이동 조준\n<b>그립</b>  물체 잡기 또는 순간이동 취소\n<b>트리거</b>  순간이동 확정 또는 UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n주변의 실제 공간을 확인한 뒤 관람을 시작해 주십시오.</size>";
+        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n왼쪽 스틱을 앞으로 길게 밀면 순간이동 조준\n<b>그립</b>  물체 잡기 또는 순간이동 취소\n<b>트리거</b>  순간이동 확정 또는 UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n\n<b>RECORDS</b>  머리·손 위치, 버튼 입력, 응답, 소요 시간을\n이 기기에만 기록합니다. 이름·연락처는 받지 않습니다.</size>";
 
         static RegistrationPanel BuildRegistration(Vector3 pos)
         {

@@ -19,12 +19,14 @@ MonoBehaviour:
   maxPlayCount: 0
   cooldown: 0
   canSkip: 1
-  requiredExhibitionId:
+  requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
   - text: "\uADC0\uD558\uAC00 \uD574\uB2F9 \uC0C1\uD488\uC744 \uBC18\uBCF5\uC801\uC73C\uB85C
       \uB4E4\uC5B4 \uC62C\uB9B0 \uAE30\uB85D\uC785\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: e9f82d5c007d244bf87bb6797af53026, type: 3}
+    pauseAfter: 0
   - text: "\uC0C1\uD488\uBCC4 \uD69F\uC218\uC640 \uC81C\uCD9C \uAE30\uB85D\uC744
       \uD45C\uC2DC\uD569\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 25b133fd742984bfdb72baa15a9a7646, type: 3}
+    pauseAfter: 0

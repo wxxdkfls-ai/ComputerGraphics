@@ -22,5 +22,6 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uC800\uB294 \uACC4\uC18D \uBCF4\uACE0 \uC788\uC2B5\uB2C8\uB2E4."
+  - text: "\uC870\uAE08\uB9CC \uB354 \uAE30\uB2E4\uB824 \uC8FC\uC2ED\uC2DC\uC624."
     clip: {fileID: 8300000, guid: 4ae772dbf41d149d3baf2e637f406a20, type: 3}
+    pauseAfter: 0

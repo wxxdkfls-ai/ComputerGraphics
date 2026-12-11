@@ -13,7 +13,7 @@ namespace MuseumOfLies.Common
     {
         public enum Kind { Main, ExhibitionIntro, Instruction, Tutorial, Reaction, Completion, Safety, Final }
 
-        [Serializable] public class Line { [TextArea] public string text; public AudioClip clip; }
+        [Serializable] public class Line { [TextArea] public string text; public AudioClip clip; [Tooltip("이 줄이 끝난 뒤의 의도적인 정적(초). JSON에서는 줄 끝에 [2]처럼 적는다.")] public float pauseAfter; }
 
         public string dialogueId;
         public string speaker = "M.O.L.";

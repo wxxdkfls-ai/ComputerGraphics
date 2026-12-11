@@ -110,13 +110,12 @@ namespace MuseumOfLies.TruthRoom
             if (signContent) signContent.SetActive(false);
             if (signBoard && signOff) signBoard.sharedMaterial = signOff;
             if (finalPanel) finalPanel.SetActive(false);
-            if (yesButton) yesButton.Button.onClick.AddListener(()=>AnswerHuman(true));
-            if (noButton) noButton.Button.onClick.AddListener(()=>AnswerHuman(false));
             _lightIntensity = finalLights==null ? new float[0] : finalLights.Select(l=>l ? l.intensity : 0f).ToArray();
             if (finalLights!=null) foreach (var l in finalLights) if (l) { l.intensity=0f; l.enabled=false; }
             RefreshReview();
             MuseumAddress.Revealed = false;
             if (identitySerial) identitySerial.text = MuseumSession.ObjectSerial;
+            InitArchive();
             DialogueManager.Play("truth_enter");
         }
 
@@ -147,6 +146,9 @@ namespace MuseumOfLies.TruthRoom
                 StartCoroutine(PlayWeightObservation(exhibits[i], done));
                 return;
             }
+            bool hasData = MuseumSession.Records.Keys.Any(k=>k.StartsWith(MuseumSession.HallIds[i]+"."));
+            if (i == 2 && hasData) { StartCoroutine(PlayAbilityObservation(done)); return; }
+            if (i == 3 && hasData && MuseumSession.Record("DoNothing.duration") != null) { StartCoroutine(PlayWillObservation(done)); return; }
             if (i == 1 && exhibits[i] && exhibits[i].BodyMaxHands >= 3)
             {
                 StartCoroutine(PlayBodyObservation(exhibits[i], done));
@@ -253,7 +255,7 @@ namespace MuseumOfLies.TruthRoom
             if (viewed.Add(i)) MuseumSession.SetRecord("Truth.checked_"+MuseumSession.HallIds[i], Time.timeSinceLevelLoad.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
             if (exhibits[i]) exhibits[i].SetChecked(true);
             RefreshReview();
-            if (viewed.Count==4 && !finalStarted) { finalStarted=true; StartCoroutine(FinalReflection()); }   // 4/4 → 다음 버튼 없이 자동 시작
+            if (viewed.Count==4 && !finalStarted) { finalStarted=true; StartCoroutine(FinalRegistration()); }   // 4/4 → 다음 버튼 없이 자동 시작
         }
         void RefreshReview()
         {
@@ -272,88 +274,6 @@ namespace MuseumOfLies.TruthRoom
             float t=0; while(!done && t<timeout) { t+=Time.deltaTime; yield return null; }
         }
 
-        // FINAL REFLECTION (피드백 04): 긴 철학 문장 없이, 플레이어가 스스로 깨닫게 한다. 위치·카메라 강제 없음 — 빛과 음성으로만 안내.
-        IEnumerator FinalReflection()
-        {
-            yield return new WaitForSeconds(1.5f);
-            // 장면 1 — 네 디스플레이가 FINAL CLASSIFICATION으로 바뀐다
-            foreach (var e in exhibits) if (e) StartCoroutine(e.ShowClassification(2.5f));
-            yield return new WaitForSeconds(2.5f);
-            yield return Speak("truth_final_class");
-            yield return Speak("truth_archive_reveal");
-            RevealArchivedObjectRecords();
-            yield return new WaitForSeconds(1.5f);
-            // 장면 2 — 최종 공간 조명이 켜지고 거울(장치) 공개, 안에 마네킹
-            if (finalLights!=null) foreach (var l in finalLights) if (l) l.enabled=true;
-            for (float t=0;t<3f;t+=Time.deltaTime) {
-                float k=Mathf.SmoothStep(0,1,t/3f);
-                for (int i=0;i<_lightIntensity.Length;i++) if (finalLights[i]) finalLights[i].intensity=_lightIntensity[i]*k;
-                yield return null;
-            }
-            if (mirrorAvatar) mirrorAvatar.gameObject.SetActive(true);
-            if (mirrorCover) {
-                Vector3 a=mirrorCover.localPosition, b=a+Vector3.up*2.4f;
-                for(float t=0;t<3f;t+=Time.deltaTime) { mirrorCover.localPosition=Vector3.Lerp(a,b,Mathf.SmoothStep(0,1,t/3f)); yield return null; }
-                mirrorCover.gameObject.SetActive(false);
-            }
-            // 플레이어가 거울 쪽으로 오기를 기다린다 (최대 20초, 강제 이동 없음)
-            var rig=XRRig.Instance; float wait=0f;
-            while (rig && rig.head && wait<20f && !(mirrorPlaneZ-rig.head.position.z<3.2f && Mathf.Abs(rig.head.position.x)<1.8f)) { wait+=Time.deltaTime; yield return null; }
-            yield return Speak("truth_mirror_right");
-            float w=0f; while (mirrorAvatar && !mirrorAvatar.RightRaised && w<12f) { w+=Time.deltaTime; yield return null; }
-            bool right = mirrorAvatar && mirrorAvatar.RightRaised;
-            yield return new WaitForSeconds(0.8f);
-            yield return Speak("truth_mirror_left");
-            w=0f; while (mirrorAvatar && !mirrorAvatar.LeftRaised && w<12f) { w+=Time.deltaTime; yield return null; }
-            bool left = mirrorAvatar && mirrorAvatar.LeftRaised;
-            MuseumSession.SetRecord("Epilogue.mirror_right_raised", right ? "yes" : "no");
-            MuseumSession.SetRecord("Epilogue.mirror_left_raised", left ? "yes" : "no");
-            yield return new WaitForSeconds(0.8f);
-            yield return Speak("truth_mirror_sync");
-            yield return Speak("identity_operational");
-            yield return new WaitForSeconds(2.5f);                                   // 2–3초 정적
-            // 장면 3 — OBJECT 003 신원 카드 (VISITOR → EXHIBIT)
-            if (signBoard && signOn) signBoard.sharedMaterial=signOn;
-            if (signContent) signContent.SetActive(true);
-            MuseumAddress.Revealed = true;
-            yield return new WaitForSeconds(1.5f);
-            yield return Speak("truth_identity");
-            yield return new WaitForSeconds(2.5f);                                   // 정적
-            // 장면 4 — FINAL REFLECTION: 당신은 인간입니까?
-            if (finalPanel) finalPanel.SetActive(true);
-        }
-
-        // Fictional archive entries are scene props, kept separate from actual visitor/session data.
-        static void RevealArchivedObjectRecords()
-        {
-            RevealArchivedObject("A-0117", "001");
-            RevealArchivedObject("A-0118", "002");
-        }
-
-        static void RevealArchivedObject(string archiveId, string objectNumber)
-        {
-            var archive = GameObject.Find("A_Archive");
-            var label = archive ? archive.transform.Find("Case_" + archiveId + "/Label") : null;
-            if (!label) return;
-
-            var id = label.Find("Id") ? label.Find("Id").GetComponent<TMP_Text>() : null;
-            var status = label.Find("Status") ? label.Find("Status").GetComponent<TMP_Text>() : null;
-            var records = label.Find("Records") ? label.Find("Records").GetComponent<TMP_Text>() : null;
-            if (id) id.text = "OBJECT " + objectNumber + "  ·  HUMAN REPLICA";
-            if (status) status.text = "인간 반응 수집 — 완료";
-            if (records) records.text = "최종 자기인식 응답\n“나는 인간이다.”\n전시 등록 — 완료";
-        }
-        void AnswerHuman(bool yes)
-        {
-            if (finalPanel==null || !finalPanel.activeSelf) return;
-            finalPanel.SetActive(false);
-            string now = yes ? "예" : "아니오";
-            MuseumSession.SetRecord("Epilogue.human", now);
-            string before = MuseumSession.Record("Registration.human") ?? "응답 없음";
-            comparison.text = $"등록 시 — 당신은 인간입니까: {before}\n마지막 — 당신은 인간입니까: {now}";
-            MuseumSession.FinishMuseum();
-            StartCoroutine(EndFlow(yes));
-        }
         public void Review() { foreach(var t in recordText) if (t) t.gameObject.SetActive(true); }
         public void ReturnHall() { SceneTransition.Load("CentralHall"); }
         public void NewVisit() { MuseumSession.FinishMuseum(); MuseumSession.Begin(); SceneTransition.Load("Entrance"); }

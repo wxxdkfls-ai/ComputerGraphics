@@ -134,6 +134,7 @@ namespace MuseumOfLies.Ability
         LineRenderer[] _devLines; Transform[] _devRaw, _devVis; Transform _devTarget;
 
         static readonly string[] EvalOptions = { "그렇습니다", "아닙니다", "잘 모르겠습니다" };
+        public static string[] EvalOptionsPublic => EvalOptions;   // 진실의 방이 실제 응답을 그대로 다시 말할 때 사용
         static float Pct(StageResult r) => r == null || r.thrown <= 0 ? 0f : 100f * r.caught / r.thrown;
         static readonly string[] SelfOptions = { "많이 좋아졌다", "조금 좋아졌다", "비슷하다", "조금 나빠졌다", "많이 나빠졌다" };
         static readonly string[] AwareOptions = { "예", "아니오", "잘 모르겠다" };

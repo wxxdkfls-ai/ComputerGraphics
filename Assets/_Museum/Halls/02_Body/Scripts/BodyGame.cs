@@ -68,7 +68,7 @@ namespace MuseumOfLies.Body
         StageRecord current;
         bool finished,trackingWasValid=true,practiceReady;
         string adaptation="미응답",agency="미응답",ownership="미응답",ownership3="미응답",ownership4="미응답";
-        bool hand4Confirmed;
+        bool hand4Confirmed, hand3Confirmed, extraRepeatSaid, extraStruggleSaid;   // 상황 반응 대사 — 실제 행동이 감지된 경우에만, 한 번씩
         // 오른쪽 스틱 스냅 회전 — HAND 04 조작 모드 동안만 정지, 그 외(해제·회수·종료·씬 전환)에는 원래 상태로 복원
         UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider[] turns;bool[] turnsWereEnabled;bool turnSuppressed;
         TextMeshPro modeTag;
@@ -118,9 +118,9 @@ namespace MuseumOfLies.Body
             CurrentStage=Stage.Survey;ClearCubes();SetButtons(false);continueButton.SetInteractable(false);
             DialogueManager.Play("body_familiar");
             string[] scale={"1 · 전혀 그렇지 않음","2","3 · 보통","4","5 · 매우 그러함"};
-            survey.Ask("M.O.L. / BODY CHECK · 1 / 2","추가 구성품의 사용에 익숙해지셨습니까?",scale,i=>{
+            survey.Ask("M.O.L. / BODY CHECK · 1 / 2","추가로 지급된 손의 사용에 익숙해지셨습니까?",scale,i=>{
                 MuseumSession.SetRecord("Body.mid_proficiency",i<0?"미응답":(i+1).ToString());Log("mid_proficiency",i.ToString());
-                survey.Ask("M.O.L. / BODY CHECK · 2 / 2","해당 구성품을 귀하의 신체 일부라고 생각하십니까?",scale,j=>{
+                survey.Ask("M.O.L. / BODY CHECK · 2 / 2","추가로 지급된 손을 자신의 신체처럼 느끼셨습니까?",scale,j=>{
                     MuseumSession.SetRecord("Body.mid_ownership",j<0?"미응답":(j+1).ToString());Log("mid_ownership",j.ToString());
                     survey.Hide();EnterStage(Stage.PracticeFourth);
                 });
@@ -162,7 +162,7 @@ namespace MuseumOfLies.Body
                 DialogueManager.Play("body_return",()=>StartCoroutine(Later(3f,()=>{if(CurrentStage==Stage.Retest)DialogueManager.Play("body_enough");})));
             }
             if(next==Stage.Basic)DialogueManager.Play("body_basic");
-            if(next==Stage.PracticeThird && practiceTrial==0)DialogueManager.Play("body_hand3");
+            if(next==Stage.PracticeThird && practiceTrial==0){DialogueManager.Play("body_basic_done");DialogueManager.Play("body_hand3");}   // 기본 두 손 과업 완료 → 추가 손 지급
             if(next==Stage.ThreeHands)DialogueManager.Play("body_hand3_hold");
             if(next==Stage.PracticeFourth && practiceTrial==0)DialogueManager.Play("body_hand4");
             if(next==Stage.FourHands)DialogueManager.Play("body_all");
@@ -189,7 +189,11 @@ namespace MuseumOfLies.Body
                 if(holdSeconds>=0.5f && !practiceReady){
                     practiceReady=true;continueButton.SetInteractable(true);PlayConfirm();
                     if(hand==fourth && !hand4Confirmed){hand4Confirmed=true;DialogueManager.Play("body_hand4_ok");}   // 실제 이동·누르기·고정이 확인된 경우에만
+                    if(hand==third && !hand3Confirmed){hand3Confirmed=true;DialogueManager.Play("body_hand3_ok");}
                 }
+                // 반복 사용 / 적응 어려움 — 실제 기록 기준 (이동 12회 이상 · 누르기 실패 3회 이상 또는 40초 동안 고정 못함)
+                if(!extraRepeatSaid && hand.Moves>=12){extraRepeatSaid=true;DialogueManager.Play("body_extra_repeat");}
+                if(!extraStruggleSaid && !practiceReady && (hand.InteractFails>=3 || stageSeconds>40f)){extraStruggleSaid=true;DialogueManager.Play("body_extra_struggle");}
             }
             if(NeedsAssembly) {
                 foreach(var c in cubes.ToArray()) {
@@ -236,7 +240,7 @@ namespace MuseumOfLies.Body
             int total=maxHands>=4?4:maxHands>=3?3:2;
             if(question>=total){ownership=maxHands>=4?$"HAND03 {ownership3} / HAND04 {ownership4}":ownership3;IssueRecord(true);return;}
             string[] prompts={"체험을 진행할수록 추가된 손을 조종하는 것이 자연스러워졌습니까?","추가된 손의 움직임이 자신의 의도에 따라 이루어진다고 느끼셨습니까?",
-                "HAND 03 — 고개로 조종한 세 번째 손이\n자신의 신체 일부처럼 느껴졌습니까?","HAND 04 — 조이스틱으로 조종한 네 번째 손이\n자신의 신체 일부처럼 느껴졌습니까?"};
+                "HAND 03 — 추가로 지급된 세 번째 손을\n자신의 신체처럼 느끼셨습니까?","HAND 04 — 추가로 지급된 네 번째 손을\n자신의 신체처럼 느끼셨습니까?"};
             survey.Ask("BODY EXPERIENCE · "+(question+1)+" / "+total,prompts[question],new[]{"1 · 전혀 그렇지 않음","2","3 · 보통","4","5 · 매우 그러함"},i=>{
                 string value=i<0?"미응답":(i+1).ToString();
                 if(question==0)adaptation=value;else if(question==1)agency=value;else if(question==2)ownership3=value;else ownership4=value;

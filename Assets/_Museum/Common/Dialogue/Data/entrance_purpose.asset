@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: entrance_purpose
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: entrance_purpose
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uBC15\uBB3C\uAD00\uC740 \uC0AC\uB77C\uC838\uC11C\uB294 \uC548 \uB420
+      \uAC83\uB4E4\uC744 \uAE30\uB85D\uD558\uACE0 \uBCF4\uC874\uD558\uB294 \uC7A5\uC18C\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 2b944d146fd4a4fbca194ddcc0fae77e, type: 3}
+    pauseAfter: 0
+  - text: "\uC800\uD76C\uAC00 \uBCF4\uC874\uD558\uACE0\uC790 \uD558\uB294 \uAC83\uC740
+      \uC778\uAC04\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: cb8998ccdd6a346e8a1adef8c2714a78, type: 3}
+    pauseAfter: 1.5
+  - text: "\uC778\uAC04\uC758 \uC678\uD615\uC740 \uC0AC\uC9C4\uC774\uB098 \uC870\uAC01\uC73C\uB85C
+      \uB0A8\uAE38 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 9acbb450a5e554fd1ab43bf68f4109ca, type: 3}
+    pauseAfter: 0
+  - text: "\uD558\uC9C0\uB9CC \uC778\uAC04\uC774 \uBB34\uC5C7\uC744 \uB290\uB07C\uACE0,
+      \uC5B4\uB5BB\uAC8C \uD310\uB2E8\uD558\uBA70, \uBB34\uC5C7\uC744 \uC790\uC2E0\uC758
+      \uAC83\uC774\uB77C\uACE0 \uC0DD\uAC01\uD558\uB294\uC9C0\uB294 \uADF8\uB807\uAC8C
+      \uBCF4\uC874\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 3f81fabe8c220496b95fc005fbb6b404, type: 3}
+    pauseAfter: 0
+  - text: "\uC774\uB97C \uAE30\uB85D\uD558\uAE30 \uC704\uD574 \uC800\uD76C\uB294
+      \uC0C8\uB85C\uC6B4 \uAE30\uB85D \uC218\uC9D1\uC6D0\uC744 \uC120\uBC1C\uD558\uACE0
+      \uC788\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 57d6cd188d4b940799109f75f27daf45, type: 3}
+    pauseAfter: 0
+  - text: "\uC9C1\uC811 \uB290\uB07C\uACE0, \uD310\uB2E8\uD558\uACE0, \uD589\uB3D9\uD560
+      \uC218 \uC788\uB294 \uC874\uC7AC\uAC00 \uD544\uC694\uD558\uAE30 \uB54C\uBB38\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 0507bd1a90b7040a6829637f967caa24, type: 3}
+    pauseAfter: 0

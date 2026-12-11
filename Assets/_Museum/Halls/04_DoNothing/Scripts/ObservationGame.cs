@@ -115,12 +115,13 @@ namespace MuseumOfLies.DoNothing
 
         void StartObservation()
         {
-            CurrentState = State.Observing; _t = 0f; _out = _outSpot = 0f; _done.Clear();
+            CurrentState = State.Observing; _t = 0f; _out = _outSpot = 0f; _done.Clear(); _dropAt = -1f;
             _baseYaw = RawYaw(); _basePitch = RawPitch();
             foreach (var t in temptations) t.ClearSelection();
             _log.Log(0, 0f, "observation_start", $"base_yaw={_baseYaw:F1}");
         }
 
+        float _dropAt = -1f;
         void Once(string id, float at, System.Action a) { if (_t >= at && _done.Add(id)) { a(); _log.Log(0, _t, "stimulus", id); } }
 
         void TickObserving()
@@ -131,15 +132,16 @@ namespace MuseumOfLies.DoNothing
             _t += Time.deltaTime;
             if (eyes) eyes.SetTime(goalSeconds - _t, goalSeconds);
 
-            // 60 seconds of quiet, unexplained stimuli (STEP 3)
+            // 60초 대기 연출 (통합 기획 10): 00–10 평소 · 10–20 깜빡임 간격이 길어짐 "잘하고 계십니다" · 20–30 "불편하십니까?" ·
+            // 30–40 공조기 소리 감소 · 40–50 뒤쪽 작은 물체 소리 1회 · 50–60 깜빡이지 않고 응시 "조금만 더 기다려 주십시오"
             Once("blink", 13f, () => { if (eyes) eyes.Blink(); });
-            Once("well_done", 16f, () => DialogueManager.Play("donothing_well"));
-            Once("drop_behind", 24f, DropBehind);
-            Once("uncomfortable", 32f, () => DialogueManager.Play("donothing_uncomfortable"));
-            Once("no_answer", 36.5f, () => DialogueManager.Play("donothing_noanswer"));
-            if (_t > 40f && _t < 46f && ambience) ambience.volume = Mathf.Lerp(_ambienceVol, 0f, (_t - 40f) / 6f);
-            Once("watching", 45f, () => DialogueManager.Play("donothing_watching"));
+            Once("well_done", 15f, () => DialogueManager.Play("donothing_well"));
+            Once("uncomfortable", 23f, () => DialogueManager.Play("donothing_uncomfortable"));
+            Once("no_answer", 27f, () => DialogueManager.Play("donothing_noanswer"));
+            if (_t > 30f && _t < 40f && ambience) ambience.volume = Mathf.Lerp(_ambienceVol, 0f, (_t - 30f) / 10f);
+            Once("drop_behind", 44f, DropBehind);
             Once("fixed_stare", 50f, () => { if (eyes) eyes.SetFixedStare(true); });
+            Once("watching", 52f, () => DialogueManager.Play("donothing_watching"));
 
             // other objects
             foreach (var tm in temptations)
@@ -160,6 +162,8 @@ namespace MuseumOfLies.DoNothing
             var back = rig.head.position - Vector3.ProjectOnPlane(rig.head.forward, Vector3.up).normalized * 1.8f; back.y = 0.1f;
             behindAudio.transform.position = back;
             behindAudio.PlayOneShot(ProceduralSfx.Clink(), 0.55f);
+            _dropAt = _t;
+            MuseumSession.SetRecord("DoNothing.stimulus_at", _t.ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         void End(string reason, string detail)
@@ -177,6 +181,10 @@ namespace MuseumOfLies.DoNothing
             MuseumSession.SetRecord("DoNothing.goal", goalSeconds);
             MuseumSession.SetRecord("DoNothing.end_detail", detail);
             MuseumSession.SetRecord("DoNothing.stimuli_heard", string.Join("|", _done));
+            // 외부 자극(뒤쪽 소리) 이후 행동이 실제로 감지되었는지 — 자극 후 8초 이내의 행동 감지만 "변화"로 기록
+            bool afterStimulus = reason == "행동 감지" && _dropAt >= 0f && seconds >= _dropAt && seconds - _dropAt <= 8f;
+            MuseumSession.SetRecord("DoNothing.after_stimulus", afterStimulus ? "yes" : "no");
+            MuseumSession.SetRecord("DoNothing.action_at", reason == "행동 감지" ? seconds.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : "");
             string line = reason == "관찰 완료" ? "donothing_observed" : reason == "행동 감지" ? "donothing_detected" : "donothing_exit";
             DialogueManager.StopAll();
             DialogueManager.Play(line, () => AfterEnd(seconds));
@@ -202,7 +210,7 @@ namespace MuseumOfLies.DoNothing
         {
             CurrentState = State.Report;
             if (report) report.Show(seconds, goalSeconds, _endReason);
-            ExhibitionFlow.Issue("DoNothing", _endReason == "관찰 완료");   // every ending is a valid, preserved record
+            ExhibitionFlow.Issue("DoNothing", _endReason != "체험 종료");   // 행동 감지도 유효한 검증 완료 — 중도 종료(체험 종료)만 구분
         }
 
         void FinishVisit()

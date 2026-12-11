@@ -25,12 +25,16 @@ MonoBehaviour:
   - text: "\uADC0\uD558\uAED8\uC11C\uB294 \uBB3C\uCCB4\uB97C \uB4E4\uC5B4 \uC62C\uB9AC\uACE0,
       \uBB34\uAC8C\uB97C \uD310\uB2E8\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 81e6b4fd1fd2341faba4e3e785762ff9, type: 3}
+    pauseAfter: 0
   - text: "\uC9C0\uAE09\uB41C \uC2E0\uCCB4\uB97C \uC0AC\uC6A9\uD558\uACE0, \uC0C8\uB85C\uC6B4
       \uC2E0\uCCB4\uC5D0 \uC801\uC751\uD558\uB294 \uACFC\uC815\uC744 \uACBD\uD5D8\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 2c682244148d74beb938983f9edccbdd, type: 3}
+    pauseAfter: 0
   - text: "\uC790\uC2E0\uC758 \uD589\uB3D9\uC744 \uC218\uD589\uD558\uACE0, \uADF8
       \uACB0\uACFC\uB97C \uD3C9\uAC00\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: fee22d0f1cc46469aa5447f6b7ab0617, type: 3}
+    pauseAfter: 0
   - text: "\uC800\uD76C\uC758 \uB208\uC744 \uBC14\uB77C\uBCF4\uBA70 \uD589\uB3D9\uD558\uAC70\uB098,
       \uD589\uB3D9\uD558\uC9C0 \uC54A\uB294 \uAC83\uC744 \uC120\uD0DD\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 49d768ddfee2d490080967fde57893eb, type: 3}
+    pauseAfter: 0

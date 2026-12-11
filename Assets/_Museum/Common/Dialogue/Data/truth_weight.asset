@@ -22,8 +22,7 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uBB34\uAC8C \uAC10\uBCC4 \uAE30\uB85D\uC744 \uBD88\uB7EC\uC624\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uADC0\uD558\uAED8\uC11C\uB294 \uC5EC\uB7EC \uC0C1\uD488\uC758 \uBB34\uAC8C\uB97C
+      \uAC10\uBCC4\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 5299c2fd72283491a9fab75f0d84695f, type: 3}
-  - text: "\uADC0\uD558\uC758 \uD310\uB2E8 \uACFC\uC815\uC774 \uBCF4\uC874\uB418\uC5B4
-      \uC788\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: b4bb9fa27a1c24dc99593106bb3d4b43, type: 3}
+    pauseAfter: 0

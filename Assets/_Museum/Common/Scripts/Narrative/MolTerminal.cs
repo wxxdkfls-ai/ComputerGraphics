@@ -14,7 +14,18 @@ namespace MuseumOfLies.Common
         [Tooltip("M.O.L.의 눈동자 — 플레이어 머리 방향을 미묘하게 따라간다 (피드백 05-A)")]
         public List<Transform> pupils = new List<Transform>();
         public float pupilRangeX = 0.011f, pupilRangeY = 0.016f;
+        [Tooltip("눈(흰자) — 내부 통신 중에는 잠시 사라진다")]
+        public List<Renderer> eyes = new List<Renderer>();
         readonly List<Vector3> _pupilBase = new List<Vector3>();
+        /// <summary>모든 단말기의 눈을 숨기거나 다시 보인다 (프롤로그·중앙 홀 내부 통신).</summary>
+        public static void SetEyesVisible(bool visible)
+        {
+            foreach (var t in FindObjectsByType<MolTerminal>(FindObjectsSortMode.None))
+            {
+                foreach (var e in t.eyes) if (e) e.enabled = visible;
+                foreach (var p in t.pupils) if (p && p.TryGetComponent<Renderer>(out var r)) r.enabled = visible;
+            }
+        }
         void Awake() { foreach (var p in pupils) _pupilBase.Add(p ? p.localPosition : Vector3.zero); }
 
         void Update()

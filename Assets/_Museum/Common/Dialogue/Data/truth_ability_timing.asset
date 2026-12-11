@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: truth_ability_timing
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: truth_ability_timing
+  speaker: M.O.L.
+  kind: 7
+  priority: 3
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC785\uB825 \uC2DC\uC810\uC774 \uC870\uAE08 \uBE60\uB974\uAC70\uB098
+      \uB2A6\uC740 \uACBD\uC6B0\uC5D0\uB3C4 \uACF5\uC744 \uC7A1\uC744 \uC218 \uC788\uB3C4\uB85D
+      \uC870\uC815\uD588\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 83dfea0e4d14045c5be1efc8b4f149ba, type: 3}
+    pauseAfter: 0

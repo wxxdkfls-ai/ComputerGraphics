@@ -25,7 +25,7 @@ namespace MuseumOfLies.EditorTools
         const string VoiceDir = Root + "Audio/MOL/";
         public const string PrefabDir = Root + "Prefabs/Narrative/";
 
-        [Serializable] class JLine { public string id, kind; public int priority, maxPlay; public bool canSkip; public float cooldown; public string[] lines; }
+        [Serializable] class JLine { public string id, kind, speaker; public int priority, maxPlay; public bool canSkip; public float cooldown; public string[] lines; }
         [Serializable] class JRoot { public JLine[] dialogues; }
 
         [MenuItem("Museum/Build Narrative Kit")]
@@ -59,17 +59,27 @@ namespace MuseumOfLies.EditorTools
                 string p = DataDir + j.id + ".asset";
                 var d = AssetDatabase.LoadAssetAtPath<DialogueData>(p);
                 if (!d) { d = ScriptableObject.CreateInstance<DialogueData>(); AssetDatabase.CreateAsset(d, p); }
-                d.dialogueId = j.id; d.speaker = "M.O.L.";
+                d.dialogueId = j.id; d.speaker = string.IsNullOrEmpty(j.speaker) ? "M.O.L." : j.speaker;
                 d.kind = (DialogueData.Kind)Enum.Parse(typeof(DialogueData.Kind), j.kind);
                 d.priority = j.priority; d.maxPlayCount = j.maxPlay; d.canSkip = j.canSkip; d.cooldown = j.cooldown;
                 d.lines = new List<DialogueData.Line>();
                 for (int i = 0; i < j.lines.Length; i++)
-                    d.lines.Add(new DialogueData.Line { text = j.lines[i], clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{VoiceDir}{j.id}_{i}.wav") });
+                {
+                    var (text, pause) = SplitPause(j.lines[i]);
+                    d.lines.Add(new DialogueData.Line { text = text, pauseAfter = pause, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{VoiceDir}{j.id}_{i}.wav") });
+                }
                 EditorUtility.SetDirty(d);
                 lib.dialogues.Add(d);
             }
             EditorUtility.SetDirty(lib);
             return lib;
+        }
+
+        /// <summary>"문장. [2]" → ("문장.", 2초 정적). 음성 생성기도 같은 규칙으로 [n]을 지운다.</summary>
+        public static (string, float) SplitPause(string line)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(line ?? "", @"^(.*?)\s*\[(\d+(?:\.\d+)?)\]\s*$");
+            return m.Success ? (m.Groups[1].Value, float.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture)) : (line, 0f);
         }
 
         // ───────────── prefabs ─────────────
@@ -124,7 +134,7 @@ namespace MuseumOfLies.EditorTools
             {
                 var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere); eye.name = "Eye"; UnityEngine.Object.DestroyImmediate(eye.GetComponent<Collider>());
                 eye.transform.SetParent(root.transform, false); eye.transform.localPosition = new Vector3(ex, 1.415f, -0.046f); eye.transform.localScale = new Vector3(0.045f, 0.075f, 0.004f);
-                eye.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.LampOn();
+                eye.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.LampOn(); t.eyes.Add(eye.GetComponent<Renderer>());
                 var pupil = Box(root.transform, "Pupil", new Vector3(ex, 1.415f, -0.0485f), new Vector3(0.016f, 0.03f, 0.002f), black, false);   // 머리를 따라가는 눈동자
                 t.pupils.Add(pupil.transform);
             }

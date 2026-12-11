@@ -118,6 +118,9 @@ namespace MuseumOfLies.Common
         }
 
         /// <summary>Play by id. Returns false if unknown, over its play limit, cooling down, or dropped by priority.</summary>
+        /// <summary>현재 재생 중인 대사의 줄 번호 (재생 중이 아니면 -1). 화면 표시를 대사와 맞출 때 쓴다.</summary>
+        public int CurrentLine => _current != null ? _line : -1;
+
         public static bool Play(string id, Action onDone = null)
         {
             if (Instance != null) return Instance.PlayInternal(id, onDone);
@@ -209,7 +212,7 @@ namespace MuseumOfLies.Common
                 voice.pitch = MuseumSettings.VoicePitch;
                 if (l.clip) { voice.clip = l.clip; voice.Play(); dur = Mathf.Max(dur * 0.6f, l.clip.length / voice.pitch + 0.15f); }
             }
-            _lineEnd = Time.unscaledTime + dur;
+            _lineEnd = Time.unscaledTime + dur + l.pauseAfter;   // 의도된 정적은 속도 설정과 무관하게 유지
             ShowCurrentSubtitle();
         }
 

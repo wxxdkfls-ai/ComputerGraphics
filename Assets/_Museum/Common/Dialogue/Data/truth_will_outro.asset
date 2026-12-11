@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: truth_will_outro
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: truth_will_outro
+  speaker: M.O.L.
+  kind: 7
+  priority: 3
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC800\uD76C\uC5D0\uAC8C \uC911\uC694\uD55C \uAC83\uC740 \uC9C0\uC2DC\uB97C
+      \uB530\uB790\uB294\uC9C0 \uC5EC\uBD80\uAC00 \uC544\uB2C8\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 0f8566565f4be40e286b1f06833495fd, type: 3}
+    pauseAfter: 0
+  - text: "\uADF8 \uC0C1\uD669\uC5D0\uC11C \uADC0\uD558\uAC00 \uBB34\uC5C7\uC744
+      \uC120\uD0DD\uD588\uB294\uC9C0\uC600\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 8bb5cd97904f74a92ab00c2f19d2e7f8, type: 3}
+    pauseAfter: 1.5
+  - text: "\uADC0\uD558\uC758 \uD589\uB3D9\uC744 \uAE30\uB85D\uD588\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: a6f10bbe9e7ee491c8db88033edba5af, type: 3}
+    pauseAfter: 0

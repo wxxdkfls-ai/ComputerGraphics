@@ -26,3 +26,4 @@ MonoBehaviour:
       \uC2E0\uCCB4 \uC77C\uBD80\uB85C \uC778\uC2DD\uD558\uC9C0 \uC54A\uC558\uB2E4\uACE0
       \uC751\uB2F5\uD558\uC168\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: ebb06ab3449514e31959b9cbb5aa040e, type: 3}
+    pauseAfter: 0
