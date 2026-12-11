@@ -1,3 +1,4 @@
+using System.Linq;
 using MuseumOfLies.Common;
 using TMPro;
 using UnityEngine;
@@ -5,237 +6,137 @@ using UnityEngine.InputSystem;
 namespace MuseumOfLies.Body
 {
     /// <summary>
-    /// Independent world-space hand. Raw HMD/controller transforms are read, never written.
-    /// HAND 03: X를 누른 채 고개 방향(HMD)으로 이동, 놓으면 고정 (기존 방식 유지).
-    /// HAND 04: 오른쪽 조이스틱으로 작업대 로컬 좌표에서 이동 (실제 오른손 추적과 분리) · A = 누르기/고정, 다시 A = 해제 ·
-    ///          오른쪽 스틱 누르기 = 조작 모드 전환 (조작 모드 동안 스냅 회전 정지 — BodyGame이 처리).
+    /// 추가로 지급된 손. 실제 HMD·컨트롤러 추적은 읽기만 하고 절대 바꾸지 않는다.
+    /// HAND 03 (왼손 모양): HMD 방향이 작업대와 만나는 지점을 부드럽게 따라간다 · 왼쪽 트리거 = 아래 버튼 누르기 (고개만으로는 입력되지 않음).
+    /// HAND 04 (오른손 모양): HAND 02가 고정된 뒤 오른쪽 컨트롤러의 위치·회전을 받는다 — 기존 손과 다른 위치에서 시작(고정 오프셋) · 그립 = 큐브 집기/놓기.
     /// </summary>
     public class BodyExtraHand : MonoBehaviour
     {
-        public enum HandState { Inactive, Idle, Controlling, Locked, Interacting, Returning, Removed }
-        enum Press { None, Down, Up }
+        public enum HandState { Inactive, Active, Returning, Removed }
         public BodyGame game;
         public int number=3;
         public Transform model;
         public TMP_Text label;
         public HandState State {get;private set;}
         public bool Registered {get;private set;}
-        public bool Locked => State==HandState.Locked || State==HandState.Interacting;
         public float ControlSeconds {get;private set;}
-        public float LockSeconds {get;private set;}
-        public int LockCount {get;private set;}
-        public InputAction input;
+        public InputAction input;   // HAND 03 = 왼쪽 트리거 · HAND 04 = 오른쪽 그립
 
         // ── 관찰 기록 (실제 입력으로만 증가) ──
-        /// <summary>위치 변경(조작 시작) 횟수</summary>
-        public int Moves {get;private set;}
-        public int Unlocks {get;private set;}
-        public int InteractFails {get;private set;}
-        public int ModeActivations {get;private set;}
-        public int ModeToggles {get;private set;}
-        public float LongestLock {get;private set;}
-        /// <summary>지급 시점(BodyGame 경과 시간). 아래 값들은 지급 후 경과 초, 없으면 -1.</summary>
-        public float IssuedAt {get;private set;}=-1;
-        public float FirstInput {get;private set;}=-1;
-        public float FirstMove {get;private set;}=-1;
-        public float FirstReach {get;private set;}=-1;
-        public float FirstLock {get;private set;}=-1;
-        public bool ControlMode {get;private set;}
-        public bool Hovering {get;private set;}
-        public string StatusText => !Registered ? (State==HandState.Removed ? "REMOVED" : "INACTIVE")
-            : State==HandState.Locked ? "LOCKED" : press!=Press.None ? "INTERACTING" : State==HandState.Controlling ? "CONTROLLING" : "AVAILABLE";
+        public int Presses {get;private set;}          // HAND 03: 활성 버튼을 실제로 누른 횟수
+        public int PressErrors {get;private set;}      // HAND 03: 버튼 밖에서 누름 · 비활성 버튼
+        public int Grabs {get;private set;}            // HAND 04: 큐브 집기
+        public int Releases {get;private set;}
+        public float IssuedAt {get;private set;}=-1;   // BodyGame 경과 시간
+        public float FirstPress {get;private set;}=-1; // 지급 후 경과 초
+        public float FirstGrab {get;private set;}=-1;
+        public string StatusText => !Registered ? (State==HandState.Removed ? "REMOVED" : "INACTIVE") : held ? "HOLDING" : "ACTIVE";
+        public PhysicalButton Hovered {get;private set;}
+        public bool IsHolding=>held!=null;
+        public PhysicalButton LastPressed {get;private set;}
+        public float LastPressTime {get;private set;}=-99f;
 
-        InputAction stick, toggle;
-        Vector3 anchorMid, anchorPosition;
-        bool held, moving;
-        float lockStarted;
-        // HAND 04
-        Vector2 local;          // workbench-local XZ
-        Press press; float pressT;
+        Vector3 offset; BodyCube held; Transform catchPoint; float pressAnim;
 
         public void Initialize()
         {
             input=new InputAction("BodyHand"+number,InputActionType.Button);
-            input.AddBinding(number==3?"<XRController>{LeftHand}/primaryButton":"<XRController>{RightHand}/primaryButton");
-            input.AddBinding(number==3?"<Keyboard>/q":"<Keyboard>/o");   // 에디터 대체 키 (E는 XR 시뮬레이터 컨트롤러 이동과 겹침)
+            if(number==3){input.AddBinding("<XRController>{LeftHand}/triggerPressed");input.AddBinding("<Keyboard>/q");}
+            else{input.AddBinding("<XRController>{RightHand}/gripPressed");input.AddBinding("<Keyboard>/o");}
             input.Enable();
-            if(number==4) {
-                stick=new InputAction("BodyHand4Stick",InputActionType.Value,expectedControlType:"Vector2");
-                stick.AddBinding("<XRController>{RightHand}/{Primary2DAxis}");
-                stick.AddCompositeBinding("2DVector").With("Up","<Keyboard>/i").With("Down","<Keyboard>/k").With("Left","<Keyboard>/j").With("Right","<Keyboard>/l");
-                stick.Enable();
-                toggle=new InputAction("BodyHand4Mode",InputActionType.Button);
-                toggle.AddBinding("<XRController>{RightHand}/{Primary2DAxisClick}");
-                toggle.AddBinding("<Keyboard>/u");
-                toggle.Enable();
-            }
+            catchPoint=GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="CatchPoint");
             SetRegistered(false,false);
         }
-        void OnDestroy(){input?.Dispose();stick?.Dispose();toggle?.Dispose();}
+        void OnDestroy(){input?.Dispose();}
 
-        public void SetRegistered(bool active,bool removed=false)
+        public void SetRegistered(bool on,bool removed=false)
         {
-            if(!active && State==HandState.Locked)EndLock();
-            Registered=active;State=active?HandState.Idle:removed?HandState.Removed:HandState.Inactive;
-            held=false;moving=false;press=Press.None;pressT=0;Hovering=false;
-            if(!active)ControlMode=false;
-            if(active && IssuedAt<0)IssuedAt=game?game.Elapsed:0;
-            if(model)model.gameObject.SetActive(active);
-            if(label)label.gameObject.SetActive(active);
+            if(!on && held)Release();
+            if(!on && Hovered){Hovered.SetHover(false);Hovered=null;}
+            bool was=Registered;
+            Registered=on;State=on?HandState.Active:removed?HandState.Removed:HandState.Inactive;
+            if(model)model.gameObject.SetActive(on);
+            if(label)label.gameObject.SetActive(on);
+            if(on && !was){IssuedAt=game.Elapsed;ResetHand();game.Log("hand_registered",number.ToString());}
             UpdateLabel();
         }
+
+        /// <summary>HAND 03: 작업대 앞쪽 시작 위치 · HAND 04: 시작 위치에 나타나고, 그 순간의 컨트롤러 위치와의 차이를 오프셋으로 유지.</summary>
         public void ResetHand()
         {
-            if(State==HandState.Locked)EndLock();
-            State=Registered?HandState.Idle:HandState.Inactive;held=false;moving=false;press=Press.None;pressT=0;
-            if(number==4){local=game.config.hand04Start;transform.position=WorldPoint(local,game.config.hand04HoverHeight);}
-            else transform.position=new Vector3(-0.2f,game.config.workspaceMin.y,0.62f);
+            if(held)Release();
+            if(number==3) transform.position=game.WorkPoint(new Vector2(-0.1f,0.45f),0.06f);
+            else {
+                var anchor=game.WorkPoint(game.config.hand04Start,0.16f);
+                var ctrl=game.rig.rightHand;
+                offset=ctrl?anchor-ctrl.position:Vector3.zero;
+                transform.position=anchor;
+                if(ctrl)transform.rotation=ctrl.rotation;
+            }
             game.Log("extra_reset",number.ToString());
-        }
-
-        /// <summary>HAND 04 조작 모드 (NORMAL ↔ HAND 04 CONTROL). source: "player" | "issue" | "removed".</summary>
-        public void SetControlMode(bool on,string source)
-        {
-            if(number!=4 || ControlMode==on || (on && !Registered))return;
-            ControlMode=on;
-            if(source=="player"){ModeToggles++;if(on)ModeActivations++;}
-            game.Log("hand4_mode",(on?"HAND04_CONTROL":"NORMAL")+";by="+source);
-            if(game.audioSource && source=="player")game.PlayConfirm();
-            UpdateLabel();
         }
 
         public void Tick(bool trackingValid)
         {
             if(input==null)return;
             if(!Registered) {
-                // 회수 이후의 추가 손 전용 입력만 기록 (HAND03 = X, HAND04 = A · 오른쪽 스틱 누르기). 스틱 기울임은 회전과 겹치므로 제외.
-                if(game.IsRetest && (input.WasPressedThisFrame() || (toggle!=null && toggle.WasPressedThisFrame())))game.RecordRemovedInput(number);
+                // 회수 이후에도 추가 손 전용 입력이 있었는지 (HAND 03 = 왼쪽 트리거). 오른쪽 그립은 기존 오른손 잡기와 같아 기록하지 않는다.
+                if(number==3 && game.IsRetest && input.WasPressedThisFrame())game.RecordRemovedInput(3);
                 return;
             }
-            if(!trackingValid)return; // preserve last safe pose; do not release a switch due to tracking loss
-            if(Locked)LockSeconds+=Time.deltaTime;
-            if(game.config.researchAutomaticHands && game.mode==BodyGame.Mode.Research) {
-                var target=number==3?game.switchA:game.switchB;
-                transform.position=Vector3.Lerp(transform.position,target.contact.position,1-Mathf.Exp(-game.config.handSpeed*Time.deltaTime));
-                State=HandState.Interacting;
-                return;
-            }
-            if(number==4){TickJoystick();UpdateLabel();return;}
-
-            bool down=input.IsPressed();
-            if(down && !held) {
-                if(State==HandState.Locked){EndLock();Unlocks++;}
-                State=HandState.Controlling;Moves++;
-                if(FirstInput<0)FirstInput=Since();
-                anchorMid=Midpoint();anchorPosition=transform.position;
-                game.Log("hand_control_start",number.ToString());
-            }
-            if(down) {
-                ControlSeconds+=Time.deltaTime;
-                Vector3 target=HeadTarget();
-                var min=game.config.workspaceMin;var max=game.config.workspaceMax;
-                target=new Vector3(Mathf.Clamp(target.x,min.x,max.x),min.y,Mathf.Clamp(target.z,min.z,max.z));
-                transform.position=Vector3.Lerp(transform.position,target,1-Mathf.Exp(-game.config.handSpeed*Time.deltaTime));
-                State=HandState.Controlling;
-            }
-            if(!down && held) {
-                State=HandState.Locked;LockCount++;lockStarted=Time.time;
-                if(FirstLock<0)FirstLock=Since();
-                game.Log("hand_lock",number+";pos="+transform.position.ToString("F3"));game.PlayConfirm();
-            }
-            held=down;
+            if(!trackingValid)return;   // 추적이 끊기면 마지막 위치 유지
+            ControlSeconds+=Time.deltaTime;
+            if(number==3)TickHead();else TickController();
             UpdateLabel();
         }
 
-        // ── HAND 04: 오른쪽 조이스틱 ─────────────────────────────
-        void TickJoystick()
+        // ── HAND 03 — 고개 ─────────────────────────────
+        void TickHead()
         {
             var cfg=game.config;
-            if(toggle.WasPressedThisFrame()){SetControlMode(!ControlMode,"player");if(FirstInput<0)FirstInput=Since();}
-            bool a=input.WasPressedThisFrame();
-            if(a && FirstInput<0)FirstInput=Since();
-
-            Vector2 v=ControlMode?stick.ReadValue<Vector2>():Vector2.zero;
-            float m=v.magnitude;
-            v=m<cfg.hand04DeadZone?Vector2.zero:v/m*Mathf.InverseLerp(cfg.hand04DeadZone,1f,Mathf.Min(1f,m));   // radial dead zone, rescaled
-
-            if(State==HandState.Locked) {
-                // 고정 중에는 스틱 입력이 버튼을 해제하지 않는다. A로만 해제.
-                if(a){EndLock();Unlocks++;press=Press.Up;pressT=1;State=HandState.Controlling;game.Log("hand_unlock","4");}
-            }
-            else if(press==Press.Down) {
-                pressT+=Time.deltaTime/Mathf.Max(0.01f,cfg.hand04PressSeconds);
-                if(pressT>=1) {
-                    pressT=1;
-                    if(OnTarget()) {
-                        press=Press.None;State=HandState.Locked;LockCount++;lockStarted=Time.time;
-                        if(FirstLock<0)FirstLock=Since();
-                        game.Log("hand_lock","4;pos="+transform.position.ToString("F3"));game.PlayConfirm();
-                    } else {
-                        InteractFails++;press=Press.Up;game.Log("hand4_press_miss","pos="+transform.position.ToString("F3"));game.PlayDeny();
-                    }
-                }
-            }
-            else if(press==Press.Up) {
-                pressT-=Time.deltaTime/Mathf.Max(0.01f,cfg.hand04PressSeconds);
-                if(pressT<=0){pressT=0;press=Press.None;}
-            }
-            else {
-                if(v!=Vector2.zero) {
-                    if(!moving){moving=true;Moves++;if(FirstMove<0)FirstMove=Since();game.Log("hand_control_start","4");}
-                    ControlSeconds+=Time.deltaTime;
-                    local+=v*cfg.hand04Speed*Time.deltaTime;
-                    local=new Vector2(Mathf.Clamp(local.x,cfg.hand04Min.x,cfg.hand04Max.x),Mathf.Clamp(local.y,cfg.hand04Min.y,cfg.hand04Max.y));
-                } else if(moving){moving=false;game.Log("hand4_move_end","pos="+transform.position.ToString("F3"));}
-                if(a){press=Press.Down;pressT=0;moving=false;game.Log("hand4_press","target="+OnTarget());}
-                State=ControlMode||moving?HandState.Controlling:HandState.Idle;
-            }
-
-            bool hover=OnTarget();
-            if(hover && !Hovering && State!=HandState.Locked){if(FirstReach<0)FirstReach=Since();game.Log("hand4_target_reach","B");game.PlayCue();}
-            Hovering=hover;
-
-            float height=State==HandState.Locked?0f:cfg.hand04HoverHeight*(1f-Mathf.SmoothStep(0,1,pressT));
-            var target=WorldPoint(local,height);
-            float k=1-Mathf.Exp(-Time.deltaTime/Mathf.Max(0.005f,cfg.hand04Smoothing));
+            Vector3 target=HeadTarget();
+            var local=game.workbench?game.workbench.InverseTransformPoint(target):target;
+            local.x=Mathf.Clamp(local.x,cfg.workspaceMin.x,cfg.workspaceMax.x);local.z=Mathf.Clamp(local.z,cfg.workspaceMin.z,cfg.workspaceMax.z);
+            target=game.WorkPoint(new Vector2(local.x,local.z),0.06f-0.04f*Mathf.Sin(Mathf.Clamp01(pressAnim)*Mathf.PI));
+            // 머리의 작은 떨림이 손을 흔들지 않도록 시간 상수로 보간
+            float k=1-Mathf.Exp(-Time.deltaTime/Mathf.Max(0.02f,cfg.hand03Smoothing));
             transform.position=Vector3.Lerp(transform.position,target,k);
-        }
-        bool OnTarget()
-        {
-            var sw=game.switchB; if(!sw || !sw.contact)return false;
-            Vector3 d=transform.position-sw.contact.position;d.y=0;
-            // compare against the commanded (not smoothed) position so a lock never depends on interpolation lag
-            Vector3 c=WorldPoint(local,0)-sw.contact.position;c.y=0;
-            return Mathf.Min(d.magnitude,c.magnitude)<game.config.hand04TargetRadius;
-        }
-        /// <summary>작업대 로컬 (x,z) → 월드. 고정 위치는 작업대 기준이라 XR Origin이 움직여도 손은 작업대에 남는다.</summary>
-        Vector3 WorldPoint(Vector2 xz,float height)
-        {
-            var desk=game.workbench;
-            float surface=game.config.workspaceMin.y;
-            if(!desk)return new Vector3(xz.x,surface+height,xz.y);
-            float ly=desk.InverseTransformPoint(new Vector3(0,surface,0)).y;
-            return desk.TransformPoint(new Vector3(xz.x,ly+height,xz.y));
-        }
+            if(pressAnim>0)pressAnim-=Time.deltaTime/0.25f;
 
-        void EndLock()
-        {
-            float d=Time.time-lockStarted;
-            if(d>LongestLock)LongestLock=d;
+            var hover=NearestButton();
+            if(hover!=Hovered){if(Hovered)Hovered.SetHover(false);Hovered=hover;if(Hovered)Hovered.SetHover(true);}
+            if(input.WasPressedThisFrame())Press();
         }
-        /// <summary>현재 진행 중인 고정까지 포함한 최장 고정 시간</summary>
-        public float LongestLockNow => State==HandState.Locked?Mathf.Max(LongestLock,Time.time-lockStarted):LongestLock;
-        float Since()=>IssuedAt<0?0:Mathf.Max(0,game.Elapsed-IssuedAt);
-
-        void UpdateLabel()
+        void Press()
         {
-            if(!label)return;
-            string st=StatusText;
-            string kr=st=="LOCKED"?"위치 고정":st=="INTERACTING"?"상호작용 중":st=="CONTROLLING"?"조작 중":st=="REMOVED"?"회수 완료":"사용 가능";
-            string extra=number==4 && Registered && Hovering && State!=HandState.Locked?"\nA · 누르기":"";
-            label.text="HAND "+number.ToString("00")+" · "+st+"\n<size=80%>"+kr+"</size>"+extra;
+            pressAnim=1f;
+            if(Hovered && Hovered.interactable) {
+                Presses++;if(FirstPress<0)FirstPress=Since();
+                game.Log("hand3_press",Hovered.name);LastPressed=Hovered;LastPressTime=Time.time;Hovered.PressRemote();
+            } else {
+                PressErrors++;game.Log("hand3_press_miss",Hovered?Hovered.name+";disabled":"none");
+                if(Hovered)Hovered.PressRemote();else game.PlayDeny();   // 비활성 버튼은 버튼 자체의 거부음
+            }
         }
-        Vector3 Midpoint()=> (game.rig.leftHand.position+game.rig.rightHand.position)*0.5f;
+        /// <summary>에디터 검증용 — HAND 03을 버튼 위에 두고 왼쪽 트리거를 누른 것과 같은 경로로 누른다.</summary>
+        public void TestPressAt(PhysicalButton b)
+        {
+            if(number!=3 || !Registered || !b)return;
+            transform.position=b.transform.position+Vector3.up*0.06f;
+            if(Hovered && Hovered!=b)Hovered.SetHover(false);
+            Hovered=b;b.SetHover(true);Press();
+        }
+        PhysicalButton NearestButton()
+        {
+            PhysicalButton best=null;float bestD=game.config.hand03ButtonRadius;
+            Vector3 p=transform.position;
+            foreach(var b in game.PressableButtons) {
+                if(!b || !b.gameObject.activeInHierarchy)continue;
+                Vector3 d=b.transform.position-p;d.y=0;
+                if(d.magnitude<bestD){bestD=d.magnitude;best=b;}
+            }
+            return best;
+        }
         Vector3 HeadTarget()
         {
             var ray=new Ray(game.rig.head.position,game.rig.head.forward);
@@ -244,6 +145,51 @@ namespace MuseumOfLies.Body
                 var p=ray.GetPoint(d);p.x*=game.config.headGain;return p;
             }
             return transform.position;
+        }
+
+        // ── HAND 04 — 오른쪽 컨트롤러 (오프셋) ─────────────────────────────
+        void TickController()
+        {
+            var ctrl=game.rig.rightHand;if(!ctrl)return;
+            transform.SetPositionAndRotation(ctrl.position+offset,ctrl.rotation);
+            if(input.WasPressedThisFrame() && !held)TryGrab();
+            if(held && !input.IsPressed())Release();
+            if(held)held.transform.SetPositionAndRotation(GrabPoint(),transform.rotation);
+        }
+        Vector3 GrabPoint()=>catchPoint?catchPoint.position:transform.position;
+        /// <summary>에디터 검증용 — HAND 04를 큐브 위로 옮겨 그립으로 집은 것과 같은 경로, 그리고 지정 위치에 놓기.</summary>
+        public void TestGrabAndPlace(BodyCube cube,Vector3 at)
+        {
+            if(number!=4 || !Registered || !cube)return;
+            transform.position+=cube.transform.position-GrabPoint();
+            TryGrab();
+            if(held!=cube)return;
+            cube.transform.position=at;Release();cube.GetComponent<Rigidbody>().isKinematic=true;
+        }
+        void TryGrab()
+        {
+            var p=GrabPoint();
+            var cube=game.LiveCubes.Where(c=>c && !c.Docked && !c.Held).OrderBy(c=>Vector3.Distance(c.transform.position,p)).FirstOrDefault();
+            if(cube==null || Vector3.Distance(cube.transform.position,p)>game.config.hand04GrabRadius){game.Log("hand4_grab_miss","");return;}
+            held=cube;cube.SetHeldByExtra(true,4);Grabs++;if(FirstGrab<0)FirstGrab=Since();
+            game.Log("hand4_grab",cube.colorIndex.ToString());MuseumHaptics.UITick();
+        }
+        void Release()
+        {
+            if(!held)return;
+            var c=held;held=null;Releases++;
+            if(c)c.SetHeldByExtra(false,4);
+            game.Log("hand4_release","");
+        }
+
+        float Since()=>IssuedAt<0?0:Mathf.Max(0,game.Elapsed-IssuedAt);
+        void UpdateLabel()
+        {
+            if(!label)return;
+            string kr=number==3?(Hovered?"트리거로 누르기":"고개로 이동"):held?"큐브를 잡고 있음":"그립으로 집기";
+            label.text="HAND "+number.ToString("00")+" · "+StatusText+"\n<size=80%>"+kr+"</size>";
+            label.transform.position=transform.position+Vector3.up*0.17f;
+            if(game.rig.head)label.transform.rotation=Quaternion.LookRotation(label.transform.position-game.rig.head.position,Vector3.up);
         }
     }
 }

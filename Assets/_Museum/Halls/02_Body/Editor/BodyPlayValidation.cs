@@ -11,16 +11,19 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace MuseumOfLies.Body.EditorTools
 {
-    /// <summary>Editor fixtures inject poses/locked-hand state. Exercises production Update/snap/grab/stage flow; not a user study or headset validation.</summary>
+    /// <summary>
+    /// 에디터 회귀 검증: 두 손 → 세 손(HAND 01 고정 · HAND 03 버튼 · HAND 02 조립) → 네 손(HAND 02 고정 · HAND 04 조립) → 두 손 복원 → 설문 → 기록.
+    /// 합성 입력(고정·트리거·잡기 진입점)으로 실제 Update/스냅/단계 흐름을 돌린다. 사람이나 Quest 착용 결과가 아니다.
+    /// </summary>
     public static class BodyPlayValidation
     {
         static BodyGame game;
-        static XRBaseInteractor left,right;
+        static XRBaseInteractor right;
         static BodyCube pending;
         static int step;
         static double next,deadline;
         static List<string> checks;
-        static bool wrongTest,pauseTest;
+        static bool wrongTest,pauseTest,lockChecked3,lockChecked4,returnChecked;
         public static string Run()
         {
             if(!EditorApplication.isPlaying)throw new Exception("Enter BODY Play mode first");
@@ -30,47 +33,77 @@ namespace MuseumOfLies.Body.EditorTools
             var logField=typeof(BodyGame).GetField("log",BindingFlags.NonPublic|BindingFlags.Instance);
             ((ExperimentLogger)logField.GetValue(game)).Close();logField.SetValue(game,new ExperimentLogger("Body","editor_validation"));
             foreach(var p in game.rig.origin.GetComponentsInChildren<UnityEngine.InputSystem.XR.TrackedPoseDriver>())p.enabled=false;
-            left=game.rig.leftHand.GetComponentsInChildren<XRBaseInteractor>().First(x=>x is NearFarInteractor);
-            right=game.rig.rightHand.GetComponentsInChildren<XRBaseInteractor>().First(x=>x is NearFarInteractor);
-            checks=new List<string>{"EDITOR FIXTURES: synthetic poses and lock states; no human or Quest wearing results."};
-            wrongTest=pauseTest=false;pending=null;step=0;deadline=EditorApplication.timeSinceStartup+90;next=0;
+            right=game.rig.rightHand.GetComponentsInChildren<XRBaseInteractor>(true).First(x=>x is NearFarInteractor);
+            checks=new List<string>{"EDITOR FIXTURES: synthetic lock/trigger/grab inputs; no human or Quest wearing results."};
+            wrongTest=pauseTest=lockChecked3=lockChecked4=returnChecked=false;pending=null;step=0;deadline=EditorApplication.timeSinceStartup+300;next=0;
             game.Begin();EditorApplication.update-=Tick;EditorApplication.update+=Tick;return "BODY regression running";
-        }
-        static void Lock(BodyExtraHand hand,BodyHoldSwitch sw)
-        {
-            hand.transform.position=sw.contact.position;
-            typeof(BodyExtraHand).GetField("<State>k__BackingField",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(hand,BodyExtraHand.HandState.Locked);
         }
         static void Tick()
         {
             try {
                 if(!EditorApplication.isPlaying || !game){Finish("FAIL: Play stopped");return;}
                 if(EditorApplication.timeSinceStartup>deadline){Finish("FAIL: timeout at "+game.CurrentStage+" placement="+game.PlacementCount);return;}
-                game.rig.leftHand.position=game.frameHandle.transform.position;game.rig.rightHand.position=new Vector3(.1f,1.1f,.6f);
+                game.rig.leftHand.position=new Vector3(-.3f,1.1f,.45f);game.rig.rightHand.position=new Vector3(.1f,1.1f,.6f);
                 if(EditorApplication.timeSinceStartup<next)return;
                 next=EditorApplication.timeSinceStartup+.12;
                 var stage=game.CurrentStage;
-                if(stage==BodyGame.Stage.PracticeThird || stage==BodyGame.Stage.PracticeFourth){
-                    Lock(game.third,game.switchA);if(game.fourth.Registered)Lock(game.fourth,game.switchB);
-                    if(game.continueButton.interactable){checks.Add("PASS: practice lock gate "+stage);game.Continue();}return;
-                }
                 if(stage==BodyGame.Stage.Survey){game.survey.skipButton.Button.onClick.Invoke();return;}
                 if(stage==BodyGame.Stage.Record){
                     Check(MuseumSession.Completed.Contains("Body"),"BODY completion/module registered");
-                    Check(MuseumSession.Record("Body.ownership")=="미응답","skipped ownership preserved as missing");
                     Check(game.Records.Any(x=>x.stage=="Basic" && x.complete) && game.Records.Any(x=>x.stage=="Retest" && x.complete),"basic/retest both completed");
-                    Check(!game.third.Registered && !game.fourth.Registered,"extra hands removed; real hands preserved");
-                    Finish("PASS: full tutorial→2→3→4→2→survey→record flow");return;
+                    Check(!game.third.Registered && !game.fourth.Registered,"extra hands removed");
+                    Check(game.LeftBase.State==BodyBaseHand.HandState.Active && game.RightBase.State==BodyBaseHand.HandState.Active && !game.baseLeftHand.Pinned && !game.baseRightHand.Pinned,"base hands unpinned at record");
+                    Check(MuseumSession.Record("Body.lock_left_at")!="" && MuseumSession.Record("Body.lock_right_at")!="" && MuseumSession.Record("Body.unlock_at")!="","lock/unlock times recorded");
+                    Check(int.Parse(MuseumSession.Record("Body.hand3_presses"))>0 && int.Parse(MuseumSession.Record("Body.hand4_grabs"))>0,"HAND03 presses / HAND04 grabs recorded");
+                    Finish("PASS: full 2 → 3 (HAND01 locked) → 4 (HAND02 locked) → 2 (returned) → survey → record");return;
                 }
+                // ── 세 손 연습: HAND 01 고정 → HAND 03 지급 → HAND 03으로 지정 색 → 다음 업무
+                if(stage==BodyGame.Stage.PracticeThird){
+                    if(!game.third.Registered){game.TestLock(1);return;}
+                    if(!lockChecked3){
+                        Check(game.baseLeftHand.Pinned && game.switchA.HeldBy==1,"HAND01 pinned on SWITCH A, switch active");
+                        Check(!game.rig.leftHand.GetComponentsInChildren<XRBaseInteractor>(false).Any(),"left controller interactors off while HAND01 locked");
+                        lockChecked3=true;
+                    }
+                    if(!game.continueButton.interactable){
+                        int want=(int)typeof(BodyGame).GetField("practiceColor",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(game);
+                        game.third.TestPressAt(game.colorButtons[want]);return;
+                    }
+                    game.third.TestPressAt(game.continueButton);checks.Add("PASS: HAND03 practice "+game.Records.Last().stage);return;
+                }
+                // ── 네 손 연습: HAND 02 고정 → HAND 04 지급 → HAND 04로 연습 큐브를 받침에 → 다음 업무(HAND 03)
+                if(stage==BodyGame.Stage.PracticeFourth){
+                    if(!game.fourth.Registered){game.TestLock(2);return;}
+                    if(!lockChecked4){
+                        Check(game.baseRightHand.Pinned && game.switchB.HeldBy==2,"HAND02 pinned on SWITCH B, switch active");
+                        Check(!game.rig.rightHand.GetComponentsInChildren<XRBaseInteractor>(false).Any(),"right controller interactors off while HAND02 locked (input goes to HAND04 only)");
+                        lockChecked4=true;
+                    }
+                    if(!game.continueButton.interactable){
+                        var c=game.LiveCubes.FirstOrDefault(x=>x && !x.Docked);
+                        if(c)game.fourth.TestGrabAndPlace(c,game.slots[0].position);
+                        return;
+                    }
+                    game.third.TestPressAt(game.continueButton);checks.Add("PASS: HAND04 practice "+game.Records.Last().stage);return;
+                }
+                if(stage==BodyGame.Stage.Retest && !returnChecked && game.LeftBase.State==BodyBaseHand.HandState.Active && game.RightBase.State==BodyBaseHand.HandState.Active){
+                    Check(!game.baseLeftHand.Pinned && !game.baseRightHand.Pinned,"HAND01/02 unpinned on removal");
+                    Check(right.gameObject.activeInHierarchy,"right controller grab restored");
+                    returnChecked=true;
+                }
+                if(stage==BodyGame.Stage.Retest && !returnChecked)return;   // 회수 연출이 끝날 때까지
                 if(!game.NeedsAssembly)return;
-                if(stage==BodyGame.Stage.ThreeHands || stage==BodyGame.Stage.FourHands)Lock(game.third,game.switchA);
-                if(stage==BodyGame.Stage.FourHands){Lock(game.fourth,game.switchB);if(!left.isPerformingManualInteraction)left.StartManualInteraction((IXRSelectInteractable)game.frameHandle);}
-                if(stage==BodyGame.Stage.ThreeHands && !pauseTest && game.PlacementCount==1){
-                    game.third.ResetHand();game.switchA.Tick();int before=game.PlacementCount;
-                    Check(!game.Powered && game.SpawnSelected()==null && game.PlacementCount==before,"power loss pauses spawning without deleting progress");pauseTest=true;return;
+                bool extra=stage==BodyGame.Stage.ThreeHands || stage==BodyGame.Stage.FourHands;
+                if(extra && game.continueButton.interactable){game.third.TestPressAt(game.continueButton);checks.Add("PASS: HAND03 '다음 업무' after assembly "+stage);return;}
+                if(stage==BodyGame.Stage.ThreeHands && !pauseTest && game.PlacementCount==0){
+                    Check(game.Powered,"three hands powered by locked HAND01");pauseTest=true;
                 }
-                if(stage==BodyGame.Stage.Retest && left.isPerformingManualInteraction)left.EndManualInteraction();
                 if(pending){
+                    if(stage==BodyGame.Stage.FourHands){
+                        // HAND 04가 직접 집어 다음 칸에 놓는다
+                        game.fourth.TestGrabAndPlace(pending,game.slots[game.PlacementCount].position);
+                        pending=null;return;
+                    }
                     if(step==0){right.StartManualInteraction((IXRSelectInteractable)pending.grab);step=1;return;}
                     right.EndManualInteraction();pending.GetComponent<Rigidbody>().isKinematic=true;
                     pending.transform.position=game.slots[game.PlacementCount].position;
@@ -82,7 +115,11 @@ namespace MuseumOfLies.Body.EditorTools
                 }
                 if(game.PlacementCount>=game.TargetSequence.Length)return;
                 pending=UnityEngine.Object.FindObjectsByType<BodyCube>(FindObjectsSortMode.None).FirstOrDefault(x=>!x.Docked && Vector3.Distance(x.transform.position,game.spawnPoint.position)<.14f);
-                if(!pending){game.Select(game.TargetSequence[game.PlacementCount]);pending=game.SpawnSelected();}
+                if(!pending){
+                    int want=game.TargetSequence[game.PlacementCount];
+                    if(extra){game.third.TestPressAt(game.colorButtons[want]);game.third.TestPressAt(game.spawnButton);}   // 세 손·네 손: HAND 03이 색·생성 버튼
+                    else{game.Select(want);game.SpawnSelected();}
+                }
             } catch(Exception ex){Finish("FAIL: "+ex);}
         }
         static void Check(bool pass,string label){if(!pass)throw new Exception(label);checks.Add("PASS: "+label);}

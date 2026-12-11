@@ -40,6 +40,12 @@ namespace MuseumOfLies.Ability
         public float LastGripDownTime { get; private set; } = -99f;
         public Vector3 RawPosition => source ? source.position : transform.position;
 
+        // 신체관: 가상 손을 장치 위에 고정 — 컨트롤러 추적과 분리된다 (실제 추적 데이터는 그대로)
+        bool _pinned; Vector3 _pinPos; Quaternion _pinRot;
+        public bool Pinned => _pinned;
+        public void Pin(Vector3 position, Quaternion rotation) { _pinned = true; _pinPos = position; _pinRot = rotation; Follow(); }
+        public void Unpin() { _pinned = false; }
+
         void Awake()
         {
             _grip = new InputAction("Grip", InputActionType.Value, isLeft ? "<XRController>{LeftHand}/grip" : "<XRController>{RightHand}/grip");
@@ -68,13 +74,14 @@ namespace MuseumOfLies.Ability
             Follow();
 
             if (_autoCurlTimer > 0f) { _autoCurlTimer -= Time.deltaTime; if (_autoCurlTimer <= 0f) _autoCurl = 0f; }
-            float want = Mathf.Max(GripValue, _autoCurl);
+            float want = _pinned ? 0.35f : Mathf.Max(GripValue, _autoCurl);   // 고정된 손은 장치를 누른 자세로 멈춘다
             _curl = Mathf.MoveTowards(_curl, want, Time.deltaTime * 6f);
             ApplyCurl(_curl);
         }
 
         void Follow()
         {
+            if (_pinned) { transform.SetPositionAndRotation(_pinPos, _pinRot); return; }
             if (source == null) return;
             transform.SetPositionAndRotation(source.position + _offset, source.rotation);
         }

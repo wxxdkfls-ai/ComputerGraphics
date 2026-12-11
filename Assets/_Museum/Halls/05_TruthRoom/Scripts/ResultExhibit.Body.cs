@@ -31,7 +31,7 @@ namespace MuseumOfLies.TruthRoom
         float[] rowTarget = new float[4]; float[] armTarget = new float[2]; float[] dataTarget; float dataGroupTarget = 1f, stampTarget;
         int bodyHighlight;   // 0 none · 1 extra control · 2 base hands
 
-        static readonly string[] HandControl = { "왼손 움직임", "오른손 움직임", "고개 움직임", "조이스틱 입력" };
+        static readonly string[] HandControl = { "왼손 → 장치 고정", "오른손 → 장치 고정", "고개 움직임", "오른손 움직임" };   // HAND 04는 고정된 HAND 02의 조작 권한을 받았다
         string Hex => ColorUtility.ToHtmlStringRGB(accent);
 
         void BuildBody()
@@ -105,28 +105,24 @@ namespace MuseumOfLies.TruthRoom
         void BuildBodyFacts()
         {
             BodyFacts.Clear();
-            float lock4 = F(Rec("Body.hand4_first_lock")), lock3 = F(Rec("Body.hand3_first_lock"));
-            if (lock4 >= 0) BodyFacts.Add(new BodyFact { display = $"HAND 04 지급 → 최초 상호작용  <color=#{Hex}>{S1(lock4)}초</color>",
-                spoken = $"네 번째 신체가 지급된 후, 최초 상호작용까지 {S1(lock4)}초가 소요되었습니다.",
-                parts = Join("p_first4_a", MolVoiceComposer.Seconds(lock4), "p_sec_spent") });
-            else if (lock3 >= 0) BodyFacts.Add(new BodyFact { display = $"HAND 03 지급 → 최초 고정  <color=#{Hex}>{S1(lock3)}초</color>",
-                spoken = $"세 번째 신체가 지급된 후, 최초 고정까지 {S1(lock3)}초가 소요되었습니다.",
-                parts = Join("p_first3_a", MolVoiceComposer.Seconds(lock3), "p_sec_spent") });
+            // 실제 기록된 값만 — 지급 후 첫 사용, 버튼 입력 수, 기존 손이 장치에 묶여 있던 시간
+            float grab4 = F(Rec("Body.hand4_first_grab")), press3 = F(Rec("Body.hand3_first_press"));
+            if (grab4 >= 0) BodyFacts.Add(new BodyFact { display = $"HAND 04 지급 → 최초 상호작용  <color=#{Hex}>{S1(grab4)}초</color>",
+                spoken = $"네 번째 신체가 지급된 후, 최초 상호작용까지 {S1(grab4)}초가 소요되었습니다.",
+                parts = Join("p_first4_a", MolVoiceComposer.Seconds(grab4), "p_sec_spent") });
+            else if (press3 >= 0) BodyFacts.Add(new BodyFact { display = $"HAND 03 지급 → 최초 버튼 입력  <color=#{Hex}>{S1(press3)}초</color>",
+                spoken = $"세 번째 신체가 지급된 후, 최초 버튼 입력까지 {S1(press3)}초가 소요되었습니다.",
+                parts = Join("p_first3_a", MolVoiceComposer.Seconds(press3), "p_sec_spent") });
 
-            int moves4 = (int)F(Rec("Body.hand4_moves"), 0), moves3 = (int)F(Rec("Body.hand3_moves"), 0);
-            if (moves4 > 0) BodyFacts.Add(new BodyFact { display = $"HAND 04 위치 변경  <color=#{Hex}>{moves4}회</color>",
-                spoken = $"귀하는 네 번째 신체의 위치를 총 {moves4}차례 변경하셨습니다.",
-                parts = Join("p_moves4_a", MolVoiceComposer.Times(moves4), "p_changed") });
-            else if (moves3 > 0) BodyFacts.Add(new BodyFact { display = $"HAND 03 위치 변경  <color=#{Hex}>{moves3}회</color>",
-                spoken = $"귀하는 세 번째 신체의 위치를 총 {moves3}차례 변경하셨습니다.",
-                parts = Join("p_moves3_a", MolVoiceComposer.Times(moves3), "p_changed") });
+            int presses3 = (int)F(Rec("Body.hand3_presses"), 0);
+            if (presses3 > 0) BodyFacts.Add(new BodyFact { display = $"HAND 03 버튼 입력  <color=#{Hex}>{presses3}회</color>",
+                spoken = $"귀하는 세 번째 신체로 버튼을 총 {presses3}차례 누르셨습니다.",
+                parts = Join("p_press3_a", MolVoiceComposer.Times(presses3), "p_pressed") });
 
-            float hold3 = F(Rec("Body.hand3_lock_max")), hold4 = F(Rec("Body.hand4_lock_max"));
-            bool use3 = hold3 >= hold4;
-            float hold = use3 ? hold3 : hold4;
-            if (hold >= 1f) BodyFacts.Add(new BodyFact { display = $"HAND {(use3 ? "03" : "04")} 최장 위치 유지  <color=#{Hex}>{S1(hold)}초</color>",
-                spoken = $"{(use3 ? "세" : "네")} 번째 신체는 {S1(hold)}초 동안 동일한 위치에 유지되었습니다.",
-                parts = Join(use3 ? "p_hold3_a" : "p_hold4_a", MolVoiceComposer.Seconds(hold), "p_hold_b") });
+            float locked1 = F(Rec("Body.left_locked_seconds"));
+            if (locked1 >= 1f) BodyFacts.Add(new BodyFact { display = $"HAND 01 장치 고정  <color=#{Hex}>{S1(locked1)}초</color>",
+                spoken = $"기존 왼손은 {S1(locked1)}초 동안 장치에 고정되어 있었습니다.",
+                parts = Join("p_lock1_a", MolVoiceComposer.Seconds(locked1), "p_lock_b") });
 
             // 같은 작업(조작 확인 1차·2차)에서 실제로 짧아진 경우에만
             foreach (var (key, name) in new[] { ("Body.hand4_practice", "HAND 04"), ("Body.hand3_practice", "HAND 03") })
@@ -138,7 +134,7 @@ namespace MuseumOfLies.TruthRoom
                     break;
                 }
             }
-            int after = (int)F(Rec("Body.after_removal_inputs_hand3"), 0) + (int)F(Rec("Body.after_removal_inputs_hand4"), 0);
+            int after = (int)F(Rec("Body.after_removal_inputs_hand3"), 0);   // HAND 04 전용 입력은 기존 오른손 그립과 같아 측정하지 않는다
             if (after > 0) BodyFacts.Add(new BodyFact { display = $"회수 이후 추가 손 전용 입력  <color=#{Hex}>{after}회</color>", dialogue = "truth_body_after_removal" });
         }
         static List<string> Join(string a, List<string> mid, string b) { var r = new List<string> { a }; r.AddRange(mid); r.Add(b); return r; }
@@ -194,7 +190,7 @@ namespace MuseumOfLies.TruthRoom
         public void BodyHighlightControl()
         {
             bodyHighlight = 1;
-            keyText.text = BodyMaxHands >= 4 ? "HAND 03 — 고개 움직임   ·   HAND 04 — 조이스틱 입력" : "HAND 03 — 고개 움직임";
+            keyText.text = BodyMaxHands >= 4 ? "HAND 03 — 고개 움직임   ·   HAND 04 — 오른손 움직임" : "HAND 03 — 고개 움직임";
         }
         public void BodyShowOwnership()
         {

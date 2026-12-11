@@ -13,9 +13,14 @@ namespace MuseumOfLies.Body
         public int practiceTrials=2;
         public float poseSampleInterval=0.2f;
         public int maxCubes=6;
-        public Vector3 workspaceMin=new Vector3(-0.9f,1.005f,0.40f);
+        public Vector3 workspaceMin=new Vector3(-0.9f,1.005f,0.30f);
         public Vector3 workspaceMax=new Vector3(0.9f,1.005f,0.98f);
-        [Header("HAND 04 — 오른쪽 조이스틱 조작 (작업대 로컬 좌표)")]
+        [Header("HAND 03 — 고개 + 왼쪽 트리거")]
+        [Tooltip("고개 떨림 보간 시간(초)")] public float hand03Smoothing=0.12f;
+        [Tooltip("버튼 중심과의 수평 거리 — 이 안이면 그 버튼을 가리킨 것으로 본다")] public float hand03ButtonRadius=0.065f;
+        [Header("HAND 04 — 오른쪽 컨트롤러 + 오프셋 · 그립 집기")]
+        public float hand04GrabRadius=0.11f;
+        [Header("(이전 조이스틱 방식 — 미사용)")]
         [Tooltip("이동 속도 m/s")] public float hand04Speed=0.45f;
         public float hand04DeadZone=0.15f;
         [Tooltip("위치 보간 시간(초) — 미끄러짐 없이 부드럽게")] public float hand04Smoothing=0.08f;

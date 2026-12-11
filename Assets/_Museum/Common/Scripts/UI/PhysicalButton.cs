@@ -84,9 +84,20 @@ namespace MuseumOfLies.Common
 
         public void Flash(float seconds = 0.3f) { _flash = seconds; if (ring && ringLit) ring.sharedMaterial = ringLit; }
 
+        bool _hover;
+        /// <summary>다른 손(예: 신체관 HAND 03)이 버튼 위에 있을 때 테두리를 밝힌다. 입력은 하지 않는다.</summary>
+        public void SetHover(bool on)
+        {
+            if (_hover == on) return;
+            _hover = on;
+            if (_flash <= 0f && ring && ringLit && ringNormal) ring.sharedMaterial = on ? ringLit : ringNormal;
+        }
+        /// <summary>손가락 접촉 없이 누른다 (신체관 HAND 03 트리거 입력). 비활성 버튼이면 거부음.</summary>
+        public void PressRemote() { _anim = 0.18f; Fire(); }
+
         void Update()
         {
-            if (_flash > 0f) { _flash -= Time.deltaTime; if (_flash <= 0f && ring && ringNormal) ring.sharedMaterial = ringNormal; }
+            if (_flash > 0f) { _flash -= Time.deltaTime; if (_flash <= 0f && ring && ringNormal) ring.sharedMaterial = _hover && ringLit ? ringLit : ringNormal; }
             if (_anim > 0f) _anim -= Time.deltaTime;
             float push = 0f;
             if (cap && pokers != null)
