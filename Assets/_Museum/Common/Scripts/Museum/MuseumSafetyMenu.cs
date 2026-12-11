@@ -43,7 +43,22 @@ namespace MuseumOfLies.Common
             if (moveLabel) moveLabel.text = $"스틱 이동 속도  {MuseumSettings.MoveSpeed:0.0} m/s";
             if (movementModeLabel) movementModeLabel.text = MuseumSettings.HoldToTeleport ? "이동 방식  걷기 + 순간이동" : "이동 방식  스틱 이동";
         }
-        void Start() => RefreshLabels();
+        public const string Instructions = "왼쪽 메뉴 버튼 / Esc로 열기·닫기\n왼쪽 스틱 이동 · 오른쪽 스틱 회전\n트리거 선택 · 그립 잡기";
+        void Start()
+        {
+            // 순간이동 없음 — 이동 방식 선택 줄을 숨기고 안내문을 맞춘다 (이미 만들어진 씬의 메뉴도 그대로 적용)
+            if (panel)
+            {
+                var info = panel.transform.Find("Info")?.GetComponent<TMP_Text>(); if (info) info.text = Instructions;
+                if (movementModeLabel) movementModeLabel.gameObject.SetActive(false);
+                foreach (var b in panel.GetComponentsInChildren<MuseumButton>(true))
+                {
+                    var t = b.GetComponentInChildren<TMP_Text>(true)?.text ?? "";
+                    if (t.Contains("순간이동") || t.StartsWith("스틱 이동")) b.gameObject.SetActive(false);
+                }
+            }
+            RefreshLabels();
+        }
         public void Voice100() { MuseumSettings.VoiceRate = 1.0f; RefreshLabels(); }
         public void Voice125() { MuseumSettings.VoiceRate = 1.25f; RefreshLabels(); }
         public void Voice150() { MuseumSettings.VoiceRate = 1.5f; RefreshLabels(); }

@@ -123,7 +123,7 @@ namespace MuseumOfLies.Entrance.EditorTools
         }
 
         /// <summary>PROLOGUE 등록 설문 — 레퍼런스 "M.O.L. / REGISTRATION · 01 — 05 · 관람 전 확인 절차" 시안. 한 화면에 한 문항.</summary>
-        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n왼쪽 스틱을 앞으로 길게 밀면 순간이동 조준\n<b>그립</b>  물체 잡기 또는 순간이동 취소\n<b>트리거</b>  순간이동 확정 또는 UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n\n<b>RECORDS</b>  머리·손 위치, 버튼 입력, 응답, 소요 시간을\n이 기기에만 기록합니다. 이름·연락처는 받지 않습니다.</size>";
+        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n<b>그립</b>  물체 잡기     <b>트리거</b>  UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n\n<b>RECORDS</b>  머리·손 위치, 버튼 입력, 응답, 소요 시간을\n이 기기에만 기록합니다. 이름·연락처는 받지 않습니다.</size>";
 
         static RegistrationPanel BuildRegistration(Vector3 pos)
         {

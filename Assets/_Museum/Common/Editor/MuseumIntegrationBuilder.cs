@@ -52,7 +52,7 @@ namespace MuseumOfLies.EditorTools
             MuseumNarrativeKit.AddDialogueSystem();MuseumNarrativeKit.AddTerminal(null,new Vector3(-4.5f,0,0),25);
             AddSafety();
         }
-        internal const string SafetyInstructions = "왼쪽 메뉴 버튼 / Esc로 열기·닫기\n왼쪽 스틱 이동 · 앞으로 길게 밀어 순간이동 조준\n트리거 이동 · 그립 취소 · 오른쪽 스틱 회전";
+        internal const string SafetyInstructions = MuseumSafetyMenu.Instructions;
         internal const float SafetyPanelHeight = 1150f;
         internal const float VoiceControlsHeadingY = 978f;
         internal const float VoiceControlsButtonY = 1030f;

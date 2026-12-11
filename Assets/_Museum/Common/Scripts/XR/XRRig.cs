@@ -118,7 +118,7 @@ namespace MuseumOfLies.Common
         void ApplyLocomotionPreference()
         {
             if (origin == null) return;
-            bool hybrid = MuseumSettings.HoldToTeleport;
+            const bool hybrid = false;   // 왼쪽 스틱 = 이동 전용 (길게 밀어도 순간이동 포물선이 나오지 않는다)
             var loco = origin.Find("Locomotion");
             var move = loco ? loco.GetComponentInChildren<DynamicMoveProvider>(true) : null;
             if (move)
@@ -131,10 +131,11 @@ namespace MuseumOfLies.Common
             if (leftHand && leftHand.TryGetComponent<ControllerInputActionManager>(out var leftController))
                 leftController.ConfigureHybridMovement(hybrid ? move : null);
             SetController(leftHand, smoothMotion: true);
+            if (leftHand && leftHand.TryGetComponent<ControllerInputActionManager>(out var leftNoTp)) leftNoTp.SetTeleportModeAllowed(false);
             // Keep the right stick assigned to snap-turn in both comfort modes.
             SetController(rightHand, smoothMotion: false);
             if (rightHand && rightHand.TryGetComponent<ControllerInputActionManager>(out var rightController))
-                rightController.SetTeleportModeAllowed(false);   // 오른쪽 스틱 = 스냅 회전 전용 (순간이동은 왼쪽 스틱 길게)
+                rightController.SetTeleportModeAllowed(false);   // 오른쪽 스틱 = 스냅 회전 전용
             var rightTeleport = rightHand ? rightHand.Find("Teleport Interactor") : null;
             if (rightTeleport) rightTeleport.gameObject.SetActive(false);
         }
