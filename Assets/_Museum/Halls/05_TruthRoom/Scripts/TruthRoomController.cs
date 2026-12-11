@@ -14,7 +14,7 @@ namespace MuseumOfLies.TruthRoom
     /// M.O.L. / FINAL REGISTRATION "당신은 인간입니까?" → 엔딩 검은 화면 → (쿠키) "안녕하세요. 정상적으로 깨어나셨군요." → 종료 메뉴.
     /// 정체가 밝혀지는 순간에도 조명·목소리는 변하지 않는다. 카메라를 움직이지 않는다.
     /// </summary>
-    public class TruthRoomController : MonoBehaviour
+    public partial class TruthRoomController : MonoBehaviour
     {
         public TMP_Text[] recordText = new TMP_Text[4];
         public MuseumButton[] inspectButtons = new MuseumButton[4];
@@ -352,14 +352,7 @@ namespace MuseumOfLies.TruthRoom
             string before = MuseumSession.Record("Registration.human") ?? "응답 없음";
             comparison.text = $"등록 시 — 당신은 인간입니까: {before}\n마지막 — 당신은 인간입니까: {now}";
             MuseumSession.FinishMuseum();
-            StartCoroutine(EndFlow());
-        }
-        IEnumerator EndFlow()
-        {
-            // 어떤 답이든 같은 응답 → 화면이 천천히 어두워짐 → 타이틀 → (쿠키) 처음과 같은 목소리 → 종료 메뉴
-            yield return Speak("truth_answered");
-            if (endingSequence) yield return endingSequence.Run(done => { if (!DialogueManager.Play("cookie_awake", done)) done(); });
-            ending.SetActive(true);
+            StartCoroutine(EndFlow(yes));
         }
         public void Review() { foreach(var t in recordText) if (t) t.gameObject.SetActive(true); }
         public void ReturnHall() { SceneTransition.Load("CentralHall"); }

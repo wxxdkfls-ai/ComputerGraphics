@@ -54,22 +54,34 @@ namespace MuseumOfLies.TruthRoom
             yield return Fade(0, 1, 1.2f, TextA); yield return new WaitForSeconds(hold); yield return Fade(1, 0, 1.0f, TextA);
         }
 
-        /// <summary>Fade to black → four lines → question → title. Calls onBlack while the screen is still black (cookie ending), then fades back.</summary>
-        public IEnumerator Run(Action<Action> onBlack)
+        /// <summary>엔딩 크레딧. 이름을 넣으려면 이 배열만 고치면 된다 (빌더 재실행 불필요).</summary>
+        public string[] credits =
         {
-            Build();
-            yield return Fade(0, 1, 4f, Black);
-            yield return new WaitForSeconds(1f);
-            // 피드백 04: 긴 철학 문장 없이 — 천천히 어두워진 뒤 타이틀만
-            yield return Show("<b>THE MUSEUM OF LIES</b>\n<size=50%>거짓말하는 박물관</size>", 0.9f, 3.5f, titleFont);
-            yield return new WaitForSeconds(1.5f);
-            bool done = onBlack == null;
-            onBlack?.Invoke(() => done = true);
-            while (!done) yield return null;
-            yield return new WaitForSeconds(1.5f);
-            yield return Fade(1, 0, 2.5f, Black);
+            "<size=60%>EXHIBITIONS</size>\n01  감각 — 무게를 팝니다\n02  신체 — 기본 사양\n03  자아 — 재능을 보증합니다\n04  의지 — 잠시만 기다려 주십시오",
+            "<size=60%>A COMPUTER GRAPHICS FINAL PROJECT</size>\n기획 · 개발  —  2인 팀",
+            "<size=60%>BUILT WITH</size>\nUnity 6 · XR Interaction Toolkit · Meta Quest 3",
+        };
+
+        public bool Ready => _sphere != null;
+        public void Prepare() { if (!Ready) Build(); }
+        public IEnumerator ToBlack(float seconds) { Prepare(); yield return Fade(CurrentBlack, 1, seconds, Black); }
+        public IEnumerator FromBlack(float seconds) { Prepare(); yield return Fade(CurrentBlack, 0, seconds, Black); }
+        public IEnumerator Card(string s, float size, float hold, bool title = false) { Prepare(); yield return Show(s, size, hold, title ? titleFont : font); }
+        float CurrentBlack => _mat ? _mat.GetColor("_BaseColor").a : 0f;
+
+        /// <summary>타이틀 → 크레딧 (검은 화면 위, 카메라 고정).</summary>
+        public IEnumerator TitleAndCredits()
+        {
+            yield return Card("<b>THE MUSEUM OF LIES</b>\n<size=50%>거짓말하는 박물관</size>", 0.9f, 3.5f, true);
+            yield return new WaitForSeconds(1.2f);
+            foreach (var c in credits) { yield return Card(c, 0.42f, 2.8f); yield return new WaitForSeconds(0.5f); }
+        }
+
+        public void Cleanup()
+        {
             if (_sphere) Destroy(_sphere.gameObject);
             if (_text) Destroy(_text.gameObject);
+            _sphere = null; _text = null;
         }
     }
 }
