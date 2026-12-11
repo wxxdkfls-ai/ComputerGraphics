@@ -51,6 +51,12 @@ namespace MuseumOfLies.Common
             {
                 var info = panel.transform.Find("Info")?.GetComponent<TMP_Text>(); if (info) info.text = Instructions;
                 if (movementModeLabel) movementModeLabel.gameObject.SetActive(false);
+                if (voiceLabel) voiceLabel.gameObject.SetActive(false);   // 음성 속도 조절 없음 — 항상 원래 속도
+                foreach (var b in panel.GetComponentsInChildren<MuseumButton>(true))
+                {
+                    var t = b.GetComponentInChildren<TMP_Text>(true)?.text ?? "";
+                    if (t.Contains("×")) b.gameObject.SetActive(false);
+                }
                 foreach (var b in panel.GetComponentsInChildren<MuseumButton>(true))
                 {
                     var t = b.GetComponentInChildren<TMP_Text>(true)?.text ?? "";
