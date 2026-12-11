@@ -16,6 +16,8 @@ namespace MuseumOfLies.Common
     {
         const float HoldSeconds = 1f;
         static DevJumpMenu _instance;
+        /// <summary>체험관 개발용 상태 표시 (개발 빌드에서만, 메뉴에서 켜고 끈다)</summary>
+        public static bool ShowDebug;
         InputAction _left, _right, _key;
         float _held;
         GameObject _panel;
@@ -101,10 +103,10 @@ namespace MuseumOfLies.Common
             _panel = new GameObject("DevJumpPanel");
             var canvas = _panel.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; canvas.sortingOrder = 100;
             _panel.AddComponent<TrackedDeviceGraphicRaycaster>();
-            var rt = (RectTransform)_panel.transform; rt.sizeDelta = new Vector2(1000, 1060); rt.localScale = Vector3.one * 0.001f;
+            var rt = (RectTransform)_panel.transform; rt.sizeDelta = new Vector2(1000, 1240); rt.localScale = Vector3.one * 0.001f;
             var f = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up); if (f.sqrMagnitude < 1e-4f) f = Vector3.forward; f.Normalize();
             rt.position = cam.transform.position + f * 1.1f; rt.rotation = Quaternion.LookRotation(f);
-            Img(rt, MuseumPalette.Charcoal, 0, 0, 1000, 1060);
+            Img(rt, MuseumPalette.Charcoal, 0, 0, 1000, 1240);
             Txt(rt, "DEVELOPER  ·  개발자 이동", 40, MuseumPalette.Ivory, 40, 30, 920, 60, FontStyles.Bold);
             Txt(rt, "개발 빌드에서만 보입니다. 두 스틱 동시 누르기 1초 / F1로 닫기", 24, Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.6f), 40, 92, 920, 40);
             var items = new List<(string, System.Action, Color)>
@@ -118,6 +120,7 @@ namespace MuseumOfLies.Common
                 ("진실의 방  (샘플 기록)", () => ToTruth(false), MuseumPalette.Ivory),
                 ("엔딩부터  (최종 등록)", () => ToTruth(true), MuseumPalette.Ivory),
                 ("프롤로그  (처음부터)", () => { MuseumSession.Begin(); SceneTransition.Load("Entrance"); }, MuseumPalette.Ivory),
+                (ShowDebug ? "디버그 표시 끄기" : "디버그 표시 켜기", () => ShowDebug = !ShowDebug, MuseumPalette.LightGray),
                 ("닫기", Close, MuseumPalette.LightGray),
             };
             for (int i = 0; i < items.Count; i++)

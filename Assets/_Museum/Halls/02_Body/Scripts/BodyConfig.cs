@@ -15,11 +15,18 @@ namespace MuseumOfLies.Body
         public int maxCubes=6;
         public Vector3 workspaceMin=new Vector3(-0.9f,1.005f,0.30f);
         public Vector3 workspaceMax=new Vector3(0.9f,1.005f,0.98f);
-        [Header("HAND 03 — 고개 + 왼쪽 트리거")]
-        [Tooltip("고개 떨림 보간 시간(초)")] public float hand03Smoothing=0.12f;
+        [Header("HAND 03 — 고개 + 왼쪽 트리거 (기준 방향에서의 변화량 → 작업대 로컬 이동)")]
+        [Tooltip("위치 보간 시간(초) — 0.04~0.08 권장")] public float hand03Smoothing=0.06f;
+        [Tooltip("이 각도(도)만큼 좌우로 돌리면 버튼 줄 끝까지 간다")] public float hand03YawRange=13f;
+        [Tooltip("이 각도(도)만큼 위아래로 움직이면 hand03Depth만큼 앞뒤로 간다")] public float hand03PitchRange=8f;
+        [Tooltip("고개 떨림 무시 각도(도)")] public float hand03DeadZone=1f;
+        [Tooltip("앞뒤 최대 이동(m)")] public float hand03Depth=0.22f;
+        [Tooltip("기준 방향 설정: 버튼 영역 중앙과 고개 방향 사이 허용 각도(도)")] public float hand03CalibrateAngle=22f;
+        [Tooltip("기준 방향 설정 전 고개가 안정되어야 하는 시간(초)")] public float hand03CalibrateHold=0.4f;
         [Tooltip("버튼 중심과의 수평 거리 — 이 안이면 그 버튼을 가리킨 것으로 본다")] public float hand03ButtonRadius=0.065f;
         [Header("HAND 04 — 오른쪽 컨트롤러 + 오프셋 · 그립 집기")]
         public float hand04GrabRadius=0.11f;
+        [Tooltip("오른쪽 컨트롤러 이동량 → HAND 04 이동량 배율 (기본 1:1)")] public float hand04Sensitivity=1f;
         [Header("(이전 조이스틱 방식 — 미사용)")]
         [Tooltip("이동 속도 m/s")] public float hand04Speed=0.45f;
         public float hand04DeadZone=0.15f;

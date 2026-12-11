@@ -38,7 +38,7 @@ namespace MuseumOfLies.Body.EditorTools
             if(!config){config=ScriptableObject.CreateInstance<BodyConfig>();AssetDatabase.CreateAsset(config,Dir+"Data/BodyConfig.asset");}
             // 작은 작업대에 맞춘 작업 범위 (HAND 03 머리 조작 · HAND 04 조이스틱 이동, 작업대 로컬 좌표)
             config.workspaceMin=new Vector3(-.9f,1.005f,.3f); config.workspaceMax=new Vector3(.9f,1.005f,.98f);
-            config.hand04Min=new Vector2(.3f,.45f); config.hand04Max=new Vector2(.9f,.95f); config.hand04Start=new Vector2(.62f,.5f);
+            config.hand03Smoothing=.06f; config.hand04Min=new Vector2(.3f,.45f); config.hand04Max=new Vector2(.9f,.95f); config.hand04Start=new Vector2(.62f,.5f);
             EditorUtility.SetDirty(config);
             MuseumEnvironmentKit.ApplyGalleryLighting();
             var room=new GameObject("BODY Department").transform;

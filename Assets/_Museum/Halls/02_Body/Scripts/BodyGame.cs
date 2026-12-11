@@ -60,7 +60,8 @@ namespace MuseumOfLies.Body
         // 세 손: HAND 01이 전원 유지 장치(A)에 고정 · 네 손: 여기에 HAND 02가 조립 장치(B)에 고정
         bool LeftLocked=>LeftBase!=null && LeftBase.State==BodyBaseHand.HandState.Locked && switchA.HeldBy==1;
         bool RightLocked=>RightBase!=null && RightBase.State==BodyBaseHand.HandState.Locked && switchB.HeldBy==2;
-        public bool Powered=>CurrentStage==Stage.ThreeHands?LeftLocked:CurrentStage==Stage.FourHands?LeftLocked && RightLocked:true;
+        // 세 손: 기존 두 손은 자유 (HAND 03은 버튼, 오른손은 조립) · 네 손: 기존 두 손이 각각 장치에 고정되어 있어야 조립 장치가 켜진다
+        public bool Powered=>CurrentStage==Stage.FourHands?LeftLocked && RightLocked:true;
         /// <summary>작업대 로컬 (x,z) → 월드 (작업대 윗면 + height)</summary>
         public Vector3 WorkPoint(Vector2 xz,float height)
         {
@@ -79,7 +80,7 @@ namespace MuseumOfLies.Body
         bool finished,trackingWasValid=true,practiceReady;
         string adaptation="미응답",agency="미응답",ownership="미응답",ownership3="미응답",ownership4="미응답",ownershipBase="미지급";
         bool hand4Confirmed, hand3Confirmed, extraRepeatSaid, extraStruggleSaid, awaitContinue;
-        int practiceColor;   // 세 손 연습: HAND 03으로 눌러야 하는 색 버튼
+        int practiceColor;bool practice4Placed;   // 세 손 연습: HAND 03으로 눌러야 하는 색 버튼
         float lockLeftAt=-1,lockRightAt=-1,unlockAt=-1;   // 상황 반응 대사 — 실제 행동이 감지된 경우에만, 한 번씩
         // 오른쪽 스틱 스냅 회전 — HAND 04 조작 모드 동안만 정지, 그 외(해제·회수·종료·씬 전환)에는 원래 상태로 복원
         UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider[] turns;bool[] turnsWereEnabled;bool turnSuppressed;
@@ -106,7 +107,7 @@ namespace MuseumOfLies.Body
             foreach(var h in new[]{rig.leftHand,rig.rightHand}) foreach(var tr in h.GetComponentsInChildren<Transform>(true))
                 if(tr.name.Contains("Controller Visual"))foreach(var renderer in tr.GetComponentsInChildren<Renderer>(true))renderer.enabled=false;
             if(paper)paper.SetActive(false);result.Show(false);survey.Hide();
-            intro.Apply(MuseumExhibitions.Body,"1. 그립으로 큐브를 잡고 표시된 순서대로 쌓으세요.\n2. 세 번째 손 — 왼손을 노란 스위치에 고정, HAND 03은 고개로 움직이고 왼쪽 트리거로 버튼을 누릅니다.\n3. 네 번째 손 — 오른손을 초록 스위치에 고정, HAND 04가 오른쪽 컨트롤러를 따라 움직이고 그립으로 큐브를 집습니다.\n스위치에 손을 올리고 그립을 잠시 누르고 있으면 손이 고정됩니다. B/Y 2초 종료.\n추가 손을 처음에는 도구처럼 느껴도 정상입니다. 무리한 동작은 피하세요.");
+            intro.Apply(MuseumExhibitions.Body,"1. 그립으로 큐브를 잡고 표시된 순서대로 쌓으세요.\n2. 세 번째 손 — 버튼 줄 가운데에 지급됩니다. 작업대를 편하게 바라본 뒤 고개를 조금 돌려 움직이고, 왼쪽 트리거로 버튼을 누릅니다. (기준 다시 잡기: 왼쪽 스틱 누르기)\n3. 네 번째 손 — 기존 왼손·오른손을 각각 노란·초록 스위치에 고정하면 큐브 트레이 위에 지급되고, 오른쪽 컨트롤러의 움직임을 따라 그립으로 큐브를 집습니다.\nB/Y 2초 종료.");
             CurrentStage=Stage.Intro;SetButtons(false);continueButton.SetInteractable(false);
             DialogueManager.Play("body_intro");Refresh();
         }
@@ -188,7 +189,7 @@ namespace MuseumOfLies.Body
         {
             selected=index;
             bool byHand3=third.Registered && third.LastPressed==colorButtons[index] && Time.time-third.LastPressTime<0.2f;
-            if(CurrentStage==Stage.PracticeThird && LeftLocked && !practiceReady) {
+            if(CurrentStage==Stage.PracticeThird && third.Calibrated && !practiceReady) {
                 if(byHand3 && index==practiceColor)ReadyForContinue();
                 else if(byHand3){current.errors++;Log("practice3_wrong_button",index.ToString());}
             }
@@ -216,14 +217,16 @@ namespace MuseumOfLies.Body
             foreach(var lamp in slotLamps)lamp.sharedMaterial=lampOff;
             current=new StageRecord{stage=next.ToString()+(next==Stage.PracticeThird || next==Stage.PracticeFourth?"_"+(practiceTrial+1):"")};
             if(next!=Stage.Tutorial)records.Add(current);
-            awaitContinue=false;
+            awaitContinue=false;practice4Placed=false;
             if(next==Stage.PracticeThird) {
                 practiceColor=practiceTrial==0?0:3;   // 연습 1: RED · 연습 2: BLUE
-                if(!LeftLocked){switchA.awaitingLock=true;if(practiceTrial==0){DialogueManager.Play("body_basic_done");DialogueManager.Play("body_lock_left");}}
-                else IssueThird();
+                if(practiceTrial==0)DialogueManager.Play("body_basic_done");
+                IssueThird();   // 버튼 줄 중앙에 지급 → 작업대를 편하게 바라보면 기준 방향이 잡힌다
             }
             if(next==Stage.PracticeFourth) {
-                if(!RightLocked){switchB.awaitingLock=true;if(practiceTrial==0)DialogueManager.Play("body_lock_right");}
+                // STAGE 05 — 기존 왼손 → 전원 유지 장치, 기존 오른손 → 조립 장치 (순서대로)
+                if(!LeftLocked){switchA.awaitingLock=true;DialogueManager.Play("body_lock_left");}
+                else if(!RightLocked){switchB.awaitingLock=true;DialogueManager.Play("body_lock_right");}
                 else IssueFourth();
             }
             if(next==Stage.Retest){
@@ -258,6 +261,7 @@ namespace MuseumOfLies.Body
         void Update()
         {
             if(log==null || Time.timeScale==0)return;
+            WatchOriginTurn();UpdateDebugOverlay();
             bool valid=TrackingValid();TrackingReady=valid;
             if(valid!=trackingWasValid){Log(valid?"tracking_resume":"tracking_pause","");trackingWasValid=valid;}
             if(exit.IsPressed() && CurrentStage!=Stage.Record && CurrentStage!=Stage.Done) {exitHold+=Time.unscaledDeltaTime;if(exitHold>=2){Exit();return;}} else exitHold=0;
@@ -266,16 +270,13 @@ namespace MuseumOfLies.Body
             elapsed+=Time.deltaTime;stageSeconds+=Time.deltaTime;
             third.Tick(valid);fourth.Tick(valid);switchA.Tick();switchB.Tick();
             // 기존 손 고정 — 스위치 위에 손을 올리고 그립 유지
-            if(CurrentStage==Stage.PracticeThird && !LeftLocked && LeftBase.TickLock(switchA,Time.deltaTime)) {
-                LeftBase.Lock(switchA,elapsed);lockLeftAt=elapsed;OnBaseLocked(rig.leftHand);IssueThird();
-            }
-            if(CurrentStage==Stage.PracticeFourth && !RightLocked && RightBase.TickLock(switchB,Time.deltaTime)) {
-                RightBase.Lock(switchB,elapsed);lockRightAt=elapsed;OnBaseLocked(rig.rightHand);IssueFourth();SpawnPracticeCube();
-            }
+            if(CurrentStage==Stage.PracticeFourth && !LeftLocked && LeftBase.TickLock(switchA,Time.deltaTime)) LockLeftNow();
+            else if(CurrentStage==Stage.PracticeFourth && LeftLocked && !RightLocked && RightBase.TickLock(switchB,Time.deltaTime)) LockRightNow();
             LeftBase.TickLock(null,Time.deltaTime);RightBase.TickLock(null,Time.deltaTime);   // 고정 시간 누적
             if(CurrentStage==Stage.PracticeFourth && fourth.Registered && !practiceReady) {
-                // 연습: HAND 04로 큐브를 집어 쌓기 받침 위에 놓기
-                foreach(var c in cubes) if(c && !c.Held && !c.Docked && c.LastHand==4 && Vector3.Distance(c.transform.position,slots[0].position)<config.snapRadius){c.Dock(slots[0].position);ReadyForContinue();Log("practice4_placed","");break;}
+                // STAGE 07 — 실제 입력으로 확인: 컨트롤러 이동 반영 · 회전 반영 · 그립으로 큐브를 집어 받침 위에 놓기
+                foreach(var c in cubes) if(c && !c.Held && !c.Docked && c.LastHand==4 && Vector3.Distance(c.transform.position,slots[0].position)<config.snapRadius){c.Dock(slots[0].position);practice4Placed=true;Log("practice4_placed","");break;}
+                if(practice4Placed && fourth.FirstTrack>=0 && fourth.FirstRotate>=0)ReadyForContinue();
             }
             if(CurrentStage==Stage.PracticeThird || CurrentStage==Stage.PracticeFourth) {
                 var hand=CurrentStage==Stage.PracticeThird?third:fourth;
@@ -308,8 +309,18 @@ namespace MuseumOfLies.Body
         /// <summary>에디터 검증용 — 실제 손을 스위치에 올리고 그립을 유지한 것과 같은 고정 경로.</summary>
         public void TestLock(int hand)
         {
-            if(hand==1 && CurrentStage==Stage.PracticeThird && !LeftLocked){LeftBase.Lock(switchA,elapsed);lockLeftAt=elapsed;OnBaseLocked(rig.leftHand);IssueThird();}
-            if(hand==2 && CurrentStage==Stage.PracticeFourth && !RightLocked){RightBase.Lock(switchB,elapsed);lockRightAt=elapsed;OnBaseLocked(rig.rightHand);IssueFourth();SpawnPracticeCube();}
+            if(CurrentStage!=Stage.PracticeFourth)return;
+            if(hand==1 && !LeftLocked)LockLeftNow();
+            if(hand==2 && LeftLocked && !RightLocked)LockRightNow();
+        }
+        void LockLeftNow()
+        {
+            LeftBase.Lock(switchA,elapsed);lockLeftAt=elapsed;OnBaseLocked(rig.leftHand);
+            if(!RightLocked){switchB.awaitingLock=true;DialogueManager.Play("body_lock_right");}
+        }
+        void LockRightNow()
+        {
+            RightBase.Lock(switchB,elapsed);lockRightAt=elapsed;OnBaseLocked(rig.rightHand);IssueFourth();SpawnPracticeCube();
         }
         void OnBaseLocked(Transform controller)
         {
@@ -395,6 +406,9 @@ namespace MuseumOfLies.Body
             // HAND 03 버튼 조작 · HAND 04 큐브 조립
             R("hand3_presses",third.Presses);R("hand3_press_errors",third.PressErrors);R("hand3_first_press",S(third.FirstPress));
             R("hand4_grabs",fourth.Grabs);R("hand4_first_grab",S(fourth.FirstGrab));
+            R("hand3_calibrated_after",S(third.CalibratedAt));R("hand3_recalibrations",third.Recalibrations);
+            R("hand4_first_track",S(fourth.FirstTrack));R("hand4_first_rotate",S(fourth.FirstRotate));
+            R("origin_turns_during_hand4",OriginTurnsDuringHand4);   // 시스템 진단값 — 사용자의 적응 실패가 아니다
             var fourRec=records.FirstOrDefault(x=>x.stage=="FourHands");
             R("hand4_correct",fourRec!=null?fourRec.correct:0);R("hand4_errors",fourRec!=null?fourRec.errors:0);
             R("hand3_practice",Trials("PracticeThird"));R("hand4_practice",Trials("PracticeFourth"));
@@ -425,15 +439,59 @@ namespace MuseumOfLies.Body
         AudioClip cueClip;
         public void PlayCue(){if(!audioSource)return;if(!cueClip)cueClip=ProceduralSfx.Ding();audioSource.PlayOneShot(cueClip,0.12f);}
 
+        // 시점 회전 차단 — HAND 04가 오른쪽 컨트롤러를 쓰는 동안만. 스냅·연속 회전 Provider와 오른손 스틱 회전 입력을 함께 끄고, 끝나면 이전 상태로 되돌린다.
+        // HMD 추적·XR Origin은 건드리지 않는다.
+        UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider[] turnProviders;bool[] turnProvidersWere;
         void SuppressTurn(bool on)
         {
             if(on==turnSuppressed || rig==null || rig.origin==null)return;
-            if(turns==null){turns=rig.origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider>(true);turnsWereEnabled=turns.Select(t=>t.enabled).ToArray();}
+            if(on){
+                turnProviders=rig.origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>(true)
+                    .Where(p=>p is UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider || p is UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.ContinuousTurnProvider).ToArray();
+                turnProvidersWere=turnProviders.Select(t=>t.enabled).ToArray();
+            }
             turnSuppressed=on;
-            for(int i=0;i<turns.Length;i++) if(turns[i]) turns[i].enabled=on?false:turnsWereEnabled[i];
-            Log("snap_turn",on?"suppressed_hand04_control":"restored");
+            if(turnProviders!=null)for(int i=0;i<turnProviders.Length;i++) if(turnProviders[i]) turnProviders[i].enabled=on?false:turnProvidersWere[i];
+            foreach(var h in new[]{rig.leftHand,rig.rightHand})
+                if(h && h.TryGetComponent<UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.ControllerInputActionManager>(out var m))m.SetTurnAllowed(!on);
+            Log("turn",on?"suppressed_hand04":"restored");
         }
         public void Log(string evt,string detail){log?.Log((int)CurrentStage,stageSeconds,evt,detail);}
+        // 시점이 실제로 돌아갔을 때 원인을 남긴다 (XR Origin 회전 · 활성 회전 Provider · 오른쪽 스틱 값) — 기기 로그에서 확인
+        TextMeshPro debugText;
+        void UpdateDebugOverlay()
+        {
+            bool show=Debug.isDebugBuild && DevJumpMenu.ShowDebug;
+            if(!show){if(debugText)debugText.gameObject.SetActive(false);return;}
+            if(!debugText){
+                var go=new GameObject("[BodyDebug]");debugText=go.AddComponent<TextMeshPro>();debugText.fontSize=0.28f;debugText.alignment=TextAlignmentOptions.TopLeft;
+                debugText.rectTransform.sizeDelta=new Vector2(0.9f,0.8f);debugText.color=MuseumPalette.Black;debugText.textWrappingMode=TextWrappingModes.NoWrap;
+                go.transform.position=WorkPoint(new Vector2(-1.25f,0.55f),0.55f);
+            }
+            debugText.gameObject.SetActive(true);
+            if(rig.head)debugText.transform.rotation=Quaternion.LookRotation(debugText.transform.position-rig.head.position,Vector3.up);
+            var rDev=InputDevices.GetDeviceAtXRNode(XRNode.RightHand);bool rTracked=rDev.isValid && rDev.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked,out bool tr) && tr;
+            string turns=rig.origin?string.Join(" ",rig.origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>(true).Where(p=>p.GetType().Name.Contains("Turn")).Select(p=>p.GetType().Name.Replace("TurnProvider","")+"="+(p.enabled && p.gameObject.activeInHierarchy?"ON":"off"))):"-";
+            debugText.text=$"<b>BODY DEBUG</b>\nStage  {CurrentStage}\nR controller tracked  {rTracked}\n"+
+                $"HAND01 {LeftBase?.State}  HAND02 {RightBase?.State}\n"+
+                $"HAND03 calibrated {third.Calibrated}  Δhead {third.HeadDelta.x:F1}°/{third.HeadDelta.y:F1}°  recal {third.Recalibrations}\n"+
+                $"HAND04 tracking {fourth.TrackingEnabled}  grip {fourth.Grabbing}  armed {fourth.GripArmed}\nHAND04 Δ {fourth.ControllerDelta.x:F2},{fourth.ControllerDelta.y:F2},{fourth.ControllerDelta.z:F2}\n"+
+                $"Turn: {turns}  suppressed {turnSuppressed}\nOrigin turns during HAND04  {OriginTurnsDuringHand4}";
+        }
+        float lastOriginYaw=float.NaN;InputAction rightStickProbe;public int OriginTurnsDuringHand4 {get;private set;}
+        void WatchOriginTurn()
+        {
+            if(!rig || !rig.origin)return;
+            float yaw=rig.origin.eulerAngles.y;
+            if(!float.IsNaN(lastOriginYaw) && Mathf.Abs(Mathf.DeltaAngle(lastOriginYaw,yaw))>0.5f){
+                if(rightStickProbe==null){rightStickProbe=new InputAction("BodyRStickProbe",InputActionType.Value,"<XRController>{RightHand}/{Primary2DAxis}");rightStickProbe.Enable();}
+                var active=string.Join(",",rig.origin.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>(false).Where(p=>p.enabled && p.GetType().Name.Contains("Turn")).Select(p=>p.GetType().Name));
+                string d=$"from={lastOriginYaw:F1};to={yaw:F1};stage={CurrentStage};hand4={(fourth && fourth.Registered)};turnProviders=[{active}];rstick={rightStickProbe.ReadValue<Vector2>()}";
+                if(fourth && fourth.Registered)OriginTurnsDuringHand4++;
+                Log("origin_turn",d);Debug.Log("[BodyDebug] origin_turn "+d);
+            }
+            lastOriginYaw=yaw;
+        }
         public void PlayConfirm(){if(audioSource && confirmClip)audioSource.PlayOneShot(confirmClip,0.3f);}
         static string Pose(Vector3 p)=>p.x.ToString("F3",CultureInfo.InvariantCulture)+":"+p.y.ToString("F3",CultureInfo.InvariantCulture)+":"+p.z.ToString("F3",CultureInfo.InvariantCulture);
         void SetButtons(bool on){foreach(var b in colorButtons)b.SetInteractable(on);spawnButton.SetInteractable(on);}
@@ -444,9 +502,9 @@ namespace MuseumOfLies.Body
                 case Stage.Intro:return "신체 확장 프로그램 접수 · 앞의 안내를 읽고 검정을 시작하세요.";
                 case Stage.Tutorial:return "연습: 파란 큐브를 그립으로 잡고 표시된 받침 위에 놓으세요. 연습 기록은 비교에서 제외됩니다.";
                 case Stage.Basic:return "색 선택 → 생성 → 그립으로 큐브를 옮겨 아래부터 RED → YELLOW → GREEN → BLUE 순서로 쌓으세요.";
-                case Stage.PracticeThird:return !LeftLocked?"왼손을 노란 SWITCH A(전원 유지) 위에 올리고 그립을 잠시 누르고 있으면 고정됩니다.":practiceReady?"확인! HAND 03으로 '다음 업무' 버튼을 누르세요 (고개로 이동 · 왼쪽 트리거).":"고개로 HAND 03을 움직여 "+colors[practiceColor]+" 버튼 위에 두고 왼쪽 트리거를 누르세요.";
-                case Stage.ThreeHands:return awaitContinue?"조립 완료! HAND 03으로 '다음 업무'를 누르세요.":"HAND 03(고개+왼쪽 트리거)으로 색을 고르고 생성 → 오른손으로 큐브를 순서대로 쌓으세요.";
-                case Stage.PracticeFourth:return !RightLocked?"오른손을 초록 SWITCH B(조립 장치) 위에 올리고 그립을 잠시 누르고 있으면 고정됩니다.":practiceReady?"확인! HAND 03으로 '다음 업무' 버튼을 누르세요.":"HAND 04(오른쪽 컨트롤러)로 트레이의 큐브를 그립으로 집어 쌓기 받침 위에 놓으세요.";
+                case Stage.PracticeThird:return !third.Calibrated?"세 번째 손이 버튼 줄 가운데에 지급되었습니다. 작업대 버튼을 편하게 바라봐 주세요 — 그 방향이 기준이 됩니다.":practiceReady?"확인! 고개로 HAND 03을 '다음 업무' 위로 옮기고 왼쪽 트리거를 누르세요.":"고개를 좌우로 조금 돌려 HAND 03을 "+colors[practiceColor]+" 버튼 위에 두고 왼쪽 트리거를 누르세요. (기준 다시 잡기: 왼쪽 스틱 누르기)";
+                case Stage.ThreeHands:return awaitContinue?"조립 완료! HAND 03으로 '다음 업무'를 누르세요.":"HAND 03(고개 + 왼쪽 트리거)으로 색을 고르고 생성 → 오른손으로 큐브를 순서대로 쌓으세요.";
+                case Stage.PracticeFourth:return !LeftLocked?"기존 왼손을 노란 SWITCH A(전원 유지) 위에 올리고 그립을 잠시 누르고 있으면 고정됩니다.":!RightLocked?"기존 오른손을 초록 SWITCH B(조립 장치) 위에 올리고 그립을 잠시 누르고 있으면 고정됩니다.":practiceReady?"확인! HAND 03으로 '다음 업무' 버튼을 누르세요.":$"HAND 04 확인 — {(fourth.FirstTrack>=0?"✓":"□")} 오른쪽 컨트롤러 움직이기  {(fourth.FirstRotate>=0?"✓":"□")} 돌리기  {(practice4Placed?"✓":"□")} 그립으로 큐브를 집어 받침 위에 놓기";
                 case Stage.FourHands:return awaitContinue?"조립 완료! HAND 03으로 '다음 업무'를 누르세요.":"HAND 03으로 색을 고르고 생성 → HAND 04로 큐브를 집어 순서대로 쌓으세요. 기존 두 손은 장치를 유지합니다.";
                 case Stage.Retest:return "추가 손을 회수했습니다. 처음과 동일한 순서와 스냅 범위로 큐브를 다시 쌓으세요.";
                 default:return "오른쪽 기록 발급기에서 신체 사용 기록을 확인하세요.";

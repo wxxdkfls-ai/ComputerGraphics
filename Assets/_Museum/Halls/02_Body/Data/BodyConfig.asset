@@ -23,9 +23,16 @@ MonoBehaviour:
   maxCubes: 6
   workspaceMin: {x: -0.9, y: 1.005, z: 0.3}
   workspaceMax: {x: 0.9, y: 1.005, z: 0.98}
-  hand03Smoothing: 0.12
+  hand03Smoothing: 0.06
+  hand03YawRange: 13
+  hand03PitchRange: 8
+  hand03DeadZone: 1
+  hand03Depth: 0.22
+  hand03CalibrateAngle: 22
+  hand03CalibrateHold: 0.4
   hand03ButtonRadius: 0.065
   hand04GrabRadius: 0.11
+  hand04Sensitivity: 1
   hand04Speed: 0.45
   hand04DeadZone: 0.15
   hand04Smoothing: 0.08

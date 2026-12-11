@@ -134,6 +134,9 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
         /// <summary>false면 이 손의 스틱으로는 순간이동 모드에 들어가지 않는다 (오른쪽 = 회전 전용, HAND 04 조이스틱과 겹침 방지).</summary>
         [System.NonSerialized] public bool teleportModeAllowed = true;
         public void SetTeleportModeAllowed(bool allowed) { teleportModeAllowed = allowed; UpdateLocomotionActions(); }
+        /// <summary>false면 이 손의 스틱 회전(스냅·연속) 입력 자체를 끈다 (신체관 HAND 04 동안). 다시 true면 원래 설정대로.</summary>
+        [System.NonSerialized] public bool turnAllowed = true;
+        public void SetTurnAllowed(bool allowed) { turnAllowed = allowed; UpdateLocomotionActions(); }
         DynamicMoveProvider m_HybridMoveProvider;
         XRInputValueReader.InputSourceMode m_WalkInputMode;
         float m_ForwardHold;
@@ -554,8 +557,8 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
             SetEnabled(m_TeleportModeCancel, !m_SmoothMotionEnabled || m_HybridMoveProvider);
 
             // Disable ability to turn when using continuous movement
-            SetEnabled(m_Turn, !m_SmoothMotionEnabled && m_SmoothTurnEnabled);
-            SetEnabled(m_SnapTurn, !m_SmoothMotionEnabled && !m_SmoothTurnEnabled);
+            SetEnabled(m_Turn, turnAllowed && !m_SmoothMotionEnabled && m_SmoothTurnEnabled);
+            SetEnabled(m_SnapTurn, turnAllowed && !m_SmoothMotionEnabled && !m_SmoothTurnEnabled);
         }
 
         void DisableTeleportActions()
