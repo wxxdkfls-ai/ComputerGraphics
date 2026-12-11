@@ -89,7 +89,7 @@ namespace MuseumOfLies.Body
             if(State==HandState.Locked)EndLock();
             State=Registered?HandState.Idle:HandState.Inactive;held=false;moving=false;press=Press.None;pressT=0;
             if(number==4){local=game.config.hand04Start;transform.position=WorldPoint(local,game.config.hand04HoverHeight);}
-            else transform.position=new Vector3(-0.2f,game.config.workspaceMin.y,0.7f);
+            else transform.position=new Vector3(-0.2f,game.config.workspaceMin.y,0.62f);
             game.Log("extra_reset",number.ToString());
         }
 

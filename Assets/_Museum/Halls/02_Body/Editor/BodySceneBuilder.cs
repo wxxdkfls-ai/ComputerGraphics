@@ -36,6 +36,10 @@ namespace MuseumOfLies.Body.EditorTools
             System.IO.Directory.CreateDirectory(Dir+"Prefabs");System.IO.Directory.CreateDirectory(Dir+"Data");
             var config=AssetDatabase.LoadAssetAtPath<BodyConfig>(Dir+"Data/BodyConfig.asset");
             if(!config){config=ScriptableObject.CreateInstance<BodyConfig>();AssetDatabase.CreateAsset(config,Dir+"Data/BodyConfig.asset");}
+            // 작은 작업대에 맞춘 작업 범위 (HAND 03 머리 조작 · HAND 04 조이스틱 이동, 작업대 로컬 좌표)
+            config.workspaceMin=new Vector3(-.9f,1.005f,.4f); config.workspaceMax=new Vector3(.9f,1.005f,.98f);
+            config.hand04Min=new Vector2(.3f,.45f); config.hand04Max=new Vector2(.9f,.95f); config.hand04Start=new Vector2(.62f,.5f);
+            EditorUtility.SetDirty(config);
             MuseumEnvironmentKit.ApplyGalleryLighting();
             var room=new GameObject("BODY Department").transform;
             MuseumEnvironmentKit.WorldBox("Floor",room,new Vector3(0,-.05f,1.3f),new Vector3(8,.1f,8),MuseumEnvironmentKit.Mat("GalleryFloor"),4);
@@ -69,16 +73,17 @@ namespace MuseumOfLies.Body.EditorTools
             // 기본 손에도 추가 손과 같은 식별 번호 — 네 손 모두 "지급된 구성품"으로 보이게 (색이 아니라 번호로 구분)
             Label("WristID",left.transform,new Vector3(0,.035f,-.075f),"HAND 01",160,40,15);
             Label("WristID",right.transform,new Vector3(0,.035f,-.075f),"HAND 02",160,40,15);
-            Box("Top",desk,new Vector3(0,.91f,.95f),new Vector3(2.6f,.1f,1.4f),Base("Ivory"));
+            // 작업대: 서 있는 자리에서 팔을 크게 뻗지 않아도 되는 크기 (폭 1.9 m · 깊이 0.75 m, 주요 작업 지점은 몸에서 약 0.55–0.6 m)
+            Box("Top",desk,new Vector3(0,.91f,.62f),new Vector3(1.9f,.1f,.75f),Base("Ivory"));
             foreach(int side in new[]{-1,1}){
-                Box("BlueLeg",desk,new Vector3(side*1.12f,.43f,1),new Vector3(.15f,.86f,1.2f),Blue);
-                Box("Edge",desk,new Vector3(side*1.26f,.95f,.95f),new Vector3(.065f,.11f,1.4f),Blue);
+                Box("BlueLeg",desk,new Vector3(side*.84f,.43f,.64f),new Vector3(.15f,.86f,.6f),Blue);
+                Box("Edge",desk,new Vector3(side*.98f,.95f,.62f),new Vector3(.065f,.11f,.75f),Blue);
             }
-            Box("FrontBand",desk,new Vector3(0,.83f,.245f),new Vector3(2.6f,.12f,.03f),Blue);
+            Box("FrontBand",desk,new Vector3(0,.83f,.245f),new Vector3(1.9f,.12f,.03f),Blue);
             Label("UnitID",desk,new Vector3(0,.83f,.224f),"BODY / UNIT 01 · EXPANSION WORKSTATION",1800,75,35,true);
-            game.spawnPoint=Point("CubeOutput",desk,new Vector3(-.56f,1.02f,.68f));
-            Box("OutputTray",desk,new Vector3(-.56f,.974f,.68f),new Vector3(.25f,.025f,.25f),Base("LightGray"));
-            BodyHoldSwitch Switch(string id,float x,MuseumPalette.Signal color,float z=1.15f)
+            game.spawnPoint=Point("CubeOutput",desk,new Vector3(-.4f,1.02f,.6f));
+            Box("OutputTray",desk,new Vector3(-.4f,.974f,.6f),new Vector3(.25f,.025f,.25f),Base("LightGray"));
+            BodyHoldSwitch Switch(string id,float x,MuseumPalette.Signal color,float z=.84f)
             {
                 var tr=Point("Switch"+id,desk,new Vector3(x,1.005f,z));var sw=tr.gameObject.AddComponent<BodyHoldSwitch>();sw.game=game;sw.switchId=id;sw.contact=tr;
                 Box("Base",tr,new Vector3(0,-.028f,0),new Vector3(.24f,.04f,.24f),Base("Charcoal"));
@@ -87,30 +92,30 @@ namespace MuseumOfLies.Body.EditorTools
                 sw.label=Label("State",tr,new Vector3(0,.14f,.08f),"SWITCH "+id,320,100,29);return sw;
             }
             // HAND03 스위치는 생성 버튼 바로 위쪽에 두어 양손 조작 공간을 확보한다.
-            game.switchA=Switch("A",-.14f,MuseumPalette.Signal.Yellow,.72f);
-            game.switchB=Switch("B",.85f,MuseumPalette.Signal.Green);
+            game.switchA=Switch("A",-.14f,MuseumPalette.Signal.Yellow,.84f);
+            game.switchB=Switch("B",.8f,MuseumPalette.Signal.Green,.7f);
             for(int i=0;i<4;i++) {
-                game.slots[i]=Point("StackSlot"+i,desk,new Vector3(.26f,1.015f+i*.092f,1.02f));
-                game.slotLamps[i]=Box("SlotIndicator"+i,desk,new Vector3(.41f,1.015f+i*.092f,1.02f),new Vector3(.025f,.025f,.025f),game.lampOff,false).GetComponent<Renderer>();
-                Label("SlotLabel"+i,desk,new Vector3(.59f,1.02f+i*.092f,1.015f),(i+1)+" "+new[]{"● RED","▲ YELLOW","■ GREEN","◆ BLUE"}[i],260,55,22);
+                game.slots[i]=Point("StackSlot"+i,desk,new Vector3(.22f,1.015f+i*.092f,.58f));
+                game.slotLamps[i]=Box("SlotIndicator"+i,desk,new Vector3(.36f,1.015f+i*.092f,.58f),new Vector3(.025f,.025f,.025f),game.lampOff,false).GetComponent<Renderer>();
+                Label("SlotLabel"+i,desk,new Vector3(.5f,1.02f+i*.092f,.575f),(i+1)+" "+new[]{"● RED","▲ YELLOW","■ GREEN","◆ BLUE"}[i],260,55,22);
             }
-            Box("StackBase",desk,new Vector3(.26f,.974f,1.02f),new Vector3(.22f,.025f,.22f),Base("LightGray"));
-            var handle=Box("LeftFrameGrip",desk,new Vector3(-.85f,1.035f,.95f),new Vector3(.075f,.06f,.18f),Base("Charcoal"));   // 스위치 A 자리로 이동 (왼손 프레임 유지)
+            Box("StackBase",desk,new Vector3(.22f,.974f,.58f),new Vector3(.22f,.025f,.22f),Base("LightGray"));
+            var handle=Box("LeftFrameGrip",desk,new Vector3(-.72f,1.035f,.55f),new Vector3(.075f,.06f,.18f),Base("Charcoal"));   // 왼손 프레임 유지 — 몸 가까이
             var rb=handle.AddComponent<Rigidbody>();rb.isKinematic=true;rb.useGravity=false;
             game.frameHandle=handle.AddComponent<XRGrabInteractable>();game.frameHandle.trackPosition=false;game.frameHandle.trackRotation=false;game.frameHandle.throwOnDetach=false;
-            Label("GripInstruction",desk,new Vector3(-.85f,1.16f,1.0f),"왼손 GRIP\nFRAME HOLD",300,110,26);
+            Label("GripInstruction",desk,new Vector3(-.72f,1.16f,.6f),"왼손 GRIP\nFRAME HOLD",300,110,26);
             var click=ProceduralSfx.Ding();var deny=ProceduralSfx.ResetTone();
             PhysicalButton Button(string n,Vector3 p,MuseumPalette.Signal color,string label,string glyph,float diameter=.09f)
             {
                 var b=MuseumDeviceKit.RoundButton(desk,n,p,Quaternion.identity,color,label,glyph,click,deny,diameter);
                 b.pokers=new[]{left.indexTip,right.indexTip};return b;
             }
-            for(int i=0;i<4;i++)game.colorButtons[i]=Button("Color"+i,new Vector3(-.92f+i*.19f,.965f,.42f),(MuseumPalette.Signal)i,new[]{"RED","YELLOW","GREEN","BLUE"}[i],new[]{"●","▲","■","◆"}[i]);
-            game.spawnButton=Button("Spawn",new Vector3(-.14f,.965f,.42f),MuseumPalette.Signal.Green,"생성","+",.1f);
-            game.recycleButton=Button("RecycleCubes",new Vector3(.22f,.965f,.42f),MuseumPalette.Signal.Yellow,"큐브 정리","↺");
-            game.continueButton=Button("Continue",new Vector3(.55f,.965f,.42f),MuseumPalette.Signal.Blue,"다음 업무","▶",.1f);
-            game.resetHandsButton=Button("ResetHands",new Vector3(.83f,.965f,.42f),MuseumPalette.Signal.Yellow,"손 복구","↺");
-            game.hintButton=Button("Hint",new Vector3(1.08f,.965f,.42f),MuseumPalette.Signal.Blue,"도움말","?");
+            for(int i=0;i<4;i++)game.colorButtons[i]=Button("Color"+i,new Vector3(-.82f+i*.16f,.965f,.38f),(MuseumPalette.Signal)i,new[]{"RED","YELLOW","GREEN","BLUE"}[i],new[]{"●","▲","■","◆"}[i]);
+            game.spawnButton=Button("Spawn",new Vector3(-.14f,.965f,.38f),MuseumPalette.Signal.Green,"생성","+",.1f);
+            game.recycleButton=Button("RecycleCubes",new Vector3(.14f,.965f,.38f),MuseumPalette.Signal.Yellow,"큐브 정리","↺");
+            game.continueButton=Button("Continue",new Vector3(.4f,.965f,.38f),MuseumPalette.Signal.Blue,"다음 업무","▶",.1f);
+            game.resetHandsButton=Button("ResetHands",new Vector3(.62f,.965f,.38f),MuseumPalette.Signal.Yellow,"손 복구","↺");
+            game.hintButton=Button("Hint",new Vector3(.82f,.965f,.38f),MuseumPalette.Signal.Blue,"도움말","?");
             for(int i=0;i<4;i++)game.cubePrefabs[i]=CubePrefab(i);
             var display=Point("MissionDisplay",room,new Vector3(0,1.97f,2.08f));
             Box("Housing",display,Vector3.zero,new Vector3(2.65f,.95f,.1f),Base("Ivory"));
