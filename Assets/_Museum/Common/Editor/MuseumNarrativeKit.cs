@@ -25,7 +25,7 @@ namespace MuseumOfLies.EditorTools
         const string VoiceDir = Root + "Audio/MOL/";
         public const string PrefabDir = Root + "Prefabs/Narrative/";
 
-        [Serializable] class JLine { public string id, kind, speaker; public int priority, maxPlay; public bool canSkip; public float cooldown; public string[] lines; }
+        [Serializable] class JLine { public string id, kind, speaker; public int priority, maxPlay; public bool canSkip; public float cooldown; public string[] lines, voiceFiles; public int[] skipLines; public string profile; }
         [Serializable] class JRoot { public JLine[] dialogues; }
 
         [MenuItem("Museum/Build Narrative Kit")]
@@ -62,11 +62,26 @@ namespace MuseumOfLies.EditorTools
                 d.dialogueId = j.id; d.speaker = string.IsNullOrEmpty(j.speaker) ? "M.O.L." : j.speaker;
                 d.kind = (DialogueData.Kind)Enum.Parse(typeof(DialogueData.Kind), j.kind);
                 d.priority = j.priority; d.maxPlayCount = j.maxPlay; d.canSkip = j.canSkip; d.cooldown = j.cooldown;
+                d.voiceProfile = j.profile switch
+                {
+                    "G" => DialogueData.VoiceProfile.Guidance,
+                    "N" => DialogueData.VoiceProfile.Normal,
+                    "R" => DialogueData.VoiceProfile.Record,
+                    "S" => DialogueData.VoiceProfile.Story,
+                    "I" => DialogueData.VoiceProfile.Internal,
+                    "A" => DialogueData.VoiceProfile.Safety,
+                    _ => DialogueData.VoiceProfile.Legacy
+                };
                 d.lines = new List<DialogueData.Line>();
                 for (int i = 0; i < j.lines.Length; i++)
                 {
                     var (text, pause) = SplitPause(j.lines[i]);
-                    d.lines.Add(new DialogueData.Line { text = text, pauseAfter = pause, clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{VoiceDir}{j.id}_{i}.wav") });
+                    string file = j.voiceFiles != null && i < j.voiceFiles.Length ? j.voiceFiles[i] : $"{j.id}_{i}.wav";
+                    d.lines.Add(new DialogueData.Line {
+                        text = text, pauseAfter = pause,
+                        clip = AssetDatabase.LoadAssetAtPath<AudioClip>(VoiceDir + file),
+                        skipPlayback = j.skipLines != null && Array.IndexOf(j.skipLines, i) >= 0
+                    });
                 }
                 EditorUtility.SetDirty(d);
                 lib.dialogues.Add(d);

@@ -119,7 +119,6 @@ namespace MuseumOfLies.TruthRoom
             yield return cine.Play();                                             // SHOT 01–04 (약 15초)
             yield return new WaitForSeconds(3f);                                  // SHOT 05 — 카메라 정지 · 3초 정적
             yield return Speak("truth_end_thanks");
-            yield return new WaitForSeconds(1.5f);
             yield return cine.FadeScreen(0f, 2.5f);                               // 암전
             cine.Dispose();
 
@@ -245,35 +244,36 @@ namespace MuseumOfLies.TruthRoom
         // ───────────── 16 · 17 — 능력 · 행동 기록 (실제 기록만 말한다) ─────────────
         IEnumerator PlayAbilityObservation(System.Action done)
         {
-            yield return Speak("truth_ability_q");
             string self = MuseumSession.Record("Ability.self_assessment");
             int ans = System.Array.IndexOf(AbilityAnswers, self);
-            if (ans >= 0)
+            if (ans >= 0) yield return Speak("truth_ability_ans_" + ans);
+            else yield return Speak("truth_ability_q");
+
+            if (int.TryParse(Value("Ability.assisted_catches"), out int assisted) && assisted > 0)
             {
-                yield return Speak("truth_ability_answered");
-                yield return Speak("truth_ability_ans_" + ans);
+                var voice = MolVoiceComposer.Compose(Join("p_assist_a", MolVoiceComposer.Number(assisted), "p_assist_b"));
+                if (voice)
+                {
+                    bool finished = false;
+                    DialogueManager.PlayComposed("truth_ability_assisted",
+                        $"귀하의 성공 중 {assisted}회에 저희가 개입했습니다.", voice,
+                        () => finished = true, pauseAfter: 4f);
+                    while (!finished) yield return null;
+                }
+                else
+                {
+                    yield return Speak("truth_ability_intervened");
+                    yield return new WaitForSecondsRealtime(4f);
+                }
+                if (ans >= 0)
+                {
+                    yield return Speak("truth_ability_where");
+                    yield return Speak(ans == 0 ? "truth_ability_keep_improved" : "truth_ability_keep_other");
+                }
             }
-            yield return new WaitForSeconds(1.5f);
-            int.TryParse(Value("Ability.corrected_catches"), out int corrected);
-            int.TryParse(Value("Ability.corrected_trials"), out int correctedTrials);
-            int.TryParse(Value("Ability.early_assists"), out int early);
-            int.TryParse(Value("Ability.late_assists"), out int late);
-            bool intervened = correctedTrials > 0 || early > 0 || late > 0;
-            if (intervened)
-            {
-                yield return Speak("truth_ability_intervened");
-                if (correctedTrials > 0) yield return Speak("truth_ability_position");
-                if (early + late > 0) yield return Speak("truth_ability_timing");
-                // 보조가 적용된 성공 — 위치 보정 성공과 타이밍 보조 중 큰 값 (겹칠 수 있으므로 합산하지 않는다)
-                int assisted = Mathf.Max(corrected, early + late);
-                if (assisted > 0)
-                    yield return SpeakComposed("truth_ability_assisted", $"귀하의 성공 중 {assisted}회에 시스템의 보조가 적용되었습니다.",
-                        Join("p_assist_a", MolVoiceComposer.Number(assisted), "p_assist_b"));
-                yield return new WaitForSeconds(3f);
-                yield return Speak("truth_ability_where");
-            }
-            else yield return Speak("truth_ability_no_intervention");
-            yield return Speak("truth_ability_preserved");
+            else if (Value("Ability.corrected_trials") == "0" && Value("Ability.early_assists") == "0" &&
+                     Value("Ability.late_assists") == "0")
+                yield return Speak("truth_ability_no_intervention");
             active = -1; done?.Invoke();
         }
 

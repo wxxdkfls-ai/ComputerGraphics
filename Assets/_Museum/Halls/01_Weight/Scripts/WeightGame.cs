@@ -381,6 +381,12 @@ namespace MuseumOfLies.Weight
             StartCoroutine(Next());
         }
 
+        public void OnRepeatedLift()
+        {
+            if (Stage != WeightStage.Tutorial && (CurrentState is State.Inspecting or State.ReadyToShip))
+                DialogueManager.Play("weight_relift");
+        }
+
         bool _twinAsked, _twinRecorded;
         static readonly string[] TwinOptions = { "다시 확인하겠습니다", "그대로 제출합니다" };
 
@@ -402,7 +408,13 @@ namespace MuseumOfLies.Weight
         {
             if (CurrentState != State.ReadyToShip) return;
             if (Stage == WeightStage.Special && choice && !_twinAsked) { _twinAsked = true; AskTwin(); return; }
-            if (Stage == WeightStage.Special && !_twinRecorded) { _twinRecorded = true; DialogueManager.Play("weight_twin_record"); }
+            if (Stage == WeightStage.Special && !_twinRecorded)
+            {
+                _twinRecorded = true;
+                bool changed = !string.IsNullOrEmpty(record.firstConfirmedProduct) &&
+                               shipSlot.Product && record.firstConfirmedProduct != shipSlot.Product.ObjectId;
+                DialogueManager.Play(changed ? "weight_changed" : "weight_twin_record");
+            }
             var chosen = Stage == WeightStage.Final ? rankSlots.Select(s => s.Product).ToArray() : new[] { shipSlot.Product };
             CompleteOrder(chosen);   // record the final selection BEFORE any animation
             CurrentState = State.Shipping;

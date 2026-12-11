@@ -139,14 +139,42 @@ namespace MuseumOfLies.Body
         }
         IEnumerator Later(float s,Action a){yield return new WaitForSeconds(s);a();
         }
+        IEnumerator SayReturnLine(string id)
+        {
+            bool done = false;
+            DialogueManager.Play(id, () => done = true);
+            while (!done && CurrentStage == Stage.Retest) yield return null;
+        }
         IEnumerator RemoveExtras()
         {
-            yield return new WaitForSeconds(3.2f);   // "지급된 구성품을 회수하겠습니다." 이후
-            if(third.Registered){third.SetRegistered(false,true);Log("hand_removed","3");PlayConfirm();}
-            yield return new WaitForSeconds(1.2f);
-            if(fourth.Registered){fourth.SetRegistered(false,true);Log("hand_removed","4");PlayConfirm();}
-            yield return new WaitForSeconds(1.2f);
-            ReturnBaseHands();   // 기존 왼손·오른손의 고정 해제, 조작 권한 반환
+            bool hadExtras = third.Registered || fourth.Registered;
+            if (hadExtras) yield return SayReturnLine("body_return");
+            if (CurrentStage != Stage.Retest) yield break;
+
+            if (third.Registered)
+            {
+                third.SetRegistered(false, true);
+                Log("hand_removed", "3");
+                PlayConfirm();
+                yield return SayReturnLine("body_return_3_removed");
+            }
+            if (CurrentStage != Stage.Retest) yield break;
+            bool removedFourth = fourth.Registered;
+            if (removedFourth)
+            {
+                fourth.SetRegistered(false, true);
+                Log("hand_removed", "4");
+                PlayConfirm();
+            }
+            ReturnBaseHands();
+            if (removedFourth) yield return SayReturnLine("body_return_4_removed");
+            if (CurrentStage != Stage.Retest) yield break;
+            if (hadExtras)
+            {
+                yield return SayReturnLine("body_return_base");
+                if (CurrentStage == Stage.Retest) yield return SayReturnLine("body_return_keep");
+            }
+            if (CurrentStage == Stage.Retest) DialogueManager.Play("body_enough");
         }
         void ReturnBaseHands()
         {
@@ -200,7 +228,6 @@ namespace MuseumOfLies.Body
             if(next==Stage.Retest){
                 // 추가 신체 회수: 안내 후 HAND 03 → HAND 04 순서로 비활성화 → 기존 두 손 고정 해제
                 StartCoroutine(RemoveExtras());
-                DialogueManager.Play("body_return",()=>StartCoroutine(Later(3f,()=>{if(CurrentStage==Stage.Retest)DialogueManager.Play("body_enough");})));
             }
             if(next==Stage.Basic)DialogueManager.Play("body_basic");
             if(next==Stage.ThreeHands)DialogueManager.Play("body_hand3_hold");
@@ -247,7 +274,7 @@ namespace MuseumOfLies.Body
                 var hand=CurrentStage==Stage.PracticeThird?third:fourth;
                 int uses=hand==third?hand.Presses:hand.Grabs;int fails=hand==third?hand.PressErrors:0;
                 if(!extraRepeatSaid && hand.Registered && uses>=6){extraRepeatSaid=true;DialogueManager.Play("body_extra_repeat");}
-                if(!extraStruggleSaid && hand.Registered && !practiceReady && (fails>=3 || stageSeconds>45f)){extraStruggleSaid=true;DialogueManager.Play("body_extra_struggle");}
+                if(!extraStruggleSaid && hand.Registered && !practiceReady && fails>=3){extraStruggleSaid=true;DialogueManager.Play("body_extra_struggle");}
             }
             if(NeedsAssembly) {
                 foreach(var c in cubes.ToArray()) {

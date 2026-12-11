@@ -132,16 +132,21 @@ namespace MuseumOfLies.DoNothing
             _t += Time.deltaTime;
             if (eyes) eyes.SetTime(goalSeconds - _t, goalSeconds);
 
-            // 60초 대기 연출 (통합 기획 10): 00–10 평소 · 10–20 깜빡임 간격이 길어짐 "잘하고 계십니다" · 20–30 "불편하십니까?" ·
-            // 30–40 공조기 소리 감소 · 40–50 뒤쪽 작은 물체 소리 1회 · 50–60 깜빡이지 않고 응시 "조금만 더 기다려 주십시오"
             Once("blink", 13f, () => { if (eyes) eyes.Blink(); });
-            Once("well_done", 15f, () => DialogueManager.Play("donothing_well"));
-            Once("uncomfortable", 23f, () => DialogueManager.Play("donothing_uncomfortable"));
-            Once("no_answer", 27f, () => DialogueManager.Play("donothing_noanswer"));
+            Once("watching", 20f, () =>
+            {
+                if (Mathf.Abs(Mathf.DeltaAngle(_baseYaw, RawYaw())) <= yawLimit &&
+                    Mathf.Abs(RawPitch() - _basePitch) <= pitchLimit)
+                    DialogueManager.Play("donothing_watching");
+            });
             if (_t > 30f && _t < 40f && ambience) ambience.volume = Mathf.Lerp(_ambienceVol, 0f, (_t - 30f) / 10f);
+            Once("uncomfortable", 40f, () => DialogueManager.Play("donothing_uncomfortable", () =>
+            {
+                if (CurrentState == State.Observing && !_paused && _t < goalSeconds - 2f)
+                    DialogueManager.Play("donothing_noanswer");
+            }));
             Once("drop_behind", 44f, DropBehind);
             Once("fixed_stare", 50f, () => { if (eyes) eyes.SetFixedStare(true); });
-            Once("watching", 52f, () => DialogueManager.Play("donothing_watching"));
 
             // other objects
             foreach (var tm in temptations)

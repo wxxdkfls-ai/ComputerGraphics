@@ -21,10 +21,11 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 4
   lines:
-  - text: "\uC548\uB155\uD558\uC138\uC694."
+  - text: "\uc548\ub155\ud558\uc138\uc694."
     clip: {fileID: 8300000, guid: c434bccd7bfd24c5e95a3a3c597e72cb, type: 3}
     pauseAfter: 0
-  - text: "\uC815\uC0C1\uC801\uC73C\uB85C \uAE68\uC5B4\uB098\uC168\uAD70\uC694."
+  - text: "\uc815\uc0c1\uc801\uc73c\ub85c \uae68\uc5b4\ub098\uc168\uad70\uc694."
     clip: {fileID: 8300000, guid: 51cda4e0f8cdd4fee89434dca7634d1d, type: 3}
     pauseAfter: 0

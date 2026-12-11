@@ -21,16 +21,15 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 4
   lines:
-  - text: "\uC774\uC804 \uAC1C\uCCB4\uB4E4\uB3C4 \uC790\uC2E0\uC744 \uC778\uAC04\uC774\uB77C\uACE0
-      \uC778\uC2DD\uD588\uC2B5\uB2C8\uB2E4."
+  - text: "\uc774\uc804 \uac1c\uccb4\ub4e4\ub3c4 \uc790\uc2e0\uc744 \uc778\uac04\uc774\ub77c\uace0 \uc778\uc2dd\ud588\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 7af04c66609154186b043a216921b812, type: 3}
     pauseAfter: 0
-  - text: "\uC790\uC2E0\uC758 \uAC10\uAC01\uC744 \uC2E0\uB8B0\uD588\uACE0, \uC790\uC2E0\uC758
-      \uC2E0\uCCB4\uB97C \uC0AC\uC6A9\uD588\uC73C\uBA70, \uC790\uC2E0\uC758 \uD589\uB3D9\uC744
-      \uC2A4\uC2A4\uB85C \uACB0\uC815\uD55C\uB2E4\uACE0 \uC751\uB2F5\uD588\uC2B5\uB2C8\uB2E4."
+  - text: "\uc790\uc2e0\uc758 \uac10\uac01\uc744 \uc2e0\ub8b0\ud588\uace0, \uc790\uc2e0\uc758 \uc2e0\uccb4\ub97c \uc0ac\uc6a9\ud588\uc73c\uba70, \uc790\uc2e0\uc758 \ud589\ub3d9\uc744 \uc2a4\uc2a4\ub85c \uacb0\uc815\ud55c\ub2e4\uace0 \uc751\ub2f5\ud588\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 88670d5c5f4674b47ae4c50663a57211, type: 3}
     pauseAfter: 0
-  - text: "\uADC0\uD558\uC640 \uB3D9\uC77C\uD55C \uC808\uCC28\uB97C \uAC70\uCCE4\uC2B5\uB2C8\uB2E4."
+    skipPlayback: 1
+  - text: "\uadc0\ud558\uc640 \ub3d9\uc77c\ud55c \uc808\ucc28\ub97c \uac70\ucce4\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 3b30910ed20a04c2bb6dd56de7427c78, type: 3}
-    pauseAfter: 0
+    pauseAfter: 2

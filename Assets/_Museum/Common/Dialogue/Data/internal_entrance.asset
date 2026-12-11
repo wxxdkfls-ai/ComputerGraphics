@@ -21,13 +21,14 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 5
   lines:
-  - text: "A-0123. \uCD08\uAE30 \uC751\uB2F5 \uD655\uBCF4."
+  - text: "A-0123. \ucd08\uae30 \uc751\ub2f5 \ud655\ubcf4."
     clip: {fileID: 8300000, guid: 38d0e2b33abb94ba9a7362f625dbd89e, type: 3}
     pauseAfter: 0
-  - text: "\uAE30\uC874 \uD658\uACBD \uC124\uC815 \uC720\uC9C0."
+  - text: "\ud604\uc7ac\uc758 \uc5ed\ud560 \uc548\ub0b4\ub97c \uc720\uc9c0\ud569\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: b312408969f8742d79ff239bd16d681e, type: 3}
     pauseAfter: 0
-  - text: "\uC608\uC815\uB41C \uAC80\uC99D \uC808\uCC28 \uC9C4\uD589."
+  - text: "\uc678\ud615 \uc815\ubcf4 \uacf5\uac1c \ubcf4\ub958."
     clip: {fileID: 8300000, guid: 459bbd2c2e821445e853159c8e79757c, type: 3}
     pauseAfter: 0

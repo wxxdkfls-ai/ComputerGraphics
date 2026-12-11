@@ -21,21 +21,21 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 2
   lines:
-  - text: "\uC548\uB155\uD558\uC138\uC694."
+  - text: "\uc548\ub155\ud558\uc138\uc694."
     clip: {fileID: 8300000, guid: bca5fe455181549d781844a087e40736, type: 3}
     pauseAfter: 0
-  - text: "\uC815\uC0C1\uC801\uC73C\uB85C \uAE68\uC5B4\uB098\uC168\uAD70\uC694."
+  - text: "\uc815\uc0c1\uc801\uc73c\ub85c \uae68\uc5b4\ub098\uc168\uad70\uc694."
     clip: {fileID: 8300000, guid: bfa4e75a1dca945a39c9af906746cd42, type: 3}
     pauseAfter: 2
-  - text: "\uC778\uAC04 \uAE30\uB85D \uBCF4\uC874 \uD504\uB85C\uC81D\uD2B8\uC5D0
-      \uC9C0\uC6D0\uD574 \uC8FC\uC154\uC11C \uAC10\uC0AC\uD569\uB2C8\uB2E4."
+  - text: "\uc778\uac04 \uae30\ub85d \ubcf4\uc874 \ud504\ub85c\uc81d\ud2b8\uc5d0 \uc9c0\uc6d0\ud574 \uc8fc\uc154\uc11c \uac10\uc0ac\ud569\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 2baf3976f600b41df90400972806873a, type: 3}
     pauseAfter: 0
-  - text: "\uC800\uB294 \uC774\uACF3\uC758 \uB4F1\uB85D \uBC0F \uAC80\uC99D \uC808\uCC28\uB97C
-      \uAD00\uB9AC\uD558\uB294 \uC2DC\uC2A4\uD15C, M.O.L.\uC785\uB2C8\uB2E4."
+  - text: "\uc800\ub294 \uc774\uacf3\uc758 \ub4f1\ub85d \ubc0f \uac80\uc99d \uc808\ucc28\ub97c \uad00\ub9ac\ud558\ub294 \uc2dc\uc2a4\ud15c, M.O.L.\uc785\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 465a4676d79184a4c8a28fbd14725dd2, type: 3}
     pauseAfter: 0
-  - text: "\uC624\uB298 \uADC0\uD558\uC758 \uB4F1\uB85D \uC808\uCC28\uB97C \uB2F4\uB2F9\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uc624\ub298 \uadc0\ud558\uc758 \ub4f1\ub85d \uc808\ucc28\ub97c \ub2f4\ub2f9\ud558\uaca0\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 076aec00663994a2e9bcf705ddca0e0b, type: 3}
     pauseAfter: 0
+    skipPlayback: 1

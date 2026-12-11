@@ -177,18 +177,15 @@ namespace MuseumOfLies.TruthRoom
                     yield return Speak(exhibit.HasWeightJudgment ? "truth_weight_choice" : "truth_weight_selection");
                 else yield return new WaitForSecondsRealtime(1.2f);
                 exhibit.SetWeightPhase(2);
-                yield return Speak(exhibit.HasRepeatedWeightLift ? "truth_weight_repeated" : "truth_weight_behavior");
+                if (exhibit.HasRepeatedWeightLift) yield return Speak("truth_weight_repeated");
                 yield return new WaitForSecondsRealtime(0.8f);
                 exhibit.SetWeightPhase(3);
                 yield return Speak("truth_weight_conditions");
                 exhibit.SetWeightPhase(4);
                 yield return Speak("truth_weight_real");
-                yield return new WaitForSecondsRealtime(1.2f);
                 exhibit.SetWeightPhase(5);
                 yield return Speak("truth_weight_known");
-                yield return new WaitForSecondsRealtime(1.6f);
                 yield return Speak("truth_weight_products");
-                yield return new WaitForSecondsRealtime(2.2f);
                 yield return Speak("truth_weight_judgment");
                 exhibit.SetWeightPhase(6);
                 yield return Speak("truth_weight_preserved");
@@ -213,7 +210,7 @@ namespace MuseumOfLies.TruthRoom
             {
                 var f = e.BodyFacts[k]; e.BodyShowFact(k);
                 bool must = f.dialogue == "truth_body_after_removal";
-                if (spoken >= 3 && !must) { yield return new WaitForSeconds(0.8f); continue; }   // 모든 수치를 읽지 않는다 — 화면에만 표시
+                if (spoken >= 2 && !must) { yield return new WaitForSeconds(0.8f); continue; }   // 모든 수치를 읽지 않는다 — 화면에만 표시
                 if (f.dialogue != null) yield return Speak(f.dialogue);
                 else yield return SpeakComposed("truth_body_fact_" + k, f.spoken, f.parts);
                 spoken++;
@@ -236,8 +233,7 @@ namespace MuseumOfLies.TruthRoom
             }
             yield return new WaitForSeconds(1.8f);                 // 잠시 정적
             e.BodyHighlightBase();
-            yield return Speak("truth_body_question");
-            yield return new WaitForSeconds(3.5f);                 // 자신의 손을 내려다볼 시간 (강제 없음)
+            yield return Speak("truth_body");
             e.BodyPreserve();
             yield return Speak("truth_body_preserved");
             active = -1;

@@ -121,7 +121,11 @@ namespace MuseumOfLies.TruthRoom
             var self = Rec("Ability.self_assessment");
             var early = Rec("Ability.early_assists"); var late = Rec("Ability.late_assists");
             string timing = early != null || late != null ? $"  ·  빠른 입력 {early ?? "0"}회  /  늦은 입력 {late ?? "0"}회" : "";
-            keyText.text = (self != null ? $"“{self}”  —  " : "") +
+            string counts = "";
+            if (int.TryParse(Rec("Ability.catches_total"), out int total) &&
+                int.TryParse(Rec("Ability.assisted_catches"), out int assisted))
+                counts = $"총 성공 {total}회 · 보조 적용 성공 {assisted}회\n";
+            keyText.text = counts + (self != null ? $"“{self}”  —  " : "") +
                            (corrected ? "<size=80%>시스템 보정이 적용된 구간이 있습니다.</size>" : "<size=80%>보정 개입 기록 없음</size>") + timing;
         }
         static Vector2[] Bezier(Vector2 a, Vector2 b, Vector2 c, int n)

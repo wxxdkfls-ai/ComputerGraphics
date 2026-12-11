@@ -21,8 +21,8 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 4
   lines:
-  - text: "\uBB34\uAC8C\uB97C \uB290\uB084 \uC218 \uC788\uB294 \uC870\uAC74\uC744
-      \uB9CC\uB4E4\uC5C8\uC744 \uBFD0\uC785\uB2C8\uB2E4."
+  - text: "\uc0c1\ud488\uc744 \uac10\ubcc4\ud560 \ud544\uc694\ub294 \uc5c6\uc5c8\uc2b5\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 340409ad43f0f41e5a6b8e219b937a07, type: 3}
-    pauseAfter: 0
+    pauseAfter: 2

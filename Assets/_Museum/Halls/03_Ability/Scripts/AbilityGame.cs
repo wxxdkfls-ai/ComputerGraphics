@@ -108,7 +108,7 @@ namespace MuseumOfLies.Ability
             public string temporalAssist = "none";
         }
 
-        class StageResult { public StageKind kind; public int caught, thrown, score, maxCombo, corrected, correctedCatches, earlyAssists, lateAssists; public float maxOffset, offsetSum; }
+        class StageResult { public StageKind kind; public int caught, thrown, score, maxCombo, corrected, correctedCatches, assistedCatches, earlyAssists, lateAssists; public float maxOffset, offsetSum; }
 
         readonly List<StageKind> _order = new List<StageKind>();
         int _stageIndex = -1;
@@ -509,6 +509,8 @@ namespace MuseumOfLies.Ability
                 _cur.caught++; _combo++; _cur.score += scorePerCatch; _totalScore += scorePerCatch;
                 _cur.maxCombo = Mathf.Max(_cur.maxCombo, _combo); _bestCombo = Mathf.Max(_bestCombo, _combo);
                 if (s.correctionOccurred) _cur.correctedCatches++;
+                if (s.correctionOccurred || s.temporalAssist == "early" || s.temporalAssist == "late")
+                    _cur.assistedCatches++;
                 ComboFeedback(_combo);
                 if (scoreboard) scoreboard.Flash();
             }
@@ -664,6 +666,11 @@ namespace MuseumOfLies.Ability
             Rec("status", completed ? "complete" : "exit"); Rec("visitor", VisitorId());
             Rec("reaction_score", _rxScore); Rec("reaction_correct", _rxCorrect); Rec("reaction_wrong", _rxWrong); Rec("reaction_avg_rt", avgRt.ToString("F3"));
             Rec("basic", Rate(basic)); Rec("boost", Rate(boost)); Rec("final", Rate(final)); Rec("order", string.Join(">", _order));
+            if (thrownAll > 0)
+            {
+                Rec("catches_total", caughtAll);
+                Rec("assisted_catches", _results.Sum(result => result.assistedCatches));
+            }
             Rec("catch_score", catchScore); Rec("max_combo", _bestCombo); Rec("score", _totalScore);
             Rec("correction_enabled", correctionEnabled ? 1 : 0); Rec("corrected_trials", corrected); Rec("corrected_catches", correctedCatches);
             Rec("early_assists", earlyAssists); Rec("late_assists", lateAssists);

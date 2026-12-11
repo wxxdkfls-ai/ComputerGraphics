@@ -87,6 +87,7 @@ namespace MuseumOfLies.CentralHall
                 MuseumSession.AnnouncedProgress = state;
                 // 3/4 — 짧은 내부 통신 뒤 아무 일 없었다는 듯 정상 안내로 돌아온다 (통합 기획 06)
                 if (state == 3) DialogueManager.Play("hall_state_3", () => StartCoroutine(InternalReport()));
+                else if (state == 4) DialogueManager.Play("hall_state_4", () => DialogueManager.Play("hall_final_door"));
                 else DialogueManager.Play("hall_state_" + state);
                 _log.Log(0, Time.time - _t0, "progress_state", $"{state}");
             }
@@ -113,7 +114,7 @@ namespace MuseumOfLies.CentralHall
             if (truthBarriers != null) foreach (var b in truthBarriers) if (b) b.SetActive(!open);
             if (truthLight && truthLightOn && truthLightOff) truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
             if (truthPlacard) truthPlacard.text = open
-                ? "<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>AVAILABLE — 계단을 올라 입장하십시오.</size>"
+                ? "<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>AVAILABLE — 계단 위 회색 문</size>"
                 : $"<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>LOCKED — 기록 {MuseumSession.CompletedCount} / 4</size>";
         }
 

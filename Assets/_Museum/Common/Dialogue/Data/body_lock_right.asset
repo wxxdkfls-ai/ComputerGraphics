@@ -21,13 +21,11 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 1
   lines:
-  - text: "\uAE30\uC874 \uC624\uB978\uC190\uC744 \uC870\uB9BD \uC7A5\uCE58\uC5D0
-      \uACE0\uC815\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  - text: "\uae30\uc874 \uc624\ub978\uc190\uc744 \uc870\ub9bd \uc7a5\uce58\uc5d0 \uace0\uc815\ud574 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: 0a29121ada0244fbf8859ed62b2810f4, type: 3}
     pauseAfter: 0
-  - text: "\uC624\uB978\uC190\uC744 \uCD08\uB85D \uC2A4\uC704\uCE58 \uC704\uC5D0
-      \uC62C\uB9AC\uACE0 \uADF8\uB9BD\uC744 \uC7A0\uC2DC \uB204\uB974\uACE0 \uACC4\uC2DC\uBA74
-      \uACE0\uC815\uB429\uB2C8\uB2E4."
+  - text: "\uc624\ub978\uc190\uc744 \ucd08\ub85d \uc2a4\uc704\uce58 \uc704\uc5d0 \uc62c\ub9ac\uace0 \uadf8\ub9bd\uc744 \uc7a0\uc2dc \ub204\ub974\uace0 \uacc4\uc2dc\uba74 \uace0\uc815\ub429\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: fd79bd5d5a75a4f348bf2639ad6551ed, type: 3}
     pauseAfter: 0

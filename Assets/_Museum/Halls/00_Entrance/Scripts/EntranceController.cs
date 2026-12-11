@@ -108,7 +108,10 @@ namespace MuseumOfLies.Entrance
             yield return Check("left", "entrance_check_left", "entrance_check_left_ok", () => Raised(rig.leftHand));
             yield return Check("right", "entrance_check_right", "entrance_check_right_ok", () => Raised(rig.rightHand));
             yield return Check("front", "entrance_check_front", null, FacingFront);
-            yield return Say("identity_operational");
+            if (MuseumSession.Record("Registration.check_left") == "motion" &&
+                MuseumSession.Record("Registration.check_right") == "motion" &&
+                MuseumSession.Record("Registration.check_front") == "motion")
+                yield return Say("entrance_check_ok");
             _log.Log(0, Time.time - _t0, "system_check", $"left={MuseumSession.Record("Registration.check_left")};right={MuseumSession.Record("Registration.check_right")};front={MuseumSession.Record("Registration.check_front")}");
             // SCENE 05 — 등록 번호 발급
             if (board) board.Show(2);
@@ -185,7 +188,7 @@ namespace MuseumOfLies.Entrance
             }
             MuseumSession.SetRecord("Registration.check_" + key, how);
             Beep();
-            if (ok != null) yield return Say(ok); else yield return new WaitForSeconds(0.6f);
+            if (ok != null && how == "motion") yield return Say(ok); else yield return new WaitForSeconds(0.6f);
         }
 
         void Beep() { if (_beep) _beep.PlayOneShot(ProceduralSfx.Ding(), 0.35f); }

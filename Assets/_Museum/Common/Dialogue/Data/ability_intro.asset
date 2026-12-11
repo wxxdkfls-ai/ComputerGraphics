@@ -21,24 +21,22 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 1
   lines:
-  - text: "\uACFC\uC5C5 \uC218\uD589 \uAC80\uC99D\uC2E4\uC5D0 \uC624\uC2E0 \uAC83\uC744
-      \uD658\uC601\uD569\uB2C8\uB2E4."
+  - text: "\uacfc\uc5c5 \uc218\ud589 \uac80\uc99d\uc2e4\uc5d0 \uc624\uc2e0 \uac83\uc744 \ud658\uc601\ud569\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 27cee510d26244795ac9a38ec37532b1, type: 3}
     pauseAfter: 0
-  - text: "\uAE30\uB85D \uC218\uC9D1\uC6D0\uC740 \uBC18\uBCF5\uC801\uC778 \uC5C5\uBB34\uB97C
-      \uD1B5\uD574 \uC790\uC2E0\uC758 \uC218\uD589 \uB2A5\uB825\uC744 \uD5A5\uC0C1\uC2DC\uD0AC
-      \uC218 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4."
+  - text: "\uae30\ub85d \uc218\uc9d1\uc6d0\uc740 \ubc18\ubcf5\uc801\uc778 \uc5c5\ubb34\ub97c \ud1b5\ud574 \uc790\uc2e0\uc758 \uc218\ud589 \ub2a5\ub825\uc744 \ud5a5\uc0c1\uc2dc\ud0ac \uc218 \uc788\uc5b4\uc57c \ud569\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 00b451ec0333041c797ce1e78a8412ba, type: 3}
     pauseAfter: 0
-  - text: "\uC774\uBC88 \uAC80\uC99D\uC5D0\uC11C\uB294 \uB0A0\uC544\uC624\uB294 \uACF5\uC744
-      \uC7A1\uB294 \uACFC\uC5C5\uC744 \uC218\uD589\uD558\uC2DC\uAC8C \uB429\uB2C8\uB2E4."
+    skipPlayback: 1
+  - text: "\uc774\ubc88 \uac80\uc99d\uc5d0\uc11c\ub294 \ub0a0\uc544\uc624\ub294 \uacf5\uc744 \uc7a1\ub294 \uacfc\uc5c5\uc744 \uc218\ud589\ud558\uc2dc\uac8c \ub429\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 3e2e711f674184b67a50aee07c6c775a, type: 3}
     pauseAfter: 0
-  - text: "\uAC01 \uAC80\uC99D\uC758 \uACB0\uACFC\uB294 \uC790\uB3D9\uC73C\uB85C
-      \uAE30\uB85D\uB429\uB2C8\uB2E4."
+  - text: "\uac01 \uac80\uc99d\uc758 \uacb0\uacfc\ub294 \uc790\ub3d9\uc73c\ub85c \uae30\ub85d\ub429\ub2c8\ub2e4."
     clip: {fileID: 8300000, guid: 18e51154ee69f4e3c9192cc011f29fb5, type: 3}
     pauseAfter: 0
-  - text: "\uD3C9\uC18C\uC640 \uAC19\uC774 \uD589\uB3D9\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    skipPlayback: 1
+  - text: "\ud3c9\uc18c\uc640 \uac19\uc774 \ud589\ub3d9\ud574 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: 47b4d5281b6004215823085aa85451a8, type: 3}
     pauseAfter: 0

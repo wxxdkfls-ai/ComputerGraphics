@@ -63,9 +63,9 @@ namespace MuseumOfLies.Common
         public void Voice125() { MuseumSettings.VoiceRate = 1.25f; RefreshLabels(); }
         public void Voice150() { MuseumSettings.VoiceRate = 1.5f; RefreshLabels(); }
         public void Voice200() { MuseumSettings.VoiceRate = 2.0f; RefreshLabels(); }
-        public void MoveSlow() { MuseumSettings.MoveSpeed = 0.8f; RefreshLabels(); }
-        public void MoveNormal() { MuseumSettings.MoveSpeed = 1.0f; RefreshLabels(); }
-        public void MoveFast() { MuseumSettings.MoveSpeed = 1.2f; RefreshLabels(); }
+        public void MoveSlow() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[0]; RefreshLabels(); }
+        public void MoveNormal() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[1]; RefreshLabels(); }
+        public void MoveFast() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[2]; RefreshLabels(); }
         public void UseTeleportMovement() { MuseumSettings.HoldToTeleport = true; RefreshLabels(); }
         public void UseSmoothMovement() { MuseumSettings.HoldToTeleport = false; RefreshLabels(); }
         public void ReplayVoice() => DialogueManager.Replay();

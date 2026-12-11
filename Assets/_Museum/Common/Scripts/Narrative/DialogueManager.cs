@@ -37,7 +37,7 @@ namespace MuseumOfLies.Common
 
         DialogueData _current;
         int _line;
-        float _lineEnd, _gap;
+        float _lineEnd, _speechEnd, _gap;
         Action _onDone;
         readonly Queue<(DialogueData d, Action cb)> _queue = new Queue<(DialogueData, Action)>();
         readonly Dictionary<string, float> _lastPlayed = new Dictionary<string, float>();
@@ -100,6 +100,7 @@ namespace MuseumOfLies.Common
                 if (_current != null)
                 {
                     _lineEnd += Time.unscaledTime - _suspendedAt;
+                    _speechEnd += Time.unscaledTime - _suspendedAt;
                     if (voice) voice.UnPause();
                     ShowCurrentSubtitle();
                 }
@@ -132,12 +133,13 @@ namespace MuseumOfLies.Common
         /// 실행 중에 만든 한 줄 대사(실제 기록 수치 포함)를 재생한다. clip이 없으면 자막만 표시.
         /// 다른 대사가 재생 중이면 끝난 뒤 재생된다(호출자는 onDone을 기다린다).
         /// </summary>
-        public static bool PlayComposed(string id, string text, AudioClip clip, Action onDone = null)
+        public static bool PlayComposed(string id, string text, AudioClip clip, Action onDone = null, float pauseAfter = 0f)
         {
             if (Instance == null) { onDone?.Invoke(); return false; }
             var d = ScriptableObject.CreateInstance<DialogueData>();
             d.dialogueId = id; d.kind = DialogueData.Kind.Final; d.priority = 3; d.canSkip = true;
-            d.lines.Add(new DialogueData.Line { text = text, clip = clip });
+            d.voiceProfile = DialogueData.VoiceProfile.Record;
+            d.lines.Add(new DialogueData.Line { text = text, clip = clip, pauseAfter = pauseAfter });
             Instance.StartCoroutine(Instance.ComposedWhenFree(d, onDone));
             return true;
         }
@@ -151,7 +153,7 @@ namespace MuseumOfLies.Common
         public static bool CanPlay(string id)
         {
             var d = Instance && Instance.library ? Instance.library.Find(id) : null;
-            return d != null && MuseumSession.CanPlayDialogue(id, d.maxPlayCount);
+            return d != null && d.HasPlayableLines && MuseumSession.CanPlayDialogue(id, d.maxPlayCount);
         }
 
         public static void StopAll() { if (Instance) { Instance.Stop(); Instance._queue.Clear(); } }
@@ -171,7 +173,7 @@ namespace MuseumOfLies.Common
         {
             var d = library ? library.Find(id) : null;
             if (d == null) { Debug.LogWarning("[Dialogue] unknown id: " + id); onDone?.Invoke(); return false; }
-            if (!MuseumSession.CanPlayDialogue(id, d.maxPlayCount)) { onDone?.Invoke(); return false; }
+            if (!d.HasPlayableLines || !MuseumSession.CanPlayDialogue(id, d.maxPlayCount)) { onDone?.Invoke(); return false; }
             if (d.cooldown > 0f && _lastPlayed.TryGetValue(id, out float t) && Time.unscaledTime - t < d.cooldown) { onDone?.Invoke(); return false; }
             if (d.requiredCompletedCount >= 0 && MuseumSession.CompletedCount != d.requiredCompletedCount) { onDone?.Invoke(); return false; }
 
@@ -200,26 +202,59 @@ namespace MuseumOfLies.Common
 
         void NextLine()
         {
-            _line++;
             if (_current == null) return;
+            do { _line++; }
+            while (_line < _current.lines.Count && _current.lines[_line].skipPlayback);
             if (_line >= _current.lines.Count) { Finish(); return; }
             var l = _current.lines[_line];
-            float rate = MuseumSettings.VoiceRate;
+            var profile = _current.voiceProfile;
+            float baseRate = profile switch
+            {
+                DialogueData.VoiceProfile.Guidance => 1.15f,
+                DialogueData.VoiceProfile.Record => 0.98f,
+                DialogueData.VoiceProfile.Story => 0.95f,
+                DialogueData.VoiceProfile.Legacy => MuseumSettings.ClipBaseRate,
+                _ => 1f
+            };
+            float rate = baseRate * MuseumSettings.VoiceRate / MuseumSettings.ClipBaseRate;
             float dur = Mathf.Max(minLineSeconds / rate, (l.text?.Length ?? 0) * secondsPerChar / rate);
             if (voice)
             {
                 voice.Stop();
-                voice.pitch = MuseumSettings.VoicePitch;
-                if (l.clip) { voice.clip = l.clip; voice.Play(); dur = Mathf.Max(dur * 0.6f, l.clip.length / voice.pitch + 0.15f); }
+                voice.pitch = rate / MuseumSettings.ClipBaseRate;
+                if (l.clip)
+                {
+                    voice.clip = l.clip;
+                    voice.Play();
+                    dur = l.clip.length / voice.pitch;
+                }
             }
-            _lineEnd = Time.unscaledTime + dur + l.pauseAfter;   // 의도된 정적은 속도 설정과 무관하게 유지
+            float gap = profile switch
+            {
+                DialogueData.VoiceProfile.Guidance => 0.3f,
+                DialogueData.VoiceProfile.Record => 0.8f,
+                DialogueData.VoiceProfile.Story => 1.2f,
+                DialogueData.VoiceProfile.Internal => 0.4f,
+                DialogueData.VoiceProfile.Safety => 0.7f,
+                DialogueData.VoiceProfile.Normal => 0.5f,
+                _ => 0f
+            };
+            _speechEnd = Time.unscaledTime + dur;
+            _lineEnd = _speechEnd + (l.pauseAfter > 0f ? l.pauseAfter : gap);
             ShowCurrentSubtitle();
         }
 
         void ShowCurrentSubtitle()
         {
-            if (subtitle) subtitle.Show(_current.speaker, _current.lines[_line].text,
-                _current.canSkip, _line + 1, _current.lines.Count);
+            if (!subtitle || Time.unscaledTime >= _speechEnd) return;
+            int position = 0, total = 0;
+            for (int i = 0; i < _current.lines.Count; i++)
+            {
+                if (_current.lines[i].skipPlayback) continue;
+                total++;
+                if (i <= _line) position++;
+            }
+            subtitle.Show(_current.speaker, _current.lines[_line].text, _current.canSkip, position, total);
         }
 
         void Finish()
@@ -258,6 +293,8 @@ namespace MuseumOfLies.Common
             }
             if (_current.canSkip && (skipInputEnabled && _skip.WasPressedThisFrame())) { NextLine(); return; }
             if (Time.unscaledTime >= _lineEnd) NextLine();
+            else if (subtitle && Time.unscaledTime >= _speechEnd && Time.unscaledTime - Time.unscaledDeltaTime < _speechEnd)
+                subtitle.Hide();
         }
     }
 }

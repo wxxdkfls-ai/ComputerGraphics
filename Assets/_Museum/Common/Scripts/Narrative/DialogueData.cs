@@ -11,9 +11,14 @@ namespace MuseumOfLies.Common
     [CreateAssetMenu(menuName = "Museum/Dialogue")]
     public class DialogueData : ScriptableObject
     {
+        public enum VoiceProfile { Legacy, Guidance, Normal, Record, Story, Internal, Safety }
+
         public enum Kind { Main, ExhibitionIntro, Instruction, Tutorial, Reaction, Completion, Safety, Final }
 
-        [Serializable] public class Line { [TextArea] public string text; public AudioClip clip; [Tooltip("이 줄이 끝난 뒤의 의도적인 정적(초). JSON에서는 줄 끝에 [2]처럼 적는다.")] public float pauseAfter; }
+        [Serializable] public class Line { [TextArea] public string text; public AudioClip clip; [Tooltip("이 줄이 끝난 뒤의 의도적인 정적(초). JSON에서는 줄 끝에 [2]처럼 적는다.")] public float pauseAfter; public bool skipPlayback; }
+
+        public VoiceProfile voiceProfile;
+        public bool HasPlayableLines => lines.Exists(line => !line.skipPlayback);
 
         public string dialogueId;
         public string speaker = "M.O.L.";

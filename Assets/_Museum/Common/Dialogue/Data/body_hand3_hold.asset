@@ -21,12 +21,11 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
+  voiceProfile: 1
   lines:
-  - text: "\uC0C8\uB85C\uC6B4 \uC190\uC73C\uB85C \uC0C9\uC744 \uACE0\uB974\uACE0
-      \uD050\uBE0C\uB97C \uC0DD\uC131\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  - text: "\uc0c8\ub85c\uc6b4 \uc190\uc73c\ub85c \uc0c9\uc744 \uace0\ub974\uace0 \ud050\ube0c\ub97c \uc0dd\uc131\ud574 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: 6ffc4a6145d854bee8a2b45f5263682a, type: 3}
     pauseAfter: 0
-  - text: "\uC0DD\uC131\uB41C \uD050\uBE0C\uB294 \uC624\uB978\uC190\uC73C\uB85C \uC313\uC544
-      \uC8FC\uC2ED\uC2DC\uC624."
+  - text: "\uc0dd\uc131\ub41c \ud050\ube0c\ub294 \uc624\ub978\uc190\uc73c\ub85c \uc313\uc544 \uc8fc\uc2ed\uc2dc\uc624."
     clip: {fileID: 8300000, guid: 772b0e876101246ae8e4b1d6dfe3332a, type: 3}
     pauseAfter: 0

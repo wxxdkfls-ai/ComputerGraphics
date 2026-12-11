@@ -403,6 +403,7 @@ namespace MuseumOfLies.Weight
             {
                 ValidLiftCount++;
                 countedObjectLift = true;
+                if (ValidLiftCount == 2 && game) game.OnRepeatedLift();
             }
             if (!Inspected && delta.y >= inspectLift && Time.unscaledTime - heldAt >= inspectHold)
             {

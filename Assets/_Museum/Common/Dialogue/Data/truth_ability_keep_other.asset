@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: truth_ability_keep_other
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  dialogueId: truth_ability_keep_other
+  speaker: M.O.L.
+  kind: 7
+  priority: 3
+  maxPlayCount: 1
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId:
+  requiredCompletedCount: -1
+  voiceProfile: 4
+  lines:
+  - text: "\uadc0\ud558\uaed8\uc11c \ub0a8\uae30\uc2e0 \ud310\ub2e8\ub3c4 \ud3ec\ud568\ud574\uc11c\uc694."
+    clip: {fileID: 8300000, guid: d9213a5527bf47b19dc032ecf60c14ed, type: 3}
+    pauseAfter: 3
