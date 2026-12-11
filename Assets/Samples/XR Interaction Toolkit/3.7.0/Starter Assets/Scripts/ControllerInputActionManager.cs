@@ -131,6 +131,9 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
         }
 
         const float TeleportHoldSeconds = 0.55f;
+        /// <summary>false면 이 손의 스틱으로는 순간이동 모드에 들어가지 않는다 (오른쪽 = 회전 전용, HAND 04 조이스틱과 겹침 방지).</summary>
+        [System.NonSerialized] public bool teleportModeAllowed = true;
+        public void SetTeleportModeAllowed(bool allowed) { teleportModeAllowed = allowed; UpdateLocomotionActions(); }
         DynamicMoveProvider m_HybridMoveProvider;
         XRInputValueReader.InputSourceMode m_WalkInputMode;
         float m_ForwardHold;
@@ -167,7 +170,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
             var move = GetInputAction(m_Move);
             var stick = move != null && move.enabled ? move.ReadValue<Vector2>() : Vector2.zero;
-            if (Time.timeScale == 0f || !Application.isFocused)
+            if (Time.timeScale == 0f)   // Application.isFocused is unreliable on Quest (OpenXR) and blocked the hold-to-aim
             {
                 ResetHybridAim();
                 m_WaitForStickRelease = true;
@@ -204,6 +207,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
             if (m_ForwardHold < TeleportHoldSeconds) return;
 
             m_HybridAim = true;
+            Debug.Log("[Museum] hold-to-teleport aim started");
             m_HybridMoveProvider.leftHandMoveInput.inputSourceMode = XRInputValueReader.InputSourceMode.Unused;
             OnStartTeleport(default);
         }
@@ -546,7 +550,7 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
         {
             // Disable/enable Teleport and Turn when Move is enabled/disabled.
             SetEnabled(m_Move, m_SmoothMotionEnabled);
-            SetEnabled(m_TeleportMode, !m_SmoothMotionEnabled && !m_HybridMoveProvider);
+            SetEnabled(m_TeleportMode, teleportModeAllowed && !m_SmoothMotionEnabled && !m_HybridMoveProvider);
             SetEnabled(m_TeleportModeCancel, !m_SmoothMotionEnabled || m_HybridMoveProvider);
 
             // Disable ability to turn when using continuous movement

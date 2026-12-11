@@ -133,6 +133,8 @@ namespace MuseumOfLies.Common
             SetController(leftHand, smoothMotion: true);
             // Keep the right stick assigned to snap-turn in both comfort modes.
             SetController(rightHand, smoothMotion: false);
+            if (rightHand && rightHand.TryGetComponent<ControllerInputActionManager>(out var rightController))
+                rightController.SetTeleportModeAllowed(false);   // 오른쪽 스틱 = 스냅 회전 전용 (순간이동은 왼쪽 스틱 길게)
             var rightTeleport = rightHand ? rightHand.Find("Teleport Interactor") : null;
             if (rightTeleport) rightTeleport.gameObject.SetActive(false);
         }
