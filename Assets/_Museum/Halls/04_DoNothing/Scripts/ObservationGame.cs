@@ -103,7 +103,7 @@ namespace MuseumOfLies.DoNothing
             if (instructionPanel)
             {
                 instructionPanel.Show(true);
-                instructionPanel.SetContent("EXHIBITION 04 — WAITING DEPARTMENT", "1분 동안 제 눈을 바라봐 주십시오",
+                instructionPanel.SetContent("EXHIBITION 03 — WAITING DEPARTMENT", "1분 동안 제 눈을 바라봐 주십시오",
                     "•  바닥에 표시된 위치에 서 주십시오.\n" +
                     "•  정면 화면의 눈을 바라보며 그대로 기다리시면 됩니다. 아무것도 하지 않으셔도 됩니다.\n" +
                     "•  관찰이 시작되면 양쪽 컨트롤러를 움직이거나 버튼, 트리거, 그립, 스틱을 조작하지 마십시오.\n" +
@@ -352,7 +352,13 @@ namespace MuseumOfLies.DoNothing
         {
             CurrentState = State.Report;
             if (report) report.Show(seconds, goalSeconds, _endReason);
-            ExhibitionFlow.Issue("DoNothing", _endReason != "체험 종료");   // 행동 감지도 유효한 검증 완료 — 중도 종료(체험 종료)만 구분
+            if (_endReason == "체험 종료")
+            {
+                MuseumSession.SetRecord("DoNothing.interruption", "safety_exit");
+                MuseumSession.Export();
+                return;
+            }
+            ExhibitionFlow.Issue("DoNothing", _endReason == "관찰 완료");   // 행동 감지도 유효한 검증 완료 — 중도 종료(체험 종료)만 구분
         }
 
         void FinishVisit()

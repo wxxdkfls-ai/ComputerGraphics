@@ -264,7 +264,7 @@ namespace MuseumOfLies.EditorTools
             new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
             var systems = Group("Weight Systems");
             var rig = systems.gameObject.AddComponent<XRRig>();
-            rig.origin = origin.transform; rig.locomotion = XRRig.LocomotionMode.LeftStickWalk; rig.walkSpeed = 1.3f;
+            rig.origin = origin.transform; rig.locomotion = XRRig.LocomotionMode.LeftStickWalk; rig.walkSpeed = 2.2f;
             rig.Resolve();
             var stock = Group("Runtime Stock");
 

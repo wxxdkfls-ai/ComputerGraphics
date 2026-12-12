@@ -12,7 +12,7 @@ namespace MuseumOfLies.Common
     {
         public string exhibitionId;
         public Renderer band, lamp;
-        public Material[] exhibitionMats = new Material[4];   // Weight, Body, Ability, DoNothing
+        public Material[] exhibitionMats = new Material[3];   // Weight, Ability, DoNothing
         public Material lampOn;
         public TMP_Text number, moduleName, recordId;
         public bool displayOnly;
@@ -24,7 +24,8 @@ namespace MuseumOfLies.Common
         {
             exhibitionId = info.id;
             displayOnly = display;
-            int i = (int)info.exhibition;
+            // Older serialized modules still have the four original palette slots.
+            int i = exhibitionMats?.Length == 4 ? (int)info.exhibition : info.number - 1;
             if (band && exhibitionMats != null && exhibitionMats.Length > i && exhibitionMats[i]) band.sharedMaterial = exhibitionMats[i];
             if (lamp && lampOn) lamp.sharedMaterial = lampOn;
             if (number) number.text = info.Number;

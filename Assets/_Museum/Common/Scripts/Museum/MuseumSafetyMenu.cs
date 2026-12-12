@@ -26,13 +26,17 @@ namespace MuseumOfLies.Common
             if (open && panel && Camera.main)
             {
                 var head = Camera.main.transform;
-                panel.transform.position = head.position + head.forward * 1.5f;
+                float distance = Physics.Raycast(head.position, head.forward, out var hit, 1.6f, ~0, QueryTriggerInteraction.Ignore)
+                    ? Mathf.Clamp(hit.distance - .15f, .4f, 1.5f) : 1.5f;
+                panel.transform.localScale = Vector3.one * (.001f * distance / 1.5f);
+                panel.transform.position = head.position + head.forward * distance;
                 panel.transform.rotation = Quaternion.LookRotation(head.forward, Vector3.up);
             }
         }
         public void Toggle()
         {
             open = !open; panel.SetActive(open);
+            if (open) RefreshLabels();
             Time.timeScale = open ? 0f : 1f;
         }
         // ── ACCESSIBILITY / 체험 설정 (피드백 06)
@@ -46,22 +50,10 @@ namespace MuseumOfLies.Common
         public const string Instructions = "왼쪽 메뉴 버튼 / Esc로 열기·닫기\n왼쪽 스틱 이동 · 오른쪽 스틱 회전\n트리거 선택 · 그립 잡기";
         void Start()
         {
-            // 순간이동 없음 — 이동 방식 선택 줄을 숨기고 안내문을 맞춘다 (이미 만들어진 씬의 메뉴도 그대로 적용)
             if (panel)
             {
-                var info = panel.transform.Find("Info")?.GetComponent<TMP_Text>(); if (info) info.text = Instructions;
-                if (movementModeLabel) movementModeLabel.gameObject.SetActive(false);
-                if (voiceLabel) voiceLabel.gameObject.SetActive(false);   // 음성 속도 조절 없음 — 항상 원래 속도
-                foreach (var b in panel.GetComponentsInChildren<MuseumButton>(true))
-                {
-                    var t = b.GetComponentInChildren<TMP_Text>(true)?.text ?? "";
-                    if (t.Contains("×")) b.gameObject.SetActive(false);
-                }
-                foreach (var b in panel.GetComponentsInChildren<MuseumButton>(true))
-                {
-                    var t = b.GetComponentInChildren<TMP_Text>(true)?.text ?? "";
-                    if (t.Contains("순간이동") || t.StartsWith("스틱 이동")) b.gameObject.SetActive(false);
-                }
+                var info = panel.transform.Find("Info")?.GetComponent<TMP_Text>();
+                if (info) info.text = Instructions;
             }
             RefreshLabels();
         }

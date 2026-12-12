@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: donothing_observed
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
   dialogueId: donothing_observed
   speaker: M.O.L.
   kind: 0
@@ -21,12 +22,14 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 4
   lines:
-  - text: "\uae30\ub2e4\ub824 \uc8fc\uc154\uc11c \uac10\uc0ac\ud569\ub2c8\ub2e4. \uc785\ub825\uc774 \uc5c6\uc5c8\ub358 \uc2dc\uac04\ub3c4 \ubcf4\uc874\ud558\uaca0\uc2b5\ub2c8\ub2e4."
+  - text: "\uAE30\uB2E4\uB824 \uC8FC\uC154\uC11C \uAC10\uC0AC\uD569\uB2C8\uB2E4.
+      \uC785\uB825\uC774 \uC5C6\uC5C8\uB358 \uC2DC\uAC04\uB3C4 \uBCF4\uC874\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 8093481a72685468fbbe6fc024a27116, type: 3}
     pauseAfter: 0
-  - text: "\uadc0\ud558\uc758 \ub300\uae30 \uae30\ub85d\uc774 \uc815\uc0c1\uc801\uc73c\ub85c \ud655\ubcf4\ub418\uc5c8\uc2b5\ub2c8\ub2e4."
+    skipPlayback: 0
+  - text: "\uADC0\uD558\uC758 \uB300\uAE30 \uAE30\uB85D\uC774 \uC815\uC0C1\uC801\uC73C\uB85C
+      \uD655\uBCF4\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: c221f9f476e1b4ea0befb26697b1a56a, type: 3}
     pauseAfter: 0
     skipPlayback: 1

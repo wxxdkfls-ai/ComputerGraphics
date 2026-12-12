@@ -16,7 +16,7 @@ namespace MuseumOfLies.Common
     /// </summary>
     public static class MuseumSession
     {
-        public static readonly string[] HallIds = { "Weight", "Body", "Ability", "DoNothing" };
+        public static readonly string[] HallIds = { "Weight", "Ability", "DoNothing" };
         public const int ConfidenceScale = 5;
 
         public static bool Started { get; private set; }
@@ -56,6 +56,7 @@ namespace MuseumOfLies.Common
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
+            EndTime = default;
             Started = Registered = false; VisitId = VisitorId = null; CurrentHall = null;
             _enterTime = -1f; _registeredAt = 0f;
             VisitOrder.Clear(); GateOrder.Clear(); Completed.Clear(); CollectedModules.Clear(); SuccessfulTasks.Clear();
@@ -88,7 +89,13 @@ namespace MuseumOfLies.Common
             VisitorRegistered?.Invoke();
         }
 
-        public static void Enter(int gate) { LastGate = gate; EnterExhibition(GateToHall[gate]); GateOrder.Add(gate); }
+        public static void Enter(int gate)
+        {
+            EnsureStarted();
+            LastGate = gate;
+            EnterExhibition(GateToHall[gate]);
+            GateOrder.Add(gate);
+        }
 
         public static void EnterExhibition(string hallId)
         {
@@ -106,7 +113,7 @@ namespace MuseumOfLies.Common
         }
 
         /// <summary>
-        /// The exhibition's record was issued → visit completed (success OR early exit both count, master §43).
+        /// The exhibition's record was issued → visit completed. A detected reaction counts even when the timer did not expire.
         /// Unique: completing the same hall again never raises the count.
         /// </summary>
         public static void CompleteExhibition(string hallId, bool taskSucceeded = true)
@@ -131,6 +138,7 @@ namespace MuseumOfLies.Common
 
         public static void CollectModule(string hallId)
         {
+            if (!HallIds.Contains(hallId)) return;
             if (CollectedModules.Add(hallId)) RecordModuleCollected?.Invoke(hallId);
         }
 
@@ -141,7 +149,7 @@ namespace MuseumOfLies.Common
         /// Turn off once all four halls exist.
         /// </summary>
         public static bool AllowUnbuiltHalls = false;
-        public static IEnumerable<string> RequiredHalls => HallIds.Where(h => !AllowUnbuiltHalls || SceneTransition.CanLoad(SceneOf(h)));
+        public static IEnumerable<string> RequiredHalls => HallIds;
         public static int RequiredCount => RequiredHalls.Count();
         public static bool FinalUnlocked => RequiredHalls.All(Completed.Contains);
         public static bool AllCompleted => FinalUnlocked;

@@ -181,7 +181,7 @@ namespace MuseumOfLies.Ability
             {
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
-                    "THE MUSEUM OF LIES · EXHIBITION 03 / ABILITY",
+                    "THE MUSEUM OF LIES · EXHIBITION 02 / ABILITY",
                     "ABILITY TESTING DEPARTMENT\n귀하의 능력을 검정합니다",
                     "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
                     "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
@@ -692,7 +692,7 @@ namespace MuseumOfLies.Ability
             {
                 if (recordUnit.record)
                 {
-                    recordUnit.record.SetHeader(Accent, "EXHIBITION 03 / OFFICIAL RECORD", "ABILITY CERTIFICATE", "능력 검정 기록표", "03");
+                    recordUnit.record.SetHeader(Accent, "EXHIBITION 02 / OFFICIAL RECORD", "ABILITY CERTIFICATE", "능력 검정 기록표", "02");
                     recordUnit.record.SetRows(
                         new[] { "REACTION SCORE", "CATCH SCORE", "BEST COMBO", "TEST STATUS" },
                         new[] { $"{_rxScore:0000}", $"{catchScore:0000} · {caughtAll}/{thrownAll}", $"{_bestCombo}", completed ? "COMPLETE" : "ENDED" });
@@ -720,7 +720,7 @@ namespace MuseumOfLies.Ability
             _log?.Log(_stageIndex, 0f, "visit_complete");
             _log?.Close(); _log = null;
             onVisitComplete?.Invoke();
-            MuseumSession.CompleteExhibition("Ability", _completed);   // completion ≠ score: finished or ended both count
+            if (_completed) MuseumSession.CompleteExhibition("Ability");
             if (SceneTransition.CanLoad("CentralHall")) SceneTransition.Load("CentralHall");
             else EnterIntro(false);
         }

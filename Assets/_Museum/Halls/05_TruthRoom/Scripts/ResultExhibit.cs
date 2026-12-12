@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Globalization;
 using System.Linq;
 using MuseumOfLies.Common;
@@ -212,3 +213,4 @@ namespace MuseumOfLies.TruthRoom
         }
     }
 }
+#endif

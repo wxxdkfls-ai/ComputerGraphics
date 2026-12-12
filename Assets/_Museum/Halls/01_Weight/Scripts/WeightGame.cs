@@ -599,7 +599,7 @@ namespace MuseumOfLies.Weight
         {
             if (CurrentState == State.ReturningToHall) return;
             CurrentState = State.ReturningToHall;
-            MuseumSession.CompleteExhibition("Weight", session != null && session.completed);   // completion ≠ score
+            if (session != null && session.completed) MuseumSession.CompleteExhibition("Weight");
             Write("visit_complete", "{}");
             try { logger?.Close(); } catch (IOException) { }
             logger = null;

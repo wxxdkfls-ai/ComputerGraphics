@@ -6,13 +6,13 @@ namespace MuseumOfLies.Entrance
 {
     /// <summary>
     /// PROLOGUE 정면 안내 화면 (통합 기획 05). 한 번에 한 페이지만, 부드러운 페이드로만 바뀐다(점멸 없음).
-    /// 0 HUMAN ARCHIVE PROJECT (감각·신체·능력·행동 그래픽이 차례로) · 1 네 가지 기초 검증 · 2 등록 번호 카드.
+    /// 0 HUMAN ARCHIVE PROJECT (감각·능력·행동 그래픽이 차례로) · 1 세 가지 기초 검증 · 2 등록 번호 카드.
     /// </summary>
     public class EntranceBoard : MonoBehaviour
     {
         public CanvasGroup[] pages = new CanvasGroup[0];
-        public CanvasGroup[] projectItems = new CanvasGroup[0];     // 감각 · 신체 · 능력 · 행동
-        public CanvasGroup[] assessmentItems = new CanvasGroup[0];  // 01–04
+        public CanvasGroup[] projectItems = new CanvasGroup[0];     // 감각 · 능력 · 행동
+        public CanvasGroup[] assessmentItems = new CanvasGroup[0];  // 01–03
         int _page = -1;
 
         void Awake()

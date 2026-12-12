@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEngine;
 namespace MuseumOfLies.Body
 {
@@ -43,3 +44,4 @@ namespace MuseumOfLies.Body
         public bool researchAutomaticHands;
     }
 }
+#endif

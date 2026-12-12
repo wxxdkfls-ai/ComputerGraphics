@@ -46,7 +46,7 @@ namespace MuseumOfLies.EditorTools
 
         // ───────────── dialogues ─────────────
 
-        static DialogueLibrary BuildDialogues()
+        public static DialogueLibrary BuildDialogues()
         {
             var json = File.ReadAllText(JsonPath);
             var root = JsonUtility.FromJson<JRoot>(json);
@@ -179,7 +179,7 @@ namespace MuseumOfLies.EditorTools
             var band = Box(root.transform, "Band", new Vector3(-0.055f, 0, 0), new Vector3(0.03f, 0.057f, 0.102f), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight), false);
             var lamp = Box(root.transform, "Lamp", new Vector3(0.065f, 0.028f, -0.035f), new Vector3(0.012f, 0.004f, 0.012f), MuseumInteractionKit.Base("Charcoal"), false);
             m.band = band.GetComponent<Renderer>(); m.lamp = lamp.GetComponent<Renderer>(); m.lampOn = MuseumInteractionKit.LampOn();
-            m.exhibitionMats = new[] { MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Body), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Ability), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.DoNothing) };
+            m.exhibitionMats = new[] { MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Ability), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.DoNothing) };
             var c = MuseumUIBuilder.WorldCanvas("Label", 120, 100, false); c.SetParent(root.transform, false);
             c.localPosition = new Vector3(0.012f, 0.0285f, 0); c.localRotation = Quaternion.Euler(90f, 0, 0); c.localScale = Vector3.one * 0.001f;
             var mark = MuseumUIBuilder.Text("Mark", c, MuseumUIBuilder.EnBold, 7, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "THE MUSEUM OF LIES"); MuseumUIBuilder.TopLeft(mark.rectTransform, 4, 4, 112, 10);

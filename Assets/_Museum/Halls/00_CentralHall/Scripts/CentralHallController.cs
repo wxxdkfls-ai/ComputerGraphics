@@ -5,12 +5,6 @@ using UnityEngine;
 
 namespace MuseumOfLies.CentralHall
 {
-    /// <summary>
-    /// 중앙 전시홀 (마스터 §15–19, §28). 네 출입문은 고정 배치·번호·제목·상태 공개.
-    /// 메인 스토리는 방문 순서가 아니라 "고유 완료 개수"로 진행: 복귀할 때마다 미완성 전시대에 기록 모듈이 등록되고,
-    /// 진행도별 M.O.L. 대사는 같은 상태에서 다시 재생하지 않는다. 모든 기록이 모이면 최종 전시실 문이 열린다(강제 이동 없음).
-    /// 기록: 첫 선택 전시실·선택까지 시간·문별 응시 시간·방문 순서·재입장 (제목이 공개되어 있으므로 선호도 단일 지표로 해석하지 않는다).
-    /// </summary>
     public class CentralHallController : MonoBehaviour
     {
         public XRRig rig;
@@ -18,7 +12,10 @@ namespace MuseumOfLies.CentralHall
         public EntrySurvey entrySurvey;          // legacy (moved to the entrance) — unused when null
         public Transform defaultSpawn;
         public AudioSource roomTone;
-        public UnfinishedExhibit exhibit;
+        public TMPro.TMP_Text status, objective, goal, lockLabel;
+        public GameObject route;
+        float lastProgress, bestDistance;
+        bool reminded;
 
         [Header("Final exhibition (Truth Room)")]
         public AutoDoor truthDoor;
@@ -34,14 +31,14 @@ namespace MuseumOfLies.CentralHall
 
         public static readonly Dictionary<string, string> HallScene = new Dictionary<string, string>
         {
-            { "Weight", "Weight" }, { "Body", "Body" }, { "Ability", "Ability" }, { "DoNothing", "DoNothing" }
+            { "Weight", "Weight" }, { "Ability", "Ability" }, { "DoNothing", "DoNothing" }
         };
         public static string HallName(string id) => MuseumExhibitions.Get(id)?.titleKr ?? id;   // public title (공통 설정 MuseumExhibitions)
 
         ExperimentLogger _log;
         float _t0;
         bool _entering;
-        readonly float[] _gaze = new float[4];
+        readonly float[] _gaze = new float[3];
         bool _choiceMade;
         readonly HashSet<int> _unavailableShown = new HashSet<int>();
 
@@ -74,48 +71,51 @@ namespace MuseumOfLies.CentralHall
                 var g = gates.FirstOrDefault(x => x.index == MuseumSession.LastGate);
                 if (g && g.returnSpawn) spawn = g.returnSpawn;
             }
-            if (spawn && rig && rig.origin) rig.origin.SetPositionAndRotation(spawn.position, spawn.rotation);
+            if (spawn && rig && rig.origin) rig.origin.position = spawn.position;
             if (entrySurvey) entrySurvey.gameObject.SetActive(false);
 
-            // arriving modules + progress line (by unique completed count; each state's line plays once)
-            string arrived = returning && MuseumSession.Completed.Contains(MuseumSession.CurrentHall) ? MuseumSession.CurrentHall : null;
-            if (exhibit) exhibit.Refresh(arrived);
-            ApplyFinalDoor();
-            int state = MuseumSession.FinalUnlocked ? 4 : Mathf.Min(MuseumSession.CompletedCount, 3);
+            RefreshStatus();
+            int state = MuseumSession.CompletedCount;
+            if (roomTone) { roomTone.clip = ProceduralSfx.RoomTone(); roomTone.loop = true; roomTone.Play(); }
             if (MuseumSession.AnnouncedProgress != state)
             {
                 MuseumSession.AnnouncedProgress = state;
-                // 3/4 — 짧은 내부 통신 뒤 아무 일 없었다는 듯 정상 안내로 돌아온다 (통합 기획 06)
-                if (state == 3) DialogueManager.Play("hall_state_3", () => StartCoroutine(InternalReport()));
-                else if (state == 4) DialogueManager.Play("hall_state_4", () => DialogueManager.Play("hall_final_door"));
-                else DialogueManager.Play("hall_state_" + state);
-                _log.Log(0, Time.time - _t0, "progress_state", $"{state}");
+                if (state == 3) gameObject.AddComponent<AudioSource>().PlayOneShot(ProceduralSfx.Success(), .65f);
+                DialogueManager.Play(new[] { "choose_gate", "one_done", "two_done", "registration_open" }[state]);
+            }
+            if (MuseumSession.FinalUnlocked)
+            {
+                var display = goal.transform.parent;
+                display.SetParent(rig.head, false);
+                display.localPosition = new Vector3(0,.45f,1.55f);
+                display.gameObject.SetActive(true);
+                lastProgress = Time.time;
+                bestDistance = float.PositiveInfinity;
             }
             MuseumSession.CurrentHall = null;
-            if (roomTone) { roomTone.clip = ProceduralSfx.RoomTone(); roomTone.loop = true; roomTone.Play(); }
         }
 
-        System.Collections.IEnumerator InternalReport()
+        public void RefreshStatus()
         {
-            yield return new WaitForSeconds(1.2f);
-            MolTerminal.SetEyesVisible(false);
-            yield return new WaitForSeconds(0.8f);
-            bool done = false; if (!DialogueManager.Play("internal_hall_3", () => done = true)) done = true;
-            while (!done) yield return null;
-            yield return new WaitForSeconds(1.0f);
-            MolTerminal.SetEyesVisible(true);
-            DialogueManager.Play("hall_state_3_resume");
-        }
-
-        void ApplyFinalDoor()
-        {
+            int count = MuseumSession.CompletedCount;
             bool open = MuseumSession.FinalUnlocked;
-            if (truthDoor) truthDoor.locked = !open;
-            if (truthBarriers != null) foreach (var b in truthBarriers) if (b) b.SetActive(!open);
-            if (truthLight && truthLightOn && truthLightOff) truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
-            if (truthPlacard) truthPlacard.text = open
-                ? "<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>AVAILABLE — 계단 위 회색 문</size>"
-                : $"<size=24>FINAL EXHIBITION</size>\n<b>마지막 전시실</b>\n<size=24>LOCKED — 기록 {MuseumSession.CompletedCount} / 4</size>";
+            truthDoor.locked = !open;
+            truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
+            route.SetActive(open);
+            truthPlacard.text = open ? "최종 등록실   ·   OPEN" : "최종 등록실   ·   LOCKED";
+            lockLabel.text = open ? "<size=44>개방되었습니다</size>\n회색 문을 통과하십시오." : "<size=44>잠겨 있습니다</size>\n세 가지 검증 완료 후 이용 가능";
+            truthPlacard.color = open ? MuseumPalette.Success : MuseumPalette.Charcoal;
+            status.text = $"ASSESSMENT STATUS\n검증 진행 현황     {count}/3\n";
+            string[] icons = { "●", "▲", "■" };
+            foreach (var info in MuseumExhibitions.All)
+            {
+                string color = ColorUtility.ToHtmlStringRGB(info.Color);
+                string state = MuseumSession.Completed.Contains(info.id) ? "완료" : "미완료";
+                status.text += $"\n<color=#{color}>{icons[info.number-1]}</color>  {info.code}<pos=1850>{state}";
+            }
+            objective.text = open
+                ? "ALL ASSESSMENTS COMPLETE\n<size=210>3/3</size>\n다음 목표 · 회색 문으로 이동하기\n바닥 화살표를 따라가십시오."
+                : "YOUR MISSION\n\n세 가지 검증을 완료하십시오.\n순서는 자유입니다.\n\n왼쪽 스틱으로 이동하면\n문이 자동으로 열립니다.";
         }
 
         void Update()
@@ -136,10 +136,20 @@ namespace MuseumOfLies.CentralHall
                 if (g.DepthInside(head) > g.enterDepth) { Enter(g); break; }
             }
 
+            if (MuseumSession.FinalUnlocked && truthDoor && truthDoorPlane)
+            {
+                var delta = Vector3.ProjectOnPlane(truthDoorPlane.position - head, Vector3.up);
+                float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(rig.head.forward,Vector3.up), delta, Vector3.up);
+                string direction = Mathf.Abs(angle) < 25 ? "정면" : angle > 0 ? "오른쪽" : "왼쪽";
+                goal.text = $"<mark=#F5F3ECF0>  3/3   다음 목표 · 회색 문으로 이동하기    {direction}  {delta.magnitude:0.0} m  </mark>";
+                if (delta.magnitude < bestDistance - .4f) { bestDistance = delta.magnitude; lastProgress = Time.time; }
+                if (!reminded && Time.time - lastProgress > 18 && DialogueManager.Instance && !DialogueManager.Instance.IsPlaying)
+                    reminded = DialogueManager.Play("registration_hint");
+            }
             if (MuseumSession.FinalUnlocked && truthDoor && truthDoor.IsOpen && truthDoorPlane)
             {
                 var local = truthDoorPlane.InverseTransformPoint(head);
-                if (Mathf.Abs(local.x) < 1.2f && local.z > -0.9f && local.z < 0.5f) EnterTruthRoom();   // step up to the open door
+                if (Mathf.Abs(local.x) < 1.2f && local.z > 0.45f) EnterTruthRoom();   // step up to the open door
             }
         }
 

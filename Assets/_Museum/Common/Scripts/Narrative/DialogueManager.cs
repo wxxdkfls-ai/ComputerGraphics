@@ -208,14 +208,12 @@ namespace MuseumOfLies.Common
             if (_line >= _current.lines.Count) { Finish(); return; }
             var l = _current.lines[_line];
             var profile = _current.voiceProfile;
-            // 음성은 항상 원래 속도로 재생한다 — AudioSource.pitch로 속도를 바꾸면 음높이까지 내려가 목소리가 둔하게 들린다.
-            // 대사 종류별 차이는 줄 사이 정적(gap)으로만 준다.
-            const float rate = 1f;
+            float rate = MuseumSettings.VoiceRate / MuseumSettings.ClipBaseRate;
             float dur = Mathf.Max(minLineSeconds / rate, (l.text?.Length ?? 0) * secondsPerChar / rate);
             if (voice)
             {
                 voice.Stop();
-                voice.pitch = 1f;
+                voice.pitch = rate;
                 if (l.clip)
                 {
                     voice.clip = l.clip;

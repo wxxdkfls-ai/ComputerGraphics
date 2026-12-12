@@ -26,6 +26,14 @@ namespace MuseumOfLies.Common
         }
         public static void Issue(string id, bool succeeded)
         {
+            if (!succeeded && (id == "Weight" || id == "Ability"))
+            {
+                MuseumSession.SetRecord(id + ".interruption", "safety_exit");
+                MuseumSession.Export();
+                DialogueManager.StopAll();
+                DialogueManager.Play(id.ToLowerInvariant() + "_exit");
+                return;
+            }
             var flows = FindObjectsByType<ExhibitionFlow>(FindObjectsSortMode.None);
             foreach (var f in flows) if (f.exhibitionId == id) { f.IssueInternal(succeeded); return; }
             MuseumSession.CompleteExhibition(id, succeeded);
@@ -37,7 +45,7 @@ namespace MuseumOfLies.Common
             if (issuer) issuer.Issue(exhibitionId, succeeded);
             else MuseumSession.CompleteExhibition(exhibitionId, succeeded);
             DialogueManager.StopAll();
-            DialogueManager.Play(exhibitionId.ToLowerInvariant() + (!succeeded ? "_exit" : "_complete"));
+            DialogueManager.Play(exhibitionId.ToLowerInvariant() + "_complete");
         }
     }
 }

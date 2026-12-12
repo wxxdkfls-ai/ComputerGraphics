@@ -130,7 +130,7 @@ namespace MuseumOfLies.DoNothing
             {
                 instructionPanel.Show(true);
                 instructionPanel.SetContent(
-                    "EXHIBITION 04 — WAITING MANAGEMENT DEPARTMENT",
+                    "EXHIBITION 03 — WAITING MANAGEMENT DEPARTMENT",
                     "귀하에게 배정된 업무는 대기입니다",
                     $"{Mathf.RoundToInt(goalSeconds)}초 동안 정면을 바라보며 대기해 주십시오.\n\n" +
                     "•  게임 속 물체를 만지거나 고개를 허용 범위 이상 돌리면 대기 시간이 초기화됩니다.\n" +
@@ -393,7 +393,7 @@ namespace MuseumOfLies.DoNothing
             {
                 var opts = seen.Take(7).Select(e => e.displayName).ToList();
                 opts.Add("없음");
-                choicePanel.Ask("04 — 짧은 질문 1", "대기 중 가장 확인하고 싶었던 것은 무엇이었습니까?", opts, i =>
+                choicePanel.Ask("03 — 짧은 질문 1", "대기 중 가장 확인하고 싶었던 것은 무엇이었습니까?", opts, i =>
                 {
                     _wanted = i < 0 ? "—" : opts[i];
                     _log.Log(_attempt, 0f, "answer_wanted", _wanted);
@@ -406,7 +406,7 @@ namespace MuseumOfLies.DoNothing
         void AskReason()
         {
             if (_resetCount == 0) { ShowResult(); return; }
-            choicePanel.Ask("04 — 짧은 질문 2", "행동하게 되었다면 그 이유는 무엇이었습니까?", Reasons, i =>
+            choicePanel.Ask("03 — 짧은 질문 2", "행동하게 되었다면 그 이유는 무엇이었습니까?", Reasons, i =>
             {
                 _reason = i < 0 ? "—" : Reasons[i];
                 _log.Log(_attempt, 0f, "answer_reason", _reason);

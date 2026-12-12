@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using MuseumOfLies.Common;
 using UnityEngine;
 
@@ -115,3 +116,4 @@ namespace MuseumOfLies.TruthRoom
         }
     }
 }
+#endif

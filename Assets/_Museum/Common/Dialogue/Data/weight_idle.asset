@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: weight_idle
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 2
   dialogueId: weight_idle
   speaker: M.O.L.
   kind: 4
@@ -21,12 +22,13 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 2
   lines:
-  - text: "\uc11c\ub450\ub974\uc9c0 \uc54a\uc73c\uc154\ub3c4 \ub429\ub2c8\ub2e4."
+  - text: "\uC11C\uB450\uB974\uC9C0 \uC54A\uC73C\uC154\uB3C4 \uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: e39e2330b2ad04499ac6b42b0790f8b8, type: 3}
     pauseAfter: 0
-  - text: "\ud310\ub2e8\uc5d0 \ud544\uc694\ud55c \uc2dc\uac04\uc744 \uc0ac\uc6a9\ud574 \uc8fc\uc2ed\uc2dc\uc624."
+    skipPlayback: 0
+  - text: "\uD310\uB2E8\uC5D0 \uD544\uC694\uD55C \uC2DC\uAC04\uC744 \uC0AC\uC6A9\uD574
+      \uC8FC\uC2ED\uC2DC\uC624."
     clip: {fileID: 8300000, guid: c07a73638a6de4bf180b668ebccae0ae, type: 3}
     pauseAfter: 0
     skipPlayback: 1

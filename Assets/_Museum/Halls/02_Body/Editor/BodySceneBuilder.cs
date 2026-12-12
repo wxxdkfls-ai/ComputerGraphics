@@ -140,7 +140,7 @@ namespace MuseumOfLies.Body.EditorTools
             MuseumIntegrationBuilder.AddSafety();
             MuseumEnvironmentKit.BakeProbe("BODY Reflection",new Vector3(0,1.7f,1.3f),new Vector3(8,3.6f,8),Dir+"BodyReflection.exr");
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),Dir+"Body.unity");
-            var scenes=EditorBuildSettings.scenes.Where(x=>x.path!=Dir+"Body.unity").ToList();scenes.Add(new EditorBuildSettingsScene(Dir+"Body.unity",true));EditorBuildSettings.scenes=scenes.ToArray();AssetDatabase.SaveAssets();
+            var scenes=EditorBuildSettings.scenes.Where(x=>x.path!=Dir+"Body.unity").ToList();scenes.Add(new EditorBuildSettingsScene(Dir+"Body.unity",false));EditorBuildSettings.scenes=scenes.ToArray();AssetDatabase.SaveAssets();
         }
         static BodyCube CubePrefab(int color)
         {

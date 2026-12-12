@@ -97,7 +97,9 @@ namespace MuseumOfLies.Entrance
         {
             _onMain = onMain;
             if (rig == null) rig = FindFirstObjectByType<XRRig>();
-            if (rig && rig.origin) _spawn = rig.origin.position;
+
+            rig.TutorialActive = true;
+            rig.ApplyMovementSettings();
             CacheProviders();
             SetInput(false, false);
             ShowOnly(null);
@@ -176,13 +178,15 @@ namespace MuseumOfLies.Entrance
             primary.gameObject.SetActive(false);
             DialogueManager.StopAll();
 
-            // 본 콘텐츠 — 화면이 어두워진 동안 등록 공간을 정면에 두고 시작
+            // 본 콘텐츠 — 사용자가 선택한 시선 방향을 유지
             Current = State.Main;
             SceneTransition.FadeToBlack(0.8f);
             yield return new WaitForSeconds(0.9f);
             if (root) root.gameObject.SetActive(false);
-            FaceRegistration();
+
             RestoreInput();
+            rig.TutorialActive = false;
+            rig.ApplyMovementSettings();
             var cb = _onMain; _onMain = null;
             cb?.Invoke();
         }
@@ -308,16 +312,8 @@ namespace MuseumOfLies.Entrance
         IEnumerator AnchorSoon() { yield return new WaitForSeconds(0.5f); if (Current == State.Standby) Anchor(); }
         void OnApplicationFocus(bool focus) { if (focus && Current == State.Standby && root) StartCoroutine(AnchorSoon()); }
 
-        /// <summary>본 콘텐츠 시작: 화면이 완전히 어두운 동안 등록 공간 정면(시작 위치, +Z)을 바라보도록 XR Origin을 맞춘다. 장면 전환과 같은 처리.</summary>
-        void FaceRegistration()
-        {
-            var xo = rig && rig.origin ? rig.origin.GetComponent<Unity.XR.CoreUtils.XROrigin>() : null;
-            if (!xo || !xo.Camera) return;
-            xo.MatchOriginUpCameraForward(Vector3.up, Vector3.forward);
-            var cam = xo.Camera.transform.position;
-            xo.MoveCameraToWorldLocation(new Vector3(_spawn.x, cam.y, _spawn.z));
-        }
-        Vector3 _spawn;
+
+
 
         // ───────────── 입력 제한 ─────────────
         void CacheProviders()
@@ -330,7 +326,7 @@ namespace MuseumOfLies.Entrance
             _inputSaved = true;
         }
 
-        /// <summary>이 단계에서 허용하는 이동·회전만 켠다. 텔레포트는 XRRig에서 항상 꺼져 있다.</summary>
+        /// <summary>이 단계에서 허용하는 이동·회전만 켠다. 조작 연습 중에는 순간이동을 끈다.</summary>
         void SetInput(bool move, bool turn)
         {
             if (_move) _move.enabled = move;

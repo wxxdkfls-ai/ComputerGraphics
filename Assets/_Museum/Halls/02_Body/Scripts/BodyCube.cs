@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace MuseumOfLies.Body
@@ -46,3 +47,4 @@ namespace MuseumOfLies.Body
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Linq;
 using MuseumOfLies.Common;
 using TMPro;
@@ -278,3 +279,4 @@ namespace MuseumOfLies.Body
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using TMPro;
 using UnityEngine;
 using MuseumOfLies.Common;
@@ -39,3 +40,4 @@ namespace MuseumOfLies.Body
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using MuseumOfLies.Common;
 using TMPro;
 using UnityEngine;
@@ -47,3 +48,4 @@ namespace MuseumOfLies.CentralHall
         }
     }
 }
+#endif

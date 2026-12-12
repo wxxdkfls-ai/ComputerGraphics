@@ -65,7 +65,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             NoCol(MuseumEnvironmentKit.WorldBox("Lamp", desk, new Vector3(0, 2.093f, -0.09f), new Vector3(1.28f, 0.012f, 0.12f), MuseumEnvironmentKit.Mat("LightStrip"), 1f));
             MuseumNarrativeKit.AddTerminal(room, new Vector3(1.45f, 0, 1.35f), -25f);
 
-            // 정면 안내 화면 (HUMAN ARCHIVE PROJECT · 네 가지 검증 · 등록 번호) + 사전 자기 평가 선택지 — 같은 벽면
+            // 정면 안내 화면 (HUMAN ARCHIVE PROJECT · 세 가지 검증 · 등록 번호) + 사전 자기 평가 선택지 — 같은 벽면
             var boardUi = EntranceBoardBuilder.Build(room, new Vector3(0, 1.55f, FrontZ - 0.045f));
             var selfEval = MuseumUIBuilder.BuildChoicePanel(room, new Vector3(0, 1.5f, FrontZ - 0.06f), MuseumPalette.Charcoal);
 
@@ -113,6 +113,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Dim);
             MuseumInstitutionKit.WallText("Logo", "LogoKr", "Slogan", "Sign", "SignKr");
             // (the wall-mounted registration panel already carries its own lamp — see RegistrationWall)
+            MuseumIntegrationBuilder.AddSafety();
             EditorSceneManager.SaveScene(scene, ScenePath);
             MuseumEnvironmentKit.BakeProbe("ReflectionProbe", new Vector3(0, H / 2, cz), new Vector3(W, H, depth), Dir + "Entrance_Reflection.exr");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -124,7 +125,7 @@ namespace MuseumOfLies.Entrance.EditorTools
         }
 
         /// <summary>PROLOGUE 등록 설문 — 레퍼런스 "M.O.L. / REGISTRATION · 01 — 05 · 관람 전 확인 절차" 시안. 한 화면에 한 문항.</summary>
-        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n<b>그립</b>  물체 잡기     <b>트리거</b>  UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>일부 전시에는 가상 신체 움직임의 변화와\n갑작스러운 소리가 포함될 수 있습니다.\n불편하면 언제든 종료하십시오.\n\n<b>RECORDS</b>  머리·손 위치, 버튼 입력, 응답, 소요 시간을\n이 기기에만 기록합니다. 이름·연락처는 받지 않습니다.</size>";
+        internal const string ControlsBoardText = "<size=26><b>HOW TO VISIT</b></size>\n<b>왼쪽 스틱</b>  이동     <b>오른쪽 스틱</b>  회전\n<b>그립</b>  물체 잡기     <b>트리거</b>  UI 선택\n<b>A / X</b>  안내 넘기기\n<b>B / Y 2초</b>  체험 종료\n\n<size=26><b>SAFETY</b></size>\n<size=28>왼쪽 메뉴 버튼으로 체험을 중단할 수 있습니다.\n불편하면 언제든 종료하십시오.\n\n<b>RECORDS</b>  머리·손 위치, 버튼 입력, 응답, 소요 시간을\n이 기기에만 기록합니다. 이름·연락처는 받지 않습니다.</size>";
 
         static RegistrationPanel BuildRegistration(Vector3 pos)
         {

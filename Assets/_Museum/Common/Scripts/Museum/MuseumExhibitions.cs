@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MuseumOfLies.Common
 {
-    /// <summary>네 부서의 공통 정보 (마스터 기획서 §16, §22–25). 전시실 번호는 공간 식별 번호이며 순서를 강제하지 않는다.
+    /// <summary>세 부서의 공통 정보 (마스터 기획서 §16, §22–25). 전시실 번호는 공간 식별 번호이며 순서를 강제하지 않는다.
     /// 공개 제목(titleKr/titleEn/tagline)은 서비스형 이름으로 게임의 핵심을 숨기고, 실제 주제(themeKr/themeEn)는 진실의 방에서만 공개한다.
     /// id·code·씬 이름·기록 키는 변경하지 않는다.</summary>
     public sealed class ExhibitionInfo
@@ -43,18 +43,18 @@ namespace MuseumOfLies.Common
         };
         public static readonly ExhibitionInfo Ability = new ExhibitionInfo
         {
-            id = "Ability", number = 3, code = "ABILITY", titleKr = "재능을 보증합니다", titleEn = "TALENT GUARANTEE", tagline = "귀하의 능력을 확인하고 인증해 드립니다.", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
+            id = "Ability", number = 2, code = "ABILITY", titleKr = "내 손이 미리 알고 있었다", titleEn = "TALENT GUARANTEE", tagline = "귀하의 능력을 확인하고 인증해 드립니다.", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
             role = "능력 검정 응시자", task = "능력 검정을 수행하고 검정 기록을 발급받으십시오.",
             module = "ABILITY RECORD", moduleKr = "능력 기록", exhibition = MuseumPalette.Exhibition.Ability
         };
         public static readonly ExhibitionInfo DoNothing = new ExhibitionInfo
         {
-            id = "DoNothing", number = 4, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "곧 다음 안내가 제공될 예정입니다.", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
+            id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "곧 다음 안내가 제공될 예정입니다.", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
             role = "무행동 유지 업무 담당자", task = "정해진 시간 동안 아무것도 하지 마십시오.",
             module = "WILL RECORD", moduleKr = "의지 기록", exhibition = MuseumPalette.Exhibition.DoNothing
         };
 
-        public static readonly IReadOnlyList<ExhibitionInfo> All = new[] { Weight, Body, Ability, DoNothing };
+        public static readonly IReadOnlyList<ExhibitionInfo> All = new[] { Weight, Ability, DoNothing };
 
         public static ExhibitionInfo Get(string id)
         {

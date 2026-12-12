@@ -1781,9 +1781,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "\uC67C\uCABD \uBA54\uB274 \uBC84\uD2BC / Esc\uB85C \uC5F4\uAE30\xB7\uB2EB\uAE30\n\uC67C\uCABD
-    \uC2A4\uD2F1 \uC774\uB3D9 \xB7 \uC55E\uC73C\uB85C \uAE38\uAC8C \uBC00\uC5B4 \uC21C\uAC04\uC774\uB3D9
-    \uC870\uC900\n\uD2B8\uB9AC\uAC70 \uC774\uB3D9 \xB7 \uADF8\uB9BD \uCDE8\uC18C
-    \xB7 \uC624\uB978\uCABD \uC2A4\uD2F1 \uD68C\uC804"
+    \uC2A4\uD2F1 \uC774\uB3D9 \xB7 \uC624\uB978\uCABD \uC2A4\uD2F1 \uD68C\uC804\n\uD2B8\uB9AC\uAC70
+    \uC120\uD0DD \xB7 \uADF8\uB9BD \uC7A1\uAE30"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
@@ -5814,6 +5813,11 @@ MonoBehaviour:
   sustainSeconds: 0.7
   spotRadius: 0.6
   exitHoldSeconds: 2
+  handPositionTolerance: 0.1
+  handRotationTolerance: 30
+  handMotionSustain: 0.3
+  analogPressThreshold: 0.2
+  stickInputThreshold: 0.4
   rig: {fileID: 512418960}
   eyes: {fileID: 352942083}
   report: {fileID: 1073283421}
@@ -5945,7 +5949,7 @@ MonoBehaviour:
   leftHand: {fileID: 1496502723}
   rightHand: {fileID: 1496502722}
   locomotion: 1
-  walkSpeed: 1.4
+  walkSpeed: 2.2
   rayLength: 4
 --- !u!4 &512418961
 Transform:
@@ -6258,7 +6262,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC774\uB3D9 \uC18D\uB3C4  1.8 m/s"
+  m_text: "\uC2A4\uD2F1 \uC774\uB3D9 \uC18D\uB3C4  2.2 m/s"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
   m_sharedMaterial: {fileID: 6240574935984444604, guid: a204f5fbd24e44417a0e68555068649a, type: 2}
@@ -9356,7 +9360,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5475452774508980249, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_text
-      value: "\uB290\uB9BC 1.2"
+      value: "\uB290\uB9AC\uAC8C 1.5"
       objectReference: {fileID: 0}
     - target: {fileID: 6046820466606222281, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_Name
@@ -10687,7 +10691,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5475452774508980249, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_text
-      value: "\uBE60\uB984 2.4"
+      value: "\uBE60\uB974\uAC8C 2.7"
       objectReference: {fileID: 0}
     - target: {fileID: 6046820466606222281, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_Name
@@ -13758,7 +13762,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5475452774508980249, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_text
-      value: "\uAE30\uBCF8 1.8"
+      value: "\uBCF4\uD1B5 2.2"
       objectReference: {fileID: 0}
     - target: {fileID: 6046820466606222281, guid: 965b2d3e59e774655b5cb2f929c06a68, type: 3}
       propertyPath: m_Name

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using MuseumOfLies.Ability;
 using MuseumOfLies.Common;
@@ -97,3 +98,4 @@ namespace MuseumOfLies.Body
         }
     }
 }
+#endif

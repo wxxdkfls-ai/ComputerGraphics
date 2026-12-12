@@ -72,8 +72,8 @@ namespace MuseumOfLies.Common
 
         static void ToCentralHall(int completed)
         {
-            MuseumSession.Begin(); Prepare("CentralHall " + completed + "/4");
-            for (int i = 0; i < completed && i < 4; i++) { MuseumSession.EnterExhibition(MuseumSession.HallIds[i]); MuseumSession.CompleteExhibition(MuseumSession.HallIds[i]); }
+            MuseumSession.Begin(); Prepare("CentralHall " + completed + "/3");
+            for (int i = 0; i < completed && i < MuseumSession.HallIds.Length; i++) { MuseumSession.EnterExhibition(MuseumSession.HallIds[i]); MuseumSession.CompleteExhibition(MuseumSession.HallIds[i]); }
             MuseumSession.CurrentHall = null;
             SceneTransition.Load("CentralHall");
         }
@@ -86,9 +86,6 @@ namespace MuseumOfLies.Common
             MuseumSession.CurrentHall = null;
             void R(string k, string v) { if (MuseumSession.Record(k) == null) MuseumSession.SetRecord(k, v); }
             R("Registration.self_trust", "어느 정도 신뢰합니다.");
-            R("Body.status", "complete"); R("Body.max_hands", "4"); R("Body.hand4_first_lock", "12.6"); R("Body.hand4_moves", "7");
-            R("Body.hand3_lock_max", "24.3"); R("Body.hand4_lock_max", "11.6"); R("Body.hand4_practice", "18.2|11.4");
-            R("Body.after_removal_inputs_hand3", "0"); R("Body.after_removal_inputs_hand4", "2"); R("Body.ownership_hand3", "4"); R("Body.ownership_hand4", "2");
             R("Ability.status", "complete"); R("Ability.self_assessment", "그렇습니다"); R("Ability.corrected_trials", "5"); R("Ability.corrected_catches", "4");
             R("Ability.early_assists", "2"); R("Ability.late_assists", "1");
             R("DoNothing.status", "행동 감지"); R("DoNothing.duration", "46.30"); R("DoNothing.after_stimulus", "yes"); R("DoNothing.reason", "궁금해서");
@@ -111,12 +108,11 @@ namespace MuseumOfLies.Common
             Txt(rt, "개발 빌드에서만 보입니다. 두 스틱 동시 누르기 1초 / F1로 닫기", 24, Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.6f), 40, 92, 920, 40);
             var items = new List<(string, System.Action, Color)>
             {
-                ("중앙 홀  (0 / 4)", () => ToCentralHall(0), MuseumPalette.Ivory),
-                ("중앙 홀  (3 / 4)", () => ToCentralHall(3), MuseumPalette.Ivory),
+                ("중앙 홀  (0 / 3)", () => ToCentralHall(0), MuseumPalette.Ivory),
+                ("중앙 홀  (3 / 3)", () => ToCentralHall(3), MuseumPalette.Ivory),
                 ("01  무게", () => ToHall("Weight"), MuseumExhibitions.Weight.Color),
-                ("02  신체", () => ToHall("Body"), MuseumExhibitions.Body.Color),
-                ("03  능력", () => ToHall("Ability"), MuseumExhibitions.Ability.Color),
-                ("04  행동", () => ToHall("DoNothing"), MuseumExhibitions.DoNothing.Color),
+                ("02  능력", () => ToHall("Ability"), MuseumExhibitions.Ability.Color),
+                ("03  행동", () => ToHall("DoNothing"), MuseumExhibitions.DoNothing.Color),
                 ("진실의 방  (샘플 기록)", () => ToTruth(false), MuseumPalette.Ivory),
                 ("엔딩부터  (최종 등록)", () => ToTruth(true), MuseumPalette.Ivory),
                 ("프롤로그  (처음부터)", () => { MuseumSession.Begin(); SceneTransition.Load("Entrance"); }, MuseumPalette.Ivory),

@@ -10,7 +10,7 @@ namespace MuseumOfLies.CentralHall
     /// </summary>
     public class Gate : MonoBehaviour
     {
-        [Tooltip("0..3 — stable id of this physical door position")]
+        [Tooltip("0..2 — stable id of this physical door position")]
         public int index;
         public string positionLabel = "L1";        // for logs: L1 L2 R1 R2 (left/right side, near/far)
         public AutoDoor door;
@@ -25,10 +25,10 @@ namespace MuseumOfLies.CentralHall
         public Renderer accentStrip;               // thin colour strip under the white line
         public TMP_Text gateLabel;
         public TMP_Text placardTitle;              // "01  WEIGHT" + Korean title
-        [Tooltip("Accent materials in MuseumSession.HallIds order: Weight, Body, Ability, DoNothing")]
-        public Material[] hallMaterials = new Material[4];
+        [Tooltip("Accent materials in MuseumSession.HallIds order: Weight, Ability, DoNothing")]
+        public Material[] hallMaterials = new Material[3];
         [Tooltip("Lighter inset-line materials, same order as hallMaterials")]
-        public Material[] lineMaterials = new Material[4];
+        public Material[] lineMaterials = new Material[3];
         public Renderer[] leaves;                  // door leaves painted in the hall colour (공통 기획 A-03)
         public Renderer[] leafLines;               // inset line on the leaves
         public TMP_Text[] doorDigits;              // big number split across the two leaves ("0" | "1")
@@ -54,7 +54,7 @@ namespace MuseumOfLies.CentralHall
                         doorDigits[d].text = n[d].ToString();
                         if (info != null) doorDigits[d].color = Color.Lerp(info.Color, Common.MuseumPalette.Ivory, 0.85f);
                     }
-            if (gateLabel) gateLabel.text = info != null ? $"DEPT. {n}\n{info.titleEn}" : $"DEPT. {n}";
+            if (gateLabel) gateLabel.text = info != null ? $"{info.code}" : $"DEPT. {n}";
             if (placardTitle && info != null) placardTitle.text = $"<size=50><b>{info.titleKr}</b></size>\n<size=26>{info.tagline}</size>";
         }
 
