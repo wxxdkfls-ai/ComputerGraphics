@@ -106,6 +106,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             ctrl.rig = rig; ctrl.desk = desk; ctrl.board = boardUi; ctrl.selfEval = selfEval;
             ctrl.titleTexts = titles.ToArray(); ctrl.titleBars = bars.ToArray();
             ctrl.hallDoor = ad; ctrl.hallDoorPlane = doorRoot; ctrl.corridorFloor = corridor.GetComponent<Collider>(); ctrl.doorLight = light.GetComponent<Renderer>();
+            ctrl.systemCheck = EntranceSystemCheckBuilder.Build(null, rig);   // 시작 대기 → SYSTEM CHECK → 준비 완료 (사용자 테스트 개선)
             ctrl.lightOff = charcoal; ctrl.lightOn = MuseumInteractionKit.LampOn(); ctrl.roomTone = tone;
 
             // PROLOGUE 각성 (서사 기획 05): 어두운 회색 방, 정면 안내 패널 위 한 줄 조명 — THE COLD INSTITUTION Dim

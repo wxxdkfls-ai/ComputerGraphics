@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: syscheck_recenter
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 1
+  dialogueId: syscheck_recenter
+  speaker: M.O.L.
+  kind: 2
+  priority: 2
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC548\uB0B4 \uD654\uBA74\uC774 \uBCF4\uC774\uC9C0 \uC54A\uC744 \uB54C\uC5D0\uB294,
+      \uC815\uBA74 \uC7AC\uC124\uC815 \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 9365f8b99a58943c79252808f489ae3e, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uD654\uBA74\uC774 \uC9C0\uAE08 \uBC14\uB77C\uBCF4\uB294 \uBC29\uD5A5
+      \uC55E\uC5D0 \uB2E4\uC2DC \uB193\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 8e531e2a7d2d24081926bbd97c92af2d, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

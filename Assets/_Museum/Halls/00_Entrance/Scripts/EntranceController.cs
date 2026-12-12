@@ -20,6 +20,8 @@ namespace MuseumOfLies.Entrance
         public Transform desk;
         public EntranceBoard board;
         public ChoicePanel selfEval;
+        [Tooltip("시작 대기 → 조작 환경 확인 → 준비 완료. 비어 있으면 예전처럼 바로 프롤로그.")]
+        public EntranceSystemCheck systemCheck;
         public AutoDoor hallDoor;
         public Transform hallDoorPlane;        // +Z points through the door
         public Collider corridorFloor;
@@ -38,7 +40,7 @@ namespace MuseumOfLies.Entrance
         public static readonly string[] SelfEvalOptions = { "매우 신뢰합니다.", "어느 정도 신뢰합니다.", "잘 모르겠습니다.", "신뢰하지 않습니다." };
         static readonly int[] SelfEvalScale = { 5, 4, 3, 1 };   // 기존 1–5 확신도 기록과 호환 (진실의 방 비교용)
 
-        enum State { Idle, Prologue, Registered, Leaving }
+        enum State { Standby, Idle, Prologue, Registered, Leaving }
         State _state;
         ExperimentLogger _log;
         float _t0;
@@ -53,7 +55,15 @@ namespace MuseumOfLies.Entrance
             _t0 = Time.time;
             _log.Log(0, 0f, "session_start", $"session={MuseumSession.SessionId};visitor={MuseumSession.VisitorId};registration={MuseumSession.RegistrationNo}");
             if (selfEval) selfEval.Hide();
-            SceneTransition.FadeFromBlack(wakeFadeSeconds);
+            if (systemCheck)
+            {
+                // STANDBY: 오프닝 음성·자막·진행 타이머 없음. 사용자가 착용 후 직접 시작해야 프롤로그가 열린다.
+                _state = State.Standby;
+                if (board) board.Hide();
+                SceneTransition.FadeFromBlack(1f);
+                systemCheck.Run(BeginPrologue);
+            }
+            else SceneTransition.FadeFromBlack(wakeFadeSeconds);
             if (hallDoor) hallDoor.locked = true;
             if (doorLight && lightOff) doorLight.sharedMaterial = lightOff;
             if (roomTone) { roomTone.clip = ProceduralSfx.RoomTone(); roomTone.loop = true; roomTone.Play(); }
@@ -65,6 +75,17 @@ namespace MuseumOfLies.Entrance
         }
 
         void OnDestroy() { _log?.Close(); _anyButton?.Dispose(); }
+
+        /// <summary>준비 완료 화면에서 '검증 시작'을 누른 뒤 (화면이 어두운 상태) — 각성 페이드와 함께 첫 대사부터 시작.</summary>
+        void BeginPrologue()
+        {
+            if (_state != State.Standby) return;   // 한 번만
+            _t0 = Time.time;
+            _log.Log(0, 0f, "main_start", $"system_check={MuseumSession.Record("Registration.system_check")}");
+            SceneTransition.FadeFromBlack(wakeFadeSeconds);
+            _state = State.Prologue;
+            StartCoroutine(Prologue());
+        }
 
         void Update()
         {

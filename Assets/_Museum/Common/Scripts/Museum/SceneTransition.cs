@@ -45,6 +45,29 @@ namespace MuseumOfLies.Common
             _instance.StartCoroutine(_instance.Wake(seconds));
         }
 
+        /// <summary>장면 안에서 화면만 천천히 어두워진다 (예: 조작 확인 → 본 콘텐츠 시작). 다음 FadeFromBlack으로 밝아진다.</summary>
+        public static void FadeToBlack(float seconds)
+        {
+            if (_instance == null)
+            {
+                var go = new GameObject("[SceneTransition]");
+                DontDestroyOnLoad(go);
+                _instance = go.AddComponent<SceneTransition>();
+            }
+            _instance.StartCoroutine(_instance.Dim(seconds));
+        }
+
+        IEnumerator Dim(float seconds)
+        {
+            float from = _alpha;
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                SetAlpha(Mathf.Lerp(from, 1f, Mathf.SmoothStep(0f, 1f, t / seconds)));
+                yield return null;
+            }
+            SetAlpha(1f);
+        }
+
         IEnumerator Wake(float seconds)
         {
             SetAlpha(1f);

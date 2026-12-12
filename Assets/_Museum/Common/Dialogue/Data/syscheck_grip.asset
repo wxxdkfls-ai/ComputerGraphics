@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: syscheck_grip
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 1
+  dialogueId: syscheck_grip
+  speaker: M.O.L.
+  kind: 2
+  priority: 2
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uADF8\uB9BD \uBC84\uD2BC\uC744 \uB204\uB978 \uCC44\uB85C \uD050\uBE0C\uB97C
+      \uC7A1\uC544, \uD45C\uC2DC\uB41C \uC790\uB9AC\uC5D0 \uB193\uC544 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: c74eee52b00ec40fcb1e4a2c57a1a45b, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
