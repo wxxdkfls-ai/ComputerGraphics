@@ -18,7 +18,7 @@ namespace MuseumOfLies.Common
         public string themeEn;     // SENSATION
         public string deptEn;      // WEIGHT DISTRIBUTION DEPARTMENT
         public string deptKr;      // 무게 유통 부서
-        public string role;        // 임시 상품 감별 직원
+        public string role;        // 감각 인증
         public string task;        // YOUR TASK
         public string module;      // SENSATION RECORD
         public string moduleKr;    // 감각 기록
@@ -31,8 +31,8 @@ namespace MuseumOfLies.Common
     {
         public static readonly ExhibitionInfo Weight = new ExhibitionInfo
         {
-            id = "Weight", number = 1, code = "WEIGHT", titleKr = "무게를 팝니다", titleEn = "WEIGHT FOR SALE", tagline = "고객이 원하는 무게를 감별해 드립니다.", themeKr = "감각", themeEn = "PERCEPTION", deptEn = "WEIGHT DISTRIBUTION DEPARTMENT", deptKr = "무게 유통 부서",
-            role = "임시 상품 감별 직원", task = "상품의 무게를 확인하고 고객의 주문을 처리하십시오.",
+            id = "Weight", number = 1, code = "WEIGHT", titleKr = "무게를 팝니다", titleEn = "WEIGHT FOR SALE", tagline = "감각 인증  ·  상품 무게 감별", themeKr = "감각", themeEn = "PERCEPTION", deptEn = "WEIGHT DISTRIBUTION DEPARTMENT", deptKr = "무게 유통 부서",
+            role = "감각 인증", task = "감각 판단 기능을 확인하기 위해 상품의 무게를 감별하십시오.",
             module = "SENSATION RECORD", moduleKr = "감각 기록", exhibition = MuseumPalette.Exhibition.Weight
         };
         public static readonly ExhibitionInfo Body = new ExhibitionInfo
@@ -43,14 +43,14 @@ namespace MuseumOfLies.Common
         };
         public static readonly ExhibitionInfo Ability = new ExhibitionInfo
         {
-            id = "Ability", number = 2, code = "ABILITY", titleKr = "내 손이 미리 알고 있었다", titleEn = "TALENT GUARANTEE", tagline = "귀하의 능력을 확인하고 인증해 드립니다.", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
-            role = "능력 검정 응시자", task = "능력 검정을 수행하고 검정 기록을 발급받으십시오.",
+            id = "Ability", number = 2, code = "ABILITY", titleKr = "내 손이 미리 알고 있었다", titleEn = "TALENT GUARANTEE", tagline = "행동 수행 인증  ·  반응과 공 잡기", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
+            role = "행동 수행 인증", task = "반응과 행동 수행 기능을 확인하기 위해 버튼을 누르고 공을 잡으십시오.",
             module = "ABILITY RECORD", moduleKr = "능력 기록", exhibition = MuseumPalette.Exhibition.Ability
         };
         public static readonly ExhibitionInfo DoNothing = new ExhibitionInfo
         {
-            id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "곧 다음 안내가 제공될 예정입니다.", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
-            role = "무행동 유지 업무 담당자", task = "정해진 시간 동안 아무것도 하지 마십시오.",
+            id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "행동 조절 인증  ·  60초 대기", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
+            role = "행동 조절 인증", task = "행동 조절 상태를 확인하기 위해 정면의 눈을 보며 60초간 기다리십시오.",
             module = "WILL RECORD", moduleKr = "의지 기록", exhibition = MuseumPalette.Exhibition.DoNothing
         };
 

@@ -31,10 +31,10 @@ namespace MuseumOfLies.Common
             if (department) department.text = $"DEPARTMENT {info.Number}";
             if (numberTile) numberTile.color = c;
             if (numberText) numberText.text = info.Number;
-            if (code) code.text = info.titleEn;
+            if (code) code.text = info.code;
             if (titleKr) titleKr.text = tagline ? info.titleKr : $"{info.titleKr}<size=55%>   {info.tagline}</size>";
             if (tagline) tagline.text = info.tagline;
-            if (deptName) deptName.text = $"{info.deptEn}  ·  {info.deptKr}";
+            if (deptName) deptName.text = $"퇴실 승인 진행 현황   {MuseumSession.CompletedCount}/3";
             if (role) role.text = info.role;
             if (task) task.text = info.task;
             if (howTo) howTo.text = howToPlay;

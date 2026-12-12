@@ -144,10 +144,10 @@ namespace MuseumOfLies.Weight
                 intro.Show(true);
                 intro.SetContent("THE MUSEUM OF LIES · EXHIBITION 01 / WEIGHT",
                     "WEIGHT DISTRIBUTION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
-                    "YOUR ASSIGNMENT — 상품 감별 및 판매 담당자. 고객이 요청한 무게의 상품을 찾아 배송해 주십시오.\n" +
-                    "01 주문 확인  02 상품을 직접 들어 무게 비교  03 배송 위치에 배치  04 배송 버튼\n" +
-                    "조작: 왼쪽 스틱 이동 · 오른쪽 스틱 회전 · 그립 = 상품 잡기 · 버튼은 손으로 누르기(또는 레이 + 트리거) · B/Y 2초 = 종료\n" +
-                    "안내: 익명 행동 기록을 저장합니다. 손과 물체의 움직임이 다를 수 있습니다. 불편하면 언제든 중단할 수 있습니다.",
+                    "01  주문을 보고 입고 버튼을 누르세요.\\n" +
+                    "02  그립으로 상품을 들어 비교하고 배송 위치에 놓으세요.\\n" +
+                    "03  배송 버튼을 누르세요. 모든 주문과 마지막 질문을 마치면 인증됩니다.\\n" +
+                    "버튼은 손 또는 트리거로 선택합니다. B/Y 2초로 중단할 수 있습니다.",
                     MuseumPalette.Weight, "업무 시작  START SHIFT");
             }
             SetButtons(false, false, false, false);
@@ -546,7 +546,7 @@ namespace MuseumOfLies.Weight
             WeightResults.Publish(session);
             PublishRecords();
             ExhibitionFlow.Issue("Weight", session.completed);
-            task = "오른쪽 RECORD UNIT에서 업무 기록표를 받으세요.";
+            task = session.completed ? $"감각 인증 완료  {MuseumSession.CompletedCount}/3 · 오른쪽 초록 버튼으로 중앙 홀 복귀" : "인증 중단 · 오른쪽 초록 버튼으로 중앙 홀 복귀";
             Refresh();
             if (recordUnit)
             {
@@ -556,8 +556,8 @@ namespace MuseumOfLies.Weight
                     new[] { "ORDERS PROCESSED", "PRODUCTS INSPECTED", "LIFTS", "WORKING TIME", "SHIPPING STATUS" },
                     new[] { $"{session.deliveries:00} / {session.totalOrders:00}", $"{session.productsInspected:00}", $"{session.totalLifts:00}", $"{(int)time.TotalMinutes:00}:{time.Seconds:00}", session.completed ? "COMPLETE" : "ENDED" });
                 recordUnit.record.SetVisitor(MuseumSession.VisitorId ?? "LOCAL");
-                recordUnit.record.SetStamp("WEIGHT\nVERIFIED", true);
-                recordUnit.Issue();
+                recordUnit.record.SetStamp(session.completed ? "WEIGHT\nVERIFIED" : "STOPPED", session.completed);
+                recordUnit.Issue(session.completed);
             }
             else FinishVisit();
         }

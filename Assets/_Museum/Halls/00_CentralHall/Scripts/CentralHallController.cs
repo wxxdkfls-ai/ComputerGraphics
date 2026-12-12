@@ -14,7 +14,7 @@ namespace MuseumOfLies.CentralHall
         public AudioSource roomTone;
         public TMPro.TMP_Text status, objective, goal, lockLabel;
         public GameObject route;
-        float lastProgress, bestDistance;
+        float lastProgress, bestDistance, nextGoalUpdate;
         bool reminded;
 
         [Header("Final exhibition (Truth Room)")]
@@ -102,10 +102,10 @@ namespace MuseumOfLies.CentralHall
             truthDoor.locked = !open;
             truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
             route.SetActive(open);
-            truthPlacard.text = open ? "최종 등록실   ·   OPEN" : "최종 등록실   ·   LOCKED";
-            lockLabel.text = open ? "<size=44>개방되었습니다</size>\n회색 문을 통과하십시오." : "<size=44>잠겨 있습니다</size>\n세 가지 검증 완료 후 이용 가능";
+            truthPlacard.text = open ? "퇴실 절차   ·   OPEN" : "퇴실 절차   ·   LOCKED";
+            lockLabel.text = open ? "<size=44>개방되었습니다</size>\n회색 문을 통과하십시오." : "<size=44>잠겨 있습니다</size>\n세 가지 인증 완료 후 개방";
             truthPlacard.color = open ? MuseumPalette.Success : MuseumPalette.Charcoal;
-            status.text = $"ASSESSMENT STATUS\n검증 진행 현황     {count}/3\n";
+            status.text = $"EXIT AUTHORIZATION\n퇴실 승인 진행 현황     {count}/3\n";
             string[] icons = { "●", "▲", "■" };
             foreach (var info in MuseumExhibitions.All)
             {
@@ -114,8 +114,8 @@ namespace MuseumOfLies.CentralHall
                 status.text += $"\n<color=#{color}>{icons[info.number-1]}</color>  {info.code}<pos=1850>{state}";
             }
             objective.text = open
-                ? "ALL ASSESSMENTS COMPLETE\n<size=210>3/3</size>\n다음 목표 · 회색 문으로 이동하기\n바닥 화살표를 따라가십시오."
-                : "YOUR MISSION\n\n세 가지 검증을 완료하십시오.\n순서는 자유입니다.\n\n왼쪽 스틱으로 이동하면\n문이 자동으로 열립니다.";
+                ? "EXIT AUTHORIZED   ·   퇴실 승인\n<size=210>3/3</size>\n퇴실 승인 · 회색 문으로 이동하기\n바닥 화살표를 따라가십시오."
+                : "현재 목표\n\n세 가지 인증을 완료하고\n박물관에서 나가기\n\n순서는 자유입니다.\n\n왼쪽 스틱으로 이동하면\n문이 자동으로 열립니다.";
         }
 
         void Update()
@@ -136,12 +136,13 @@ namespace MuseumOfLies.CentralHall
                 if (g.DepthInside(head) > g.enterDepth) { Enter(g); break; }
             }
 
-            if (MuseumSession.FinalUnlocked && truthDoor && truthDoorPlane)
+            if (MuseumSession.FinalUnlocked && truthDoor && truthDoorPlane && Time.time >= nextGoalUpdate)
             {
+                nextGoalUpdate = Time.time + .1f;
                 var delta = Vector3.ProjectOnPlane(truthDoorPlane.position - head, Vector3.up);
                 float angle = Vector3.SignedAngle(Vector3.ProjectOnPlane(rig.head.forward,Vector3.up), delta, Vector3.up);
                 string direction = Mathf.Abs(angle) < 25 ? "정면" : angle > 0 ? "오른쪽" : "왼쪽";
-                goal.text = $"<mark=#F5F3ECF0>  3/3   다음 목표 · 회색 문으로 이동하기    {direction}  {delta.magnitude:0.0} m  </mark>";
+                goal.text = $"<mark=#F5F3ECF0>  3/3   퇴실 승인 · 회색 문으로 이동하기    {direction}  {delta.magnitude:0.0} m  </mark>";
                 if (delta.magnitude < bestDistance - .4f) { bestDistance = delta.magnitude; lastProgress = Time.time; }
                 if (!reminded && Time.time - lastProgress > 18 && DialogueManager.Instance && !DialogueManager.Instance.IsPlaying)
                     reminded = DialogueManager.Play("registration_hint");

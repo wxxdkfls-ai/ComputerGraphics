@@ -31,7 +31,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             TMP_Text T(string n, TMP_FontAsset f, float s, Color c, float x, float y, float w, float h, string t = "", TextAlignmentOptions al = TextAlignmentOptions.TopLeft)
             { var tx = MuseumUIBuilder.Text(n, panel, f, s, c, al, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); return tx; }
             T("Header", MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, W - P - 420, 50, 420, 40, "M.O.L. / SYSTEM", TextAlignmentOptions.TopRight);
-            sc.eyebrow = T("Eyebrow", MuseumUIBuilder.EnBold, 28, MuseumPalette.Charcoal, P, 50, 760, 40, "HUMAN ARCHIVE PROJECT");
+            sc.eyebrow = T("Eyebrow", MuseumUIBuilder.EnBold, 28, MuseumPalette.Charcoal, P, 50, 760, 40, "M.O.L.   /   SYSTEM STANDBY");
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Rule", panel, MuseumPalette.Black).rectTransform, P, 104, W - 2 * P, 3);
             sc.title = T("Title", MuseumUIBuilder.KrBold, 66, MuseumPalette.Black, P, 136, 860, 90, "THE MUSEUM OF LIES");
             sc.subtitle = T("Subtitle", MuseumUIBuilder.KrBold, 40, MuseumPalette.Charcoal, P, 230, 860, 56, "거짓말하는 박물관");

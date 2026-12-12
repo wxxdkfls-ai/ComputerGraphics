@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: ability_exit
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 2
   dialogueId: ability_exit
   speaker: M.O.L.
   kind: 5
@@ -21,11 +22,9 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 2
   lines:
-  - text: "\uacfc\uc5c5 \uc218\ud589 \uac80\uc99d\uc744 \uc885\ub8cc\ud558\uaca0\uc2b5\ub2c8\ub2e4."
-    clip: {fileID: 8300000, guid: e070c9ab2231048d4aab3d26d2decad7, type: 3}
+  - text: "\uD589\uB3D9 \uC218\uD589 \uC778\uC99D\uC744 \uC911\uB2E8\uD588\uC2B5\uB2C8\uB2E4.
+      \uC911\uC559 \uD640\uB85C \uB3CC\uC544\uAC00 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 1fec42d7e0ee24657b02dbcaa52e15f7, type: 3}
     pauseAfter: 0
-  - text: "\uc218\ud589\ud55c \uad6c\uac04\uc758 \uae30\ub85d\ub9cc \ubcf4\uc874\ud558\uaca0\uc2b5\ub2c8\ub2e4."
-    clip: {fileID: 8300000, guid: 4a25cf3cdd2cb4cefacce70da53a7c0d, type: 3}
-    pauseAfter: 0
+    skipPlayback: 0

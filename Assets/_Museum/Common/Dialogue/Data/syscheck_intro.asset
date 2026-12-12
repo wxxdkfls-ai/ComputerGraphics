@@ -23,8 +23,7 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uAC80\uC99D\uC5D0 \uC55E\uC11C \uAE30\uBCF8\uC801\uC778 \uC870\uC791
-      \uD658\uACBD\uC744 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 79840b96aafa34cbe92638b8995aba07, type: 3}
+  - text: "\uAE30\uBCF8\uC801\uC778 \uC870\uC791 \uD658\uACBD\uC744 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 85661b0836e28488cbd6b8a4fbc7a614, type: 3}
     pauseAfter: 0
     skipPlayback: 0

@@ -19,6 +19,10 @@ namespace MuseumOfLies.DoNothing
             if (duration) duration.text = seconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
             if (reason) reason.text = endReason;
             if (serial) serial.text = MuseumSession.ObjectSerial;
+            var message = transform.Find("Msg")?.GetComponent<TMP_Text>();
+            string state = endReason == "체험 종료" ? "인증 중단" : "행동 조절 인증 완료";
+            if (message) message.text = $"{state}    ·    퇴실 승인 {MuseumSession.CompletedCount}/3";
+            if (confirm) confirm.SetText("중앙 홀 복귀", "→");
             if (barFill) { var r = barFill.rectTransform; r.sizeDelta = new Vector2(barWidth * Mathf.Clamp01(seconds / goal), r.sizeDelta.y); }
         }
     }

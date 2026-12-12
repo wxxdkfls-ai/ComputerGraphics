@@ -114,7 +114,7 @@ namespace MuseumOfLies.Entrance
         {
             // STANDBY — 음성·자막·기록 타이머 없음
             Current = State.Standby;
-            Page("HUMAN ARCHIVE PROJECT", "THE MUSEUM OF LIES", "거짓말하는 박물관",
+            Page("M.O.L.   /   SYSTEM STANDBY", "THE MUSEUM OF LIES", "거짓말하는 박물관",
                 "헤드셋을 편안하게 착용해 주십시오.\n준비가 완료되면 시작 버튼을 눌러 주십시오.",
                 "컨트롤러를 버튼 쪽으로 향하고, 검지 손가락의 트리거를 당기면 선택됩니다.", "");
             Buttons("시작하기", showSkip: false);
@@ -127,7 +127,7 @@ namespace MuseumOfLies.Entrance
             // SYSTEM CHECK
             Current = State.Tutorial; _startedAt = Time.time;
             MuseumSession.SetRecord("Registration.system_check", "started");
-            Page("SYSTEM CHECK", "조작 환경 확인", "", "검증에 앞서 기본적인 조작 환경을 확인하겠습니다.", "", StepsText(0));
+            Page("SYSTEM CHECK", "조작 환경 확인", "", "기본적인 조작 환경을 확인하겠습니다.", "", StepsText(0));
             Buttons(null, showSkip: true);
             yield return Say("syscheck_intro");
 
@@ -168,9 +168,9 @@ namespace MuseumOfLies.Entrance
             Current = State.Ready;
             Anchor();
             Page("SYSTEM CHECK  ·  COMPLETE", "준비 완료", "",
-                "조작 환경 확인이 끝났습니다.\n준비가 되면 검증 시작 버튼을 눌러 주십시오.",
+                "조작 환경 확인이 끝났습니다.\n준비가 되면 체험 시작 버튼을 눌러 주십시오.",
                 "버튼을 누르면 화면이 잠시 어두워진 뒤 M.O.L.의 안내가 시작됩니다.", "");
-            Buttons("검증 시작", showSkip: false);
+            Buttons("체험 시작", showSkip: false);
             if (!Skipped) DialogueManager.Play("syscheck_ready");
             _primaryPressed = false;
             while (!_primaryPressed) yield return null;

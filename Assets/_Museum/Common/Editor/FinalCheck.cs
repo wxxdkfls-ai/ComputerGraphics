@@ -26,7 +26,7 @@ public static class FinalCheck
         var c = Object.FindFirstObjectByType<TruthRoomController>();
         if(c.AtMark(Vector3.zero) || !c.AtMark(new Vector3(0,1.65f,2)) || c.AtMark(new Vector3(.6f,1.6f,2))) throw new System.Exception("Case trigger");
         Object.FindFirstObjectByType<SubtitleDisplay>().group.alpha=0;
-        Capture("../registration.png",new Vector3(0,1.62f,-2.6f),new Vector3(0,1.3f,2),55);
+        Capture("../exit-registration.png",new Vector3(0,1.62f,-2.6f),new Vector3(0,1.3f,2),55);
         foreach(var path in Scenes.Skip(2).Take(3))
         {
             var scene=EditorSceneManager.OpenScene(path);
@@ -49,9 +49,9 @@ public static class FinalCheck
         var hall=Object.FindFirstObjectByType<CentralHallController>();
         if(hall.gates.Count!=3 || Object.FindObjectsByType<AutoDoor>(FindObjectsSortMode.None).Length!=4) throw new System.Exception("Doors");
         Object.FindFirstObjectByType<SubtitleDisplay>().group.alpha=0;
-        Capture("../front.png",new Vector3(0,1.65f,-1.6f),new Vector3(0,2.3f,6),53);
-        Capture("../entry.png",hall.defaultSpawn.position+Vector3.up*1.65f,new Vector3(0,1.65f,6),89);
-        Capture("../overview.png",new Vector3(0,5.08f,-5.64f),new Vector3(0,1.1f,1.1f),72);
+        Capture("../exit-front.png",new Vector3(0,1.65f,-1.6f),new Vector3(0,2.3f,6),53);
+        Capture("../exit-entry.png",hall.defaultSpawn.position+Vector3.up*1.65f,new Vector3(0,1.65f,6),89);
+        Capture("../exit-overview.png",new Vector3(0,5.08f,-5.64f),new Vector3(0,1.1f,1.1f),72);
         MuseumSession.Begin();
         foreach(var gate in hall.gates)
         {
@@ -60,7 +60,7 @@ public static class FinalCheck
             hall.RefreshStatus();
             if(hall.truthDoor.locked==MuseumSession.FinalUnlocked || hall.route.activeSelf!=MuseumSession.FinalUnlocked) throw new System.Exception("Final door");
         }
-        Capture("../open.png",new Vector3(0,1.62f,1),new Vector3(0,1.6f,-6),57);
+        Capture("../exit-open.png",new Vector3(0,1.62f,1),new Vector3(0,1.6f,-6),57);
         MuseumSession.Begin();
     }
     public static void Release()
@@ -75,7 +75,7 @@ public static class FinalCheck
                 dependency.Contains("/Audio/MOL/truth_") && !dependency.EndsWith("truth_end_thanks_0.wav"))
                 throw new System.Exception("Legacy dependency " + dependency);
         Debug.Log("Verified scene dependencies");
-        var report=BuildPipeline.BuildPlayer(Scenes,"../MuseumOfLies-FinalExhibit.apk",BuildTarget.Android,BuildOptions.None);
+        var report=BuildPipeline.BuildPlayer(Scenes,"../MuseumOfLies-ExitAuthorization.apk",BuildTarget.Android,BuildOptions.None);
         Debug.Log("APK RESULT "+report.summary.result);
         if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded) throw new System.Exception("Android build failed");
     }

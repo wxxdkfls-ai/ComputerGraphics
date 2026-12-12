@@ -9,8 +9,13 @@ namespace MuseumOfLies.Common
         public string exhibitionId;
         public RecordModuleIssuer issuer;
         bool issued;
+        AudioSource confirmation;
+        AudioClip chime;
         void Start()
         {
+            confirmation = gameObject.AddComponent<AudioSource>();
+            confirmation.playOnAwake = false;
+            chime = ProceduralSfx.Ding();
             MuseumSession.EnsureStarted();
             if (MuseumSession.CurrentHall != exhibitionId) MuseumSession.EnterExhibition(exhibitionId);
             DialogueManager.Play(exhibitionId.ToLowerInvariant() + "_intro");
@@ -45,6 +50,8 @@ namespace MuseumOfLies.Common
             if (issuer) issuer.Issue(exhibitionId, succeeded);
             else MuseumSession.CompleteExhibition(exhibitionId, succeeded);
             DialogueManager.StopAll();
+            if (!issuer || !issuer.source || !issuer.issueClip)
+                confirmation.PlayOneShot(chime, .65f);
             DialogueManager.Play(exhibitionId.ToLowerInvariant() + "_complete");
         }
     }

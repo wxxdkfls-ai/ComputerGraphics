@@ -7,12 +7,12 @@ using UnityEngine.UI;
 
 namespace MuseumOfLies.Entrance.EditorTools
 {
-    /// <summary>PROLOGUE 정면 안내 화면 — 기관 모니터처럼 어두운 화면에 세 페이지 (HUMAN ARCHIVE PROJECT · 세 가지 검증 · 등록 번호).</summary>
+    /// <summary>PROLOGUE 정면 안내 화면 — 기관 모니터처럼 어두운 화면에 세 페이지 (퇴실 승인 · 인증 안내 · 요청 번호).</summary>
     public static class EntranceBoardBuilder
     {
         const float W = 1200, H = 720;
-        static readonly string[] ProjectKr = { "감각", "능력", "행동" };
-        static readonly string[] ProjectEn = { "PERCEPTION", "AGENCY", "VOLITION" };
+        static readonly string[] ProjectKr = { "감각 인증", "행동 수행 인증", "행동 조절 인증" };
+        static readonly string[] ProjectEn = { "WEIGHT", "ABILITY", "DO NOTHING" };
         static readonly string[] AssessEn = { "01  /  SENSORY ASSESSMENT", "02  /  PERFORMANCE ASSESSMENT", "03  /  BEHAVIORAL REGULATION" };
         static readonly string[] AssessKr = { "감각 판단 능력", "과업 수행 능력", "행동 조절 능력" };
 
@@ -31,11 +31,11 @@ namespace MuseumOfLies.Entrance.EditorTools
             Image Box(Transform p, string n, Color c, float x, float y, float w, float h, bool round = false)
             { var i = MuseumUIBuilder.Img(n, p, c); if (round) i.sprite = knob; MuseumUIBuilder.TopLeft(i.rectTransform, x, y, w, h); return i; }
 
-            // 0 — HUMAN ARCHIVE PROJECT
+            // 0 — EXIT REQUEST
             var p0 = Page("Page_Project");
-            T(p0.transform, "Eyebrow", "신규 기록 수집원 지원자    /    A-0123", MuseumUIBuilder.KrRegular, 26, dim, 70, 60, 1060, 40);
-            T(p0.transform, "Title", "YOUR MISSION     ·     0/3", MuseumUIBuilder.EnBold, 72, MuseumPalette.Ivory, 70, 110, 1060, 100);
-            T(p0.transform, "TitleKr", "세 가지 검증 완료 후 최종 등록실로 이동하십시오.", MuseumUIBuilder.KrBold, 41, MuseumPalette.Ivory, 70, 210, 1060, 60);
+            T(p0.transform, "Eyebrow", "입장 기록 없음     /     퇴실 보류", MuseumUIBuilder.KrRegular, 26, dim, 70, 60, 1060, 40);
+            T(p0.transform, "Title", "EXIT AUTHORIZATION   0/3", MuseumUIBuilder.EnBold, 65, MuseumPalette.Ivory, 70, 110, 1060, 100);
+            T(p0.transform, "TitleKr", "세 가지 인증을 마치고 회색 문으로 나가십시오.", MuseumUIBuilder.KrBold, 41, MuseumPalette.Ivory, 70, 210, 1060, 60);
             Box(p0.transform, "Rule", Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.25f), 70, 300, 1060, 2);
             var items = new CanvasGroup[3];
             for (int i = 0; i < 3; i++)
@@ -50,14 +50,14 @@ namespace MuseumOfLies.Entrance.EditorTools
                 if (i == 1) { Box(t, "G1", col, 70, 110, 28, 35); Box(t, "G2", col, 106, 80, 28, 65); Box(t, "G3", col, 142, 50, 28, 95); }
                 if (i == 2) { Box(t, "G1", col, 50, 92, 140, 8); Box(t, "G2", col, 112, 70, 16, 52); }
                 T(t, "En", ProjectEn[i], MuseumUIBuilder.EnRegular, 24, dim, 0, 205, 240, 34);
-                T(t, "Kr", ProjectKr[i], MuseumUIBuilder.KrBold, 38, MuseumPalette.Ivory, 0, 240, 240, 52);
+                T(t, "Kr", ProjectKr[i], MuseumUIBuilder.KrBold, 32, MuseumPalette.Ivory, 0, 240, 240, 52);
             }
             board.projectItems = items;
 
-            // 1 — 세 가지 기초 검증 (상세한 조작 방식은 공개하지 않는다)
+            // 1 — 퇴실에 필요한 세 가지 인증 (상세한 조작 방식은 공개하지 않는다)
             var p1 = Page("Page_Assessments");
-            T(p1.transform, "Eyebrow", "APPLICANT REGISTRATION  /  BASIC ASSESSMENTS", MuseumUIBuilder.KrRegular, 26, dim, 70, 60, 1060, 40);
-            T(p1.transform, "Title", "세 가지 기초 검증", MuseumUIBuilder.KrBold, 56, MuseumPalette.Ivory, 70, 110, 1060, 80);
+            T(p1.transform, "Eyebrow", "EXIT AUTHORIZATION", MuseumUIBuilder.KrRegular, 26, dim, 70, 60, 1060, 40);
+            T(p1.transform, "Title", "퇴실에 필요한 세 가지 인증", MuseumUIBuilder.KrBold, 56, MuseumPalette.Ivory, 70, 110, 1060, 80);
             var rows = new CanvasGroup[3];
             for (int i = 0; i < 3; i++)
             {
@@ -72,12 +72,12 @@ namespace MuseumOfLies.Entrance.EditorTools
 
             // 2 — 등록 번호 (이후 모든 기록·명판에서 같은 번호)
             var p2 = Page("Page_Registration");
-            T(p2.transform, "Eyebrow", "HUMAN ARCHIVE PROJECT", MuseumUIBuilder.EnRegular, 28, dim, 70, 60, 1060, 40);
-            T(p2.transform, "Label", "REGISTRATION NO.", MuseumUIBuilder.EnRegular, 34, MuseumPalette.Ivory, 70, 140, 1060, 50);
+            T(p2.transform, "Eyebrow", "EXIT REQUEST", MuseumUIBuilder.EnRegular, 28, dim, 70, 60, 1060, 40);
+            T(p2.transform, "Label", "REQUEST NO.", MuseumUIBuilder.EnRegular, 34, MuseumPalette.Ivory, 70, 140, 1060, 50);
             T(p2.transform, "Number", MuseumSession.RegistrationNo, MuseumUIBuilder.Numeric, 170, MuseumPalette.Ivory, 60, 190, 1080, 210);
             Box(p2.transform, "Rule", Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.25f), 70, 440, 1060, 2);
-            T(p2.transform, "Class", "CLASSIFICATION:  APPLICANT", MuseumUIBuilder.Numeric, 34, MuseumPalette.Ivory, 70, 480, 1060, 50);
-            T(p2.transform, "Status", "STATUS:  ASSESSMENT PENDING", MuseumUIBuilder.Numeric, 34, dim, 70, 540, 1060, 50);
+            T(p2.transform, "Class", "CHECKING ENTRY RECORD", MuseumUIBuilder.Numeric, 34, MuseumPalette.Ivory, 70, 480, 1060, 50);
+            T(p2.transform, "Status", "PROCESSING EXIT REQUEST", MuseumUIBuilder.Numeric, 34, dim, 70, 540, 1060, 50);
 
             board.pages = new[] { p0, p1, p2 };
             return board;

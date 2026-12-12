@@ -4,19 +4,15 @@
       "id": "weight_intro",
       "kind": "ExhibitionIntro",
       "priority": 2,
-      "maxPlay": 1,
+      "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "감각 판단 검증실에 오신 것을 환영합니다.",
-        "기록 수집원은 수치만으로 설명할 수 없는 물체의 특성을 판단할 수 있어야 합니다.",
-        "이번 검증에서는 상품 감별 업무를 수행하시게 됩니다.",
-        "상품을 직접 들어 보고, 귀하의 감각을 바탕으로 주문을 처리해 주십시오.",
-        "기계가 대신 판단하지는 않겠습니다."
+        "퇴실에 필요한 감각 판단 기능을 확인하기 위해 상품의 무게를 감별해 주십시오."
       ],
       "profile": "N",
-      "skipLines": [
-        1
+      "voiceFiles": [
+        "exit_weight_intro_0.wav"
       ]
     },
     {
@@ -27,34 +23,26 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "상품 감별 업무가 완료되었습니다.",
-        "귀하께서 어떤 상품을 선택하셨는지 기록했습니다. [1.5]",
-        "선택하기 전의 행동도 남겨 두었습니다.",
-        "감각 판단 검증이 종료되었습니다."
+        "감각 인증이 완료되었습니다. 오른쪽 발급기에서 중앙 홀로 돌아가 주십시오."
       ],
       "profile": "S",
-      "skipLines": [
-        3
+      "voiceFiles": [
+        "exit_weight_complete_0.wav"
       ]
     },
     {
       "id": "ability_intro",
       "kind": "ExhibitionIntro",
       "priority": 2,
-      "maxPlay": 1,
+      "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "과업 수행 검증실에 오신 것을 환영합니다.",
-        "기록 수집원은 반복적인 업무를 통해 자신의 수행 능력을 향상시킬 수 있어야 합니다.",
-        "이번 검증에서는 날아오는 공을 잡는 과업을 수행하시게 됩니다.",
-        "각 검증의 결과는 자동으로 기록됩니다.",
-        "평소와 같이 행동해 주십시오."
+        "반응과 행동 수행 기능을 확인하기 위해 순서대로 버튼을 누르고 공을 잡아 주십시오."
       ],
       "profile": "G",
-      "skipLines": [
-        1,
-        3
+      "voiceFiles": [
+        "exit_ability_intro_0.wav"
       ]
     },
     {
@@ -65,67 +53,26 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "과업 수행 검증이 종료되었습니다.",
-        "귀하의 수행 기록이 정상적으로 확보되었습니다."
+        "행동 수행 인증이 완료되었습니다. 오른쪽 발급기에서 중앙 홀로 돌아가 주십시오."
       ],
       "profile": "N",
-      "skipLines": [
-        1
+      "voiceFiles": [
+        "exit_ability_complete_0.wav"
       ]
     },
     {
       "id": "donothing_intro",
       "kind": "ExhibitionIntro",
       "priority": 2,
-      "maxPlay": 1,
+      "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "행동 조절 검증실에 오신 것을 환영합니다.",
-        "기록 수집원에게는 업무를 수행하는 능력뿐만 아니라 대기할 수 있는 능력도 필요합니다.",
-        "이번 검증은 매우 간단합니다.",
-        "지정된 위치를 유지해 주십시오.",
-        "정면을 바라보신 채 일 분간 기다려 주십시오.",
-        "양쪽 컨트롤러를 그대로 두시고, 버튼과 스틱을 조작하지 마십시오.",
-        "움직임이나 입력이 확인되면 그 시점까지의 기록을 보존하겠습니다.",
-        "지금부터 관찰하겠습니다."
+        "행동 조절 상태를 확인하기 위해 정면의 눈을 바라보며 육십 초간 기다려 주십시오."
       ],
       "profile": "G",
-      "skipLines": [
-        1,
-        2
-      ]
-    },
-    {
-      "id": "donothing_reset_first",
-      "kind": "Reaction",
-      "priority": 1,
-      "maxPlay": 1,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "업무 중 움직임이 감지되었습니다.",
-        "다시 시작하겠습니다."
-      ],
-      "profile": "N",
-      "skipLines": [
-        0,
-        1
-      ]
-    },
-    {
-      "id": "donothing_reset_repeat",
-      "kind": "Reaction",
-      "priority": 1,
-      "maxPlay": 2,
-      "canSkip": true,
-      "cooldown": 20,
-      "lines": [
-        "아무것도 하지 않는 일에 특별한 기술이 필요할 줄은 몰랐습니다."
-      ],
-      "profile": "N",
-      "skipLines": [
-        0
+      "voiceFiles": [
+        "exit_donothing_intro_0.wav"
       ]
     },
     {
@@ -164,13 +111,11 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "어떠한 반응도 유효한 기록입니다.",
-        "행동 조절 검증이 완료되었습니다."
+        "행동 조절 인증이 완료되었습니다. 중앙 홀로 돌아가 주십시오."
       ],
       "profile": "N",
-      "skipLines": [
-        0,
-        1
+      "voiceFiles": [
+        "exit_donothing_complete_0.wav"
       ]
     },
     {
@@ -181,10 +126,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "감각 판단 검증을 종료하겠습니다.",
-        "현재까지의 감각 기록을 보존하겠습니다."
+        "상품 감별을 중단했습니다. 중앙 홀로 돌아가 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_weight_exit_0.wav"
+      ]
     },
     {
       "id": "ability_exit",
@@ -194,10 +141,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "과업 수행 검증을 종료하겠습니다.",
-        "수행한 구간의 기록만 보존하겠습니다."
+        "행동 수행 인증을 중단했습니다. 중앙 홀로 돌아가 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_ability_exit_0.wav"
+      ]
     },
     {
       "id": "ability_selfeval_saved",
@@ -379,14 +328,16 @@
       "id": "entrance_selfeval",
       "kind": "Main",
       "priority": 3,
-      "maxPlay": 1,
+      "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "검증을 시작하기 전에 한 가지 질문을 드리겠습니다.",
         "귀하는 자신의 감각과 판단을 신뢰하십니까?"
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_entrance_selfeval_0.wav"
+      ]
     },
     {
       "id": "weight_first_item",
@@ -538,9 +489,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "검증에 앞서 기본적인 조작 환경을 확인하겠습니다."
+        "기본적인 조작 환경을 확인하겠습니다."
       ],
-      "profile": "G"
+      "profile": "G",
+      "voiceFiles": [
+        "exit_syscheck_intro_0.wav"
+      ]
     },
     {
       "id": "syscheck_trigger",
@@ -638,9 +592,13 @@
       "cooldown": 0,
       "lines": [
         "조작 환경 확인이 완료되었습니다.",
-        "준비가 되면, 검증 시작 버튼을 눌러 주십시오."
+        "준비가 되면 체험 시작 버튼을 눌러 주십시오."
       ],
-      "profile": "G"
+      "profile": "G",
+      "voiceFiles": [
+        "exit_syscheck_ready_0.wav",
+        "exit_syscheck_ready_1.wav"
+      ]
     },
     {
       "id": "mission",
@@ -650,13 +608,16 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "안녕하세요. 인간 기록 보존 프로젝트에 지원해 주셔서 감사합니다.",
-        "귀하께서는 신규 기록 수집원 지원자입니다.",
-        "최종 등록을 위해 세 가지 검증 절차를 완료해 주십시오.",
-        "검증 순서는 자유입니다.",
-        "모든 검증을 완료하시면 귀하에게 적합한 자리가 마련됩니다."
+        "안녕하세요.",
+        "귀하의 퇴실 요청을 처리하고 있습니다.",
+        "잠시만 기다려 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_mission_0.wav",
+        "exit_mission_1.wav",
+        "exit_mission_2.wav"
+      ]
     },
     {
       "id": "go_hall",
@@ -690,9 +651,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "첫 번째 검증을 마쳤습니다. 남은 두 문 중 하나를 선택해 주십시오."
+        "첫 번째 인증을 마쳤습니다. 남은 두 문 중 하나를 선택해 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_one_done_0.wav"
+      ]
     },
     {
       "id": "two_done",
@@ -702,9 +666,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "한 가지 검증이 남았습니다. 진행 현황에서 남은 문을 확인해 주십시오."
+        "한 가지 인증이 남았습니다. 퇴실 승인 현황에서 남은 문을 확인해 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_two_done_0.wav"
+      ]
     },
     {
       "id": "registration_open",
@@ -714,12 +681,16 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "축하드립니다. 세 가지 검증을 모두 완료하셨습니다.",
-        "최종 등록실이 개방되었습니다.",
-        "중앙 홀의 회색 문으로 이동해 주십시오.",
-        "회색 문을 통과하시면 최종 등록 절차가 시작됩니다."
+        "세 가지 인증이 모두 완료되었습니다.",
+        "퇴실이 승인되었습니다.",
+        "중앙 홀의 회색 문을 통해 이동해 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_registration_open_0.wav",
+        "exit_registration_open_1.wav",
+        "exit_registration_open_2.wav"
+      ]
     },
     {
       "id": "registration_hint",
@@ -729,9 +700,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "회색 문을 통해 최종 등록실로 이동해 주십시오."
+        "퇴실하려면 회색 문을 통과해 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_registration_hint_0.wav"
+      ]
     },
     {
       "id": "case_enter",
@@ -741,24 +715,14 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "최종 등록실에 오신 것을 환영합니다.",
         "귀하에게 적합한 자리가 마련되었습니다.",
-        "등록을 위해 표시된 위치로 이동해 주십시오."
+        "표시된 위치에 서 주십시오."
       ],
-      "profile": "N"
-    },
-    {
-      "id": "case_position",
-      "kind": "Main",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "위치가 확인되었습니다.",
-        "최종 등록을 시작합니다."
-      ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_case_enter_0.wav",
+        "exit_case_enter_1.wav"
+      ]
     },
     {
       "id": "case_lock",
@@ -768,9 +732,12 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "필요한 인간 반응이 모두 수집되었습니다."
+        "귀하의 기록이 정상적으로 보존되었습니다."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "exit_case_lock_0.wav"
+      ]
     },
     {
       "id": "case_end",
@@ -785,6 +752,44 @@
       "profile": "N",
       "voiceFiles": [
         "truth_end_thanks_0.wav"
+      ]
+    },
+    {
+      "id": "missing_entry",
+      "kind": "Main",
+      "priority": 3,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "N",
+      "lines": [
+        "이상하군요. 귀하의 입장 기록이 존재하지 않습니다.",
+        "등록되지 않은 개체는 이 시설에서 나갈 수 없습니다.",
+        "퇴실을 원하신다면 세 가지 인증 절차를 완료해 주십시오.",
+        "모든 인증이 완료되면 회색 문이 개방됩니다.",
+        "협조해 주셔서 감사합니다."
+      ],
+      "maxPlay": 0,
+      "voiceFiles": [
+        "exit_missing_entry_0.wav",
+        "exit_missing_entry_1.wav",
+        "exit_missing_entry_2.wav",
+        "exit_missing_entry_3.wav",
+        "exit_missing_entry_4.wav"
+      ]
+    },
+    {
+      "id": "observe_now",
+      "kind": "Main",
+      "priority": 3,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "N",
+      "lines": [
+        "양손을 편하게 두고 정면의 눈을 바라봐 주십시오. 지금부터 관찰을 시작합니다."
+      ],
+      "maxPlay": 0,
+      "voiceFiles": [
+        "exit_observe_now_0.wav"
       ]
     }
   ]

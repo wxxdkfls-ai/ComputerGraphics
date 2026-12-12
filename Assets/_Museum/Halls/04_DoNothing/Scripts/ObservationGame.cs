@@ -105,9 +105,9 @@ namespace MuseumOfLies.DoNothing
                 instructionPanel.Show(true);
                 instructionPanel.SetContent("EXHIBITION 03 — WAITING DEPARTMENT", "1분 동안 제 눈을 바라봐 주십시오",
                     "•  바닥에 표시된 위치에 서 주십시오.\n" +
-                    "•  정면 화면의 눈을 바라보며 그대로 기다리시면 됩니다. 아무것도 하지 않으셔도 됩니다.\n" +
-                    "•  관찰이 시작되면 양쪽 컨트롤러를 움직이거나 버튼, 트리거, 그립, 스틱을 조작하지 마십시오.\n" +
-                    "•  작은 떨림은 허용합니다. 움직임이나 입력이 확인되면 해당 시점에서 관찰을 종료합니다.\n" +
+                    "•  정면의 눈을 바라보며 60초 동안 기다리세요.\n" +
+                    "•  양손을 편히 두고 버튼이나 스틱을 조작하지 마세요.\n" +
+                    "•  행동이 감지되면 관찰이 끝납니다. 이후 질문에 답하면 인증됩니다.\n" +
                     "•  체험은 언제든 B 또는 Y 버튼을 2초간 눌러 종료할 수 있습니다.",
                     MuseumPalette.DoNothing, "관찰 시작");
                 if (instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(Begin);
@@ -147,7 +147,7 @@ namespace MuseumOfLies.DoNothing
                         _hold = 0f;
                         _briefingFinished = false;
                         if (eyes) { eyes.SetOpen(1f, 1.6f); eyes.SetCaption("제 눈을 바라봐 주십시오."); }
-                        DialogueManager.Play("donothing_intro", () => _briefingFinished = true);
+                        DialogueManager.Play("observe_now", () => _briefingFinished = true);
                     }
                     break;
                 case State.Opening:
@@ -170,7 +170,7 @@ namespace MuseumOfLies.DoNothing
                 _previousSkipInput = _observationDialogue.skipInputEnabled;
                 _observationDialogue.skipInputEnabled = false;
             }
-            if (eyes) eyes.SetCaption("관찰 중");
+            if (eyes) eyes.SetCaption("정면의 눈을 바라보세요");
             foreach (var t in temptations) t.ClearSelection();
             _log.Log(0, 0f, "observation_start", $"base_yaw={_baseYaw:F1}");
         }
@@ -351,14 +351,16 @@ namespace MuseumOfLies.DoNothing
         void ShowReport(float seconds)
         {
             CurrentState = State.Report;
-            if (report) report.Show(seconds, goalSeconds, _endReason);
+
             if (_endReason == "체험 종료")
             {
+                if (report) report.Show(seconds, goalSeconds, _endReason);
                 MuseumSession.SetRecord("DoNothing.interruption", "safety_exit");
                 MuseumSession.Export();
                 return;
             }
-            ExhibitionFlow.Issue("DoNothing", _endReason == "관찰 완료");   // 행동 감지도 유효한 검증 완료 — 중도 종료(체험 종료)만 구분
+            ExhibitionFlow.Issue("DoNothing", _endReason == "관찰 완료");
+            if (report) report.Show(seconds, goalSeconds, _endReason);   // 행동 감지도 유효한 검증 완료 — 중도 종료(체험 종료)만 구분
         }
 
         void FinishVisit()

@@ -37,8 +37,11 @@ namespace MuseumOfLies.Weight
             if (completeButton) completeButton.SetInteractable(false);
         }
 
-        public void Issue()
+        bool certified;
+
+        public void Issue(bool completed = true)
         {
+            certified = completed;
             if (lamp && lampOn) lamp.sharedMaterial = lampOn;
             if (screen) screen.text = "WEIGHT INSPECTION RECORD\n\n기록표를 발급하고 있습니다…";
             if (card) { card.gameObject.SetActive(true); card.localPosition = cardHidden; if (grab) grab.enabled = false; }
@@ -56,7 +59,7 @@ namespace MuseumOfLies.Weight
             if (k < 1f) return;
             t = -1f;
             if (grab) grab.enabled = true;
-            if (screen) screen.text = "WEIGHT INSPECTION RECORD\n\n귀하의 상품 감별 기록이\n박물관에 등록되었습니다.\n\n초록 버튼 = 관람 완료";
+            if (screen) screen.text = (certified ? "감각 인증 완료" : "인증 중단") + $"\n퇴실 승인 {MuseumSession.CompletedCount}/3\n\n초록 버튼을 눌러\n중앙 홀로 돌아가세요.";
             if (completeButton) completeButton.SetInteractable(true);
             Printed?.Invoke();
         }

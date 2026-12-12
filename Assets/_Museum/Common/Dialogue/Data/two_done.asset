@@ -23,9 +23,9 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uD55C \uAC00\uC9C0 \uAC80\uC99D\uC774 \uB0A8\uC558\uC2B5\uB2C8\uB2E4.
-      \uC9C4\uD589 \uD604\uD669\uC5D0\uC11C \uB0A8\uC740 \uBB38\uC744 \uD655\uC778\uD574
-      \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 4307c2fc1d1524671844230b8b362a88, type: 3}
+  - text: "\uD55C \uAC00\uC9C0 \uC778\uC99D\uC774 \uB0A8\uC558\uC2B5\uB2C8\uB2E4.
+      \uD1F4\uC2E4 \uC2B9\uC778 \uD604\uD669\uC5D0\uC11C \uB0A8\uC740 \uBB38\uC744
+      \uD655\uC778\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 3e29112040cb04502932cd94687ec140, type: 3}
     pauseAfter: 0
     skipPlayback: 0

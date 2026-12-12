@@ -206,7 +206,7 @@ namespace MuseumOfLies.EditorTools
                 return text;
             }
             controller.monitor = Sign("Monitor",new Vector3(0,1.5f,1.04f),1330,700,70,
-                "FINAL REGISTRATION\n바닥 표시 안으로 이동하십시오\n<size=42>왼쪽 스틱으로 이동</size>");
+                "EXIT AUTHORIZATION\n퇴실 절차  ·  표시된 위치에 서 주십시오\n<size=42>왼쪽 스틱으로 이동</size>");
             Sign("Nameplate",new Vector3(0,2.65f,-1.14f),1240,250,144,"A-0123");
             controller.mannequin = new GameObject("Replica");
             controller.mannequin.transform.SetParent(station,false);

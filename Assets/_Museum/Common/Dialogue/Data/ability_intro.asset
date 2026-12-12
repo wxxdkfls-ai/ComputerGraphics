@@ -17,34 +17,15 @@ MonoBehaviour:
   speaker: M.O.L.
   kind: 1
   priority: 2
-  maxPlayCount: 1
+  maxPlayCount: 0
   cooldown: 0
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uACFC\uC5C5 \uC218\uD589 \uAC80\uC99D\uC2E4\uC5D0 \uC624\uC2E0 \uAC83\uC744
-      \uD658\uC601\uD569\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 27cee510d26244795ac9a38ec37532b1, type: 3}
-    pauseAfter: 0
-    skipPlayback: 0
-  - text: "\uAE30\uB85D \uC218\uC9D1\uC6D0\uC740 \uBC18\uBCF5\uC801\uC778 \uC5C5\uBB34\uB97C
-      \uD1B5\uD574 \uC790\uC2E0\uC758 \uC218\uD589 \uB2A5\uB825\uC744 \uD5A5\uC0C1\uC2DC\uD0AC
-      \uC218 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 00b451ec0333041c797ce1e78a8412ba, type: 3}
-    pauseAfter: 0
-    skipPlayback: 1
-  - text: "\uC774\uBC88 \uAC80\uC99D\uC5D0\uC11C\uB294 \uB0A0\uC544\uC624\uB294 \uACF5\uC744
-      \uC7A1\uB294 \uACFC\uC5C5\uC744 \uC218\uD589\uD558\uC2DC\uAC8C \uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 3e2e711f674184b67a50aee07c6c775a, type: 3}
-    pauseAfter: 0
-    skipPlayback: 0
-  - text: "\uAC01 \uAC80\uC99D\uC758 \uACB0\uACFC\uB294 \uC790\uB3D9\uC73C\uB85C
-      \uAE30\uB85D\uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 18e51154ee69f4e3c9192cc011f29fb5, type: 3}
-    pauseAfter: 0
-    skipPlayback: 1
-  - text: "\uD3C9\uC18C\uC640 \uAC19\uC774 \uD589\uB3D9\uD574 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 47b4d5281b6004215823085aa85451a8, type: 3}
+  - text: "\uBC18\uC751\uACFC \uD589\uB3D9 \uC218\uD589 \uAE30\uB2A5\uC744 \uD655\uC778\uD558\uAE30
+      \uC704\uD574 \uC21C\uC11C\uB300\uB85C \uBC84\uD2BC\uC744 \uB204\uB974\uACE0
+      \uACF5\uC744 \uC7A1\uC544 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 210dc672501c34ed2a572d01c677a04d, type: 3}
     pauseAfter: 0
     skipPlayback: 0

@@ -212,7 +212,7 @@ namespace MuseumOfLies.EditorTools
             ep.tagline = T("Tagline", MuseumUIBuilder.KrRegular, 28, MuseumPalette.Charcoal, TX, 214, W - TX - P, 36);
             ep.deptName = T("DeptName", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 270, W - 2 * P, 34);
             var rule = MuseumUIBuilder.Img("Rule", root, MuseumPalette.Black); MuseumUIBuilder.TopLeft(rule.rectTransform, P, 324, W - 2 * P, 3);
-            T("RoleLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 348, 400, 30).text = "ASSIGNED ROLE";
+            T("RoleLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 348, 400, 30).text = "EXIT AUTHORIZATION";
             ep.role = T("Role", MuseumUIBuilder.KrBold, 38, MuseumPalette.Black, P, 380, W - 2 * P, 54);
             T("TaskLabel", MuseumUIBuilder.EnBold, 22, MuseumPalette.Charcoal, P, 450, 400, 30).text = "YOUR TASK";
             ep.task = T("Task", MuseumUIBuilder.KrRegular, 34, MuseumPalette.Black, P, 482, W - 2 * P, 90, true);

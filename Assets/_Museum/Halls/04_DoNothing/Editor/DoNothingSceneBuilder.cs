@@ -80,7 +80,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var front = new GameObject("Front").transform; front.SetParent(room, false);
             NoCol(Box("MainPanel", front, new Vector3(0, 1.75f, FrontZ - 0.02f), new Vector3(4.4f, 2.62f, 0.04f), mMain, false));
             WorldText("Dept", front, new Vector3(-0.6f, 2.92f, FrontZ - 0.045f), 2800, 120, MuseumUIBuilder.EnBold, 92, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "WAITING MANAGEMENT DEPARTMENT").characterSpacing = 4;
-            WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 80, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-04");
+            WorldText("DeptNo", front, new Vector3(1.85f, 2.92f, FrontZ - 0.045f), 600, 120, MuseumUIBuilder.Numeric, 80, MuseumPalette.Ivory, TextAlignmentOptions.TopRight, "WD-03");
             WorldText("DeptSub", front, new Vector3(-0.6f, 2.78f, FrontZ - 0.045f), 2800, 70, MuseumUIBuilder.KrRegular, 44, MuseumPalette.Ivory, TextAlignmentOptions.TopLeft, "대기 관리 부서 · WAITING MANAGEMENT");
             NoCol(Box("Display_Frame", front, new Vector3(0, 1.6f, FrontZ - 0.06f), new Vector3(3.0f, 1.62f, 0.05f), mFrame, false));
             NoCol(Box("Display_Face", front, new Vector3(0, 1.6f, FrontZ - 0.088f), new Vector3(2.88f, 1.5f, 0.01f), CM("Black"), false));
@@ -93,7 +93,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             NoCol(Box("Z_B", zone, new Vector3(0, 0.002f, -zs / 2), new Vector3(zs, 0.004f, zt), mMain, false));
             NoCol(Box("Z_L", zone, new Vector3(-zs / 2, 0.002f, 0), new Vector3(zt, 0.004f, zs), mMain, false));
             NoCol(Box("Z_R", zone, new Vector3(zs / 2, 0.002f, 0), new Vector3(zt, 0.004f, zs), mMain, false));
-            var zoneLabel = WorldText("ZoneLabel", zone, new Vector3(0, 0.005f, -0.42f), 900, 120, MuseumUIBuilder.EnBold, 64, MuseumPalette.DoNothing, TextAlignmentOptions.Center, "WAITING AREA · 04");
+            var zoneLabel = WorldText("ZoneLabel", zone, new Vector3(0, 0.005f, -0.42f), 900, 120, MuseumUIBuilder.EnBold, 64, MuseumPalette.DoNothing, TextAlignmentOptions.Center, "WAITING AREA · 03");
             zoneLabel.transform.parent.localRotation = Quaternion.Euler(90f, 0, 0);
 
             // ── XR rig
@@ -139,7 +139,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             NoCol(Box("TowerStripe", right, new Vector3(1.199f, 1.5f, 0.45f), new Vector3(0.004f, 0.06f, 0.56f), mMain, false));
             NoCol(Box("Hatch", right, new Vector3(1.198f, 1.04f, 0.45f), new Vector3(0.006f, 0.2f, 0.3f), CM("Black"), false));
             NoCol(Box("CoinSlot", right, new Vector3(0.698f, 0.78f, 0.45f), new Vector3(0.006f, 0.02f, 0.09f), CM("Black"), false));
-            var unitLabel = WorldText("UnitLabel", right, new Vector3(0.698f, 0.62f, 0.45f), 400, 80, MuseumUIBuilder.Numeric, 34, MuseumPalette.Ivory, TextAlignmentOptions.Center, "DELIVERY 04-R");
+            var unitLabel = WorldText("UnitLabel", right, new Vector3(0.698f, 0.62f, 0.45f), 400, 80, MuseumUIBuilder.Numeric, 34, MuseumPalette.Ivory, TextAlignmentOptions.Center, "DELIVERY 03-R");
             unitLabel.transform.parent.localRotation = Quaternion.Euler(0, 90f, 0);
 
             // EVENT 04 — package
@@ -335,7 +335,7 @@ namespace MuseumOfLies.DoNothing.EditorTools
             TMP_Text T(string n, TMP_FontAsset f, float sz, Color c, float x, float y, float w, float h, string t, TextAlignmentOptions al = TextAlignmentOptions.TopLeft)
             { var tx = MuseumUIBuilder.Text(n, root, f, sz, c, al, t); MuseumUIBuilder.TopLeft(tx.rectTransform, x, y, w, h); tx.textWrappingMode = TextWrappingModes.NoWrap; return tx; }
             T("Header", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, P, 44, 700, 40, "M.O.L. / OBSERVATION REPORT");
-            T("No", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, W - P - 200, 44, 200, 40, "04", TextAlignmentOptions.TopRight);
+            T("No", MuseumUIBuilder.EnRegular, 28, MuseumPalette.Charcoal, W - P - 200, 44, 200, 40, "03", TextAlignmentOptions.TopRight);
             MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Bar", root, MuseumPalette.DoNothing).rectTransform, P, 96, W - 2 * P, 8);
             T("Title", MuseumUIBuilder.KrBold, 60, MuseumPalette.Black, P, 130, W - 2 * P, 80, "행동 관찰 결과서");
             T("DurLabel", MuseumUIBuilder.EnRegular, 26, MuseumPalette.Charcoal, P, 232, 600, 36, "OBSERVATION DURATION");

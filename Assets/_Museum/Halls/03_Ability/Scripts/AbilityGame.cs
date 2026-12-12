@@ -185,7 +185,7 @@ namespace MuseumOfLies.Ability
                     "ABILITY TESTING DEPARTMENT\n귀하의 능력을 검정합니다",
                     "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
                     "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
-                    "•  모든 검정이 끝나면 오른쪽 기록 발급기에서 능력 검정 기록표를 받습니다.\n" +
+                    "•  점수와 관계없이 모든 단계와 마지막 질문을 마치면 인증됩니다.\n" +
                     "•  언제든 B 또는 Y 버튼을 2초간 누르면 나갈 수 있습니다.",
                     Accent, "검정 시작");
             }
@@ -683,7 +683,7 @@ namespace MuseumOfLies.Ability
             if (scoreboard)
             {
                 scoreboard.SetTest("ABILITY CERTIFICATE", 0, 4); scoreboard.SetTime(-1f); scoreboard.SetDev("");
-                scoreboard.SetStatus("→ 오른쪽 RECORD UNIT에서 기록표를 받으세요"); scoreboard.SetProgress(1f);
+                scoreboard.SetStatus(completed ? $"행동 수행 인증 완료  {MuseumSession.CompletedCount}/3 · 오른쪽 발급기로" : "인증 중단 · 오른쪽 발급기로"); scoreboard.SetProgress(1f);
             }
             if (reactionDisplay) { reactionDisplay.Clear(); reactionDisplay.SetStatus("검정 종료"); }
 
@@ -697,9 +697,9 @@ namespace MuseumOfLies.Ability
                         new[] { "REACTION SCORE", "CATCH SCORE", "BEST COMBO", "TEST STATUS" },
                         new[] { $"{_rxScore:0000}", $"{catchScore:0000} · {caughtAll}/{thrownAll}", $"{_bestCombo}", completed ? "COMPLETE" : "ENDED" });
                     recordUnit.record.SetVisitor(VisitorId());
-                    recordUnit.record.SetStamp("ABILITY\nVERIFIED", true);
+                    recordUnit.record.SetStamp(completed ? "ABILITY\nVERIFIED" : "STOPPED", completed);
                 }
-                recordUnit.Issue();
+                recordUnit.Issue(completed);
             }
             else FinishVisit();
         }

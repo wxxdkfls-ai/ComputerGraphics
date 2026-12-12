@@ -67,7 +67,7 @@ namespace MuseumOfLies.CentralHall
         {
             Completed = done;
             if (!placardStatus) return;
-            placardStatus.text = !available ? "■  준비 중  ·  COMING SOON" : done ? "✓  COMPLETED  ·  재입장 가능 REVISIT" : "●  AVAILABLE  ·  입장 가능";
+            placardStatus.text = !available ? "■  준비 중  ·  COMING SOON" : done ? "✓  인증 완료  ·  재입장 가능" : "●  인증 대기  ·  입장 가능";
             placardStatus.color = !available ? Common.MuseumPalette.Charcoal : done ? Common.MuseumPalette.Success : Common.MuseumPalette.Charcoal;
         }
 

@@ -24,11 +24,11 @@ MonoBehaviour:
   requiredCompletedCount: -1
   lines:
   - text: "\uC870\uC791 \uD658\uACBD \uD655\uC778\uC774 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 87d85247d7da64fc8bab88c3234372f1, type: 3}
+    clip: {fileID: 8300000, guid: 2bddd53a68f0c418e99ca34c35c4fa41, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uC900\uBE44\uAC00 \uB418\uBA74, \uAC80\uC99D \uC2DC\uC791 \uBC84\uD2BC\uC744
+  - text: "\uC900\uBE44\uAC00 \uB418\uBA74 \uCCB4\uD5D8 \uC2DC\uC791 \uBC84\uD2BC\uC744
       \uB20C\uB7EC \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 0b29f48d9b78242719aff361f275b6d3, type: 3}
+    clip: {fileID: 8300000, guid: 95b139dc9be0843acbb94a09b1eefefc, type: 3}
     pauseAfter: 0
     skipPlayback: 0

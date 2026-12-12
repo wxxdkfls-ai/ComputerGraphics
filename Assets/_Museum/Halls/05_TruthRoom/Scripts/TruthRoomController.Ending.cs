@@ -38,8 +38,8 @@ namespace MuseumOfLies.TruthRoom
             DialogueManager.StopAll();
             float start = Time.time;
             sound.PlayOneShot(ProceduralSfx.Ding());
-            monitor.text = "APPLICANT   A-0123\n<size=43>FINAL REGISTRATION IN PROGRESS</size>";
-            DialogueManager.Play("case_position");
+            monitor.text = "EXIT AUTHORIZATION\n<size=52>퇴실 승인   ·   3/3</size>";
+
             yield return new WaitForSeconds(2.3f);
             sound.PlayOneShot(ProceduralSfx.DoorWhoosh(2.3f));
             for (float t = 0; t < 2.4f; t += Time.deltaTime)
@@ -50,12 +50,13 @@ namespace MuseumOfLies.TruthRoom
             SetClosure(1);
             sound.PlayOneShot(ProceduralSfx.Knock());
             while (DialogueManager.Instance && DialogueManager.Instance.IsPlaying) yield return null;
-            DialogueManager.Play("case_lock");
+
             yield return new WaitForSeconds(1);
-            monitor.text = "APPLICANT\n↓\n<size=100>EXHIBIT</size>";
+            monitor.text = "EXIT AUTHORIZATION\n↓\n<size=86>EXHIBIT REGISTRATION</size>";
             yield return new WaitForSeconds(1.7f);
             monitor.text = "<size=110>A-0123</size>\nHUMAN REPLICA\n인간 모사 개체\n<size=43>REGISTRATION COMPLETE    전시 등록 완료</size>";
             spotlight.intensity = 4;
+            DialogueManager.Play("case_lock");
             yield return new WaitForSeconds(3.2f);
             SceneTransition.FadeToBlack(.45f);
             yield return new WaitForSeconds(.5f);

@@ -6418,7 +6418,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WD-04
+  m_text: WD-03
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d0f981d448abf4046987db24725f8337, type: 2}
   m_sharedMaterial: {fileID: -9178273859303835380, guid: d0f981d448abf4046987db24725f8337, type: 2}
@@ -13271,7 +13271,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: DELIVERY 04-R
+  m_text: DELIVERY 03-R
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d0f981d448abf4046987db24725f8337, type: 2}
   m_sharedMaterial: {fileID: -9178273859303835380, guid: d0f981d448abf4046987db24725f8337, type: 2}
@@ -16183,7 +16183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "WAITING AREA \xB7 04"
+  m_text: "WAITING AREA \xB7 03"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 368b39e085c094974b4d54b6ad1198d7, type: 2}
   m_sharedMaterial: {fileID: 1787606645789986579, guid: 368b39e085c094974b4d54b6ad1198d7, type: 2}
@@ -17242,7 +17242,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 04
+  m_text: 03
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9a5152c2594c34078942de08a1733546, type: 2}
   m_sharedMaterial: {fileID: -2356968366420343986, guid: 9a5152c2594c34078942de08a1733546, type: 2}

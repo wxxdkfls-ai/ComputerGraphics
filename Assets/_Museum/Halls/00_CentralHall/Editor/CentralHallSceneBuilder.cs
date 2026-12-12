@@ -89,11 +89,11 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 gate.gateLabel.fontSize = 155;
                 gate.gateLabel.alignment = TextAlignmentOptions.Center;
                 gate.gateLabel.margin = new Vector4(0,0,0,280);
-                gate.gateLabel.text = "FINAL REGISTRATION";
+                gate.gateLabel.text = "EXIT PROCEDURE";
                 lockLabel = gate.placardTitle;
                 gate.placardStatus.text = "";
                 finalSign = WorldText("RegistrationSign",gate.transform,new Vector3(0,3.6f,-.08f),2400,280,
-                    MuseumUIBuilder.KrBold,114,MuseumPalette.Charcoal,TextAlignmentOptions.Center,"최종 등록실");
+                    MuseumUIBuilder.KrBold,114,MuseumPalette.Charcoal,TextAlignmentOptions.Center,"퇴실 절차");
                 Object.DestroyImmediate(gate);
             }
             for (int j=0; j<8; j++)
@@ -109,7 +109,7 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 MuseumUIBuilder.KrBold,102,MuseumPalette.Charcoal,TextAlignmentOptions.MidlineLeft,"");
             Placard(status.transform.parent,2.62f,1.74f);
             var objective = WorldText("Objective",room,new Vector3(3.72f,1.84f,5.93f),2440,1600,
-                MuseumUIBuilder.KrBold,96,MuseumPalette.Charcoal,TextAlignmentOptions.MidlineLeft,"");
+                MuseumUIBuilder.KrBold,87,MuseumPalette.Charcoal,TextAlignmentOptions.MidlineLeft,"");
             Placard(objective.transform.parent,2.62f,1.74f);
             var hud = WorldText("NextGoal",room,Vector3.zero,1500,160,MuseumUIBuilder.KrBold,36,
                 MuseumPalette.Charcoal,TextAlignmentOptions.Center,"");

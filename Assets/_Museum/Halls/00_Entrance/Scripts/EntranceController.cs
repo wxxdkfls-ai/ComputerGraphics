@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MuseumOfLies.Entrance
 {
-    /// <summary>대기 및 조작 안내 후 지원자 임무와 사전 자기 평가를 표시한다.</summary>
+    /// <summary>대기 및 조작 안내 후 퇴실 인증 목표와 사전 자기 평가를 표시한다.</summary>
     public class EntranceController : MonoBehaviour
     {
         public XRRig rig;
@@ -112,14 +112,17 @@ namespace MuseumOfLies.Entrance
                     panel.localScale *= distance / 1.55f;
                 }
             }
-            if (board) { board.Show(0); StartCoroutine(board.RevealProjectAll(0.35f)); }
+            if (board) board.Show(2);
             MuseumSession.SetRecord("Registration.number", MuseumSession.RegistrationNo);
             yield return Say("mission");
-            // SCENE 06 — 사전 자기 평가
+            roomTone.PlayOneShot(ProceduralSfx.DoorWhoosh(.7f));
+            yield return new WaitForSeconds(.75f);
+            if (board) { board.Show(0); StartCoroutine(board.RevealProjectAll(.35f)); }
+            yield return Say("missing_entry");
             yield return Say("entrance_selfeval");
             if (board) board.Hide();
             int answer = -1; bool answered = false; float asked = Time.time;
-            if (selfEval) selfEval.Ask("HUMAN ARCHIVE PROJECT  ·  " + MuseumSession.RegistrationNo, "귀하는 자신의 감각과 판단을 신뢰하십니까?", SelfEvalOptions, i => { answer = i; answered = true; });
+            if (selfEval) selfEval.Ask("EXIT REQUEST  ·  " + MuseumSession.RegistrationNo, "귀하는 자신의 감각과 판단을 신뢰하십니까?", SelfEvalOptions, i => { answer = i; answered = true; });
             else answered = true;
             while (!answered) yield return null;
             if (selfEval) selfEval.Hide();

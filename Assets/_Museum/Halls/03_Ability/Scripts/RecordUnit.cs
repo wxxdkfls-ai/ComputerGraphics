@@ -57,8 +57,11 @@ namespace MuseumOfLies.Ability
             if (doneConsole) doneConsole.armed = false;
         }
 
-        public void Issue()
+        bool certified;
+
+        public void Issue(bool completed = true)
         {
+            certified = completed;
             Issued = true;
             if (lamp && lampOn) lamp.sharedMaterial = lampOn;
             if (screenTitle) screenTitle.text = "ABILITY CERTIFICATE";
@@ -85,7 +88,7 @@ namespace MuseumOfLies.Ability
             {
                 _t = -1f;
                 if (_grab) _grab.enabled = true;
-                if (screenBody) screenBody.text = "모든 검정이 완료되었습니다.\n귀하의 검정 기록이 박물관에 등록되었습니다.\n상세 기록은 마지막 전시실에서 확인하실 수 있습니다.";
+                if (screenBody) screenBody.text = (certified ? "행동 수행 인증 완료" : "인증 중단") + $"   {MuseumSession.CompletedCount}/3\n관람 완료 버튼을 눌러 중앙 홀로 돌아가세요.";
                 if (screenButtons) screenButtons.SetActive(true);
                 if (doneConsole) doneConsole.armed = true;
                 Printed?.Invoke();
