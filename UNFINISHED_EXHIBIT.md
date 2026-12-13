@@ -10,12 +10,12 @@
    - 안전 종료(B/Y 2초, 안전 메뉴)는 모듈 없음. DO NOTHING은 행동 감지로 끝나도 모듈 지급.
 4. **CentralHall**: 보관대의 모듈을 같은 번호 슬롯에 삽입(잘못된 슬롯은 거부) → 1/3 · 2/3 · 3/3 → `전시 활성화` 버튼 → 회색 문 개방 → 직접 통과
 5. **TruthRoom**(마지막 전시실): 결과 패널 3개(선택) → 유리관 안 표시 위치 → 손 스캐너 → 마네킹 거울 동기화 → 관람 패스 최종 태그
-   → 유리관 봉쇄 · VISITOR→EXHIBIT · HUMAN REPLICA → 외부 고정 시점 → "전시되어 주셔서 감사합니다." → END + 선택 질문(YES/NO)
+   → 유리관 봉쇄 · VISITOR→EXHIBIT · HUMAN REPLICA → 외부 고정 시점(A-0117…A-0123 유리관 7개, 마지막이 플레이어 — 발표 자료 15) → "전시되어 주셔서 감사합니다." → END + 선택 질문(YES/NO)
 
 ## 상태 (원본은 `MuseumSession` 하나)
 - 체험관별 `StateOf(id)`: NotStarted → InProgress → ModuleAvailable(체험 완료) → Collected(모듈 집음) → Registered(슬롯 등록)
 - `PassIssued`, `PassTagged`, `RegisteredModules`(진행도 기준), `FinalActivated`(= `FinalUnlocked`, 회색 문), `PassIsExhibit`
-- 패스 번호 = 세션 `VisitorId` 숫자(`PassNumber`). 엔딩의 EXHIBIT NO.도 같은 번호.
+- 패스 번호 = 기존 등록 번호 `A-0123`(`PassNumber` = `RegistrationNo`). 엔딩의 EXHIBIT NO.도 같은 번호.
 - 새 관람(`MuseumSession.Begin`)은 모두 초기화.
 
 ## 코드

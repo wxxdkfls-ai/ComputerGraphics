@@ -288,10 +288,31 @@ namespace MuseumOfLies.EditorTools
             MuseumUIBuilder.Stretch(image.rectTransform);
             image.raycastTarget = false;
             controller.exteriorImage = image;
+            // 엔딩 외부 시점 (발표 자료 15 / TRUTH ROOM): 같은 유리관 7개가 한 줄 — A-0117 … A-0122는 이미 전시된 개체, 마지막 A-0123이 플레이어.
+            // 진행 중에는 꺼져 있고, 외부 시점 한 장면을 그릴 때만 켠다. 이전 개체를 소개하는 대사는 없다.
+            var row = new GameObject("ExhibitRow").transform; row.position = new Vector3(0,0,40f);
+            var rowFloor = Box("RowFloor",new Vector3(0,-.05f,40.5f),new Vector3(26f,.1f,8f),MuseumInteractionKit.Base("Black"));
+            rowFloor.transform.SetParent(row,true);
+            const float pitch = 2.75f;
+            for (int k=0;k<7;k++)
+            {
+                bool self = k==6;
+                var pos = new Vector3((k-3)*pitch,0,40f);
+                string serial = "A-"+(117+k).ToString("0000");
+                var cc = ExhibitCase(row,pos,glass,ivory,steel,glow,serial,self);
+                if (self) { controller.caseCenter = cc; continue; }
+                var fig = new GameObject("Figure_"+serial).transform; fig.SetParent(row,false);
+                fig.position = pos+Vector3.up*.05f; fig.rotation = Quaternion.Euler(0,180,0);
+                MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Figure(fig,false);
+                foreach (var r in fig.GetComponentsInChildren<Renderer>()) r.sharedMaterial = MuseumInstitutionKit.GlowMannequin();
+            }
+            row.gameObject.SetActive(false);
+            controller.exhibitRow = row.gameObject;
             var still = new GameObject("ExteriorCamera").AddComponent<Camera>();
-            still.transform.SetParent(room,false);
-            still.transform.position = new Vector3(1.35f,1.5f,-1.9f); still.transform.LookAt(new Vector3(0,1.25f,2f));
-            still.fieldOfView = 46; still.enabled = false; still.stereoTargetEye = StereoTargetEyeMask.None;
+            still.transform.SetParent(row,false);
+            still.transform.position = new Vector3(0,1.55f,40f-17.5f); still.transform.LookAt(new Vector3(0,1.3f,40f));
+            still.fieldOfView = 42; still.enabled = false; still.stereoTargetEye = StereoTargetEyeMask.None;
+            still.clearFlags = CameraClearFlags.SolidColor; still.backgroundColor = Color.black;
             controller.exteriorCamera = still;
             controller.screen = screen.gameObject;
             screen.gameObject.SetActive(false);
@@ -303,6 +324,28 @@ namespace MuseumOfLies.EditorTools
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(title,"새로운 관람 시작",650,690,500).Button.onClick,controller.NewVisit);
             title.gameObject.SetActive(false);
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),Scenes.Last());
+        }
+
+        /// <summary>엔딩 행렬용 유리관 (닫힌 상태) + 명판 + 위 조명. 반환값 = 안쪽 바닥 중심(바깥을 향함).</summary>
+        static Transform ExhibitCase(Transform row, Vector3 pos, Material glass, Material ivory, Material steel, Material glow, string plate, bool self)
+        {
+            var c = new GameObject(self ? "Case_Self" : "Case_"+plate).transform; c.SetParent(row,false); c.position = pos;
+            GameObject P(string n, Vector3 p, Vector3 s, Material m) => NoCol(MuseumEnvironmentKit.WorldBox(n,c,p,s,m,1,false,false));
+            P("Plinth",new Vector3(0,.02f,0),new Vector3(2.24f,.04f,2.24f),ivory);
+            P("Canopy",new Vector3(0,2.65f,0),new Vector3(2.24f,.14f,2.24f),steel);
+            P("Diffuser",new Vector3(0,2.57f,0),new Vector3(1.8f,.015f,1.8f),glow);
+            foreach (int sx in new[]{-1,1}) foreach (int sz in new[]{-1,1}) P("Frame",new Vector3(sx*1.09f,1.31f,sz*1.09f),new Vector3(.055f,2.56f,.055f),steel);
+            foreach (int sx in new[]{-1,1}) P("Glass",new Vector3(sx*1.09f,1.31f,0),new Vector3(.012f,2.54f,2.12f),glass);
+            P("Rear",new Vector3(0,1.31f,1.09f),new Vector3(2.12f,2.54f,.012f),glass);
+            P("Front",new Vector3(0,1.32f,-1.1f),new Vector3(2.12f,2.54f,.015f),glass);
+            var cv = MuseumUIBuilder.WorldCanvas("Nameplate",1240,250,false); cv.SetParent(c,false); cv.localPosition = new Vector3(0,2.65f,-1.14f);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Panel",cv,MuseumPalette.Charcoal).rectTransform);
+            var t = MuseumUIBuilder.Text("Label",cv,MuseumUIBuilder.KrBold,144,MuseumPalette.Ivory,TextAlignmentOptions.Center,plate); MuseumUIBuilder.Stretch(t.rectTransform);
+            var l = new GameObject("CaseLight").AddComponent<Light>(); l.transform.SetParent(c,false);
+            l.transform.localPosition = new Vector3(0,2.53f,-.48f); l.transform.localRotation = Quaternion.Euler(78,0,0);
+            l.type = LightType.Spot; l.range = 3.6f; l.spotAngle = 85; l.shadows = LightShadows.None; l.intensity = self ? 4f : 2.4f;
+            var center = new GameObject("CaseCenter").transform; center.SetParent(c,false); center.localPosition = new Vector3(0,.05f,0); center.localRotation = Quaternion.Euler(0,180,0);
+            return center;
         }
 
         static void CaptureReplica(TruthRoomController controller,UnityEngine.UI.RawImage image)

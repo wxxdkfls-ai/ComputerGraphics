@@ -203,8 +203,9 @@ namespace MuseumOfLies.Common
         /// <summary>엔딩: 관람 패스가 VISITOR → EXHIBIT 로 바뀐다.</summary>
         public static void MarkPassExhibit() { PassIsExhibit = true; QuestChanged?.Invoke(); }
 
-        /// <summary>관람 패스 번호 — 세션 VisitorId를 재사용한다 (엔딩의 EXHIBIT NO.도 같은 번호).</summary>
-        public static string PassNumber => Digits(VisitorId).PadLeft(4, '0');
+        /// <summary>관람 패스 번호 — 기존 개체 번호 체계(RegistrationNo, A-0123)를 재사용한다. 엔딩의 EXHIBIT NO.도 같은 번호.
+        /// 실제 기록 식별은 SessionId/VisitorId로 따로 한다.</summary>
+        public static string PassNumber => RegistrationNo;
 
         public static int CompletedCount => Completed.Count(h => HallIds.Contains(h));
 

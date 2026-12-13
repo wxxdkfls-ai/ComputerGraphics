@@ -127,12 +127,15 @@ namespace MuseumOfLies.TruthRoom
             var rt = new RenderTexture(1280, 720, 24) { name = "FinalExhibitShot" };
             exteriorCamera.targetTexture = rt;
             exteriorCamera.stereoTargetEye = StereoTargetEyeMask.None;
+            exteriorCamera.clearFlags = CameraClearFlags.SolidColor; exteriorCamera.backgroundColor = Color.black;
+            if (exhibitRow) exhibitRow.SetActive(true);
             exterior.SetActive(true);
             SetClosure(1);
             if (monitor) monitor.transform.parent.gameObject.SetActive(false);
             exteriorCamera.enabled = true;
             yield return null; yield return new WaitForEndOfFrame();
             exteriorCamera.enabled = false;
+            if (exhibitRow) exhibitRow.SetActive(false);
             if (monitor) monitor.transform.parent.gameObject.SetActive(true);
             exteriorImage.texture = rt;
         }
