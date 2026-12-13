@@ -88,7 +88,11 @@ namespace MuseumOfLies.TruthRoom
             if (nameplate) nameplate.text = $"EXHIBIT NO. {no}";
             spotlight.intensity = 4;
             yield return SayAndWait("final_lock", 9f);
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(0.4f);
+
+            // SCENE 05-B — 진실 공개: 수집한 세 기록은 플레이어 자신에 관한 기록이었다 (실제 기록 수치와 함께)
+            yield return Reveal();
+            yield return new WaitForSeconds(0.4f);
 
             // SCENE 06 — 짧은 암전 → 유리관 외부 시점 (실제 XR 카메라는 움직이지 않는다: 고정 화면)
             SceneTransition.FadeToBlack(.45f);
@@ -112,6 +116,64 @@ namespace MuseumOfLies.TruthRoom
             MuseumSession.FinishMuseum();
             ShowTitle();
             SceneTransition.FadeFromBlack(.45f);
+        }
+
+        IEnumerator Reveal()
+        {
+            float t0 = Time.time;
+            if (revealPanel) revealPanel.SetActive(true);
+            Card(-1);
+            yield return SayAndWait("reveal_intro", 14f);
+            for (int i = 0; i < 3; i++)
+            {
+                Card(i);
+                sound.PlayOneShot(ProceduralSfx.Clink(), 0.35f);
+                string id = i == 0 ? "reveal_weight" : i == 1 ? (AbilityCorrected ? "reveal_ability" : "reveal_ability_none") : "reveal_donothing";
+                yield return SayAndWait(id, 20f);
+            }
+            if (revealPanel) revealPanel.SetActive(false);
+            MuseumSession.SetRecord("Final.reveal_seconds", (Time.time - t0).ToString("F1"));
+        }
+
+        static bool AbilityCorrected => int.TryParse(MuseumSession.Record("Ability.corrected_trials"), out int n) && n > 0;
+
+        /// <summary>진실 공개 카드: -1 = 도입, 0 WEIGHT · 1 ABILITY · 2 DO NOTHING. 실제 기록만 쓴다.</summary>
+        void Card(int i)
+        {
+            if (!revealText) return;
+            string dim = Dim;
+            if (i < 0)
+            {
+                if (revealAccent) revealAccent.color = MuseumPalette.Ivory;
+                revealText.text = $"<size=70%><color=#{dim}>RECORD OWNER</color></size>\n<b>EXHIBIT NO. {MuseumSession.PassNumber}</b>\n\n수집한 세 개의 기록은\n<b>귀하의 감각 · 능력 · 행동</b>에 관한 기록이었습니다.";
+                return;
+            }
+            var info = MuseumExhibitions.All[i];
+            if (revealAccent) revealAccent.color = info.Color;
+            string V(string key, string unit = "") { var v = Value(key); return v.StartsWith("측정되지") ? "측정되지 않음" : v + unit; }
+            string head = $"<size=70%><color=#{dim}>{info.Number} / {info.code}   ·   THE TRUTH</color></size>\n<b>{info.titleKr}</b>\n\n";
+            string body, data;
+            if (i == 0)
+            {
+                body = "상자의 무게는 손을 따라오는 <b>속도</b>로만 만들어졌습니다.\n컨트롤러의 무게는 한 번도 변하지 않았습니다.";
+                string gains = "측정되지 않음";
+                if (MuseumSession.Records.TryGetValue("Weight.special_products", out var sp) && !string.IsNullOrEmpty(sp))
+                    gains = string.Join("   ", sp.Split('|').Select(p => p.Split(':')).Where(f => f.Length >= 3).Select(f => $"{f[0]} {f[2].Replace("gain", "×")}"));
+                data = $"상자별 움직임 비율   {gains}\n귀하의 무게 판단   {V("Weight.final_order_light_to_heavy")}";
+            }
+            else if (i == 1)
+            {
+                body = AbilityCorrected
+                    ? "공을 잡는 동안 가상의 손이 공 쪽으로 옮겨지고\n잡는 순간이 <b>보정</b>되었습니다."
+                    : "가상의 손을 옮기는 보정이 준비되어 있었지만\n이번 관람에서는 적용되지 않았습니다.";
+                data = $"보정이 적용된 시도   {V("Ability.corrected_trials", "회")} (그중 성공 {V("Ability.corrected_catches", "회")})\n라운드별 성공   기본 {V("Ability.basic")} · 보정 {V("Ability.boost")} · 마지막 {V("Ability.final")}\n귀하의 자기평가   {V("Ability.self_assessment")}";
+            }
+            else
+            {
+                body = "눈의 깜빡임 · 질문 · 등 뒤의 소리 · 가까운 물건은\n정해진 시각에 귀하의 행동을 <b>끌어내도록</b> 준비되어 있었습니다.";
+                data = $"기다린 시간   {V("DoNothing.duration", "초")} / {V("DoNothing.goal", "초")}\n종료   {V("DoNothing.status")}\n자극 직후 반응   {(MuseumSession.Record("DoNothing.after_stimulus") == "yes" ? "예" : MuseumSession.Record("DoNothing.after_stimulus") == "no" ? "아니오" : "측정되지 않음")}";
+            }
+            revealText.text = head + body + $"\n\n<size=75%><color=#{dim}>귀하의 기록</color>\n{data}</size>";
         }
 
         static IEnumerator SayAndWait(string id, float timeout)

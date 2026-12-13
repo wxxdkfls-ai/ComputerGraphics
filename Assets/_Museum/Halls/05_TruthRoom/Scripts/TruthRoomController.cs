@@ -32,6 +32,10 @@ namespace MuseumOfLies.TruthRoom
         public ChoicePanel reflection;
         [Tooltip("엔딩 외부 시점 전용: A-0117 … A-0123 유리관 행렬 (진행 중에는 꺼져 있다)")]
         public GameObject exhibitRow;
+        [Tooltip("엔딩 중 진실 공개 카드 (유리관 안 정면). 세 체험의 숨겨진 장치 + 플레이어의 실제 기록")]
+        public GameObject revealPanel;
+        public TMP_Text revealText;
+        public UnityEngine.UI.Image revealAccent;
         public VisitorPass passPrefab;
         [Tooltip("손 스캔 후 동기화를 스스로 발견할 시간 (s). 그동안 충분히 움직이면 더 빨리 다음 단계")]
         public float discoverSeconds = 6f;

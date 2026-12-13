@@ -242,6 +242,14 @@ namespace MuseumOfLies.EditorTools
             var rl = MuseumUIBuilder.WorldCanvas("PassLabel",420,90,false); rl.SetParent(reader,false); rl.localPosition = new Vector3(0,.004f,0); rl.localRotation = Quaternion.Euler(90,0,0); rl.localScale = Vector3.one*.0004f;
             var rlt = MuseumUIBuilder.Text("T",rl,MuseumUIBuilder.KrBold,40,MuseumPalette.Ivory,TextAlignmentOptions.Center,"PASS  ·  패스"); MuseumUIBuilder.Stretch(rlt.rectTransform);
             controller.passPrefab = MuseumQuestKit.PassPrefab;
+            // 진실 공개 카드 — 유리관 안 정면 유리 앞 (엔딩 중에만 켜진다)
+            var rv = MuseumUIBuilder.WorldCanvas("RevealPanel",1150,640,false); rv.SetParent(station,false); rv.localPosition = new Vector3(0,1.52f,1.0f);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Board",rv,MuseumPalette.Charcoal).rectTransform);
+            controller.revealAccent = MuseumUIBuilder.Img("Accent",rv,MuseumPalette.Ivory);
+            MuseumUIBuilder.TopLeft(controller.revealAccent.rectTransform,0,0,14,640);
+            controller.revealText = MuseumUIBuilder.Text("Text",rv,MuseumUIBuilder.KrRegular,38,MuseumPalette.Ivory,TextAlignmentOptions.TopLeft,"");
+            MuseumUIBuilder.TopLeft(controller.revealText.rectTransform,60,44,1050,560);
+            controller.revealPanel = rv.gameObject; rv.gameObject.SetActive(false);
 
             // 인간형 마네킹 — 유리관 뒤 정면, 플레이어를 마주 본다. 손 스캔 뒤 거울처럼 따라 한다.
             var plane = new GameObject("MirrorPlane").transform; plane.SetParent(room,false); plane.position = new Vector3(0,0,3.3f); plane.rotation = Quaternion.Euler(0,180,0);

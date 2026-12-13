@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: reveal_donothing
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
+  dialogueId: reveal_donothing
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uAE30\uB2E4\uB9AC\uB294 \uB3D9\uC548\uC758 \uC18C\uB9AC\uC640 \uC9C8\uBB38,
+      \uADF8\uB9AC\uACE0 \uBB3C\uAC74\uC740,"
+    clip: {fileID: 8300000, guid: 6cc0de43b0876478d8a25600f7240497, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uADC0\uD558\uC758 \uD589\uB3D9\uC744 \uB04C\uC5B4\uB0B4\uB3C4\uB85D \uC900\uBE44\uB418\uC5B4
+      \uC788\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 20ecc0b1d92a34ee1ba26435539a8e5a, type: 3}
+    pauseAfter: 0.4
+    skipPlayback: 0
