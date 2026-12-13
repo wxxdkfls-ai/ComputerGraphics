@@ -30,7 +30,7 @@ public static class FinalCheck
         foreach(var path in Scenes.Skip(2).Take(3))
         {
             var scene=EditorSceneManager.OpenScene(path);
-            Object.FindFirstObjectByType<XRRig>().walkSpeed=2.2f;
+            
             AddSafety();
             foreach(var label in Object.FindFirstObjectByType<MuseumSafetyMenu>().panel.GetComponentsInChildren<TMPro.TMP_Text>(true))
                 {
@@ -52,14 +52,16 @@ public static class FinalCheck
         Capture("../exit-front.png",new Vector3(0,1.65f,-1.6f),new Vector3(0,2.3f,6),53);
         Capture("../exit-entry.png",hall.defaultSpawn.position+Vector3.up*1.65f,new Vector3(0,1.65f,6),89);
         Capture("../exit-overview.png",new Vector3(0,5.08f,-5.64f),new Vector3(0,1.1f,1.1f),72);
-        MuseumSession.Begin();
+        MuseumSession.Begin(); MuseumSession.IssuePass(); MuseumSession.TagPass();
         foreach(var gate in hall.gates)
         {
             var id=MuseumSession.HallIds[gate.index];
-            MuseumSession.CompleteExhibition(id);
-            hall.RefreshStatus();
-            if(hall.truthDoor.locked==MuseumSession.FinalUnlocked || hall.route.activeSelf!=MuseumSession.FinalUnlocked) throw new System.Exception("Final door");
+            MuseumSession.CompleteExhibition(id); MuseumSession.RegisterModule(id);
+            hall.Refresh();
+            if(!hall.truthDoor.locked || hall.route.activeSelf) throw new System.Exception("Final door must stay locked until activation");
         }
+        MuseumSession.ActivateFinal(); hall.Refresh();
+        if(hall.truthDoor.locked || !hall.route.activeSelf) throw new System.Exception("Final door");
         Capture("../exit-open.png",new Vector3(0,1.62f,1),new Vector3(0,1.6f,-6),57);
         MuseumSession.Begin();
     }

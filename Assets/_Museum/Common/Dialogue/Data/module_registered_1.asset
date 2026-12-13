@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: module_registered_1
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 1
+  dialogueId: module_registered_1
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uCCAB \uBC88\uC9F8 \uBAA8\uB4C8\uC774 \uB4F1\uB85D\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 5307e950d2171445cbc63b173675a0c7, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uB450 \uAC1C\uC758 \uBAA8\uB4C8\uC774 \uB0A8\uC544 \uC788\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 1878842a536b4443eba4d52bec17f498, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

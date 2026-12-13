@@ -179,10 +179,14 @@ namespace MuseumOfLies.EditorTools
             var band = Box(root.transform, "Band", new Vector3(-0.055f, 0, 0), new Vector3(0.03f, 0.057f, 0.102f), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight), false);
             var lamp = Box(root.transform, "Lamp", new Vector3(0.065f, 0.028f, -0.035f), new Vector3(0.012f, 0.004f, 0.012f), MuseumInteractionKit.Base("Charcoal"), false);
             m.band = band.GetComponent<Renderer>(); m.lamp = lamp.GetComponent<Renderer>(); m.lampOn = MuseumInteractionKit.LampOn();
+            // 산업용 데이터 카트리지: 삽입 방향(▶) 쪽 끝에 금속 접점 4개 + 반대쪽 홈(키)
+            var metal = MuseumDeviceKit.Plastic("Quest_Metal", MuseumPalette.DoorSteel, 0.7f); metal.SetFloat("_Metallic", 0.8f);
+            for (int ci = 0; ci < 4; ci++) Box(root.transform, "Contact", new Vector3(0.0805f, -0.012f, -0.03f + ci * 0.02f), new Vector3(0.002f, 0.018f, 0.012f), metal, false);
+            Box(root.transform, "KeyNotch", new Vector3(-0.073f, -0.024f, 0), new Vector3(0.016f, 0.008f, 0.05f), MuseumInteractionKit.Base("Charcoal"), false);
             m.exhibitionMats = new[] { MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Weight), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.Ability), MuseumInteractionKit.Exhibition(MuseumPalette.Exhibition.DoNothing) };
             var c = MuseumUIBuilder.WorldCanvas("Label", 120, 100, false); c.SetParent(root.transform, false);
             c.localPosition = new Vector3(0.012f, 0.0285f, 0); c.localRotation = Quaternion.Euler(90f, 0, 0); c.localScale = Vector3.one * 0.001f;
-            var mark = MuseumUIBuilder.Text("Mark", c, MuseumUIBuilder.EnBold, 7, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "THE MUSEUM OF LIES"); MuseumUIBuilder.TopLeft(mark.rectTransform, 4, 4, 112, 10);
+            var mark = MuseumUIBuilder.Text("Mark", c, MuseumUIBuilder.EnBold, 7, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "THE MUSEUM OF LIES   ▶"); MuseumUIBuilder.TopLeft(mark.rectTransform, 4, 4, 112, 10);
             m.number = MuseumUIBuilder.Text("No", c, MuseumUIBuilder.Numeric, 30, MuseumPalette.Black, TextAlignmentOptions.TopLeft, "01"); MuseumUIBuilder.TopLeft(m.number.rectTransform, 4, 16, 60, 36);
             m.moduleName = MuseumUIBuilder.Text("Name", c, MuseumUIBuilder.EnBold, 9, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, "RECORD"); MuseumUIBuilder.TopLeft(m.moduleName.rectTransform, 4, 56, 112, 14);
             m.recordId = MuseumUIBuilder.Text("Id", c, MuseumUIBuilder.Numeric, 7, MuseumPalette.Charcoal, TextAlignmentOptions.TopLeft, ""); MuseumUIBuilder.TopLeft(m.recordId.rectTransform, 4, 74, 112, 12);

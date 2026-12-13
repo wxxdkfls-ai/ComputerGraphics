@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: final_hand
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 1
+  dialogueId: final_hand
+  speaker: M.O.L.
+  kind: 2
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC190\uC744 \uD45C\uC2DC\uB41C \uC704\uCE58\uC5D0 \uC62C\uB824 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 465322d44a04841f597967d512e6f92d, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

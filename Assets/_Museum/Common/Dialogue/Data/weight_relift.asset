@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: weight_relift
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 3
   dialogueId: weight_relift
   speaker: M.O.L.
   kind: 4
@@ -21,12 +22,12 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 3
   lines:
-  - text: "\uac19\uc740 \uc0c1\ud488\uc744 \ub2e4\uc2dc \ub4e4\uc5b4 \uc62c\ub9ac\uc168\uad70\uc694."
+  - text: "\uAC19\uC740 \uC0C1\uD488\uC744 \uB2E4\uC2DC \uB4E4\uC5B4 \uC62C\uB9AC\uC168\uAD70\uC694."
     clip: {fileID: 8300000, guid: b71cb02c3ca604fc7a53cdd22ba379a9, type: 3}
     pauseAfter: 0
-  - text: "\ucda9\ubd84\ud788 \ube44\uad50\ud558\uc154\ub3c4 \ub429\ub2c8\ub2e4."
+    skipPlayback: 0
+  - text: "\uCDA9\uBD84\uD788 \uBE44\uAD50\uD558\uC154\uB3C4 \uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: 249a02e7fb3904b9c9cf06d193cba5bd, type: 3}
     pauseAfter: 0
     skipPlayback: 1

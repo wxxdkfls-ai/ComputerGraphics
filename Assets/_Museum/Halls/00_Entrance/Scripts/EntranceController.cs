@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace MuseumOfLies.Entrance
 {
-    /// <summary>대기 및 조작 안내 후 퇴실 인증 목표와 사전 자기 평가를 표시한다.</summary>
+    /// <summary>
+    /// 앱 시작 씬: 시작 대기 → SYSTEM CHECK(조작 확인) → 준비 완료 → "관람 시작" → 중앙 홀(오프닝·관람 패스 발급).
+    /// 플레이어의 역할은 처음부터 관람객이다. 예전 퇴실 인증 프롤로그(Prologue)는 openingInCentralHall=false일 때만 쓰인다.
+    /// </summary>
     public class EntranceController : MonoBehaviour
     {
         public XRRig rig;
@@ -24,7 +27,10 @@ namespace MuseumOfLies.Entrance
         public TMP_Text[] titleTexts = new TMP_Text[0];   // 정면 벽 타이틀 — 문이 열릴 때 나타난다
         public Renderer[] titleBars = new Renderer[0];
 
-        [Header("Prologue")]
+        [Tooltip("true: 관람 시작 후 바로 중앙 홀로 이동해 그곳에서 오프닝을 재생한다 (THE UNFINISHED EXHIBIT)")]
+        public bool openingInCentralHall = true;
+
+        [Header("Prologue (legacy)")]
         public float wakeFadeSeconds = 3.5f;
         public float autoActivateDelay = 4.5f;
 
@@ -69,6 +75,14 @@ namespace MuseumOfLies.Entrance
             if (_state != State.Standby) return;   // 한 번만
             _t0 = Time.time;
             _log.Log(0, 0f, "main_start", $"system_check={MuseumSession.Record("Registration.system_check")}");
+            if (openingInCentralHall && SceneTransition.CanLoad("CentralHall"))
+            {
+                _state = State.Leaving;
+                _log.Close(); _log = null;
+                MuseumSession.Export();
+                SceneTransition.Load("CentralHall");
+                return;
+            }
             SceneTransition.FadeFromBlack(wakeFadeSeconds);
             _state = State.Prologue;
             StartCoroutine(Prologue());

@@ -20,8 +20,8 @@ namespace MuseumOfLies.DoNothing
             if (reason) reason.text = endReason;
             if (serial) serial.text = MuseumSession.ObjectSerial;
             var message = transform.Find("Msg")?.GetComponent<TMP_Text>();
-            string state = endReason == "체험 종료" ? "인증 중단" : "행동 조절 인증 완료";
-            if (message) message.text = $"{state}    ·    퇴실 승인 {MuseumSession.CompletedCount}/3";
+            string state = endReason == "체험 종료" ? "체험 중단 · 모듈 없음" : "대기 절차 종료 · 전시 모듈을 수령하십시오";
+            if (message) message.text = state;
             if (confirm) confirm.SetText("중앙 홀 복귀", "→");
             if (barFill) { var r = barFill.rectTransform; r.sizeDelta = new Vector2(barWidth * Mathf.Clamp01(seconds / goal), r.sizeDelta.y); }
         }

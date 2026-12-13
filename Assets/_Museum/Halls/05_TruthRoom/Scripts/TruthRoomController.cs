@@ -4,6 +4,11 @@ using UnityEngine;
 
 namespace MuseumOfLies.TruthRoom
 {
+    /// <summary>
+    /// 마지막 전시실 (THE FINAL EXHIBIT). 세 결과 패널은 들어오자마자 켜져 있고 읽는 것은 선택 사항이다.
+    /// 표시된 위치(유리관 안) → 손 스캔 → 마네킹 동기화 → 관람 패스 최종 태그 → 유리관 봉쇄 · VISITOR→EXHIBIT → 외부 시점 → 엔딩.
+    /// 실제로 수집하지 않은 데이터는 만들지 않는다 (없으면 "측정되지 않음").
+    /// </summary>
     public partial class TruthRoomController : MonoBehaviour
     {
         public XRRig rig;
@@ -12,6 +17,22 @@ namespace MuseumOfLies.TruthRoom
         public GameObject room, exterior, screen, title, mannequin;
         public TMP_Text monitor;
         public AudioSource sound;
+
+        [Header("THE FINAL EXHIBIT")]
+        public MannequinSync sync;
+        public Transform caseCenter;          // 외부 시점에서 마네킹이 놓일 자리 (유리관 안, 바깥을 향함)
+        public HandScanner handScanner;
+        public PassScanner passScanner;
+        public Renderer markGlow;
+        public Material markOff, markOn;
+        public TMP_Text nameplate;
+        public TMP_Text[] resultPanels = new TMP_Text[3];   // Weight, Ability, DoNothing
+        public Camera exteriorCamera;
+        public UnityEngine.UI.RawImage exteriorImage;
+        public ChoicePanel reflection;
+        public VisitorPass passPrefab;
+        [Tooltip("손 스캔 후 동기화를 스스로 발견할 시간 (s). 그동안 충분히 움직이면 더 빨리 다음 단계")]
+        public float discoverSeconds = 6f;
 
         public static string Value(string key)
         {

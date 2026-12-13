@@ -49,6 +49,8 @@ namespace MuseumOfLies.Entrance.EditorTools
             sc.recenter = Btn("UI_Button_Secondary", "Recenter", P, 320, "정면 재설정", "");
             sc.skip = Btn("UI_Button_Exit", "Skip", P + 340, 380, "조작 확인 건너뛰기", "");
             sc.primary = Btn("UI_Button_Primary", "Primary", W - P - 380, 380, "시작하기", "→");
+            sc.howTo = Btn("UI_Button_Secondary", "HowTo", P + 330, 230, "조작 방법", "");
+            sc.settings = Btn("UI_Button_Secondary", "Settings", P + 575, 200, "설정", "");
 
             // ── 컨트롤러 모형 (사용할 버튼만 강조) — 패널 오른쪽
             var diagramRoot = new GameObject("ControllerDiagram").transform; diagramRoot.SetParent(root, false);

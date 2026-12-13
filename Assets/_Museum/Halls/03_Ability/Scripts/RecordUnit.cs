@@ -88,7 +88,7 @@ namespace MuseumOfLies.Ability
             {
                 _t = -1f;
                 if (_grab) _grab.enabled = true;
-                if (screenBody) screenBody.text = (certified ? "행동 수행 인증 완료" : "인증 중단") + $"   {MuseumSession.CompletedCount}/3\n관람 완료 버튼을 눌러 중앙 홀로 돌아가세요.";
+                if (screenBody) screenBody.text = (certified ? "반응 기록 저장 · 전시 모듈을 수령하십시오" : "체험 중단") + "\n관람 완료 버튼을 눌러 중앙 홀로 돌아가세요.";
                 if (screenButtons) screenButtons.SetActive(true);
                 if (doneConsole) doneConsole.armed = true;
                 Printed?.Invoke();

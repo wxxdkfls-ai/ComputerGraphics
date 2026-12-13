@@ -41,6 +41,9 @@ namespace MuseumOfLies.Entrance
         [Header("Check devices")]
         public GameObject device;               // STEP 01 — 트리거로 누르는 장치 버튼
         public MuseumButton deviceButton;
+        [Tooltip("시작 대기 화면: 조작 방법 / 설정(안전 메뉴의 체험 설정)")]
+        public MuseumButton howTo, settings;
+        bool _howToPressed;
         public GameObject table;                // STEP 02 — 큐브 · 놓을 자리
         public XRGrabInteractable cube;
         public Transform cubeHome, cubeTarget;
@@ -78,6 +81,8 @@ namespace MuseumOfLies.Entrance
             if (recenter) recenter.Button.onClick.AddListener(Recenter);
             if (skip) skip.Button.onClick.AddListener(() => _skipPressed = true);
             if (deviceButton) deviceButton.Button.onClick.AddListener(() => _devicePressed = true);
+            if (howTo) howTo.Button.onClick.AddListener(() => _howToPressed = true);
+            if (settings) settings.Button.onClick.AddListener(() => { var m = FindFirstObjectByType<MuseumSafetyMenu>(); if (m) m.Toggle(); });
             if (cube)
             {
                 _cubeBody = cube.GetComponent<Rigidbody>();
@@ -118,11 +123,39 @@ namespace MuseumOfLies.Entrance
                 "헤드셋을 편안하게 착용해 주십시오.\n준비가 완료되면 시작 버튼을 눌러 주십시오.",
                 "컨트롤러를 버튼 쪽으로 향하고, 검지 손가락의 트리거를 당기면 선택됩니다.", "");
             Buttons("시작하기", showSkip: false);
+            ShowStandbyExtras(true);
             Diagram(null, null);
-            _primaryPressed = false;
-            while (!_primaryPressed) { WatchPresence(); yield return null; }
+            _primaryPressed = false; _howToPressed = false;
+            bool showingHowTo = false;
+            while (!_primaryPressed)
+            {
+                WatchPresence();
+                if (_howToPressed)
+                {
+                    _howToPressed = false; showingHowTo = !showingHowTo;
+                    if (showingHowTo)
+                    {
+                        Page("M.O.L.   /   CONTROLS", "조작 방법", "",
+                            "트리거(검지) — 버튼 선택\n그립(중지) — 물체 집기 · 놓기\n왼쪽 스틱 — 이동      오른쪽 스틱 — 방향 회전",
+                            "왼쪽 메뉴 버튼 — 도움말 · 체험 설정 · 안전 종료 (언제든 사용 가능)", "");
+                        howTo.SetText("돌아가기", "");
+                        Diagram("Trigger", "트리거 · 선택");
+                    }
+                    else
+                    {
+                        Page("M.O.L.   /   SYSTEM STANDBY", "THE MUSEUM OF LIES", "거짓말하는 박물관",
+                            "헤드셋을 편안하게 착용해 주십시오.\n준비가 완료되면 시작 버튼을 눌러 주십시오.",
+                            "컨트롤러를 버튼 쪽으로 향하고, 검지 손가락의 트리거를 당기면 선택됩니다.", "");
+                        howTo.SetText("조작 방법", "");
+                        Diagram(null, null);
+                    }
+                }
+                yield return null;
+            }
             _primaryPressed = false;
             primary.gameObject.SetActive(false);      // 중복 입력 방지
+            ShowStandbyExtras(false);
+            Diagram(null, null);
 
             // SYSTEM CHECK
             Current = State.Tutorial; _startedAt = Time.time;
@@ -168,9 +201,9 @@ namespace MuseumOfLies.Entrance
             Current = State.Ready;
             Anchor();
             Page("SYSTEM CHECK  ·  COMPLETE", "준비 완료", "",
-                "조작 환경 확인이 끝났습니다.\n준비가 되면 체험 시작 버튼을 눌러 주십시오.",
-                "버튼을 누르면 화면이 잠시 어두워진 뒤 M.O.L.의 안내가 시작됩니다.", "");
-            Buttons("체험 시작", showSkip: false);
+                "조작 환경 확인이 끝났습니다.\n준비가 되면 관람 시작 버튼을 눌러 주십시오.",
+                "버튼을 누르면 화면이 잠시 어두워진 뒤 중앙 홀에서 M.O.L.의 안내가 시작됩니다.", "");
+            Buttons("관람 시작", showSkip: false);
             if (!Skipped) DialogueManager.Play("syscheck_ready");
             _primaryPressed = false;
             while (!_primaryPressed) yield return null;
@@ -363,6 +396,12 @@ namespace MuseumOfLies.Entrance
             }
             if (skip) skip.gameObject.SetActive(showSkip);
             if (recenter) recenter.gameObject.SetActive(true);
+        }
+
+        void ShowStandbyExtras(bool on)
+        {
+            if (howTo) howTo.gameObject.SetActive(on);
+            if (settings) settings.gameObject.SetActive(on);
         }
 
         static string StepsText(int current)

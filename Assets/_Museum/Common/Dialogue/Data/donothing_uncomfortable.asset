@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: donothing_uncomfortable
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
   dialogueId: donothing_uncomfortable
   speaker: M.O.L.
   kind: 0
@@ -21,8 +22,8 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 4
   lines:
-  - text: "\ubd88\ud3b8\ud558\uc2ed\ub2c8\uae4c?"
+  - text: "\uBD88\uD3B8\uD558\uC2ED\uB2C8\uAE4C?"
     clip: {fileID: 8300000, guid: 967672996ac974139a8913c1b6f0afe0, type: 3}
     pauseAfter: 3
+    skipPlayback: 0

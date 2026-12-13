@@ -144,10 +144,11 @@ namespace MuseumOfLies.Weight
                 intro.Show(true);
                 intro.SetContent("THE MUSEUM OF LIES · EXHIBITION 01 / WEIGHT",
                     "WEIGHT DISTRIBUTION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
-                    "01  주문을 보고 입고 버튼을 누르세요.\\n" +
-                    "02  그립으로 상품을 들어 비교하고 배송 위치에 놓으세요.\\n" +
-                    "03  배송 버튼을 누르세요. 모든 주문과 마지막 질문을 마치면 인증됩니다.\\n" +
-                    "버튼은 손 또는 트리거로 선택합니다. B/Y 2초로 중단할 수 있습니다.",
+                    "왜   마지막 전시에 필요한 상품의 무게 정보를 기록합니다.\\n" +
+                    "할 일   주문서 확인 → 입고 버튼 → 상품을 들어 무게 비교 → 배송 위치에 놓고 배송 버튼.\\n" +
+                    "조작   그립 = 상품 잡기 · 트리거/손 = 버튼 · B/Y 2초 = 중단\\n" +
+                    "종료   모든 주문과 마지막 질문을 마치면 기록이 저장됩니다.\\n" +
+                    "획득   01 / WEIGHT 전시 모듈",
                     MuseumPalette.Weight, "업무 시작  START SHIFT");
             }
             SetButtons(false, false, false, false);
@@ -546,7 +547,7 @@ namespace MuseumOfLies.Weight
             WeightResults.Publish(session);
             PublishRecords();
             ExhibitionFlow.Issue("Weight", session.completed);
-            task = session.completed ? $"감각 인증 완료  {MuseumSession.CompletedCount}/3 · 오른쪽 초록 버튼으로 중앙 홀 복귀" : "인증 중단 · 오른쪽 초록 버튼으로 중앙 홀 복귀";
+            task = session.completed ? "감별 기록 저장 · 전시 모듈을 수령하십시오 → 오른쪽 초록 버튼으로 중앙 홀 복귀" : "체험 중단 · 오른쪽 초록 버튼으로 중앙 홀 복귀";
             Refresh();
             if (recordUnit)
             {

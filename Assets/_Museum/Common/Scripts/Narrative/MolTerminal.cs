@@ -39,7 +39,7 @@ namespace MuseumOfLies.Common
             }
             bool active = dm && dm.IsPlaying;
             if (lamp && lampIdle && lampActive) lamp.sharedMaterial = active ? lampActive : lampIdle;
-            if (status) status.text = active ? "M.O.L.  SPEAKING" : "EXIT REQUEST  ·  " + MuseumSession.RegistrationNo;
+            if (status) status.text = active ? "M.O.L.  SPEAKING" : "VISITOR  ·  ID. " + MuseumSession.PassNumber;
             var cam = Camera.main;
             if (cam && pupils.Count > 0)
             {

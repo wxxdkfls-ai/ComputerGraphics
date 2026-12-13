@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: ability_selfeval_saved
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
   dialogueId: ability_selfeval_saved
   speaker: M.O.L.
   kind: 4
@@ -21,11 +22,12 @@ MonoBehaviour:
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  voiceProfile: 4
   lines:
-  - text: "\uadf8\ub807\uac8c \ub290\ub07c\uc168\uad70\uc694."
+  - text: "\uADF8\uB807\uAC8C \uB290\uB07C\uC168\uAD70\uC694."
     clip: {fileID: 8300000, guid: c95b4c704743b451ebbb766fda278f5e, type: 3}
     pauseAfter: 2
-  - text: "\uc218\ud589 \uae30\ub85d\uacfc \ubcc4\ub3c4\ub85c \ub0a8\uaca8 \ub450\uaca0\uc2b5\ub2c8\ub2e4."
+    skipPlayback: 0
+  - text: "\uC218\uD589 \uAE30\uB85D\uACFC \uBCC4\uB3C4\uB85C \uB0A8\uACA8 \uB450\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: cded18a334757484f81bc6006978697d, type: 3}
     pauseAfter: 0
+    skipPlayback: 0

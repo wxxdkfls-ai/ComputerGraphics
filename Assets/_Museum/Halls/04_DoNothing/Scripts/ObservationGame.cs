@@ -103,12 +103,12 @@ namespace MuseumOfLies.DoNothing
             if (instructionPanel)
             {
                 instructionPanel.Show(true);
-                instructionPanel.SetContent("EXHIBITION 03 — WAITING DEPARTMENT", "1분 동안 제 눈을 바라봐 주십시오",
-                    "•  바닥에 표시된 위치에 서 주십시오.\n" +
-                    "•  정면의 눈을 바라보며 60초 동안 기다리세요.\n" +
-                    "•  양손을 편히 두고 버튼이나 스틱을 조작하지 마세요.\n" +
-                    "•  행동이 감지되면 관찰이 끝납니다. 이후 질문에 답하면 인증됩니다.\n" +
-                    "•  체험은 언제든 B 또는 Y 버튼을 2초간 눌러 종료할 수 있습니다.",
+                instructionPanel.SetContent("EXHIBITION 03 — WAITING DEPARTMENT", "전시 기록 안정화 절차",
+                    "•  왜 — 마지막 전시에 사용될 기록을 안정화합니다.\n" +
+                    "•  할 일 — 바닥 표시 위치에 서서 60초 동안 정면의 화면을 바라보기.\n" +
+                    "•  조작 — 양손을 편히 두고 버튼·스틱을 조작하지 않기 · B/Y 2초 = 중단\n" +
+                    "•  종료 — 60초가 지나거나 행동이 감지되면 절차가 끝나고 기록이 저장됩니다.\n" +
+                    "•  획득 — 03 / DO NOTHING 전시 모듈",
                     MuseumPalette.DoNothing, "관찰 시작");
                 if (instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(Begin);
             }

@@ -28,7 +28,11 @@ namespace MuseumOfLies.Common
         [Tooltip("None = real head/body only (exhibit halls). LeftStickWalk = hub spaces (left stick walk, right stick snap turn)")]
         public LocomotionMode locomotion = LocomotionMode.None;
         [Tooltip("Walk speed (m/s). Used only when smooth stick movement is selected.")]
-        [Range(1.5f, 2.7f)] public float walkSpeed = 2.2f;
+        [Header("Stick walk speed (m/s) — 안전 메뉴의 느리게 / 보통 / 빠르게")]
+        [Range(1f, 3.5f)] public float slowSpeed = 1.8f;
+        [Range(1f, 3.5f)] public float normalSpeed = 2.5f;
+        [Range(1f, 3.5f)] public float fastSpeed = 3.0f;
+        public float SpeedFor(int level) => level <= 0 ? slowSpeed : level >= 2 ? fastSpeed : normalSpeed;
         bool movementLocked;
         public bool TutorialActive { get; set; }
         [Tooltip("Pointer ray length (m)")]
@@ -125,7 +129,7 @@ namespace MuseumOfLies.Common
             var move = loco ? loco.GetComponentInChildren<DynamicMoveProvider>(true) : null;
             if (move)
             {
-                move.moveSpeed = MuseumSettings.MoveSpeed == MuseumSettings.MoveSpeeds[1] ? walkSpeed : MuseumSettings.MoveSpeed;
+                move.moveSpeed = SpeedFor(MuseumSettings.MoveLevel);
                 move.gameObject.SetActive(true);
             }
             var teleport = loco ? loco.Find("Teleportation") : null;

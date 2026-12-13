@@ -59,6 +59,24 @@ namespace MuseumOfLies.CentralHall
         }
 
         public bool Completed { get; private set; }
+        /// <summary>관람 패스를 태그하기 전에는 체험관 문이 잠겨 있다.</summary>
+        public bool Locked { get; private set; }
+        public string StateText { get; private set; } = "●  관람 가능  ·  입장 가능";
+
+        /// <summary>메인 퀘스트 상태를 문 옆 안내판에 표시 (아이콘 + 글자, 색만으로 구분하지 않음).</summary>
+        public void SetQuestState(string hallId, bool passTagged, bool available)
+        {
+            Locked = !passTagged;
+            if (door) door.locked = Locked || !available;
+            switch (Common.MuseumSession.StateOf(hallId))
+            {
+                case Common.MuseumSession.HallState.Registered: StateText = "✓  모듈 등록 완료  ·  재입장 가능"; break;
+                case Common.MuseumSession.HallState.Collected:
+                case Common.MuseumSession.HallState.ModuleAvailable: StateText = "◆  모듈 획득  ·  중앙 장치에 등록하십시오"; break;
+                default: StateText = "●  미체험  ·  입장 가능"; break;
+            }
+            SetState(Common.MuseumSession.RegisteredModules.Contains(hallId), available);
+        }
 
         public void SetCompleted(bool done) => SetState(done, true);
 
@@ -67,7 +85,7 @@ namespace MuseumOfLies.CentralHall
         {
             Completed = done;
             if (!placardStatus) return;
-            placardStatus.text = !available ? "■  준비 중  ·  COMING SOON" : done ? "✓  인증 완료  ·  재입장 가능" : "●  인증 대기  ·  입장 가능";
+            placardStatus.text = !available ? "■  준비 중  ·  COMING SOON" : Locked ? "■  관람 패스 태그 후 입장" : StateText;
             placardStatus.color = !available ? Common.MuseumPalette.Charcoal : done ? Common.MuseumPalette.Success : Common.MuseumPalette.Charcoal;
         }
 

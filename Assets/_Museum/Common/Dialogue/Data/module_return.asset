@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: module_return
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 1
+  dialogueId: module_return
+  speaker: M.O.L.
+  kind: 2
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC804\uC2DC \uBAA8\uB4C8\uC744 \uC911\uC559 \uC7A5\uCE58\uC758 \uAC19\uC740
+      \uBC88\uD638 \uC2AC\uB86F\uC5D0 \uB123\uC5B4 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 2d4b5ff3cd46641ecae73842d6dce4df, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

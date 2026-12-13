@@ -23,9 +23,18 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uD589\uB3D9 \uC870\uC808 \uC0C1\uD0DC\uB97C \uD655\uC778\uD558\uAE30
-      \uC704\uD574 \uC815\uBA74\uC758 \uB208\uC744 \uBC14\uB77C\uBCF4\uBA70 \uC721\uC2ED
-      \uCD08\uAC04 \uAE30\uB2E4\uB824 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 644d3a9c062c34839a52129981454551, type: 3}
+  - text: "\uC804\uC2DC \uAE30\uB85D\uC758 \uC548\uC815\uD654 \uC808\uCC28\uB97C
+      \uC9C4\uD589\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: c2e6fd6b46d574e62afa76052a7aa29d, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC9C0\uC815\uB41C \uC704\uCE58\uC5D0\uC11C \uC721\uC2ED \uCD08 \uB3D9\uC548
+      \uC815\uBA74\uC758 \uD654\uBA74\uC744 \uBC14\uB77C\uBD10 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 2df4530cac4c249a6af19e53f15896b2, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC808\uCC28\uAC00 \uC885\uB8CC\uB418\uBA74 \uC804\uC2DC \uBAA8\uB4C8\uC774
+      \uC9C0\uAE09\uB429\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 018405e3de4bf453fa8dc3ecc819479b, type: 3}
     pauseAfter: 0
     skipPlayback: 0

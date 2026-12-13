@@ -23,9 +23,12 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uD589\uB3D9 \uC218\uD589 \uC778\uC99D\uC774 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4.
-      \uC624\uB978\uCABD \uBC1C\uAE09\uAE30\uC5D0\uC11C \uC911\uC559 \uD640\uB85C
-      \uB3CC\uC544\uAC00 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 334717e2050924704bd57a071a85c29b, type: 3}
+  - text: "\uBC18\uC751 \uAE30\uB85D\uC774 \uC800\uC7A5\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: a90b3af20a6644be68feacd9d00909b5, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC804\uC2DC \uBAA8\uB4C8\uC744 \uC218\uB839\uD558\uC5EC \uC911\uC559
+      \uC7A5\uCE58\uC5D0 \uB4F1\uB85D\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: f72c69f534b974d209c4eb0072c682e3, type: 3}
     pauseAfter: 0
     skipPlayback: 0

@@ -45,6 +45,14 @@ namespace MuseumOfLies.Common
         {
             if (voiceLabel) voiceLabel.text = $"음성 안내 속도  {MuseumSettings.VoiceRate:0.##}×";
             if (moveLabel) moveLabel.text = $"스틱 이동 속도  {MuseumSettings.MoveSpeed:0.0} m/s";
+            // 버튼 라벨도 실제 값과 맞춘다 (씬에 저장된 예전 숫자 대신)
+            if (panel)
+                foreach (var t in panel.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    string[] names = { "느리게", "보통", "빠르게" };
+                    for (int i = 0; i < 3; i++)
+                        if (t.text.StartsWith(names[i]) && t != moveLabel) t.text = $"{names[i]} {(XRRig.Instance ? XRRig.Instance.SpeedFor(i) : MuseumSettings.MoveSpeeds[i]):0.0}";
+                }
             if (movementModeLabel) movementModeLabel.text = MuseumSettings.HoldToTeleport ? "이동 방식  걷기 + 순간이동" : "이동 방식  스틱 이동";
         }
         public const string Instructions = "왼쪽 메뉴 버튼 / Esc로 열기·닫기\n왼쪽 스틱 이동 · 오른쪽 스틱 회전\n트리거 선택 · 그립 잡기";
@@ -61,9 +69,9 @@ namespace MuseumOfLies.Common
         public void Voice125() { MuseumSettings.VoiceRate = 1.25f; RefreshLabels(); }
         public void Voice150() { MuseumSettings.VoiceRate = 1.5f; RefreshLabels(); }
         public void Voice200() { MuseumSettings.VoiceRate = 2.0f; RefreshLabels(); }
-        public void MoveSlow() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[0]; RefreshLabels(); }
-        public void MoveNormal() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[1]; RefreshLabels(); }
-        public void MoveFast() { MuseumSettings.MoveSpeed = MuseumSettings.MoveSpeeds[2]; RefreshLabels(); }
+        public void MoveSlow() { MuseumSettings.MoveLevel = 0; RefreshLabels(); }
+        public void MoveNormal() { MuseumSettings.MoveLevel = 1; RefreshLabels(); }
+        public void MoveFast() { MuseumSettings.MoveLevel = 2; RefreshLabels(); }
         public void UseTeleportMovement() { MuseumSettings.HoldToTeleport = true; RefreshLabels(); }
         public void UseSmoothMovement() { MuseumSettings.HoldToTeleport = false; RefreshLabels(); }
         public void ReplayVoice() => DialogueManager.Replay();

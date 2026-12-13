@@ -183,10 +183,11 @@ namespace MuseumOfLies.Ability
                 instructionPanel.SetContent(
                     "THE MUSEUM OF LIES · EXHIBITION 02 / ABILITY",
                     "ABILITY TESTING DEPARTMENT\n귀하의 능력을 검정합니다",
-                    "•  TEST 01  반응 검정 — 왼쪽 검정기 화면의 순서대로 버튼을 손가락으로 누르세요.\n" +
-                    "•  TEST 02–04  공 잡기 검정 — 정면에서 날아오는 공에 손을 대고 그립 버튼을 쥐면 잡힙니다.\n" +
-                    "•  점수와 관계없이 모든 단계와 마지막 질문을 마치면 인증됩니다.\n" +
-                    "•  언제든 B 또는 Y 버튼을 2초간 누르면 나갈 수 있습니다.",
+                    "•  왜 — 마지막 전시에 필요한 관람객의 반응 기록을 수집합니다.\n" +
+                    "•  할 일 — TEST 01 화면 순서대로 버튼 누르기 → TEST 02–04 날아오는 공 잡기.\n" +
+                    "•  조작 — 버튼은 손가락으로 · 공은 손을 대고 그립 · B/Y 2초 = 중단\n" +
+                    "•  종료 — 점수와 관계없이 모든 단계와 마지막 질문을 마치면 기록이 저장됩니다.\n" +
+                    "•  획득 — 02 / ABILITY 전시 모듈",
                     Accent, "검정 시작");
             }
             if (scoreboard)
@@ -683,7 +684,7 @@ namespace MuseumOfLies.Ability
             if (scoreboard)
             {
                 scoreboard.SetTest("ABILITY CERTIFICATE", 0, 4); scoreboard.SetTime(-1f); scoreboard.SetDev("");
-                scoreboard.SetStatus(completed ? $"행동 수행 인증 완료  {MuseumSession.CompletedCount}/3 · 오른쪽 발급기로" : "인증 중단 · 오른쪽 발급기로"); scoreboard.SetProgress(1f);
+                scoreboard.SetStatus(completed ? "반응 기록 저장 · 오른쪽 발급기에서 모듈 수령" : "체험 중단 · 오른쪽 발급기로"); scoreboard.SetProgress(1f);
             }
             if (reactionDisplay) { reactionDisplay.Clear(); reactionDisplay.SetStatus("검정 종료"); }
 

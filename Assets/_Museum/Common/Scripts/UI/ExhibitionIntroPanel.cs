@@ -34,7 +34,7 @@ namespace MuseumOfLies.Common
             if (code) code.text = info.code;
             if (titleKr) titleKr.text = tagline ? info.titleKr : $"{info.titleKr}<size=55%>   {info.tagline}</size>";
             if (tagline) tagline.text = info.tagline;
-            if (deptName) deptName.text = $"퇴실 승인 진행 현황   {MuseumSession.CompletedCount}/3";
+            if (deptName) deptName.text = $"마지막 전시 · 등록된 모듈   {MuseumSession.RegisteredCount}/3";
             if (role) role.text = info.role;
             if (task) task.text = info.task;
             if (howTo) howTo.text = howToPlay;

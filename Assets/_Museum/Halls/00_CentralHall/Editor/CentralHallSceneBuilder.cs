@@ -89,11 +89,11 @@ namespace MuseumOfLies.CentralHall.EditorTools
                 gate.gateLabel.fontSize = 155;
                 gate.gateLabel.alignment = TextAlignmentOptions.Center;
                 gate.gateLabel.margin = new Vector4(0,0,0,280);
-                gate.gateLabel.text = "EXIT PROCEDURE";
+                gate.gateLabel.text = "FINAL EXHIBIT";
                 lockLabel = gate.placardTitle;
                 gate.placardStatus.text = "";
                 finalSign = WorldText("RegistrationSign",gate.transform,new Vector3(0,3.6f,-.08f),2400,280,
-                    MuseumUIBuilder.KrBold,114,MuseumPalette.Charcoal,TextAlignmentOptions.Center,"퇴실 절차");
+                    MuseumUIBuilder.KrBold,114,MuseumPalette.Charcoal,TextAlignmentOptions.Center,"마지막 전시실");
                 Object.DestroyImmediate(gate);
             }
             for (int j=0; j<8; j++)
@@ -144,7 +144,16 @@ namespace MuseumOfLies.CentralHall.EditorTools
             ctrl.objective = objective;
             ctrl.goal = hud;
             ctrl.route = route.gameObject;
-            ctrl.RefreshStatus();
+            // ── THE UNFINISHED EXHIBIT: 관람 패스 발급기(입장 위치 앞 왼쪽) + 중앙 전시 조립 장치(공간의 시각적 중심)
+            var modulePrefab = MuseumNarrativeKit.Prefab("PF_RecordModule").GetComponent<RecordModule>();
+            var dispenser = MuseumQuestKit.BuildDispenser(room, new Vector3(-1.25f, 0, -2.05f), -50f);
+            var asm = MuseumQuestKit.BuildAssembly(room, new Vector3(0, 0, 0.35f), 0f, modulePrefab);
+            ctrl.dispenser = dispenser; ctrl.scanner = asm.scanner; ctrl.sockets = asm.sockets; ctrl.tray = asm.tray;
+            ctrl.activateButton = asm.activate; ctrl.recallButton = asm.recall; ctrl.activateLamp = asm.activateLamp;
+            ctrl.activateLampOff = asm.activateLamp.sharedMaterial; ctrl.activateLampOn = MuseumInteractionKit.LampOn();
+            ctrl.deviceDisplay = asm.display; ctrl.deviceProgress = asm.progress;
+            ctrl.modulePrefab = modulePrefab; ctrl.passPrefab = MuseumQuestKit.PassPrefab;
+            ctrl.Refresh();
             MuseumNarrativeKit.AddDialogueSystem();
             MuseumNarrativeKit.AddTerminal(room,new Vector3(-4.8f,0,-3.9f),-135);
             MuseumIntegrationBuilder.AddSafety();

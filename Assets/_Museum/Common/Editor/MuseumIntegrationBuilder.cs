@@ -76,8 +76,8 @@ namespace MuseumOfLies.EditorTools
             menu.voiceLabel=Text(p,"VoiceLabel","음성 안내 속도  1.25×",28,50,570,1000,44);
             UnityEngine.Events.UnityAction[] vs={menu.Voice100,menu.Voice125,menu.Voice150,menu.Voice200}; string[] vl={"1.0×","1.25× 권장","1.5×","2.0×"};
             for(int i=0;i<4;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,vl[i],50+i*252,620,232,74).Button.onClick,vs[i]);
-            menu.moveLabel=Text(p,"MoveLabel","스틱 이동 속도  2.2 m/s",28,50,715,1000,44);
-            UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느리게 1.5","보통 2.2","빠르게 2.7"};
+            menu.moveLabel=Text(p,"MoveLabel","스틱 이동 속도  2.5 m/s",28,50,715,1000,44);
+            UnityEngine.Events.UnityAction[] ms={menu.MoveSlow,menu.MoveNormal,menu.MoveFast}; string[] ml={"느리게 1.8","보통 2.5","빠르게 3.0"};
             for(int i=0;i<3;i++) UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(p,ml[i],50+i*336,765,316,74).Button.onClick,ms[i]);
             AddComfortModeControls(menu);
             Text(p,"VoiceCtl","음성 안내",28,50,VoiceControlsHeadingY,1000,44);
@@ -134,6 +134,8 @@ namespace MuseumOfLies.EditorTools
         {
             System.IO.Directory.CreateDirectory(Root+"Halls/05_TruthRoom");
             Shell("TruthRoom");
+            var term=UnityEngine.Object.FindFirstObjectByType<MolTerminal>();   // 왼쪽 벽은 결과 패널 — 단말기는 오른쪽으로
+            if(term) term.transform.SetPositionAndRotation(new Vector3(4.6f,0,-1.6f),Quaternion.Euler(0,-60,0));
             var controller=new GameObject("TruthRoomController").AddComponent<TruthRoomController>();
             var room = new GameObject("Final Registration").transform;
             controller.room = room.gameObject;
@@ -205,9 +207,76 @@ namespace MuseumOfLies.EditorTools
                 MuseumUIBuilder.Stretch(text.rectTransform);
                 return text;
             }
-            controller.monitor = Sign("Monitor",new Vector3(0,1.5f,1.04f),1330,700,70,
-                "EXIT AUTHORIZATION\n퇴실 절차  ·  표시된 위치에 서 주십시오\n<size=42>왼쪽 스틱으로 이동</size>");
-            Sign("Nameplate",new Vector3(0,2.65f,-1.14f),1240,250,144,"A-0123");
+            // 등록 정보 디스플레이 — 유리관 안쪽 위 (정면의 마네킹을 가리지 않는 높이)
+            controller.monitor = Sign("Monitor",new Vector3(0,2.24f,1.04f),1330,400,64,
+                "THE FINAL EXHIBIT\n<size=60%>마지막 전시물 — 활성화 대기</size>");
+            controller.nameplate = Sign("Nameplate",new Vector3(0,2.65f,-1.14f),1240,250,120,"FINAL EXHIBIT");
+            controller.markGlow = station.Find("Mark").GetComponent<Renderer>();
+            controller.markOn = glow; controller.markOff = MuseumInteractionKit.Base("Charcoal");
+            controller.markGlow.sharedMaterial = controller.markOff;
+
+            // 손 스캐너 + 최종 관람 패스 스캐너 — 유리관 안, 표시된 위치 바로 앞의 받침대
+            var ped = new GameObject("ActivationPedestal").transform; ped.SetParent(station,false); ped.localPosition = new Vector3(0,0,.62f);
+            Part("PedestalBody",new Vector3(0,.45f,.62f),new Vector3(.62f,.9f,.24f),steel,true);
+            var topPlate = new GameObject("Top").transform; topPlate.SetParent(ped,false); topPlate.localPosition = new Vector3(0,.93f,-.02f); topPlate.localRotation = Quaternion.Euler(-28,0,0);
+            NoCol(MuseumEnvironmentKit.WorldBox("Plate",topPlate,Vector3.zero,new Vector3(.66f,.03f,.3f),ivory,1,false,false));
+            var padGo = NoCol(MuseumEnvironmentKit.WorldBox("HandPad",topPlate,new Vector3(-.15f,.018f,0),new Vector3(.22f,.006f,.2f),MuseumInteractionKit.Base("Black"),1,false,false));
+            var handLamp = NoCol(MuseumEnvironmentKit.WorldBox("HandLamp",topPlate,new Vector3(-.15f,.018f,-.125f),new Vector3(.2f,.006f,.014f),steel,1,false,false));
+            var handZone = new GameObject("HandZone").transform; handZone.SetParent(topPlate,false); handZone.localPosition = new Vector3(-.15f,.02f,0);
+            var hs = ped.gameObject.AddComponent<HandScanner>();
+            hs.zone = handZone; hs.pad = padGo.GetComponent<Renderer>(); hs.lamp = handLamp.GetComponent<Renderer>();
+            hs.padIdle = MuseumInteractionKit.Base("Black"); hs.padActive = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Blue);
+            hs.lampOff = steel; hs.lampOn = glow; hs.lampDone = MuseumDeviceKit.Unlit("Quest_Success", MuseumPalette.Success);
+            hs.source = controller.sound;
+            controller.handScanner = hs;
+            var hl = MuseumUIBuilder.WorldCanvas("HandLabel",420,90,false); hl.SetParent(topPlate,false); hl.localPosition = new Vector3(-.15f,.022f,.0f); hl.localRotation = Quaternion.Euler(90,0,0); hl.localScale = Vector3.one*.0004f;
+            var hlt = MuseumUIBuilder.Text("T",hl,MuseumUIBuilder.KrBold,40,MuseumPalette.Ivory,TextAlignmentOptions.Center,"HAND  ·  손"); MuseumUIBuilder.Stretch(hlt.rectTransform);
+            var reader = new GameObject("PassReader").transform; reader.SetParent(topPlate,false); reader.localPosition = new Vector3(.17f,.018f,0);
+            NoCol(MuseumEnvironmentKit.WorldBox("Pad",reader,Vector3.zero,new Vector3(.17f,.006f,.12f),MuseumInteractionKit.Base("Black"),1,false,false));
+            var readerLamp = NoCol(MuseumEnvironmentKit.WorldBox("Lamp",reader,new Vector3(0,0,-.085f),new Vector3(.16f,.006f,.014f),steel,1,false,false));
+            var readerZone = new GameObject("Zone").transform; readerZone.SetParent(reader,false); readerZone.localPosition = new Vector3(0,.05f,0);
+            var ps = reader.gameObject.AddComponent<PassScanner>();
+            ps.zone = readerZone; ps.lamp = readerLamp.GetComponent<Renderer>(); ps.lampIdle = steel; ps.lampReady = glow; ps.lampDone = MuseumDeviceKit.Unlit("Quest_Success", MuseumPalette.Success);
+            ps.source = controller.sound;
+            controller.passScanner = ps;
+            var rl = MuseumUIBuilder.WorldCanvas("PassLabel",420,90,false); rl.SetParent(reader,false); rl.localPosition = new Vector3(0,.004f,0); rl.localRotation = Quaternion.Euler(90,0,0); rl.localScale = Vector3.one*.0004f;
+            var rlt = MuseumUIBuilder.Text("T",rl,MuseumUIBuilder.KrBold,40,MuseumPalette.Ivory,TextAlignmentOptions.Center,"PASS  ·  패스"); MuseumUIBuilder.Stretch(rlt.rectTransform);
+            controller.passPrefab = MuseumQuestKit.PassPrefab;
+
+            // 인간형 마네킹 — 유리관 뒤 정면, 플레이어를 마주 본다. 손 스캔 뒤 거울처럼 따라 한다.
+            var plane = new GameObject("MirrorPlane").transform; plane.SetParent(room,false); plane.position = new Vector3(0,0,3.3f); plane.rotation = Quaternion.Euler(0,180,0);
+            var syncGo = new GameObject("Mannequin_Sync"); syncGo.transform.SetParent(room,false);
+            syncGo.transform.position = new Vector3(0,.04f,4.6f); syncGo.transform.rotation = Quaternion.Euler(0,180,0);
+            var sync = syncGo.AddComponent<MannequinSync>();
+            sync.mirrorPlane = plane; sync.material = MuseumInstitutionKit.GlowMannequin();
+            sync.modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MannequinModel.AssetPath);
+            controller.sync = sync;
+            Box("ReplicaPlinth",new Vector3(0,.02f,4.6f),new Vector3(1.1f,.04f,1.1f),ivory).transform.SetParent(room,true);
+            var plq = MuseumUIBuilder.WorldCanvas("ReplicaLabel",900,160,false); plq.SetParent(room,false); plq.position = new Vector3(0,.42f,4.02f); plq.rotation = Quaternion.Euler(30,0,0);
+            plq.localScale = Vector3.one*.0006f;
+            var plqt = MuseumUIBuilder.Text("T",plq,MuseumUIBuilder.EnBold,60,MuseumPalette.Ivory,TextAlignmentOptions.Center,"FINAL EXHIBIT  ·  <size=80%>미완성</size>"); MuseumUIBuilder.Stretch(plqt.rectTransform);
+            var caseCenter = new GameObject("CaseCenter").transform; caseCenter.SetParent(station,false); caseCenter.localPosition = new Vector3(0,.05f,-.1f); caseCenter.localRotation = Quaternion.Euler(0,180,0);
+            controller.caseCenter = caseCenter;
+
+            // 세 가지 체험 결과 — 왼쪽 벽 (보조 요소, 읽는 것은 선택)
+            controller.resultPanels = new TMP_Text[3];
+            for (int i=0;i<3;i++)
+            {
+                var info = MuseumExhibitions.All[i];
+                var c = MuseumUIBuilder.WorldCanvas("Result_"+info.id,900,1150,false);
+                c.SetParent(room,false); c.position = new Vector3(-5.82f,1.55f,-2.3f+i*2.3f); c.rotation = Quaternion.Euler(0,-90,0);
+                MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Board",c,MuseumPalette.Charcoal).rectTransform);
+                MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Accent",c,info.Color).rectTransform,0,0,900,14);
+                var rt = MuseumUIBuilder.Text("Result",c,MuseumUIBuilder.KrRegular,34,MuseumPalette.Ivory,TextAlignmentOptions.TopLeft,"");
+                MuseumUIBuilder.TopLeft(rt.rectTransform,56,60,790,1050);
+                controller.resultPanels[i] = rt;
+                var lightGo = new GameObject("ResultLight").AddComponent<Light>(); lightGo.transform.SetParent(room,false);
+                lightGo.type = LightType.Spot; lightGo.transform.position = new Vector3(-4.6f,3.6f,-2.3f+i*2.3f); lightGo.transform.rotation = Quaternion.LookRotation(new Vector3(-5.8f,1.5f,-2.3f+i*2.3f)-lightGo.transform.position);
+                lightGo.spotAngle = 50; lightGo.range = 5; lightGo.intensity = 1.2f; lightGo.shadows = LightShadows.None; lightGo.color = MuseumPalette.LightCoolWhite;
+            }
+            // 엔딩 이후 선택 질문 (YES / NO)
+            controller.reflection = MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,0),MuseumPalette.Charcoal);
+            controller.reflection.gameObject.SetActive(false);
             controller.mannequin = new GameObject("Replica");
             controller.mannequin.transform.SetParent(station,false);
             controller.mannequin.transform.localPosition = Vector3.up*.05f;
@@ -218,6 +287,12 @@ namespace MuseumOfLies.EditorTools
             image.transform.SetParent(screen,false);
             MuseumUIBuilder.Stretch(image.rectTransform);
             image.raycastTarget = false;
+            controller.exteriorImage = image;
+            var still = new GameObject("ExteriorCamera").AddComponent<Camera>();
+            still.transform.SetParent(room,false);
+            still.transform.position = new Vector3(1.35f,1.5f,-1.9f); still.transform.LookAt(new Vector3(0,1.25f,2f));
+            still.fieldOfView = 46; still.enabled = false; still.stereoTargetEye = StereoTargetEyeMask.None;
+            controller.exteriorCamera = still;
             controller.screen = screen.gameObject;
             screen.gameObject.SetActive(false);
             var title = MuseumUIBuilder.WorldCanvas("End",1800,900,true);
@@ -227,7 +302,6 @@ namespace MuseumOfLies.EditorTools
             MuseumUIBuilder.TopLeft(end.rectTransform,0,40,1800,580);
             UnityEditor.Events.UnityEventTools.AddPersistentListener(Button(title,"새로운 관람 시작",650,690,500).Button.onClick,controller.NewVisit);
             title.gameObject.SetActive(false);
-            CaptureReplica(controller,image);
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(),Scenes.Last());
         }
 
@@ -351,23 +425,32 @@ namespace MuseumOfLies.EditorTools
             try {
                 foreach(var order in Permutations(MuseumSession.HallIds))
                 {
-                    MuseumSession.Begin();MuseumSession.Register(3);
+                    MuseumSession.Begin();
+                    if(MuseumSession.RegisterModule(order[0])) throw new Exception("Module registered before the pass was tagged");
+                    MuseumSession.IssuePass();MuseumSession.TagPass();
                     for(int i=0;i<order.Length;i++) {
+                        if(MuseumSession.RegisterModule(order[i])) throw new Exception("Module registered before the hall was completed");
                         MuseumSession.EnterExhibition(order[i]);MuseumSession.CompleteExhibition(order[i],order[i]!="DoNothing");
-                        if(MuseumSession.CompletedCount!=i+1 || MuseumSession.FinalUnlocked!=(i==order.Length-1)) throw new Exception("Progress/unlock mismatch");
+                        if(MuseumSession.StateOf(order[i])!=MuseumSession.HallState.ModuleAvailable) throw new Exception("ModuleAvailable state");
+                        MuseumSession.CollectModule(order[i]);
+                        if(MuseumSession.StateOf(order[i])!=MuseumSession.HallState.Collected) throw new Exception("Collected state");
+                        if(!MuseumSession.RegisterModule(order[i]) || MuseumSession.RegisterModule(order[i])) throw new Exception("Duplicate registration");
+                        if(MuseumSession.RegisteredCount!=i+1 || MuseumSession.CompletedCount!=i+1) throw new Exception("Progress mismatch");
+                        if(MuseumSession.FinalUnlocked) throw new Exception("Final opened without the activation button");
                         MuseumSession.CompleteExhibition(order[i],false);
                         if(MuseumSession.CompletedCount!=i+1) throw new Exception("Duplicate completion");
                     }
+                    if(!MuseumSession.AllRegistered || !MuseumSession.ActivateFinal() || !MuseumSession.FinalUnlocked || MuseumSession.ActivateFinal()) throw new Exception("Final activation");
                     if(MuseumSession.SuccessfulTasks.Contains("DoNothing") || MuseumSession.CollectedModules.Count!=order.Length) throw new Exception("Exit/module distinction");
                     if(!MuseumSession.VisitOrder.SequenceEqual(order) || MuseumSession.FirstExhibition!=order[0]) throw new Exception("Visit order");
                     MuseumSession.SetRecord("DoNothing.events_reacted", "");
                     MuseumSession.SetRecord("DoNothing.first_reset", "-1.0");
                     if(TruthRoomController.Value("DoNothing.events_reacted")!="반응 없음" || TruthRoomController.Value("DoNothing.first_reset")!="초기화 발생 없음") throw new Exception("Zero versus missing records");
                     if(TruthRoomController.Value("Body.nonexistent")!="측정되지 않음 / 응답 없음") throw new Exception("Missing data");
-                    var first=MuseumSession.SessionId;MuseumSession.Begin();if(MuseumSession.CompletedCount!=0 || MuseumSession.FinalUnlocked || MuseumSession.Records.Count!=0 || first==MuseumSession.SessionId) throw new Exception("Session overwrite");cases++;
+                    var first=MuseumSession.SessionId;MuseumSession.Begin();if(MuseumSession.CompletedCount!=0 || MuseumSession.FinalUnlocked || MuseumSession.PassTagged || MuseumSession.RegisteredCount!=0 || MuseumSession.Records.Count!=0 || first==MuseumSession.SessionId) throw new Exception("Session overwrite");cases++;
                 }
             } finally { MuseumSession.Begin();MuseumSession.AllowUnbuiltHalls=previous;MuseumSession.ValidationMode=false; }
-            string report="PASS: "+cases+" visit permutations; duplicate completion, final lock, early exit, modules, missing data, unique session IDs.";
+            string report="PASS: "+cases+" visit permutations; pass gate, ModuleAvailable→Collected→Registered, duplicate registration, activation button, early exit, missing data, fresh session.";
             System.IO.Directory.CreateDirectory("Temp/Validation");System.IO.File.WriteAllText("Temp/Validation/visit-orders.txt",report);
             Debug.Log(report);return report;
         }

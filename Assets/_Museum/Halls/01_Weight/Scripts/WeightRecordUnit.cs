@@ -59,7 +59,7 @@ namespace MuseumOfLies.Weight
             if (k < 1f) return;
             t = -1f;
             if (grab) grab.enabled = true;
-            if (screen) screen.text = (certified ? "감각 인증 완료" : "인증 중단") + $"\n퇴실 승인 {MuseumSession.CompletedCount}/3\n\n초록 버튼을 눌러\n중앙 홀로 돌아가세요.";
+            if (screen) screen.text = (certified ? "감별 기록 저장\n전시 모듈을 수령하십시오" : "체험 중단") + "\n\n초록 버튼을 눌러\n중앙 홀로 돌아가세요.";
             if (completeButton) completeButton.SetInteractable(true);
             Printed?.Invoke();
         }

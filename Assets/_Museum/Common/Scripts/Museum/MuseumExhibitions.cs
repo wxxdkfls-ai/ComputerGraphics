@@ -31,9 +31,9 @@ namespace MuseumOfLies.Common
     {
         public static readonly ExhibitionInfo Weight = new ExhibitionInfo
         {
-            id = "Weight", number = 1, code = "WEIGHT", titleKr = "무게를 팝니다", titleEn = "WEIGHT FOR SALE", tagline = "감각 인증  ·  상품 무게 감별", themeKr = "감각", themeEn = "PERCEPTION", deptEn = "WEIGHT DISTRIBUTION DEPARTMENT", deptKr = "무게 유통 부서",
-            role = "감각 인증", task = "감각 판단 기능을 확인하기 위해 상품의 무게를 감별하십시오.",
-            module = "SENSATION RECORD", moduleKr = "감각 기록", exhibition = MuseumPalette.Exhibition.Weight
+            id = "Weight", number = 1, code = "WEIGHT", titleKr = "무게를 팝니다", titleEn = "WEIGHT FOR SALE", tagline = "상품 무게 감별  ·  전시 모듈 01", themeKr = "감각", themeEn = "PERCEPTION", deptEn = "WEIGHT DISTRIBUTION DEPARTMENT", deptKr = "무게 유통 부서",
+            role = "무게 정보 기록", task = "마지막 전시에 필요한 무게 정보를 위해 상품의 무게를 감별하십시오.",
+            module = "WEIGHT MODULE", moduleKr = "무게 모듈", exhibition = MuseumPalette.Exhibition.Weight
         };
         public static readonly ExhibitionInfo Body = new ExhibitionInfo
         {
@@ -43,15 +43,15 @@ namespace MuseumOfLies.Common
         };
         public static readonly ExhibitionInfo Ability = new ExhibitionInfo
         {
-            id = "Ability", number = 2, code = "ABILITY", titleKr = "내 손이 미리 알고 있었다", titleEn = "TALENT GUARANTEE", tagline = "행동 수행 인증  ·  반응과 공 잡기", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
-            role = "행동 수행 인증", task = "반응과 행동 수행 기능을 확인하기 위해 버튼을 누르고 공을 잡으십시오.",
-            module = "ABILITY RECORD", moduleKr = "능력 기록", exhibition = MuseumPalette.Exhibition.Ability
+            id = "Ability", number = 2, code = "ABILITY", titleKr = "내 손이 미리 알고 있었다", titleEn = "TALENT GUARANTEE", tagline = "반응 기록  ·  날아오는 공 잡기  ·  전시 모듈 02", themeKr = "자아", themeEn = "AGENCY", deptEn = "ABILITY TESTING DEPARTMENT", deptKr = "능력 검정 부서",
+            role = "반응 기록 수집", task = "마지막 전시에 필요한 반응 기록을 위해 버튼을 누르고 날아오는 공을 잡으십시오.",
+            module = "ABILITY MODULE", moduleKr = "능력 모듈", exhibition = MuseumPalette.Exhibition.Ability
         };
         public static readonly ExhibitionInfo DoNothing = new ExhibitionInfo
         {
-            id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "행동 조절 인증  ·  60초 대기", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
-            role = "행동 조절 인증", task = "행동 조절 상태를 확인하기 위해 정면의 눈을 보며 60초간 기다리십시오.",
-            module = "WILL RECORD", moduleKr = "의지 기록", exhibition = MuseumPalette.Exhibition.DoNothing
+            id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "기록 안정화  ·  60초 대기  ·  전시 모듈 03", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
+            role = "기록 안정화 절차", task = "전시 기록을 안정화하기 위해 지정된 위치에서 60초 동안 정면의 화면을 바라보십시오.",
+            module = "DO NOTHING MODULE", moduleKr = "대기 모듈", exhibition = MuseumPalette.Exhibition.DoNothing
         };
 
         public static readonly IReadOnlyList<ExhibitionInfo> All = new[] { Weight, Ability, DoNothing };

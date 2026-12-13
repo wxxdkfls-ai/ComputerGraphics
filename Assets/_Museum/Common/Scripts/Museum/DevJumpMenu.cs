@@ -60,6 +60,7 @@ namespace MuseumOfLies.Common
             Time.timeScale = 1f;
             if (!MuseumSession.Started || MuseumSession.Completed.Count == 0 && !MuseumSession.Registered) MuseumSession.Begin();
             if (!MuseumSession.Registered) MuseumSession.Register(3);
+            MuseumSession.IssuePass(); MuseumSession.TagPass();
             MuseumSession.SetRecord("Museum.development_jump", what);
             DialogueManager.StopAll();
         }
@@ -70,10 +71,16 @@ namespace MuseumOfLies.Common
             if (SceneTransition.CanLoad(hall)) SceneTransition.Load(hall);
         }
 
-        static void ToCentralHall(int completed)
+        /// <summary>중앙 홀 — completed개의 체험을 마친 상태(모듈은 보관대에 있고 아직 등록 전). registered개는 이미 등록.</summary>
+        static void ToCentralHall(int completed, int registered = 0)
         {
-            MuseumSession.Begin(); Prepare("CentralHall " + completed + "/3");
-            for (int i = 0; i < completed && i < MuseumSession.HallIds.Length; i++) { MuseumSession.EnterExhibition(MuseumSession.HallIds[i]); MuseumSession.CompleteExhibition(MuseumSession.HallIds[i]); }
+            MuseumSession.Begin(); Prepare($"CentralHall modules {completed} registered {registered}");
+            for (int i = 0; i < completed && i < MuseumSession.HallIds.Length; i++)
+            {
+                var h = MuseumSession.HallIds[i];
+                MuseumSession.EnterExhibition(h); MuseumSession.CompleteExhibition(h);
+                if (i < registered) MuseumSession.RegisterModule(h);
+            }
             MuseumSession.CurrentHall = null;
             SceneTransition.Load("CentralHall");
         }
@@ -82,7 +89,8 @@ namespace MuseumOfLies.Common
         static void ToTruth(bool skipToFinal)
         {
             MuseumSession.Begin(); Prepare(skipToFinal ? "TruthRoom final" : "TruthRoom");
-            foreach (var h in MuseumSession.HallIds) { MuseumSession.EnterExhibition(h); MuseumSession.CompleteExhibition(h); }
+            foreach (var h in MuseumSession.HallIds) { MuseumSession.EnterExhibition(h); MuseumSession.CompleteExhibition(h); MuseumSession.RegisterModule(h); }
+            MuseumSession.ActivateFinal();
             MuseumSession.CurrentHall = null;
             void R(string k, string v) { if (MuseumSession.Record(k) == null) MuseumSession.SetRecord(k, v); }
             R("Registration.self_trust", "어느 정도 신뢰합니다.");
@@ -108,13 +116,13 @@ namespace MuseumOfLies.Common
             Txt(rt, "개발 빌드에서만 보입니다. 두 스틱 동시 누르기 1초 / F1로 닫기", 24, Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.Ivory, 0.6f), 40, 92, 920, 40);
             var items = new List<(string, System.Action, Color)>
             {
-                ("중앙 홀  (0 / 3)", () => ToCentralHall(0), MuseumPalette.Ivory),
-                ("중앙 홀  (3 / 3)", () => ToCentralHall(3), MuseumPalette.Ivory),
+                ("중앙 홀  (처음 · 오프닝)", () => { MuseumSession.Begin(); MuseumSession.SetRecord("Museum.development_jump", "CentralHall opening"); SceneTransition.Load("CentralHall"); }, MuseumPalette.Ivory),
+                ("중앙 홀  (모듈 3개 · 미등록)", () => ToCentralHall(3, 0), MuseumPalette.Ivory),
                 ("01  무게", () => ToHall("Weight"), MuseumExhibitions.Weight.Color),
                 ("02  능력", () => ToHall("Ability"), MuseumExhibitions.Ability.Color),
                 ("03  행동", () => ToHall("DoNothing"), MuseumExhibitions.DoNothing.Color),
-                ("진실의 방  (샘플 기록)", () => ToTruth(false), MuseumPalette.Ivory),
-                ("엔딩부터  (최종 등록)", () => ToTruth(true), MuseumPalette.Ivory),
+                ("마지막 전시실  (샘플 기록)", () => ToTruth(false), MuseumPalette.Ivory),
+                ("중앙 홀  (2/3 등록)", () => ToCentralHall(3, 2), MuseumPalette.Ivory),
                 ("프롤로그  (처음부터)", () => { MuseumSession.Begin(); SceneTransition.Load("Entrance"); }, MuseumPalette.Ivory),
                 (ShowDebug ? "디버그 표시 끄기" : "디버그 표시 켜기", () => ShowDebug = !ShowDebug, MuseumPalette.LightGray),
                 ("닫기", Close, MuseumPalette.LightGray),
