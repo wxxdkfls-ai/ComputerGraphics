@@ -304,7 +304,7 @@ namespace MuseumOfLies.TruthRoom
             resultPanels[1].text = a;
             // 03 DO NOTHING — 눈 · 실제 기다린 시간 · 종료
             string status = Value("DoNothing.status");
-            var d = "<size=200%>◉      ◉</size>\n\n";
+            var d = "<size=200%>●      ●</size>\n\n";
             d += $"<color=#{dim}>귀하가 기다린 시간</color>\n<size=150%><b>{V("DoNothing.duration", "초")}</b></size>  /  60초\n\n";
             d += $"<color=#{dim}>종료</color>\n{(status == "관찰 완료" ? "60초 완료" : status.StartsWith("측정") ? "측정되지 않음" : "지정된 상태에서 벗어남")}";
             resultPanels[2].text = d;

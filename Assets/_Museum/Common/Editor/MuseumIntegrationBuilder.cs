@@ -255,26 +255,47 @@ namespace MuseumOfLies.EditorTools
             Box("ReplicaPlinth",new Vector3(0,.02f,4.6f),new Vector3(1.1f,.04f,1.1f),ivory).transform.SetParent(room,true);
             var plq = MuseumUIBuilder.WorldCanvas("ReplicaLabel",900,160,false); plq.SetParent(room,false); plq.position = new Vector3(0,.42f,4.02f); plq.rotation = Quaternion.Euler(30,0,0);
             plq.localScale = Vector3.one*.0006f;
-            var plqt = MuseumUIBuilder.Text("T",plq,MuseumUIBuilder.EnBold,60,MuseumPalette.Ivory,TextAlignmentOptions.Center,"FINAL EXHIBIT  ·  <size=80%>미완성</size>"); MuseumUIBuilder.Stretch(plqt.rectTransform);
+            var plqt = MuseumUIBuilder.Text("T",plq,MuseumUIBuilder.KrBold,64,MuseumPalette.Ivory,TextAlignmentOptions.Center,"미완성 전시물"); MuseumUIBuilder.Stretch(plqt.rectTransform);
+            controller.mannequinPlate = plqt;
             var caseCenter = new GameObject("CaseCenter").transform; caseCenter.SetParent(station,false); caseCenter.localPosition = new Vector3(0,.05f,-.1f); caseCenter.localRotation = Quaternion.Euler(0,180,0);
             controller.caseCenter = caseCenter;
 
-            // 세 가지 체험 결과 — 왼쪽 벽 (보조 요소, 읽는 것은 선택)
-            controller.resultPanels = new TMP_Text[3];
+            // SCENE 01 — 세 개의 기록 패널: 입구 정면에 나란히, 그 너머에 마네킹 (가운데 패널은 SCENE 03에서 바닥으로 내려간다)
+            controller.resultPanels = new TMP_Text[3]; controller.resultTitles = new TMP_Text[3];
+            controller.resultLights = new Light[3]; controller.resultStands = new Transform[3];
             for (int i=0;i<3;i++)
             {
                 var info = MuseumExhibitions.All[i];
-                var c = MuseumUIBuilder.WorldCanvas("Result_"+info.id,900,1150,false);
-                c.SetParent(room,false); c.position = new Vector3(-5.82f,1.55f,-2.3f+i*2.3f); c.rotation = Quaternion.Euler(0,-90,0);
+                var stand = new GameObject("RecordPanel_"+info.id).transform; stand.SetParent(room,false);
+                stand.position = new Vector3((i-1)*2.6f,0,-0.5f);
+                NoCol(MuseumEnvironmentKit.WorldBox("Post",stand,new Vector3(0,.5f,.04f),new Vector3(.08f,1f,.08f),steel,1,false,false));
+                NoCol(MuseumEnvironmentKit.WorldBox("Foot",stand,new Vector3(0,.01f,.04f),new Vector3(.6f,.02f,.4f),steel,1,false,false));
+                var c = MuseumUIBuilder.WorldCanvas("Panel",1100,960,false);
+                c.SetParent(stand,false); c.localPosition = new Vector3(0,1.55f,0);
                 MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Board",c,MuseumPalette.Charcoal).rectTransform);
-                MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Accent",c,info.Color).rectTransform,0,0,900,14);
+                MuseumUIBuilder.TopLeft(MuseumUIBuilder.Img("Accent",c,info.Color).rectTransform,0,0,1100,14);
+                var no = MuseumUIBuilder.Text("No",c,MuseumUIBuilder.EnBold,30,MuseumPalette.Ivory,TextAlignmentOptions.TopLeft,$"{info.Number} / {info.code}   ·   {info.titleKr}");
+                MuseumUIBuilder.TopLeft(no.rectTransform,56,44,990,44);
+                var ptitle = MuseumUIBuilder.Text("Title",c,MuseumUIBuilder.KrBold,54,MuseumPalette.Ivory,TextAlignmentOptions.TopLeft,"");
+                MuseumUIBuilder.TopLeft(ptitle.rectTransform,56,96,990,80); ptitle.textWrappingMode = TextWrappingModes.NoWrap;
                 var rt = MuseumUIBuilder.Text("Result",c,MuseumUIBuilder.KrRegular,34,MuseumPalette.Ivory,TextAlignmentOptions.TopLeft,"");
-                MuseumUIBuilder.TopLeft(rt.rectTransform,56,60,790,1050);
-                controller.resultPanels[i] = rt;
-                var lightGo = new GameObject("ResultLight").AddComponent<Light>(); lightGo.transform.SetParent(room,false);
-                lightGo.type = LightType.Spot; lightGo.transform.position = new Vector3(-4.6f,3.6f,-2.3f+i*2.3f); lightGo.transform.rotation = Quaternion.LookRotation(new Vector3(-5.8f,1.5f,-2.3f+i*2.3f)-lightGo.transform.position);
-                lightGo.spotAngle = 50; lightGo.range = 5; lightGo.intensity = 1.2f; lightGo.shadows = LightShadows.None; lightGo.color = MuseumPalette.LightCoolWhite;
+                MuseumUIBuilder.TopLeft(rt.rectTransform,56,200,990,720);
+                controller.resultPanels[i] = rt; controller.resultTitles[i] = ptitle; controller.resultStands[i] = stand;
+                var l = new GameObject("PanelLight").AddComponent<Light>(); l.transform.SetParent(stand,false);
+                l.type = LightType.Spot; l.transform.localPosition = new Vector3(0,3.4f,-1.4f); l.transform.LookAt(stand.position+Vector3.up*1.55f);
+                l.spotAngle = 40; l.range = 5; l.intensity = 2f; l.shadows = LightShadows.None; l.color = MuseumPalette.LightCoolWhite;
+                controller.resultLights[i] = l;
             }
+            // SCENE 02 — 하나의 관람객 번호로 통합
+            var ob = MuseumUIBuilder.WorldCanvas("OwnerBanner",3000,260,false); ob.SetParent(room,false); ob.position = new Vector3(0,2.55f,-0.5f);
+            controller.ownerText = MuseumUIBuilder.Text("T",ob,MuseumUIBuilder.EnBold,110,MuseumPalette.Ivory,TextAlignmentOptions.Center,"");
+            MuseumUIBuilder.Stretch(controller.ownerText.rectTransform);
+            controller.ownerBanner = ob.gameObject; ob.gameObject.SetActive(false);
+            // SCENE 03 — 마네킹 조명
+            var ml = new GameObject("MannequinLight").AddComponent<Light>(); ml.transform.SetParent(room,false);
+            ml.type = LightType.Spot; ml.transform.position = new Vector3(0,4.2f,3.6f); ml.transform.LookAt(new Vector3(0,1.1f,4.6f));
+            ml.spotAngle = 45; ml.range = 6; ml.intensity = 3f; ml.shadows = LightShadows.None; ml.enabled = false;
+            controller.mannequinLight = ml;
             // 엔딩 이후 선택 질문 (YES / NO)
             controller.reflection = MuseumUIBuilder.BuildChoicePanel(null,new Vector3(0,1.5f,0),MuseumPalette.Charcoal);
             controller.reflection.gameObject.SetActive(false);
@@ -289,6 +310,20 @@ namespace MuseumOfLies.EditorTools
             MuseumUIBuilder.Stretch(image.rectTransform);
             image.raycastTarget = false;
             controller.exteriorImage = image;
+            // SCENE 05 — 외부 시점 명판 (화면 오른쪽 아래)
+            var pc = new GameObject("Placard",typeof(RectTransform)).GetComponent<RectTransform>(); pc.SetParent(screen,false);
+            MuseumUIBuilder.TopLeft(pc,1300,640,560,380);
+            MuseumUIBuilder.Stretch(MuseumUIBuilder.Img("Bg",pc,MuseumPalette.Ivory).rectTransform);
+            var pct = MuseumUIBuilder.Text("T",pc,MuseumUIBuilder.KrBold,30,MuseumPalette.Charcoal,TextAlignmentOptions.TopLeft,
+                "<size=70%>PERMANENT COLLECTION</size>\n<size=130%>HUMAN REPLICA</size>\n인간 모사 개체 · 상설 전시품\n\n<size=70%>EXHIBIT NO.</size>\n<size=150%>"+MuseumSession.RegistrationNo+"</size>\n<size=70%>STATUS</size>   COMPLETE");
+            MuseumUIBuilder.TopLeft(pct.rectTransform,30,24,500,340);
+            controller.exteriorPlacard = pc.gameObject; pc.gameObject.SetActive(false);
+            // 암전 뒤 멀리서 들리는 처음과 같은 안내 방송
+            var bc = new GameObject("Broadcast").AddComponent<AudioSource>(); bc.transform.SetParent(room.parent,false);
+            bc.playOnAwake = false; bc.spatialBlend = 0f; bc.volume = .45f;
+            bc.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 1600;
+            controller.broadcast = bc;
+            controller.broadcastClips = new[]{ AssetDatabase.LoadAssetAtPath<AudioClip>(Root+"Common/Audio/MOL/ue_opening_a_0.wav"), AssetDatabase.LoadAssetAtPath<AudioClip>(Root+"Common/Audio/MOL/ue_opening_a_2.wav") };
             // 엔딩 외부 시점 (발표 자료 15 / TRUTH ROOM): 같은 유리관 7개가 한 줄 — A-0117 … A-0122는 이미 전시된 개체, 마지막 A-0123이 플레이어.
             // 진행 중에는 꺼져 있고, 외부 시점 한 장면을 그릴 때만 켠다. 이전 개체를 소개하는 대사는 없다.
             var row = new GameObject("ExhibitRow").transform; row.position = new Vector3(0,0,40f);
