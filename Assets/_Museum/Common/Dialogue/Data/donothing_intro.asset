@@ -23,18 +23,31 @@ MonoBehaviour:
   requiredExhibitionId: 
   requiredCompletedCount: -1
   lines:
-  - text: "\uC804\uC2DC \uAE30\uB85D\uC758 \uC548\uC815\uD654 \uC808\uCC28\uB97C
-      \uC9C4\uD589\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uB300\uAE30 \uCCB4\uD5D8\uAD00\uC5D0 \uC624\uC2E0 \uAC83\uC744 \uD658\uC601\uD569\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: c2e6fd6b46d574e62afa76052a7aa29d, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uB9C8\uC9C0\uB9C9 \uC804\uC2DC\uC5D0 \uC0AC\uC6A9\uB420 \uAE30\uB85D\uC744
+      \uC548\uC815\uD654\uD558\uB294 \uC808\uCC28\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 2df4530cac4c249a6af19e53f15896b2, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC774\uBC88\uC5D0\uB294 \uC544\uBB34\uB7F0 \uC791\uC5C5\uB3C4 \uC218\uD589\uD558\uC2E4
+      \uD544\uC694\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 018405e3de4bf453fa8dc3ecc819479b, type: 3}
     pauseAfter: 0
     skipPlayback: 0
   - text: "\uC9C0\uC815\uB41C \uC704\uCE58\uC5D0\uC11C \uC721\uC2ED \uCD08 \uB3D9\uC548
       \uC815\uBA74\uC758 \uD654\uBA74\uC744 \uBC14\uB77C\uBD10 \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: 2df4530cac4c249a6af19e53f15896b2, type: 3}
+    clip: {fileID: 8300000, guid: e5d3eb48e76bd4660acac4646e81e1f8, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uC808\uCC28\uAC00 \uC885\uB8CC\uB418\uBA74 \uC804\uC2DC \uBAA8\uB4C8\uC774
-      \uC9C0\uAE09\uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 018405e3de4bf453fa8dc3ecc819479b, type: 3}
+  - text: "\uC815\uBA74\uC5D0\uC11C \uBC97\uC5B4\uB098\uAC70\uB098 \uB2E4\uB978 \uD589\uB3D9\uC744
+      \uD558\uC2DC\uBA74 \uC808\uCC28\uB294 \uC989\uC2DC \uC885\uB8CC\uB429\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 5e7af010331374dc8a9162b1074e5be7, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC5B4\uB835\uC9C0 \uC54A\uC740 \uC77C\uC785\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: c9e101c79e67b4577bfd7b6e7eec9cb5, type: 3}
     pauseAfter: 0
     skipPlayback: 0

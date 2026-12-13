@@ -8,15 +8,19 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "마지막 전시에는 정확한 무게 정보가 필요합니다.",
-        "상품의 무게를 감별하여 전시 기록을 완성해 주십시오.",
-        "기록이 완료되면 전시 모듈이 지급됩니다."
+        "무게 체험관에 오신 것을 환영합니다.",
+        "전시물을 안전하게 운송하기 위해서는 정확한 무게 정보가 필요합니다.",
+        "귀하께서 직접 상품의 무게를 감별해 주시겠습니다.",
+        "상품을 들어 올려 무게를 비교하고, 주문서에 알맞은 상품을 선택해 주십시오.",
+        "모든 주문을 처리하시면 전시 모듈이 지급됩니다."
       ],
       "profile": "N",
       "voiceFiles": [
         "ue_weight_intro_0.wav",
         "ue_weight_intro_1.wav",
-        "ue_weight_intro_2.wav"
+        "ue_weight_intro_2.wav",
+        "ue_weight_intro_3.wav",
+        "ue_weight_intro_4.wav"
       ]
     },
     {
@@ -27,13 +31,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "감별 기록이 저장되었습니다.",
-        "전시 모듈을 수령하여 중앙 장치에 등록해 주십시오."
+        "모든 감별 작업이 완료되었습니다.",
+        "필요한 기록이 정상적으로 수집되었습니다.",
+        "전시 모듈을 수령해 주십시오."
       ],
       "profile": "S",
       "voiceFiles": [
         "ue_weight_complete_0.wav",
-        "ue_weight_complete_1.wav"
+        "ue_weight_complete_1.wav",
+        "ue_weight_complete_2.wav"
       ]
     },
     {
@@ -44,15 +50,19 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "마지막 전시에는 관람객의 반응 기록이 필요합니다.",
-        "날아오는 공을 잡아 반응 기록을 완성해 주십시오.",
-        "기록이 완료되면 전시 모듈이 지급됩니다."
+        "능력 체험관에 오신 것을 환영합니다.",
+        "마지막 전시는 관람객의 움직임에 반응하는 방식으로 설계되어 있습니다.",
+        "이를 위해 귀하의 반응 기록이 필요합니다.",
+        "정면에서 날아오는 공을 직접 잡아 주십시오.",
+        "완벽하게 수행하실 필요는 없습니다. 평소처럼 행동해 주시면 됩니다."
       ],
       "profile": "G",
       "voiceFiles": [
         "ue_ability_intro_0.wav",
         "ue_ability_intro_1.wav",
-        "ue_ability_intro_2.wav"
+        "ue_ability_intro_2.wav",
+        "ue_ability_intro_3.wav",
+        "ue_ability_intro_4.wav"
       ]
     },
     {
@@ -63,13 +73,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "반응 기록이 저장되었습니다.",
-        "전시 모듈을 수령하여 중앙 장치에 등록해 주십시오."
+        "필요한 반응 기록이 모두 수집되었습니다.",
+        "귀하의 움직임은 마지막 전시에 활용될 예정입니다.",
+        "전시 모듈을 수령해 주십시오."
       ],
       "profile": "N",
       "voiceFiles": [
         "ue_ability_complete_0.wav",
-        "ue_ability_complete_1.wav"
+        "ue_ability_complete_1.wav",
+        "ue_ability_complete_2.wav"
       ]
     },
     {
@@ -80,15 +92,21 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "전시 기록의 안정화 절차를 진행하겠습니다.",
+        "대기 체험관에 오신 것을 환영합니다.",
+        "마지막 전시에 사용될 기록을 안정화하는 절차입니다.",
+        "이번에는 아무런 작업도 수행하실 필요가 없습니다.",
         "지정된 위치에서 육십 초 동안 정면의 화면을 바라봐 주십시오.",
-        "절차가 종료되면 전시 모듈이 지급됩니다."
+        "정면에서 벗어나거나 다른 행동을 하시면 절차는 즉시 종료됩니다.",
+        "어렵지 않은 일입니다."
       ],
       "profile": "G",
       "voiceFiles": [
         "ue_donothing_intro_0.wav",
         "ue_donothing_intro_1.wav",
-        "ue_donothing_intro_2.wav"
+        "ue_donothing_intro_2.wav",
+        "ue_donothing_intro_3.wav",
+        "ue_donothing_intro_4.wav",
+        "ue_donothing_intro_5.wav"
       ]
     },
     {
@@ -114,10 +132,14 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "관찰을 종료합니다.",
-        "현재까지의 대기 기록을 보존하겠습니다."
+        "절차를 중단했습니다.",
+        "중앙 홀로 돌아가 주십시오."
       ],
-      "profile": "N"
+      "profile": "N",
+      "voiceFiles": [
+        "ue_donothing_exit_0.wav",
+        "ue_donothing_exit_1.wav"
+      ]
     },
     {
       "id": "donothing_complete",
@@ -127,13 +149,11 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "대기 절차가 종료되었습니다.",
-        "전시 모듈을 수령하여 중앙 장치에 등록해 주십시오."
+        "전시 모듈을 수령해 주십시오."
       ],
       "profile": "N",
       "voiceFiles": [
-        "ue_donothing_complete_0.wav",
-        "ue_donothing_complete_1.wav"
+        "ue_donothing_complete_0.wav"
       ]
     },
     {
@@ -174,10 +194,14 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "그렇게 느끼셨군요. [2]",
-        "수행 기록과 별도로 남겨 두겠습니다."
+        "귀하의 평가가 저장되었습니다.",
+        "수행 기록과 함께 보관하겠습니다."
       ],
-      "profile": "S"
+      "profile": "S",
+      "voiceFiles": [
+        "ue_ability_selfeval_saved_0.wav",
+        "ue_ability_selfeval_saved_1.wav"
+      ]
     },
     {
       "id": "weight_twin_question",
@@ -237,13 +261,16 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "이전보다 높은 수행 결과가 확인되었습니다.",
-        "새로운 기록을 저장하겠습니다.",
-        "한 가지 질문을 드리겠습니다."
+        "모든 측정이 종료되었습니다.",
+        "한 가지 질문에 응답해 주십시오."
       ],
       "profile": "R",
       "skipLines": [
         1
+      ],
+      "voiceFiles": [
+        "ue_ability_improved_0.wav",
+        "ue_ability_improved_1.wav"
       ]
     },
     {
@@ -254,12 +281,16 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "이번 수행 결과가 기록되었습니다.",
-        "한 가지 질문을 드리겠습니다."
+        "모든 측정이 종료되었습니다.",
+        "한 가지 질문에 응답해 주십시오."
       ],
       "profile": "N",
       "skipLines": [
         0
+      ],
+      "voiceFiles": [
+        "ue_ability_improved_0.wav",
+        "ue_ability_improved_1.wav"
       ]
     },
     {
@@ -321,12 +352,18 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "기다려 주셔서 감사합니다. 입력이 없었던 시간도 보존하겠습니다.",
-        "귀하의 대기 기록이 정상적으로 확보되었습니다."
+        "대기 절차가 완료되었습니다.",
+        "이제 자유롭게 움직이셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "skipLines": [
         1
+      ],
+      "voiceFiles": [
+        "ue_donothing_observed_0.wav",
+        "ue_donothing_observed_1.wav",
+        "ue_donothing_observed_2.wav"
       ]
     },
     {
@@ -337,13 +374,18 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "확인했습니다. [1.5]",
-        "여기까지의 반응만으로 충분합니다.",
-        "관찰을 종료합니다."
+        "행동이 확인되었습니다.",
+        "더 이상 기다리지 않으셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "skipLines": [
         2
+      ],
+      "voiceFiles": [
+        "ue_donothing_detected_0.wav",
+        "ue_donothing_detected_1.wav",
+        "ue_donothing_detected_2.wav"
       ]
     },
     {
@@ -428,13 +470,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "왼쪽 컨트롤러에서 입력이 확인되었습니다. [2]",
-        "여기까지의 반응만으로 충분합니다."
+        "행동이 확인되었습니다.",
+        "더 이상 기다리지 않으셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "voiceFiles": [
-        "donothing_input_left_0.wav",
-        "donothing_detected_1.wav"
+        "ue_donothing_detected_0.wav",
+        "ue_donothing_detected_1.wav",
+        "ue_donothing_detected_2.wav"
       ]
     },
     {
@@ -445,13 +489,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "오른쪽 컨트롤러에서 입력이 확인되었습니다. [2]",
-        "여기까지의 반응만으로 충분합니다."
+        "행동이 확인되었습니다.",
+        "더 이상 기다리지 않으셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "voiceFiles": [
-        "donothing_input_right_0.wav",
-        "donothing_detected_1.wav"
+        "ue_donothing_detected_0.wav",
+        "ue_donothing_detected_1.wav",
+        "ue_donothing_detected_2.wav"
       ]
     },
     {
@@ -462,13 +508,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "왼쪽 컨트롤러의 움직임이 확인되었습니다. [2]",
-        "여기까지의 반응만으로 충분합니다."
+        "행동이 확인되었습니다.",
+        "더 이상 기다리지 않으셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "voiceFiles": [
-        "donothing_motion_left_0.wav",
-        "donothing_detected_1.wav"
+        "ue_donothing_detected_0.wav",
+        "ue_donothing_detected_1.wav",
+        "ue_donothing_detected_2.wav"
       ]
     },
     {
@@ -479,13 +527,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "오른쪽 컨트롤러의 움직임이 확인되었습니다. [2]",
-        "여기까지의 반응만으로 충분합니다."
+        "행동이 확인되었습니다.",
+        "더 이상 기다리지 않으셔도 됩니다.",
+        "필요한 기록이 확보되었습니다."
       ],
       "profile": "S",
       "voiceFiles": [
-        "donothing_motion_right_0.wav",
-        "donothing_detected_1.wav"
+        "ue_donothing_detected_0.wav",
+        "ue_donothing_detected_1.wav",
+        "ue_donothing_detected_2.wav"
       ]
     },
     {
@@ -615,32 +665,11 @@
       "cooldown": 0,
       "profile": "N",
       "lines": [
-        "양손을 편하게 두고 정면의 눈을 바라봐 주십시오. 지금부터 관찰을 시작합니다."
+        "그럼, 아무것도 하지 말아 주십시오."
       ],
       "maxPlay": 0,
       "voiceFiles": [
-        "exit_observe_now_0.wav"
-      ]
-    },
-    {
-      "id": "opening",
-      "kind": "Main",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "거짓말하는 박물관에 오신 것을 환영합니다.",
-        "이곳에는 아직 단 한 번도 공개되지 않은 전시물이 있습니다.",
-        "그 전시는 관람객의 참여 없이는 완성될 수 없습니다.",
-        "오늘, 그 전시를 완성할 관람객은 바로 당신입니다."
-      ],
-      "profile": "S",
-      "voiceFiles": [
-        "ue_opening_0.wav",
-        "ue_opening_1.wav",
-        "ue_opening_2.wav",
-        "ue_opening_3.wav"
+        "ue_observe_now_0.wav"
       ]
     },
     {
@@ -696,15 +725,19 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "세 개의 체험관에서 전시 모듈을 수집하고 중앙 장치에 등록해 주십시오.",
-        "모든 모듈이 등록되면, 오직 당신만을 위한 마지막 전시가 시작됩니다.",
-        "즐거운 관람 되십시오."
+        "마지막 전시를 완성하기 위해서는 세 가지 기록이 필요합니다.",
+        "각 체험관에서 주어진 작업을 수행하고 전시 모듈을 수집해 주십시오.",
+        "세 개의 모듈을 모두 등록하시면 마지막 전시실이 개방됩니다.",
+        "관람 순서는 자유입니다.",
+        "그럼, 즐거운 관람 되십시오."
       ],
       "profile": "S",
       "voiceFiles": [
         "ue_quest_start_0.wav",
         "ue_quest_start_1.wav",
-        "ue_quest_start_2.wav"
+        "ue_quest_start_2.wav",
+        "ue_quest_start_3.wav",
+        "ue_quest_start_4.wav"
       ]
     },
     {
@@ -730,8 +763,8 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "첫 번째 모듈이 등록되었습니다.",
-        "두 개의 모듈이 남아 있습니다."
+        "첫 번째 전시 기록이 등록되었습니다.",
+        "두 개의 기록이 더 필요합니다."
       ],
       "profile": "G",
       "voiceFiles": [
@@ -747,8 +780,8 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "마지막 전시가 거의 완성되었습니다.",
-        "한 개의 모듈이 남아 있습니다."
+        "두 번째 전시 기록이 등록되었습니다.",
+        "이제 한 개의 기록만 남아 있습니다."
       ],
       "profile": "G",
       "voiceFiles": [
@@ -764,13 +797,15 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "모든 전시 모듈이 등록되었습니다.",
+        "모든 전시 기록이 등록되었습니다.",
+        "귀하의 참여 덕분에 마지막 전시를 완성할 수 있게 되었습니다.",
         "전시 활성화 버튼을 눌러 주십시오."
       ],
       "profile": "G",
       "voiceFiles": [
         "ue_module_registered_3_0.wav",
-        "ue_module_registered_3_1.wav"
+        "ue_module_registered_3_1.wav",
+        "ue_module_registered_3_2.wav"
       ]
     },
     {
@@ -799,14 +834,12 @@
       "cooldown": 0,
       "lines": [
         "마지막 전시가 준비되었습니다.",
-        "중앙 홀의 회색 문이 개방되었습니다.",
-        "회색 문을 통해 마지막 전시실로 이동해 주십시오."
+        "중앙 홀의 회색 문을 통해 마지막 전시실로 이동해 주십시오."
       ],
       "profile": "S",
       "voiceFiles": [
         "ue_final_open_0.wav",
-        "ue_final_open_1.wav",
-        "ue_final_open_2.wav"
+        "ue_final_open_1.wav"
       ]
     },
     {
@@ -825,38 +858,6 @@
       ]
     },
     {
-      "id": "final_enter",
-      "kind": "Main",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "마지막 전시실에 오신 것을 환영합니다.",
-        "귀하의 참여로 모든 전시 기록이 준비되었습니다."
-      ],
-      "profile": "S",
-      "voiceFiles": [
-        "ue_final_enter_0.wav",
-        "ue_final_enter_1.wav"
-      ]
-    },
-    {
-      "id": "final_position",
-      "kind": "Instruction",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "마지막 전시물을 활성화하려면 표시된 위치로 이동해 주십시오."
-      ],
-      "profile": "G",
-      "voiceFiles": [
-        "ue_final_position_0.wav"
-      ]
-    },
-    {
       "id": "final_hand",
       "kind": "Instruction",
       "priority": 3,
@@ -872,38 +873,6 @@
       ]
     },
     {
-      "id": "final_tag",
-      "kind": "Instruction",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "마지막 전시를 완성하려면 관람 패스를 태그해 주십시오."
-      ],
-      "profile": "G",
-      "voiceFiles": [
-        "ue_final_tag_0.wav"
-      ]
-    },
-    {
-      "id": "final_lock",
-      "kind": "Main",
-      "priority": 3,
-      "maxPlay": 0,
-      "canSkip": true,
-      "cooldown": 0,
-      "lines": [
-        "모든 인간 반응 기록이 수집되었습니다.",
-        "마지막 전시물의 등록이 완료되었습니다."
-      ],
-      "profile": "S",
-      "voiceFiles": [
-        "ue_final_lock_0.wav",
-        "ue_final_lock_1.wav"
-      ]
-    },
-    {
       "id": "final_end",
       "kind": "Main",
       "priority": 3,
@@ -911,7 +880,7 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "당신의 참여로 마지막 전시가 완성되었습니다. [1.6]",
+        "당신의 참여로 마지막 전시가 완성되었습니다. [2]",
         "전시되어 주셔서 감사합니다."
       ],
       "profile": "S",
@@ -921,86 +890,360 @@
       ]
     },
     {
-      "id": "reveal_intro",
+      "id": "opening_a",
       "kind": "Main",
       "priority": 3,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
-      "lines": [
-        "귀하가 수집한 세 개의 기록은, 모두 귀하에 관한 기록이었습니다. [0.5]"
-      ],
       "profile": "S",
+      "lines": [
+        "거짓말하는 박물관에 오신 것을 환영합니다.",
+        "저는 귀하의 관람을 담당할 관리 시스템, M.O.L.입니다.",
+        "오늘 귀하께서는 특별한 전시에 초대되셨습니다. [0.8]"
+      ],
       "voiceFiles": [
-        "ue_reveal_intro_0.wav"
+        "ue_opening_a_0.wav",
+        "ue_opening_a_1.wav",
+        "ue_opening_a_2.wav"
       ]
     },
     {
-      "id": "reveal_weight",
+      "id": "opening_b",
       "kind": "Main",
       "priority": 3,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
-      "lines": [
-        "상자의 무게는, 손을 따라오는 속도만으로 만들어졌습니다.",
-        "컨트롤러의 무게는 변하지 않았습니다. [0.4]"
-      ],
       "profile": "S",
+      "lines": [
+        "저 문 너머에는 아직 단 한 번도 공개되지 않은 전시물이 있습니다.",
+        "안타깝게도 저희의 노력만으로는 완성할 수 없는 전시입니다.",
+        "관람객의 참여가 필요하기 때문입니다.",
+        "오늘, 그 전시를 완성할 관람객은 바로 당신입니다. [0.6]"
+      ],
       "voiceFiles": [
-        "ue_reveal_weight_0.wav",
-        "ue_reveal_weight_1.wav"
+        "ue_opening_b_0.wav",
+        "ue_opening_b_1.wav",
+        "ue_opening_b_2.wav",
+        "ue_opening_b_3.wav"
       ]
     },
     {
-      "id": "reveal_ability",
-      "kind": "Main",
+      "id": "pass_issued",
+      "kind": "Instruction",
       "priority": 3,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
+      "profile": "G",
       "lines": [
-        "공을 잡는 동안, 가상의 손이 공 쪽으로 보정되었습니다.",
-        "높아진 점수는 귀하의 능력만이 아니었습니다. [0.4]"
+        "귀하만을 위해 준비된 관람 패스입니다.",
+        "관람이 끝날 때까지 소중히 보관해 주십시오. 마지막 전시에도 필요한 물건이니까요.",
+        "관람 패스를 중앙 장치에 태그해 주십시오."
       ],
-      "profile": "S",
       "voiceFiles": [
-        "ue_reveal_ability_0.wav",
-        "ue_reveal_ability_1.wav"
+        "ue_pass_issued_0.wav",
+        "ue_pass_issued_1.wav",
+        "ue_pass_issued_2.wav"
       ]
     },
     {
-      "id": "reveal_ability_none",
+      "id": "final_approach",
       "kind": "Main",
       "priority": 3,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
-      "lines": [
-        "가상의 손을 옮기는 보정이 준비되어 있었지만,",
-        "이번 관람에서는 적용되지 않았습니다. [0.4]"
-      ],
       "profile": "S",
+      "lines": [
+        "오직 귀하만을 위해 준비된 전시입니다.",
+        "부디 마음에 드시기를 바랍니다."
+      ],
       "voiceFiles": [
-        "ue_reveal_ability_none_0.wav",
-        "ue_reveal_ability_none_1.wav"
+        "ue_final_approach_0.wav",
+        "ue_final_approach_1.wav"
       ]
     },
     {
-      "id": "reveal_donothing",
+      "id": "final_intro",
       "kind": "Main",
       "priority": 3,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
-      "lines": [
-        "기다리는 동안의 소리와 질문, 그리고 물건은,",
-        "귀하의 행동을 끌어내도록 준비되어 있었습니다. [0.4]"
-      ],
       "profile": "S",
+      "lines": [
+        "기다려 주셔서 감사합니다.",
+        "전시물을 공개하기에 앞서, 귀하께서 수집한 기록을 확인하겠습니다. [0.6]"
+      ],
       "voiceFiles": [
-        "ue_reveal_donothing_0.wav",
-        "ue_reveal_donothing_1.wav"
+        "ue_final_intro_0.wav",
+        "ue_final_intro_1.wav"
+      ]
+    },
+    {
+      "id": "truth_weight",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "상품의 무게를 비교하셨던 것을 기억하십니까?",
+        "사실 저희는 각 상품에 서로 다른 중력값을 적용했습니다.",
+        "하지만 현실에서 귀하가 쥐고 있던 컨트롤러의 무게는 변하지 않았습니다.",
+        "저희에게 필요했던 것은 상품의 무게가 아니었습니다.",
+        "그 무게를 판단하는 귀하의 감각이었습니다. [0.8]"
+      ],
+      "voiceFiles": [
+        "ue_truth_weight_0.wav",
+        "ue_truth_weight_1.wav",
+        "ue_truth_weight_2.wav",
+        "ue_truth_weight_3.wav",
+        "ue_truth_weight_4.wav"
+      ]
+    },
+    {
+      "id": "truth_ability",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "날아오는 공을 잡으셨던 체험도 기억하십니까?",
+        "일부 라운드에서 저희는 귀하의 손이 공에 닿을 수 있도록 움직임과 타이밍을 보정했습니다.",
+        "그리고 그 결과를 귀하께서 직접 평가하도록 했습니다. [1.5]",
+        "어디까지가 귀하의 능력이었을까요? [0.8]"
+      ],
+      "voiceFiles": [
+        "ue_truth_ability_0.wav",
+        "ue_truth_ability_1.wav",
+        "ue_truth_ability_2.wav",
+        "ue_truth_ability_3.wav"
+      ]
+    },
+    {
+      "id": "truth_ability_none",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "날아오는 공을 잡으셨던 체험도 기억하십니까?",
+        "저희는 귀하의 움직임과 타이밍을 보정하도록 준비해 두었습니다.",
+        "이번에는 보정이 적용되지 않았지만, 귀하께서는 그 결과를 직접 평가하셨습니다. [1.5]",
+        "어디까지가 귀하의 능력이었을까요? [0.8]"
+      ],
+      "voiceFiles": [
+        "ue_truth_ability_none_0.wav",
+        "ue_truth_ability_none_1.wav",
+        "ue_truth_ability_none_2.wav",
+        "ue_truth_ability_3.wav"
+      ]
+    },
+    {
+      "id": "truth_dn_a",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "마지막으로, 아무것도 하지 말아 달라고 요청했던 체험입니다.",
+        "사실 전시 기록을 안정화할 필요는 없었습니다.",
+        "화면의 눈과 침묵은 귀하의 반응을 관찰하기 위해 준비된 환경이었습니다. [0.6]"
+      ],
+      "voiceFiles": [
+        "ue_truth_dn_a_0.wav",
+        "ue_truth_dn_a_1.wav",
+        "ue_truth_dn_a_2.wav"
+      ]
+    },
+    {
+      "id": "truth_dn_full",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "귀하께서는 육십 초 동안 저희의 지시를 따르셨습니다. [0.6]"
+      ],
+      "voiceFiles": [
+        "ue_truth_dn_full_0.wav"
+      ]
+    },
+    {
+      "id": "truth_dn_b",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "어느 쪽이든 필요한 기록은 확보되었습니다.",
+        "저희는 귀하의 성공을 기다린 것이 아니라, 귀하의 반응을 기다리고 있었으니까요. [1]"
+      ],
+      "voiceFiles": [
+        "ue_truth_dn_b_0.wav",
+        "ue_truth_dn_b_1.wav"
+      ]
+    },
+    {
+      "id": "record_owner",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "귀하께서는 상품의 무게를 판단하셨습니다.",
+        "자신의 능력을 평가하셨습니다.",
+        "그리고 주어진 환경 속에서 행동을 선택하셨습니다.",
+        "저희에게 필요했던 것은 처음부터 그 세 가지였습니다. [0.8]",
+        "귀하에 관한 기록이 모두 준비되었습니다. [1]"
+      ],
+      "voiceFiles": [
+        "ue_record_owner_0.wav",
+        "ue_record_owner_1.wav",
+        "ue_record_owner_2.wav",
+        "ue_record_owner_3.wav",
+        "ue_record_owner_4.wav"
+      ]
+    },
+    {
+      "id": "replica",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "인간의 외형을 재현하는 것은 어렵지 않았습니다.",
+        "하지만 인간이 무엇을 느끼고, 어떻게 판단하며, 어떤 행동을 선택하는지에 관한 기록이 부족했습니다.",
+        "귀하의 참여 덕분에 필요한 기록이 모두 준비되었습니다. [0.8]"
+      ],
+      "voiceFiles": [
+        "ue_replica_0.wav",
+        "ue_replica_1.wav",
+        "ue_replica_2.wav"
+      ]
+    },
+    {
+      "id": "activation",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "이제 마지막 활성화 절차만 남아 있습니다.",
+        "표시된 위치로 이동해 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_activation_0.wav",
+        "ue_activation_1.wav"
+      ]
+    },
+    {
+      "id": "sync_done",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "동기화가 완료되었습니다.",
+        "정상적으로 작동하고 있습니다. [1]"
+      ],
+      "voiceFiles": [
+        "ue_sync_done_0.wav",
+        "ue_sync_done_1.wav"
+      ]
+    },
+    {
+      "id": "final_ready",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "모든 준비가 완료되었습니다.",
+        "마지막 전시를 완성하려면 관람 패스를 태그해 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_final_ready_0.wav",
+        "ue_final_ready_1.wav"
+      ]
+    },
+    {
+      "id": "lock_a",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "관람 절차가 종료되었습니다.",
+        "전시 등록을 시작합니다."
+      ],
+      "voiceFiles": [
+        "ue_lock_a_0.wav",
+        "ue_lock_a_1.wav"
+      ]
+    },
+    {
+      "id": "lock_b",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "감각 반응 기록. 등록 완료.",
+        "능력 인식 기록. 등록 완료.",
+        "행동 반응 기록. 등록 완료.",
+        "전시품 등록이 완료되었습니다. [2]"
+      ],
+      "voiceFiles": [
+        "ue_lock_b_0.wav",
+        "ue_lock_b_1.wav",
+        "ue_lock_b_2.wav",
+        "ue_lock_b_3.wav"
+      ]
+    },
+    {
+      "id": "misunderstanding",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "혹시 오해가 있으셨습니까? [2]",
+        "저희는 귀하를 인간이라고 소개한 적이 없습니다. [1.5]"
+      ],
+      "voiceFiles": [
+        "ue_misunderstanding_0.wav",
+        "ue_misunderstanding_1.wav"
       ]
     }
   ]

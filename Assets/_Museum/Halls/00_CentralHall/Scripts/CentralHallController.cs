@@ -56,7 +56,7 @@ namespace MuseumOfLies.CentralHall
 
         ExperimentLogger _log;
         float _t0, _lastProgress, _bestDistance, _nextGoalUpdate, _nextLockedHint;
-        bool _entering, _reminded, _choiceMade;
+        bool _entering, _reminded, _choiceMade, _teaseLight, _approachSaid, _activating;
         readonly float[] _gaze = new float[3];
         readonly HashSet<int> _unavailableShown = new HashSet<int>();
         AudioSource _sfx;
@@ -98,14 +98,18 @@ namespace MuseumOfLies.CentralHall
             foreach (var s in sockets) if (s) { s.ShowInserted(modulePrefab); s.ShowState(); s.Registered += OnRegistered; s.Rejected += OnRejected; }
             if (tray) tray.Refresh();
             if (scanner) scanner.Tagged += OnTagged;
-            if (dispenser) dispenser.Issued += () => { Refresh(); Say("pass_tag"); if (scanner) scanner.Arm(true); };
+            if (dispenser) dispenser.Issued += () => { Refresh(); DialogueManager.StopAll(); Say("pass_issued"); if (scanner) scanner.Arm(true); };
             if (activateButton) activateButton.Pressed += OnActivate;
             if (recallButton) recallButton.Pressed += Recall;
             MuseumSession.QuestChanged += Refresh;
 
             Refresh();
             MuseumSession.CurrentHall = null;
-            if (MuseumSession.FinalActivated) ShowGoalHud();   // 다른 체험관에 다시 다녀와도 회색 문 안내 유지
+            if (MuseumSession.FinalActivated)
+            {
+                ShowGoalHud();   // 다른 체험관에 다시 다녀와도 회색 문 안내 유지
+                foreach (var g in gates) { var bar = g.transform.Find("LightBar"); if (bar && truthLightOff) bar.GetComponent<Renderer>().sharedMaterial = truthLightOff; }
+            }
             StartCoroutine(Flow(returning));
         }
 
@@ -126,7 +130,12 @@ namespace MuseumOfLies.CentralHall
                 {
                     MuseumSession.SetRecord("Quest.opening", "played");
                     yield return new WaitForSeconds(1.2f);
-                    yield return SayAndWait("opening");
+                    yield return SayAndWait("opening_a");
+                    // "저 문 너머에는…" — 회색 문 위 조명이 켜진다 (문은 잠긴 채)
+                    _teaseLight = true; Refresh();
+                    if (truthDoor) truthDoor.GetComponent<AudioSource>()?.PlayOneShot(ProceduralSfx.Rise(0.8f), 0.6f);
+                    yield return new WaitForSeconds(0.6f);
+                    yield return SayAndWait("opening_b");
                 }
                 if (!MuseumSession.PassIssued)
                 {
@@ -148,6 +157,7 @@ namespace MuseumOfLies.CentralHall
         {
             if (MuseumSession.PassTagged) return;
             MuseumSession.TagPass();
+            _teaseLight = false;
             _sfx.PlayOneShot(ProceduralSfx.Success(), 0.6f);
             _log.Log(0, Time.time - _t0, "pass_tagged", $"pass={MuseumSession.PassNumber}");
             Refresh();
@@ -174,14 +184,32 @@ namespace MuseumOfLies.CentralHall
 
         void OnActivate()
         {
-            if (!MuseumSession.ActivateFinal()) return;
-            _log.Log(3, Time.time - _t0, "final_activated", "");
-            _sfx.PlayOneShot(ProceduralSfx.Rise(1.4f), 0.7f);
-            if (truthDoor) truthDoor.GetComponent<AudioSource>()?.PlayOneShot(ProceduralSfx.DoorWhoosh(1.2f), 0.8f);
-            Refresh();
+            if (_activating || !MuseumSession.AllRegistered || MuseumSession.FinalActivated) return;
+            StartCoroutine(Activate());
+        }
+
+        /// <summary>세 체험관의 조명이 차례로 꺼지고 → 회색 문에 조명 → 묵직한 기계음과 함께 개방.</summary>
+        IEnumerator Activate()
+        {
+            _activating = true;
+            if (activateButton) activateButton.SetInteractable(false);
             DialogueManager.StopAll();
+            _sfx.PlayOneShot(ProceduralSfx.Rise(1.4f), 0.7f);
+            foreach (var g in gates.OrderBy(x => x.index))
+            {
+                var bar = g.transform.Find("LightBar");
+                if (bar && truthLightOff) bar.GetComponent<Renderer>().sharedMaterial = truthLightOff;
+                g.door.GetComponent<AudioSource>()?.PlayOneShot(ProceduralSfx.ResetTone(), 0.5f);
+                yield return new WaitForSeconds(0.7f);
+            }
+            MuseumSession.ActivateFinal();
+            _log.Log(3, Time.time - _t0, "final_activated", "");
+            if (truthDoor) truthDoor.GetComponent<AudioSource>()?.PlayOneShot(ProceduralSfx.Rumble(1.6f), 0.9f);
+            Refresh();
+            yield return new WaitForSeconds(0.8f);
             Say("final_open");
             ShowGoalHud();
+            _activating = false;
         }
 
         void ShowGoalHud()
@@ -230,10 +258,10 @@ namespace MuseumOfLies.CentralHall
             foreach (var s in sockets) if (s) { s.accepting = tagged; s.ShowState(); }
             if (dispenser) dispenser.Highlight(!MuseumSession.PassIssued);
             if (scanner && tagged) scanner.Arm(false);
-            if (activateButton) activateButton.SetInteractable(ready && !open);
+            if (activateButton) activateButton.SetInteractable(ready && !open && !_activating);
             if (activateLamp && activateLampOn && activateLampOff) activateLamp.sharedMaterial = ready && !open ? activateLampOn : activateLampOff;
             if (truthDoor) truthDoor.locked = !open;
-            if (truthLight && truthLightOn && truthLightOff) truthLight.sharedMaterial = open ? truthLightOn : truthLightOff;
+            if (truthLight && truthLightOn && truthLightOff) truthLight.sharedMaterial = open || _teaseLight ? truthLightOn : truthLightOff;
             if (route) route.SetActive(open);
             if (truthPlacard) { truthPlacard.text = open ? "FINAL EXHIBIT   ·   OPEN" : "FINAL EXHIBIT   ·   LOCKED"; truthPlacard.color = open ? MuseumPalette.Success : MuseumPalette.Charcoal; }
             if (lockLabel) lockLabel.text = open ? "<size=44>개방되었습니다</size>\n마지막 전시실로 이동하십시오." : "<size=44>잠겨 있습니다</size>\n세 모듈 등록 후 전시 활성화";
@@ -298,6 +326,9 @@ namespace MuseumOfLies.CentralHall
                 if (delta.magnitude < _bestDistance - .4f) { _bestDistance = delta.magnitude; _lastProgress = Time.time; }
                 if (!_reminded && Time.time - _lastProgress > finalHintAfter && DialogueManager.Instance && !DialogueManager.Instance.IsPlaying)
                     _reminded = Say("final_hint");
+                // 회색 문에 가까워지면: "오직 귀하만을 위해 준비된 전시입니다."
+                if (!_approachSaid && delta.magnitude < 3.2f && DialogueManager.Instance && !DialogueManager.Instance.IsPlaying)
+                    _approachSaid = Say("final_approach");
             }
             if (MuseumSession.FinalUnlocked && truthDoor && truthDoor.IsOpen && truthDoorPlane)
             {

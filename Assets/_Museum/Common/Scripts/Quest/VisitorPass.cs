@@ -60,9 +60,9 @@ namespace MuseumOfLies.Common
             _shownExhibit = exhibit;
             string n = MuseumSession.PassNumber;
             if (role) role.text = exhibit ? "EXHIBIT" : "VISITOR";
-            if (number) number.text = exhibit ? $"EXHIBIT NO. {n}" : $"ID. {n}";
+            if (number) number.text = exhibit ? $"NO. {n}" : $"ID. {n}";
             if (kind) kind.text = exhibit ? "HUMAN REPLICA" : "ACCESS PASS";
-            if (footer) footer.text = exhibit ? "REGISTRATION COMPLETE" : "거짓말하는 박물관";
+            if (footer) footer.text = exhibit ? "" : "거짓말하는 박물관";
             if (face && visitorFace && exhibitFace) face.sharedMaterial = exhibit ? exhibitFace : visitorFace;
             if (stripe && visitorStripe && exhibitStripe) stripe.sharedMaterial = exhibit ? exhibitStripe : visitorStripe;
             foreach (var t in new[] { role, number, kind, footer }) if (t) t.color = exhibit ? MuseumPalette.Ivory : MuseumPalette.Charcoal;

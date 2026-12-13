@@ -26,16 +26,25 @@ namespace MuseumOfLies.TruthRoom
         public Renderer markGlow;
         public Material markOff, markOn;
         public TMP_Text nameplate;
-        public TMP_Text[] resultPanels = new TMP_Text[3];   // Weight, Ability, DoNothing
+        public TMP_Text[] resultPanels = new TMP_Text[3];   // Weight, Ability, DoNothing — 패널 본문(실제 기록)
         public Camera exteriorCamera;
         public UnityEngine.UI.RawImage exteriorImage;
         public ChoicePanel reflection;
         [Tooltip("엔딩 외부 시점 전용: A-0117 … A-0123 유리관 행렬 (진행 중에는 꺼져 있다)")]
         public GameObject exhibitRow;
-        [Tooltip("엔딩 중 진실 공개 카드 (유리관 안 정면). 세 체험의 숨겨진 장치 + 플레이어의 실제 기록")]
-        public GameObject revealPanel;
-        public TMP_Text revealText;
-        public UnityEngine.UI.Image revealAccent;
+        [Header("SCENE 01–02 · 세 개의 기록 패널 (입장하자마자 정면에 나란히)")]
+        public TMP_Text[] resultTitles = new TMP_Text[3];     // 상품 감별 기록 → 감각 반응 기록 …
+        public Light[] resultLights = new Light[3];
+        public Transform[] resultStands = new Transform[3];
+        public GameObject ownerBanner;                        // SCENE 02: 하나의 관람객 번호로 통합
+        public TMP_Text ownerText;
+        [Header("SCENE 03 · 인간을 닮은 전시물")]
+        public Light mannequinLight;
+        public TMP_Text mannequinPlate;
+        [Header("SCENE 05 · 외부 시점 명판 + 처음과 같은 안내 방송")]
+        public GameObject exteriorPlacard;
+        public AudioSource broadcast;
+        public AudioClip[] broadcastClips;
         public VisitorPass passPrefab;
         [Tooltip("손 스캔 후 동기화를 스스로 발견할 시간 (s). 그동안 충분히 움직이면 더 빨리 다음 단계")]
         public float discoverSeconds = 6f;
