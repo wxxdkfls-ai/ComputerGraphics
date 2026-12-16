@@ -12,14 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: pass_changed
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
-  voiceProfile: 0
-  dialogueId: 
+  voiceProfile: 4
+  dialogueId: pass_changed
   speaker: M.O.L.
   kind: 0
-  priority: 2
+  priority: 3
   maxPlayCount: 0
   cooldown: 0
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  lines: []
+  lines:
+  - text: "\uAD00\uB78C \uD328\uC2A4\uB97C \uD655\uC778\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 8ffe7279f226f4e408425782c7cc336a, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uADC0\uD558\uC758 \uB4F1\uB85D \uC815\uBCF4\uAC00 \uBCC0\uACBD\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 28722fc0bda3946549448fffd33af1e4, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
