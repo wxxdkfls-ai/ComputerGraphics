@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: mirror_on
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
+  dialogueId: mirror_on
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uC55E\uC758 \uAC70\uC6B8\uC744 \uBD10 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 11bec7c0015c84076b7de5099a97546f, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uD314\uACFC \uB2E4\uB9AC\uB97C \uC6C0\uC9C1\uC5EC \uBCF4\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 072b9d56f28294956bd9bcd611eb250e, type: 3}
+    pauseAfter: 1.5
+    skipPlayback: 0

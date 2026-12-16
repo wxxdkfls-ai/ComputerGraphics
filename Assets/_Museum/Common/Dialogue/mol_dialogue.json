@@ -955,11 +955,13 @@
       "profile": "S",
       "lines": [
         "기다려 주셔서 감사합니다.",
-        "전시물을 공개하기에 앞서, 귀하께서 수집한 기록을 확인하겠습니다. [0.6]"
+        "전시물을 공개하기 전에, 귀하의 기록을 하나씩 확인하겠습니다.",
+        "불이 켜진 발판 위에 서 주십시오."
       ],
       "voiceFiles": [
         "ue_final_intro_0.wav",
-        "ue_final_intro_1.wav"
+        "ue_final_intro_1.wav",
+        "ue_final_intro_2.wav"
       ]
     },
     {
@@ -1091,16 +1093,10 @@
       "cooldown": 0,
       "profile": "S",
       "lines": [
-        "귀하께서는 상품의 무게를 판단하셨습니다.",
-        "자신의 능력을 평가하셨습니다.",
-        "그리고 주어진 환경 속에서 행동을 선택하셨습니다.",
         "저희에게 필요했던 것은 처음부터 그 세 가지였습니다. [0.8]",
         "귀하에 관한 기록이 모두 준비되었습니다. [1]"
       ],
       "voiceFiles": [
-        "ue_record_owner_0.wav",
-        "ue_record_owner_1.wav",
-        "ue_record_owner_2.wav",
         "ue_record_owner_3.wav",
         "ue_record_owner_4.wav"
       ]
@@ -1134,7 +1130,7 @@
       "profile": "G",
       "lines": [
         "이제 마지막 활성화 절차만 남아 있습니다.",
-        "표시된 위치로 이동해 주십시오."
+        "표시된 위치로 가서 서 주십시오."
       ],
       "voiceFiles": [
         "ue_activation_0.wav",
@@ -1150,12 +1146,10 @@
       "cooldown": 0,
       "profile": "S",
       "lines": [
-        "동기화가 완료되었습니다.",
-        "정상적으로 작동하고 있습니다. [1]"
+        "동기화가 완료되었습니다. [0.6]"
       ],
       "voiceFiles": [
-        "ue_sync_done_0.wav",
-        "ue_sync_done_1.wav"
+        "ue_sync_done_0.wav"
       ]
     },
     {
@@ -1439,6 +1433,100 @@
       "voiceFiles": [
         "ue_pass_changed_0.wav",
         "ue_pass_changed_1.wav"
+      ]
+    },
+    {
+      "id": "pad_hint",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "불이 켜진 발판 위에 서 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_final_intro_2.wav"
+      ]
+    },
+    {
+      "id": "pad_next",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "다음 발판으로 이동해 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_pad_next_0.wav"
+      ]
+    },
+    {
+      "id": "mirror_on",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "앞의 거울을 봐 주십시오.",
+        "팔과 다리를 움직여 보십시오. [1.5]"
+      ],
+      "voiceFiles": [
+        "ue_mirror_on_0.wav",
+        "ue_mirror_on_1.wav"
+      ]
+    },
+    {
+      "id": "pose_hands",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "양손을 머리 위로 올려 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_pose_hands_0.wav"
+      ]
+    },
+    {
+      "id": "pose_free",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "마지막으로, 전시될 자세를 취해 주십시오.",
+        "셋을 세면 그 자세 그대로 기록됩니다."
+      ],
+      "voiceFiles": [
+        "ue_pose_free_0.wav",
+        "ue_pose_free_1.wav"
+      ]
+    },
+    {
+      "id": "pose_saved",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "전시 자세가 등록되었습니다. [0.8]"
+      ],
+      "voiceFiles": [
+        "ue_pose_saved_0.wav"
       ]
     }
   ]

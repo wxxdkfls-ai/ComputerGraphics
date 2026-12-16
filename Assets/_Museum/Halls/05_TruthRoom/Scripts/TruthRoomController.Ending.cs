@@ -7,7 +7,7 @@ namespace MuseumOfLies.TruthRoom
 {
     /// <summary>
     /// FINAL CHAPTER — 마지막 전시 (시나리오 확정본).
-    /// SCENE 01 거짓말의 공개(세 패널, 실제 기록) → 02 기록의 주인 → 03 인간을 닮은 전시물(유리관 · 손 스캔 · 동기화)
+    /// SCENE 01 거짓말의 공개(표지판 앞 발판 세 곳, 실제 기록) → 02 기록의 주인 → 03 인간을 닮은 전시물(표시된 위치 · 거울 속 마네킹 · 손 올리기 · 전시 자세)
     /// → 04 마지막 관람 패스(봉쇄 · EXHIBIT 등록 · "인간이라고 소개한 적이 없습니다") → 05 외부 시점 · 감사 인사 · 처음과 같은 안내 방송 → END.
     /// 실제 HMD 추적과 안전 메뉴는 끝까지 유지된다. 기록이 없으면 "측정되지 않음".
     /// </summary>
@@ -50,48 +50,84 @@ namespace MuseumOfLies.TruthRoom
             if (spotlight) spotlight.intensity = 0f;
             if (markGlow && markOff) markGlow.sharedMaterial = markOff;
             if (handScanner) handScanner.Arm(false);
+            if (mirrorGlow) mirrorGlow.SetActive(false);
             if (passScanner) { passScanner.Arm(false); passScanner.Tagged += () => _tagged = true; }
 
-            // ── SCENE 01. 거짓말의 공개
-            yield return new WaitForSeconds(0.8f);
-            SetPanel(0, true);
-            yield return SayAndWait("final_intro", 15f);
-            yield return Truth(0, "truth_weight");
-            yield return Truth(1, AbilityCorrected ? "truth_ability" : "truth_ability_none");
-            yield return TruthDoNothing();
+            // ── SCENE 01. 거짓말의 공개 — 표지판 앞 발판에 서면 그 전시실의 해설이 나온다 (무게 → 능력 → 아무것도 하지 않기)
+            for (int i = 0; i < 3; i++) SetPad(i, padOff);
+            yield return new WaitForSeconds(0.6f);
+            yield return SayAndWait("final_intro", 18f);
+            string[] truth = { "truth_weight", AbilityCorrected ? "truth_ability" : "truth_ability_none", null };
+            for (int i = 0; i < 3; i++)
+            {
+                yield return StandOnPad(i);
+                if (i < 2) yield return Truth(i, truth[i]); else yield return TruthDoNothing();
+                SetPad(i, padDone);
+            }
 
-            // ── SCENE 02. 기록의 주인
+            // ── SCENE 02. 기록의 주인 (세 해설을 다 들은 뒤 — 짧게)
             for (int i = 0; i < 3; i++) SetPanel(i, true);
             if (ownerBanner) { if (ownerText) ownerText.text = $"VISITOR  ·  ID. {MuseumSession.PassNumber}\n<size=60%>귀하에 관한 기록</size>"; ownerBanner.SetActive(true); }
             sound.PlayOneShot(ProceduralSfx.Ding(), 0.5f);
-            yield return SayAndWait("record_owner", 25f);
+            yield return SayAndWait("record_owner", 14f);
 
-            // ── SCENE 03. 인간을 닮은 전시물
-            for (int i = 0; i < 3; i++) SetPanel(i, false);
+            // ── SCENE 03. 인간을 닮은 전시물 — 표시된 위치 → 앞의 거울에 마네킹이 비친다
+            for (int i = 0; i < 3; i++) { SetPanel(i, false); SetPad(i, padOff); }
             if (ownerBanner) ownerBanner.SetActive(false);
             StartCoroutine(LowerCenterPanel());
-            if (mannequinLight) mannequinLight.enabled = true;
-            sound.PlayOneShot(ProceduralSfx.Rise(0.8f), 0.5f);
-            yield return SayAndWait("replica", 25f);
-            if (spotlight) spotlight.intensity = .9f;   // 마네킹 맞은편 유리관 내부 조명
-            yield return SayAndWait("activation", 12f);
+            if (spotlight) spotlight.intensity = .9f;   // 유리관 내부 조명
             if (markGlow && markOn) markGlow.sharedMaterial = markOn;
-            while (!rig.head || !AtMark(rig.head.position) || Time.timeScale == 0) yield return null;
+            DialogueManager.Play("activation");
+            float hint = Time.time + 12f;
+            while (!rig.head || !AtMark(rig.head.position) || Time.timeScale == 0)
+            {
+                if (Time.time > hint && !Talking) { DialogueManager.Play("activation"); hint = Time.time + 14f; }
+                yield return null;
+            }
+            DialogueManager.StopAll();
             MuseumSession.SetRecord("Final.at_mark", (Time.time - _start).ToString("F1"));
             var subtitles = DialogueManager.Instance ? DialogueManager.Instance.subtitle : null;
             if (subtitles) { subtitles.distance = .55f; subtitles.drop = .21f; subtitles.transform.localScale *= .4f; }
-            bool scanned = false;
-            if (handScanner) { handScanner.Scanned += () => scanned = true; handScanner.Arm(true); } else scanned = true;
-            DialogueManager.StopAll();
-            DialogueManager.Play("final_hand");
-            while (!scanned) yield return null;
-            DialogueManager.StopAll();
+            // 거울이 켜진다 — 그 안의 모습은 처음부터 마네킹이다
+            if (mirrorGlow) mirrorGlow.SetActive(true);
+            if (mannequinLight) mannequinLight.enabled = true;
+            sound.PlayOneShot(ProceduralSfx.Rise(0.8f), 0.5f);
             if (sync) sync.Begin();
             float t0 = Time.time;
-            // 플레이어가 몇 차례 움직임을 바꿔 보도록 — 충분히 움직였거나 시간이 지나면
-            while (Time.time - t0 < discoverSeconds && !(sync && sync.MovedDistance > 2.5f && Time.time - t0 > 3f)) yield return null;
+            yield return SayAndWait("mirror_on", 10f);
+            yield return SayAndWait("replica", 25f);   // 그동안 팔 · 다리를 움직여 본다
             MuseumSession.SetRecord("Final.sync_moved_m", sync ? sync.MovedDistance.ToString("F2") : "");
-            yield return SayAndWait("sync_done", 10f);
+
+            // 손을 올려 주십시오 — 거울 속 마네킹도 같이 올린다
+            DialogueManager.Play("pose_hands");
+            float hu = 0f, ask = Time.time; bool raised = false;
+            while (Time.time - ask < handsUpTimeout)
+            {
+                hu = HandsUp() ? hu + Time.deltaTime : 0f;
+                if (hu > 0.4f) { raised = true; break; }
+                yield return null;
+            }
+            MuseumSession.SetRecord("Final.hands_up", raised ? (Time.time - ask).ToString("F1") : "응답 없음");
+            if (raised) { sound.PlayOneShot(ProceduralSfx.Ding(), 0.45f); if (rig.leftHand) rig.Haptic(rig.leftHand, .3f, .08f); if (rig.rightHand) rig.Haptic(rig.rightHand, .3f, .08f); }
+            DialogueManager.StopAll();
+            yield return SayAndWait("sync_done", 6f);
+
+            // 원하는 자세 → 셋을 세면 그 자세 그대로 전시 자세로 기록된다
+            yield return SayAndWait("pose_free", 12f);
+            string before = monitor ? monitor.text : "";
+            for (int n = Mathf.RoundToInt(poseCountdown); n > 0; n--)
+            {
+                if (monitor) monitor.text = $"<size=60%>EXHIBIT POSE</size>\n<size=160%>{n}</size>";
+                sound.PlayOneShot(ProceduralSfx.Clink(), 0.4f);
+                yield return new WaitForSeconds(1f);
+            }
+            if (sync) sync.Freeze();
+            sound.PlayOneShot(ProceduralSfx.Knock(), 0.8f);   // 찰칵 — 거울 속 마네킹이 더 이상 따라 하지 않는다
+            if (rig.leftHand) rig.Haptic(rig.leftHand, .5f, .1f); if (rig.rightHand) rig.Haptic(rig.rightHand, .5f, .1f);
+            if (monitor) monitor.text = "<size=60%>EXHIBIT POSE</size>\n등록됨";
+            MuseumSession.SetRecord("Final.pose_captured", (Time.time - t0).ToString("F1"));
+            yield return SayAndWait("pose_saved", 6f);
+            if (monitor) monitor.text = before;
 
             // ── SCENE 04. 마지막 관람 패스
             if (passScanner) passScanner.Arm(true); else _tagged = true;
@@ -156,6 +192,41 @@ namespace MuseumOfLies.TruthRoom
         }
 
         // ───────────── SCENE 01 helpers ─────────────
+        void SetPad(int i, Material m) { if (pads != null && pads.Length > i && pads[i] && m) pads[i].sharedMaterial = m; }
+
+        public bool OnPad(int i, Vector3 head)
+        {
+            if (pads == null || pads.Length <= i || !pads[i]) return true;
+            var c = pads[i].transform.position; c.y = head.y;
+            return Vector3.Distance(c, head) < .42f;
+        }
+
+        /// <summary>i번 발판에 불을 켜고, 플레이어가 그 위에 설 때까지 기다린다. 오래 서 있지 않으면 짧게 다시 안내.</summary>
+        IEnumerator StandOnPad(int i)
+        {
+            SetPad(i, padOn);
+            for (int k = 0; k < 3; k++) SetPanel(k, false);
+            if (resultLights.Length > i && resultLights[i]) resultLights[i].enabled = true;   // 다음 표지판만 은은하게
+            if (i > 0) { sound.PlayOneShot(ProceduralSfx.Ding(), 0.3f); DialogueManager.Play("pad_next"); }
+            float hint = Time.time + 9f;
+            while (!rig.head || !OnPad(i, rig.head.position) || Time.timeScale == 0)
+            {
+                if (Time.time > hint && !Talking) { DialogueManager.Play("pad_hint"); hint = Time.time + 12f; }
+                yield return null;
+            }
+            DialogueManager.StopAll();
+            MuseumSession.SetRecord($"Final.pad{i + 1}_at", (Time.time - _start).ToString("F1"));
+        }
+
+        static bool Talking => DialogueManager.Instance && DialogueManager.Instance.IsPlaying;
+
+        bool HandsUp()
+        {
+            if (!rig.head || !rig.leftHand || !rig.rightHand) return false;
+            float y = rig.head.position.y - .05f;
+            return rig.leftHand.position.y > y && rig.rightHand.position.y > y;
+        }
+
         void SetPanel(int i, bool on)
         {
             if (resultLights.Length > i && resultLights[i]) resultLights[i].enabled = on;

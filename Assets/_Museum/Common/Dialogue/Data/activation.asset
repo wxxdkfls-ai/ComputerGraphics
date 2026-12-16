@@ -28,7 +28,7 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: a86bb893e3c7a4bd689f5589da31b339, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uD45C\uC2DC\uB41C \uC704\uCE58\uB85C \uC774\uB3D9\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  - text: "\uD45C\uC2DC\uB41C \uC704\uCE58\uB85C \uAC00\uC11C \uC11C \uC8FC\uC2ED\uC2DC\uC624."
     clip: {fileID: 8300000, guid: 79230eb523d1e4eaebb0e809ae210d38, type: 3}
     pauseAfter: 0
     skipPlayback: 0

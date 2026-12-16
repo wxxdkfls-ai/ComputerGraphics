@@ -27,8 +27,12 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: cd5eaee52dfea4c1681150d15c09ab0e, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uC804\uC2DC\uBB3C\uC744 \uACF5\uAC1C\uD558\uAE30\uC5D0 \uC55E\uC11C,
-      \uADC0\uD558\uAED8\uC11C \uC218\uC9D1\uD55C \uAE30\uB85D\uC744 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+  - text: "\uC804\uC2DC\uBB3C\uC744 \uACF5\uAC1C\uD558\uAE30 \uC804\uC5D0, \uADC0\uD558\uC758
+      \uAE30\uB85D\uC744 \uD558\uB098\uC529 \uD655\uC778\uD558\uACA0\uC2B5\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: faddf6f38944a4c4e86001a05979d117, type: 3}
-    pauseAfter: 0.6
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uBD88\uC774 \uCF1C\uC9C4 \uBC1C\uD310 \uC704\uC5D0 \uC11C \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 18e4ca0db4beb41d5bfe3d383bccd385, type: 3}
+    pauseAfter: 0
     skipPlayback: 0

@@ -5,7 +5,8 @@ namespace MuseumOfLies.TruthRoom
 {
     /// <summary>
     /// 마지막 전시실의 인간형 마네킹 — 손 스캔 뒤 플레이어의 머리와 양손을 거울처럼 따라 한다.
-    /// 실제로 추적하는 것은 HMD와 두 컨트롤러뿐이므로 하체는 서 있는 자세 그대로 둔다(추적한 척하지 않음).
+    /// 다리: Quest가 추적하는 것은 HMD와 두 컨트롤러뿐이다. 그래서 다리는 머리 높이(앉기 → 무릎 굽힘)와
+    /// 몸의 이동(옆걸음 → 발을 한 발씩 옮김)에서만 추정한다 — 발목·무릎을 직접 추적한다고 말하지 않는다.
     /// 기준면(mirrorPlane)의 +Z 쪽에 플레이어, 반대쪽에 마네킹이 있다. Freeze()로 마지막 자세를 고정한다.
     /// </summary>
     public class MannequinSync : MonoBehaviour
@@ -18,6 +19,12 @@ namespace MuseumOfLies.TruthRoom
         public bool Syncing { get; private set; }
         public bool Frozen { get; private set; }
         public float MovedDistance { get; private set; }   // 동기화 이후 플레이어가 머리·손을 움직인 누적 거리 (m)
+        [Tooltip("거울이 켜지기 전에는 보이지 않는다")]
+        public bool hiddenAtStart = true;
+        [Tooltip("발을 옮기기 시작하는 거리 (m)")]
+        public float stepDistance = 0.2f;
+        public float stepSeconds = 0.24f;
+        public float stepLift = 0.07f;
 
         XRRig _rig;
         MannequinModel _model;
@@ -26,7 +33,13 @@ namespace MuseumOfLies.TruthRoom
         Vector3 _lastHead, _lastL, _lastR;
         readonly Vector3[] _target = new Vector3[2], _palmLocal = new Vector3[2], _palm = new Vector3[2];
         bool _targetsInit;
-        
+        readonly Quaternion[] _thighRest = new Quaternion[2], _shinRest = new Quaternion[2], _footRest = new Quaternion[2];
+        readonly Vector3[] _footInRoot = new Vector3[2], _footPlant = new Vector3[2], _footFrom = new Vector3[2];
+        readonly float[] _stepT = { 1f, 1f };
+        float _rootLocalY, _floorLocalY, _standY;
+        bool _feetInit;
+        Renderer[] _renderers;
+
         void Start()
         {
             _rig = XRRig.Instance ? XRRig.Instance : FindFirstObjectByType<XRRig>();
@@ -45,6 +58,17 @@ namespace MuseumOfLies.TruthRoom
                 MannequinModel.Aim(_model.Forearm[i], _model.Hand[i], Vector3.down);
                 _handRest[i] = Quaternion.Inverse(_model.Root.rotation) * _model.Hand[i].rotation;
             }
+            for (int i = 0; i < 2; i++)
+            {
+                _thighRest[i] = _model.Thigh[i].localRotation;
+                _shinRest[i] = _model.Shin[i].localRotation;
+                _footRest[i] = Quaternion.Inverse(_model.Root.rotation) * _model.Foot[i].rotation;
+                _footInRoot[i] = _model.Root.InverseTransformPoint(_model.Foot[i].position);
+            }
+            _rootLocalY = _model.Root.localPosition.y;
+            _floorLocalY = transform.InverseTransformPoint(_model.Foot[0].position).y;
+            _renderers = _model.Root.GetComponentsInChildren<Renderer>(true);
+            if (hiddenAtStart) SetVisible(false);
             // 팔을 내린 자세에서 손바닥은 몸 안쪽을 본다 (T자세에서 팔을 아래로 돌린 결과) → 손바닥 법선의 손 로컬 축
             var mid = (_model.Arm[0].position + _model.Arm[1].position) * 0.5f;
             for (int i = 0; i < 2; i++)
@@ -54,7 +78,10 @@ namespace MuseumOfLies.TruthRoom
             }
         }
 
-        public void Begin() { if (Frozen) return; Syncing = true; MovedDistance = 0f; _targetsInit = false; if (_rig) { _lastHead = _rig.head.position; _lastL = _rig.leftHand ? _rig.leftHand.position : Vector3.zero; _lastR = _rig.rightHand ? _rig.rightHand.position : Vector3.zero; } }
+        public bool Visible { get; private set; } = true;
+        public void SetVisible(bool on) { Visible = on; if (_renderers != null) foreach (var r in _renderers) if (r) r.enabled = on; }
+
+        public void Begin() { if (Frozen) return; SetVisible(true); Syncing = true; MovedDistance = 0f; _targetsInit = false; _feetInit = false; if (_rig) { _standY = _rig.head.position.y; _lastHead = _rig.head.position; _lastL = _rig.leftHand ? _rig.leftHand.position : Vector3.zero; _lastR = _rig.rightHand ? _rig.rightHand.position : Vector3.zero; } }
         public void Freeze() { Syncing = false; Frozen = true; }
 
         /// <summary>엔딩 외부 시점: 고정한 자세 그대로 유리관 안(target)으로 옮긴다. target.forward 쪽을 바라본다.</summary>
@@ -93,6 +120,13 @@ namespace MuseumOfLies.TruthRoom
             _model.Root.position += move * k;
             // 거울상 (서로 마주 봄): 플레이어의 왼손은 플레이어가 보기에 왼쪽 = 마네킹의 해부학적 오른팔(Arm[1])이 맡는다.
             // (이전: 왼손 → Arm[0](왼팔). 반사된 목표는 마네킹 오른쪽에 있는데 왼팔이 몸을 가로질러 뻗어 팔이 X자로 교차했다)
+            // 앉으면 엉덩이가 내려가고 무릎이 굽는다 (5 cm 이하의 고갯짓은 무시)
+            _standY = Mathf.Max(_standY, head.position.y);
+            float crouch = Mathf.Clamp(_standY - head.position.y - 0.05f, 0f, 0.7f);
+            var lp = _model.Root.localPosition;
+            lp.y = Mathf.Lerp(lp.y, _rootLocalY - crouch, k);
+            _model.Root.localPosition = lp;
+            PoseLegs(facing);
             PoseArm(1, _rig.leftHand, true, k);
             PoseArm(0, _rig.rightHand, false, k);
             _targetsInit = true;
@@ -124,6 +158,33 @@ namespace MuseumOfLies.TruthRoom
             var tgt = Vector3.ProjectOnPlane(_palm[i], axis);
             if (cur.sqrMagnitude > 1e-4f && tgt.sqrMagnitude > 1e-4f)
                 hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(cur, tgt, axis), axis) * hand.rotation;
+        }
+
+        /// <summary>발은 바닥에 붙어 있다가, 몸이 stepDistance 이상 옮겨 가면 한 발씩 짧게 들어 옮긴다. 무릎은 앞으로 굽는다.</summary>
+        void PoseLegs(Quaternion facing)
+        {
+            float floorY = transform.TransformPoint(new Vector3(0f, _floorLocalY, 0f)).y;
+            var knee = facing * Vector3.forward;
+            for (int i = 0; i < 2; i++)
+            {
+                var want = _model.Root.TransformPoint(_footInRoot[i]); want.y = floorY;
+                if (!_feetInit) { _footPlant[i] = _footFrom[i] = want; _stepT[i] = 1f; }
+                bool otherStepping = _stepT[1 - i] < 1f;
+                if (_stepT[i] >= 1f && !otherStepping && Vector3.Distance(_footPlant[i], want) > stepDistance)
+                { _footFrom[i] = _footPlant[i]; _stepT[i] = 0f; }
+                Vector3 foot = _footPlant[i];
+                if (_stepT[i] < 1f)
+                {
+                    _stepT[i] = Mathf.Min(1f, _stepT[i] + Time.deltaTime / stepSeconds);
+                    float s = Mathf.SmoothStep(0f, 1f, _stepT[i]);
+                    foot = Vector3.Lerp(_footFrom[i], want, s) + Vector3.up * (Mathf.Sin(s * Mathf.PI) * stepLift);
+                    if (_stepT[i] >= 1f) _footPlant[i] = want;
+                }
+                _model.Thigh[i].localRotation = _thighRest[i]; _model.Shin[i].localRotation = _shinRest[i];
+                Bend(_model.Thigh[i], _model.Shin[i], _model.Foot[i], foot, knee);
+                _model.Foot[i].rotation = _model.Root.rotation * _footRest[i];
+            }
+            _feetInit = true;
         }
 
         static void Bend(Transform start, Transform middle, Transform end, Vector3 target, Vector3 pole)

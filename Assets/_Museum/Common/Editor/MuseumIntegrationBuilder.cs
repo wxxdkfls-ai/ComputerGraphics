@@ -215,23 +215,13 @@ namespace MuseumOfLies.EditorTools
             controller.markOn = glow; controller.markOff = MuseumInteractionKit.Base("Charcoal");
             controller.markGlow.sharedMaterial = controller.markOff;
 
-            // 손 스캐너 + 최종 관람 패스 스캐너 — 유리관 안, 표시된 위치 바로 앞의 받침대
-            var ped = new GameObject("ActivationPedestal").transform; ped.SetParent(station,false); ped.localPosition = new Vector3(0,0,.62f);
-            Part("PedestalBody",new Vector3(0,.45f,.62f),new Vector3(.62f,.9f,.24f),steel,true);
+            // 최종 관람 패스 스캐너 — 유리관 안 오른쪽 옆 받침대 (정면 거울 속 마네킹의 다리를 가리지 않도록). 손 스캐너는 '손을 올려 주십시오'로 대체.
+            var ped = new GameObject("ActivationPedestal").transform; ped.SetParent(station,false); ped.localPosition = new Vector3(.64f,0,.28f); ped.localRotation = Quaternion.Euler(0,64,0);
+            MuseumEnvironmentKit.WorldBox("PedestalBody",ped,new Vector3(0,.45f,0),new Vector3(.34f,.9f,.24f),steel,1,false,false);
             var topPlate = new GameObject("Top").transform; topPlate.SetParent(ped,false); topPlate.localPosition = new Vector3(0,.93f,-.02f); topPlate.localRotation = Quaternion.Euler(-28,0,0);
-            NoCol(MuseumEnvironmentKit.WorldBox("Plate",topPlate,Vector3.zero,new Vector3(.66f,.03f,.3f),ivory,1,false,false));
-            var padGo = NoCol(MuseumEnvironmentKit.WorldBox("HandPad",topPlate,new Vector3(-.15f,.018f,0),new Vector3(.22f,.006f,.2f),MuseumInteractionKit.Base("Black"),1,false,false));
-            var handLamp = NoCol(MuseumEnvironmentKit.WorldBox("HandLamp",topPlate,new Vector3(-.15f,.018f,-.125f),new Vector3(.2f,.006f,.014f),steel,1,false,false));
-            var handZone = new GameObject("HandZone").transform; handZone.SetParent(topPlate,false); handZone.localPosition = new Vector3(-.15f,.02f,0);
-            var hs = ped.gameObject.AddComponent<HandScanner>();
-            hs.zone = handZone; hs.pad = padGo.GetComponent<Renderer>(); hs.lamp = handLamp.GetComponent<Renderer>();
-            hs.padIdle = MuseumInteractionKit.Base("Black"); hs.padActive = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Blue);
-            hs.lampOff = steel; hs.lampOn = glow; hs.lampDone = MuseumDeviceKit.Unlit("Quest_Success", MuseumPalette.Success);
-            hs.source = controller.sound;
-            controller.handScanner = hs;
-            var hl = MuseumUIBuilder.WorldCanvas("HandLabel",420,90,false); hl.SetParent(topPlate,false); hl.localPosition = new Vector3(-.15f,.022f,.0f); hl.localRotation = Quaternion.Euler(90,0,0); hl.localScale = Vector3.one*.0004f;
-            var hlt = MuseumUIBuilder.Text("T",hl,MuseumUIBuilder.KrBold,40,MuseumPalette.Ivory,TextAlignmentOptions.Center,"HAND  ·  손"); MuseumUIBuilder.Stretch(hlt.rectTransform);
-            var reader = new GameObject("PassReader").transform; reader.SetParent(topPlate,false); reader.localPosition = new Vector3(.17f,.018f,0);
+            NoCol(MuseumEnvironmentKit.WorldBox("Plate",topPlate,Vector3.zero,new Vector3(.36f,.03f,.3f),ivory,1,false,false));
+            controller.handScanner = null;
+            var reader = new GameObject("PassReader").transform; reader.SetParent(topPlate,false); reader.localPosition = new Vector3(0,.018f,0);
             NoCol(MuseumEnvironmentKit.WorldBox("Pad",reader,Vector3.zero,new Vector3(.17f,.006f,.12f),MuseumInteractionKit.Base("Black"),1,false,false));
             var readerLamp = NoCol(MuseumEnvironmentKit.WorldBox("Lamp",reader,new Vector3(0,0,-.085f),new Vector3(.16f,.006f,.014f),steel,1,false,false));
             var readerZone = new GameObject("Zone").transform; readerZone.SetParent(reader,false); readerZone.localPosition = new Vector3(0,.05f,0);
@@ -253,16 +243,23 @@ namespace MuseumOfLies.EditorTools
             sync.modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(MannequinModel.AssetPath);
             controller.sync = sync;
             Box("ReplicaPlinth",new Vector3(0,.02f,4.6f),new Vector3(1.1f,.04f,1.1f),ivory).transform.SetParent(room,true);
-            var plq = MuseumUIBuilder.WorldCanvas("ReplicaLabel",900,160,false); plq.SetParent(room,false); plq.position = new Vector3(0,.42f,4.02f); plq.rotation = Quaternion.Euler(30,0,0);
-            plq.localScale = Vector3.one*.0006f;
-            var plqt = MuseumUIBuilder.Text("T",plq,MuseumUIBuilder.KrBold,64,MuseumPalette.Ivory,TextAlignmentOptions.Center,"미완성 전시물"); MuseumUIBuilder.Stretch(plqt.rectTransform);
-            controller.mannequinPlate = plqt;
+            controller.mannequinPlate = null;   // 마네킹은 거울 속 모습으로만 나타난다 — 명판 없음
+            // 거울 — 유리관 정면 너머. 켜지기 전에는 검은 면, 켜지면 테두리가 밝아지고 그 안에 마네킹(플레이어의 거울상)이 보인다.
+            var mirror = new GameObject("Mirror").transform; mirror.SetParent(room,false); mirror.position = new Vector3(0,0,3.3f);
+            foreach (int sx in new[]{-1,1}) NoCol(MuseumEnvironmentKit.WorldBox("MirrorFrame",mirror,new Vector3(sx*.92f,1.25f,0),new Vector3(.08f,2.5f,.08f),steel,1,false,false));
+            NoCol(MuseumEnvironmentKit.WorldBox("MirrorFrame",mirror,new Vector3(0,2.52f,0),new Vector3(1.92f,.08f,.08f),steel,1,false,false));
+            NoCol(MuseumEnvironmentKit.WorldBox("MirrorBack",mirror,new Vector3(0,1.3f,3.2f),new Vector3(3.2f,2.8f,.05f),MuseumInteractionKit.Base("Black"),1,false,false));
+            var mg = new GameObject("MirrorGlow").transform; mg.SetParent(mirror,false);
+            foreach (int sx in new[]{-1,1}) NoCol(MuseumEnvironmentKit.WorldBox("Edge",mg,new Vector3(sx*.875f,1.25f,-.045f),new Vector3(.012f,2.44f,.012f),glow,1,false,false));
+            NoCol(MuseumEnvironmentKit.WorldBox("Edge",mg,new Vector3(0,2.475f,-.045f),new Vector3(1.76f,.012f,.012f),glow,1,false,false));
+            controller.mirrorGlow = mg.gameObject; mg.gameObject.SetActive(false);
             var caseCenter = new GameObject("CaseCenter").transform; caseCenter.SetParent(station,false); caseCenter.localPosition = new Vector3(0,.05f,-.1f); caseCenter.localRotation = Quaternion.Euler(0,180,0);
             controller.caseCenter = caseCenter;
 
             // SCENE 01 — 세 개의 기록 패널: 입구 정면에 나란히, 그 너머에 마네킹 (가운데 패널은 SCENE 03에서 바닥으로 내려간다)
             controller.resultPanels = new TMP_Text[3]; controller.resultTitles = new TMP_Text[3];
             controller.resultLights = new Light[3]; controller.resultStands = new Transform[3];
+            controller.pads = new Renderer[3]; controller.padOff = steel; controller.padOn = glow; controller.padDone = MuseumInteractionKit.Base("Black");
             for (int i=0;i<3;i++)
             {
                 var info = MuseumExhibitions.All[i];
@@ -285,6 +282,12 @@ namespace MuseumOfLies.EditorTools
                 l.type = LightType.Spot; l.transform.localPosition = new Vector3(0,3.4f,-1.4f); l.transform.LookAt(stand.position+Vector3.up*1.55f);
                 l.spotAngle = 40; l.range = 5; l.intensity = 2f; l.shadows = LightShadows.None; l.color = MuseumPalette.LightCoolWhite;
                 controller.resultLights[i] = l;
+                // 발판 — 표지판 앞에 서면 해설이 시작된다
+                var pad = new GameObject("Pad_"+info.id).transform; pad.SetParent(room,false); pad.position = new Vector3((i-1)*2.6f,0,-1.55f);
+                NoCol(MuseumEnvironmentKit.WorldBox("Rim",pad,new Vector3(0,.008f,0),new Vector3(.74f,.016f,.74f),steel,1,false,false));
+                var padTop = NoCol(MuseumEnvironmentKit.WorldBox("Light",pad,new Vector3(0,.018f,0),new Vector3(.62f,.006f,.62f),steel,1,false,false));
+                NoCol(MuseumEnvironmentKit.WorldBox("Accent",pad,new Vector3(0,.019f,-.34f),new Vector3(.62f,.006f,.04f),MuseumDeviceKit.Unlit("Final_Pad_"+info.id,info.Color),1,false,false));
+                controller.pads[i] = padTop.GetComponent<Renderer>();
             }
             // SCENE 02 — 하나의 관람객 번호로 통합
             var ob = MuseumUIBuilder.WorldCanvas("OwnerBanner",3000,260,false); ob.SetParent(room,false); ob.position = new Vector3(0,2.55f,-0.5f);

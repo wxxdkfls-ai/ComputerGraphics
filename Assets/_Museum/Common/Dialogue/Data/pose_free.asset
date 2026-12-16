@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
+  m_Name: pose_free
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
+  voiceProfile: 4
+  dialogueId: pose_free
+  speaker: M.O.L.
+  kind: 0
+  priority: 3
+  maxPlayCount: 0
+  cooldown: 0
+  canSkip: 1
+  requiredExhibitionId: 
+  requiredCompletedCount: -1
+  lines:
+  - text: "\uB9C8\uC9C0\uB9C9\uC73C\uB85C, \uC804\uC2DC\uB420 \uC790\uC138\uB97C
+      \uCDE8\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: c51cf8b9633564e3093fda3c37afb3ce, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC14B\uC744 \uC138\uBA74 \uADF8 \uC790\uC138 \uADF8\uB300\uB85C \uAE30\uB85D\uB429\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 90f6bf002381949d2b28bc918aa865c3, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
