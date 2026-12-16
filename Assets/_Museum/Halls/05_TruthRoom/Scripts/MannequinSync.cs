@@ -24,6 +24,8 @@ namespace MuseumOfLies.TruthRoom
         Quaternion _rootRest, _headRest;
         readonly Quaternion[] _armRest = new Quaternion[2], _forearmRest = new Quaternion[2], _handRest = new Quaternion[2];
         Vector3 _lastHead, _lastL, _lastR;
+        readonly Vector3[] _target = new Vector3[2], _palmLocal = new Vector3[2], _palm = new Vector3[2];
+        bool _targetsInit;
         
         void Start()
         {
@@ -43,9 +45,16 @@ namespace MuseumOfLies.TruthRoom
                 MannequinModel.Aim(_model.Forearm[i], _model.Hand[i], Vector3.down);
                 _handRest[i] = Quaternion.Inverse(_model.Root.rotation) * _model.Hand[i].rotation;
             }
+            // 팔을 내린 자세에서 손바닥은 몸 안쪽을 본다 (T자세에서 팔을 아래로 돌린 결과) → 손바닥 법선의 손 로컬 축
+            var mid = (_model.Arm[0].position + _model.Arm[1].position) * 0.5f;
+            for (int i = 0; i < 2; i++)
+            {
+                var outward = Vector3.ProjectOnPlane(_model.Arm[i].position - mid, Vector3.up).normalized;
+                _palmLocal[i] = Quaternion.Inverse(_model.Hand[i].rotation) * -outward;
+            }
         }
 
-        public void Begin() { if (Frozen) return; Syncing = true; MovedDistance = 0f; if (_rig) { _lastHead = _rig.head.position; _lastL = _rig.leftHand ? _rig.leftHand.position : Vector3.zero; _lastR = _rig.rightHand ? _rig.rightHand.position : Vector3.zero; } }
+        public void Begin() { if (Frozen) return; Syncing = true; MovedDistance = 0f; _targetsInit = false; if (_rig) { _lastHead = _rig.head.position; _lastL = _rig.leftHand ? _rig.leftHand.position : Vector3.zero; _lastR = _rig.rightHand ? _rig.rightHand.position : Vector3.zero; } }
         public void Freeze() { Syncing = false; Frozen = true; }
 
         /// <summary>엔딩 외부 시점: 고정한 자세 그대로 유리관 안(target)으로 옮긴다. target.forward 쪽을 바라본다.</summary>
@@ -82,19 +91,39 @@ namespace MuseumOfLies.TruthRoom
             var target = Reflect(head.position - head.forward * 0.06f);
             var move = target - _model.Head.position; move.y = 0f;
             _model.Root.position += move * k;
-            // 거울상: 플레이어의 오른손 ↔ 마네킹의 왼손(같은 쪽에 보인다)
-            PoseArm(1, _rig.rightHand, k);
-            PoseArm(0, _rig.leftHand, k);
+            // 거울상 (서로 마주 봄): 플레이어의 왼손은 플레이어가 보기에 왼쪽 = 마네킹의 해부학적 오른팔(Arm[1])이 맡는다.
+            // (이전: 왼손 → Arm[0](왼팔). 반사된 목표는 마네킹 오른쪽에 있는데 왼팔이 몸을 가로질러 뻗어 팔이 X자로 교차했다)
+            PoseArm(1, _rig.leftHand, true, k);
+            PoseArm(0, _rig.rightHand, false, k);
+            _targetsInit = true;
         }
 
-        void PoseArm(int i, Transform tracked, float k)
+        /// <summary>
+        /// i = 마네킹 팔 (0 왼팔 · 1 오른팔), tracked = 그 팔이 맡는 플레이어 컨트롤러(반대쪽 손).
+        /// 위치: 컨트롤러 위치를 거울면에 반사한 점 (부드럽게). 팔꿈치: 그 팔의 어깨 바깥 · 아래 · 뒤쪽 (몸을 가로지르지 않는다 —
+        /// 플레이어가 실제로 팔을 교차하면 목표가 반대쪽으로 가므로 그대로 교차한다). 손목: 반사된 손바닥 방향으로 팔뚝 축 회전만.
+        /// 실제 추적 컨트롤러만 쓴다 — ABILITY의 가상 손 보정값은 전달되지 않는다.
+        /// </summary>
+        void PoseArm(int i, Transform tracked, bool trackedIsLeft, float k)
         {
             var arm = _model.Arm[i]; var elbow = _model.Forearm[i]; var hand = _model.Hand[i];
             arm.localRotation = _armRest[i]; elbow.localRotation = _forearmRest[i];
-            Vector3 target = tracked ? Reflect(tracked.position) : arm.position + Vector3.down;
-            float side = i == 0 ? -1f : 1f;
-            Vector3 pole = Vector3.down + _model.Root.rotation * new Vector3(side * 0.6f, 0f, -0.3f);
-            Bend(arm, elbow, hand, target, pole);
+            Vector3 raw = tracked ? Reflect(tracked.position) : arm.position + Vector3.down;
+            _target[i] = _targetsInit ? Vector3.Lerp(_target[i], raw, k) : raw;
+            var mid = (_model.Arm[0].position + _model.Arm[1].position) * 0.5f;
+            var outward = Vector3.ProjectOnPlane(arm.position - mid, Vector3.up).normalized;
+            var facing = Vector3.ProjectOnPlane(_model.Head.forward, Vector3.up).normalized;
+            Vector3 pole = Vector3.down + outward * 0.6f - facing * 0.4f;
+            Bend(arm, elbow, hand, _target[i], pole);
+            if (!tracked) return;
+            // 손바닥: 플레이어 왼손 손바닥 ≈ 컨트롤러 +X, 오른손 ≈ -X → 거울 반사 → 팔뚝 축으로만 돌려 맞춘다
+            var want = ReflectDir(trackedIsLeft ? tracked.right : -tracked.right);
+            _palm[i] = _targetsInit ? Vector3.Slerp(_palm[i], want, k) : want;
+            var axis = (hand.position - elbow.position).normalized;
+            var cur = Vector3.ProjectOnPlane(hand.rotation * _palmLocal[i], axis);
+            var tgt = Vector3.ProjectOnPlane(_palm[i], axis);
+            if (cur.sqrMagnitude > 1e-4f && tgt.sqrMagnitude > 1e-4f)
+                hand.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(cur, tgt, axis), axis) * hand.rotation;
         }
 
         static void Bend(Transform start, Transform middle, Transform end, Vector3 target, Vector3 pole)
