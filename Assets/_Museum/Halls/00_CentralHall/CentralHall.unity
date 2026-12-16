@@ -29324,7 +29324,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 798730297}
-  - component: {fileID: 798730296}
   - component: {fileID: 798730295}
   - component: {fileID: 798730294}
   - component: {fileID: 798730293}
@@ -29503,19 +29502,7 @@ MonoBehaviour:
   normalSpeed: 2.5
   fastSpeed: 3
   rayLength: 4
---- !u!114 &798730296
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 798730292}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27d7c4e3aae384d3eaaba1c2df4baf12, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.MannequinHand
-  material: {fileID: 2100000, guid: 7c3ebf2dc43944074bcb1ed89708109f, type: 2}
+  commonHands: 1
 --- !u!4 &798730297
 Transform:
   m_ObjectHideFlags: 0

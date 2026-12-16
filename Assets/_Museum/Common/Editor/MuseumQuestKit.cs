@@ -67,7 +67,7 @@ namespace MuseumOfLies.EditorTools
             }
             var col = root.AddComponent<BoxCollider>(); col.size = new Vector3(W + 0.01f, H + 0.01f, 0.02f);
             var rb = root.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; rb.mass = 0.05f;
-            var g = root.AddComponent<XRGrabInteractable>();
+            var g = root.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>();
             g.throwOnDetach = false; g.movementType = XRBaseInteractable.MovementType.Instantaneous; g.useDynamicAttach = true;
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PassPath);
             Object.DestroyImmediate(root);

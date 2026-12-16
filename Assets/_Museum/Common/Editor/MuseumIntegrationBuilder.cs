@@ -142,7 +142,7 @@ namespace MuseumOfLies.EditorTools
             var rig = UnityEngine.Object.FindFirstObjectByType<XRRig>();
             controller.rig = rig;
             rig.origin.position = new Vector3(0,0,-2.6f);
-            rig.gameObject.AddComponent<MannequinHand>().material = MuseumInstitutionKit.GlowMannequin();
+            // 손 = 공통 손 (XRRig → CommonXRHands, ABILITY 기준). 이전: rig.gameObject.AddComponent<MannequinHand>().material = MuseumInstitutionKit.GlowMannequin();
             MuseumInstitutionKit.Restyle(MuseumInstitutionKit.Style.Void);
             foreach (var go in EditorSceneManager.GetActiveScene().GetRootGameObjects())
             {

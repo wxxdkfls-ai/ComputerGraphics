@@ -48,6 +48,9 @@ namespace MuseumOfLies.Common
             else LeftStickWalk();
             MuseumSettings.Changed += ApplyMovementSettings;
         }
+        [Tooltip("모든 공간에서 같은 기본 손(ABILITY 기준, Common/Resources/XR/CommonXRHand_*)을 쓴다. 씬에 그 컨트롤러를 따르는 손이 이미 있으면 만들지 않는다")]
+        public bool commonHands = true;
+        void Start() { if (commonHands) CommonXRHands.Ensure(this); }
         void OnDestroy() { MuseumSettings.Changed -= ApplyMovementSettings; if (Instance == this) Instance = null; }
 
         /// <summary>이동 속도 설정 (피드백 06: 기본 2.2 m/s, 느림/빠름 선택). 가속·카메라 흔들림 없음.</summary>

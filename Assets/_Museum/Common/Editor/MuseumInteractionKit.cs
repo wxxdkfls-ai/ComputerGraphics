@@ -168,7 +168,7 @@ namespace MuseumOfLies.EditorTools
             var r = body.AddComponent<MeshRenderer>(); r.sharedMaterial = Interaction(MuseumPalette.Signal.Blue);
             var col = go.AddComponent<BoxCollider>(); col.size = Vector3.one * 0.1f;
             var rb = go.AddComponent<Rigidbody>(); rb.mass = 0.5f;
-            go.AddComponent<XRGrabInteractable>();
+            go.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>();
             var ic = go.AddComponent<InteractionColor>(); ic.targets = new[] { (Renderer)r }; ic.signalMats = InteractionSet(); ic.signal = MuseumPalette.Signal.Blue;
             Save(go, "PF_InteractionCube");
         }
@@ -179,7 +179,7 @@ namespace MuseumOfLies.EditorTools
             go.transform.localScale = Vector3.one * 0.08f;
             var r = go.GetComponent<Renderer>(); r.sharedMaterial = Interaction(MuseumPalette.Signal.Yellow);
             var rb = go.AddComponent<Rigidbody>(); rb.mass = 0.2f;
-            go.AddComponent<XRGrabInteractable>();
+            go.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>();
             var ic = go.AddComponent<InteractionColor>(); ic.targets = new[] { r }; ic.signalMats = InteractionSet(); ic.signal = MuseumPalette.Signal.Yellow;
             Save(go, "PF_InteractionBall");
         }

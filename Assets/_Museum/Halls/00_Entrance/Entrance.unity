@@ -10031,7 +10031,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 842507947}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ad34abafad169848a38072baa96cdb2, type: 3}
+  m_Script: {fileID: 11500000, guid: d9e13ed8d5e734b95999bade8dc647bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable
   m_InteractionManager: {fileID: 0}
@@ -23605,7 +23605,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2066281117}
-  - component: {fileID: 2066281116}
   - component: {fileID: 2066281113}
   - component: {fileID: 2066281115}
   - component: {fileID: 2066281114}
@@ -23637,6 +23636,7 @@ MonoBehaviour:
   normalSpeed: 2.5
   fastSpeed: 3
   rayLength: 4
+  commonHands: 1
 --- !u!114 &2066281114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23769,19 +23769,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &2066281116
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066281112}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27d7c4e3aae384d3eaaba1c2df4baf12, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.MannequinHand
-  material: {fileID: 2100000, guid: 7c3ebf2dc43944074bcb1ed89708109f, type: 2}
 --- !u!4 &2066281117
 Transform:
   m_ObjectHideFlags: 0

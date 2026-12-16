@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using MuseumOfLies.Ability;
 using MuseumOfLies.Ability.EditorTools;
 using MuseumOfLies.Common;
 using MuseumOfLies.Weight;
@@ -239,7 +240,7 @@ namespace MuseumOfLies.EditorTools
             rcard.transform.localPosition = new Vector3(0, 0.0025f, -0.15f); rcard.transform.localRotation = Quaternion.Euler(90f, 0, 0);
             var ccol = card.gameObject.AddComponent<BoxCollider>(); ccol.center = new Vector3(0, 0, -0.15f); ccol.size = new Vector3(0.2f, 0.01f, 0.3f);
             var crb = card.gameObject.AddComponent<Rigidbody>(); crb.isKinematic = true; crb.useGravity = false;
-            var grab = card.gameObject.AddComponent<XRGrabInteractable>(); grab.throwOnDetach = false; grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            var grab = card.gameObject.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>(); grab.throwOnDetach = false; grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
             rec.card = card; rec.record = rcard; rec.cardHidden = new Vector3(0, 0.98f, 0.12f); rec.cardShown = new Vector3(0, 0.98f, -0.11f);
             card.localPosition = rec.cardHidden;
             rec.completeButton = MuseumDeviceKit.RoundButton(kiosk, "COMPLETE", new Vector3(0.16f, 0.86f, -0.205f), Quaternion.Euler(-90f, 0, 0), MuseumPalette.SignalGreen, "Green", "관람 완료", "✓", click, deny, 0.08f);
@@ -441,7 +442,6 @@ namespace MuseumOfLies.EditorTools
         internal static void BuildHandVisuals(WeightGame game)
         {
             game.rig.Resolve();
-            var material = MuseumInteractionKit.Base("Ivory");
 
             Transform Build(Transform controller, bool isLeft)
             {
@@ -449,7 +449,11 @@ namespace MuseumOfLies.EditorTools
                 var controllerVisual = Find(controller, side + " Controller Visual");
                 if (controllerVisual) controllerVisual.gameObject.SetActive(false);
 
-                var hand = AbilitySceneBuilder.BuildHand(controller, isLeft, controller, material);
+                // 공통 손 (ABILITY 기준 모델·외곽선 재질) — 컨트롤러 자식, 오프셋 0
+                if (MuseumHandKit.Prefab(isLeft) == null) MuseumHandKit.Build();
+                var hand = (VirtualHand)PrefabUtility.InstantiatePrefab(MuseumHandKit.Prefab(isLeft), controller);
+                hand.source = controller; hand.isLeft = isLeft;
+                hand.transform.localPosition = Vector3.zero; hand.transform.localRotation = Quaternion.identity;
                 // Weight correction moves only the model. Tracking, grab, poke and rays stay on the controller.
                 return hand.transform.Find("Model");
             }

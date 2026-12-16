@@ -289,7 +289,7 @@ namespace MuseumOfLies.Ability.EditorTools
             rc.transform.localRotation = Quaternion.Euler(90f, 0, 0);      // lying flat, top edge away from the player → readable
             var cardCol = card.gameObject.AddComponent<BoxCollider>(); cardCol.center = new Vector3(0, 0, -0.15f); cardCol.size = new Vector3(0.2f, 0.01f, 0.3f);
             var crb = card.gameObject.AddComponent<Rigidbody>(); crb.isKinematic = true; crb.useGravity = false;
-            var grab = card.gameObject.AddComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+            var grab = card.gameObject.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>();
             grab.throwOnDetach = false; grab.movementType = UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable.MovementType.Instantaneous;
             ru.card = card; ru.record = rc;
             ru.cardHiddenLocal = new Vector3(0, 0.98f, 0.12f);    // inside the body
@@ -320,8 +320,9 @@ namespace MuseumOfLies.Ability.EditorTools
             rig.locomotion = XRRig.LocomotionMode.LeftStickWalk;
             rig.Resolve();
             var handsRoot = new GameObject("VirtualHands").transform;
-            var left = BuildHand(handsRoot, true, rig.leftHand, mHand);
-            var right = BuildHand(handsRoot, false, rig.rightHand, mHand);
+            var handMat = MuseumOfLies.EditorTools.MuseumHandKit.Material ?? mHand;   // 공통 손 재질 (외곽선 없음)
+            var left = BuildHand(handsRoot, true, rig.leftHand, handMat);
+            var right = BuildHand(handsRoot, false, rig.rightHand, handMat);
             foreach (var cb in colorButtons) cb.hands = new[] { left, right };
             doneCb.hands = new[] { left, right };
 

@@ -193,7 +193,7 @@ namespace MuseumOfLies.EditorTools
             foreach (var t in new[] { mark, m.number, m.moduleName, m.recordId }) t.textWrappingMode = TextWrappingModes.NoWrap;
             var col = root.AddComponent<BoxCollider>(); col.size = new Vector3(0.16f, 0.055f, 0.1f);
             var rb = root.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; rb.mass = 0.3f;
-            var g = root.AddComponent<XRGrabInteractable>(); g.throwOnDetach = false; g.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            var g = root.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>(); g.throwOnDetach = false; g.movementType = XRBaseInteractable.MovementType.Instantaneous;
             Save(root, "PF_RecordModule");
         }
 

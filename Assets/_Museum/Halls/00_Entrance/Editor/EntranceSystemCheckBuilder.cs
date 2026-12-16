@@ -95,7 +95,7 @@ namespace MuseumOfLies.Entrance.EditorTools
             cube.AddComponent<MeshRenderer>().sharedMaterial = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Blue);
             cube.AddComponent<BoxCollider>();
             var rb = cube.AddComponent<Rigidbody>(); rb.mass = 0.2f; rb.interpolation = RigidbodyInterpolation.Interpolate;
-            var grab = cube.AddComponent<XRGrabInteractable>(); grab.throwOnDetach = false;
+            var grab = cube.AddComponent<MuseumOfLies.Common.MuseumGrabInteractable>(); grab.throwOnDetach = false;
             TableLabel(table, "여기에 놓아 주십시오", new Vector3(0.22f, 0.98f, 0.62f));
             sc.table = table.gameObject; sc.cube = grab; sc.cubeHome = home; sc.cubeTarget = target;
             sc.targetMark = mark.GetComponent<Renderer>(); sc.markOn = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Green);

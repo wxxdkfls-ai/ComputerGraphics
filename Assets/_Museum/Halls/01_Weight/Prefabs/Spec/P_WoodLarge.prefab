@@ -150,6 +150,7 @@ MonoBehaviour:
   feedback: {fileID: 8841631311108294025}
   grabClip: {fileID: 8300000, guid: 3f9d04fe86a174cf8b3d26663751ab01, type: 3}
   placeClip: {fileID: 8300000, guid: 5d1a4facb428d4f2eabdde2fc8a32976, type: 3}
+  palmRadius: 0.022
 --- !u!82 &8841631311108294025
 AudioSource:
   m_ObjectHideFlags: 0

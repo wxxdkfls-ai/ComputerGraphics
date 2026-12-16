@@ -39,6 +39,9 @@ namespace MuseumOfLies.Weight
         readonly List<IXRSelectInteractor> holders = new List<IXRSelectInteractor>(2);
         readonly Transform[] hands = new Transform[2];
         readonly Vector3[] grips = new Vector3[2];
+        readonly Vector3[] visualGrips = new Vector3[2];   // 가상 손 모델을 그릴 지점: 잡은 지점을 상품 표면 바깥으로 (손바닥이 상품 안에 묻히지 않게)
+        [Tooltip("손바닥 반두께 + 여유 (m) — 가상 손 모델이 상품 표면에서 떨어져 있는 거리")]
+        public float palmRadius = HandGrabFit.PalmRadius;
         TrackedPoseDriver driver;
         Transform originSpace;
         Vector3 refHand, refObject, pLocal, vLocal, lastHand, startObject;
@@ -161,6 +164,7 @@ namespace MuseumOfLies.Weight
             int i = holders.Count - 1;
             hands[i] = TrackedHand(interactor);
             grips[i] = transform.InverseTransformPoint(hands[i].position);
+            visualGrips[i] = VisualGrip(hands[i]);
             if (first)
             {
                 driver = hands[0].GetComponent<TrackedPoseDriver>();
@@ -197,7 +201,7 @@ namespace MuseumOfLies.Weight
                 var leaving = hands[i];
                 game?.RestoreVisual(leaving);
                 holders.RemoveAt(i);
-                if (i == 0) { hands[0] = hands[1]; grips[0] = grips[1]; }
+                if (i == 0) { hands[0] = hands[1]; grips[0] = grips[1]; visualGrips[0] = visualGrips[1]; }
                 hands[1] = null;
                 if (holders.Count > 0)
                 {
@@ -236,7 +240,7 @@ namespace MuseumOfLies.Weight
             vLocal = Vector3.zero;
             rotLocal = ToLocalRot(transform.rotation);
             gripRotation = Quaternion.Inverse(hands[0].rotation) * transform.rotation;
-            for (int i = 0; i < holders.Count; i++) grips[i] = transform.InverseTransformPoint(hands[i].position);
+            for (int i = 0; i < holders.Count; i++) { grips[i] = transform.InverseTransformPoint(hands[i].position); visualGrips[i] = VisualGrip(hands[i]); }
             lastHand = refHand;
             // already off its support → the lift resistance has been overcome for this carry
             var extent = Extents(transform.rotation);
@@ -431,8 +435,15 @@ namespace MuseumOfLies.Weight
                 if (!hands[i]) continue;
                 var offset = transform.TransformPoint(grips[i]) - hands[i].position;
                 if (i > 0 && offset.magnitude > Profile.maxHandOffset * 1.6f + 0.05f) { interactionManager.SelectExit(holders[i], this); return; }   // hands pulled apart
-                game.AlignVisual(hands[i], offset);
+                game.AlignVisual(hands[i], transform.TransformPoint(visualGrips[i]) - hands[i].position);   // 무게 지연(grip) + 표면 위치
             }
+        }
+
+        /// <summary>잡은 순간 손바닥이 상품 안(또는 표면에 너무 가까이)이면 가장 가까운 면 바깥으로 옮긴 지점. 물체의 움직임(무게 표현)은 바꾸지 않는다.</summary>
+        Vector3 VisualGrip(Transform hand)
+        {
+            var push = HandGrabFit.Separation(colliders, hand.position, palmRadius);   // 물체를 옮길 양 → 손은 반대로
+            return transform.InverseTransformPoint(hand.position - push);
         }
 
         Vector3 Natural(Quaternion rot)

@@ -36,8 +36,24 @@ namespace MuseumOfLies.Ability
         {
             State = Phase.Caught;
             _holder = hand;
-            _holdLocal = hand.InverseTransformPoint(transform.position);
+            _holdFrom = hand.InverseTransformPoint(transform.position);
+            _holdLocal = hand.InverseTransformPoint(PalmHoldPoint(hand));
             _t = 0f;
+        }
+
+        Vector3 _holdFrom;
+
+        /// <summary>
+        /// 잡힌 공을 보여 줄 위치: 손바닥 표면 바로 앞 (공이 손을 통과해 보이지 않게). 판정(catchPoint)과 보정은 바꾸지 않는다 — 잡힌 뒤의 표시만.
+        /// 손 모델(BuildHand): 오른손 손바닥 = 모델 -X, 손가락 +Z. 왼손은 모델 X 스케일 -1 → TransformVector로 거울 방향을 얻는다.
+        /// </summary>
+        Vector3 PalmHoldPoint(Transform catchPoint)
+        {
+            var model = catchPoint.parent;
+            if (model == null) return transform.position;
+            var palm = model.TransformPoint(new Vector3(0f, -0.004f, 0.012f));
+            var normal = model.TransformVector(Vector3.left).normalized;
+            return palm + normal * (0.017f + radius);
         }
 
         public void Drop() { if (State == Phase.Flying) { State = Phase.Dropped; _t = 0f; } }
@@ -64,7 +80,7 @@ namespace MuseumOfLies.Ability
                     break;
                 case Phase.Caught:
                     _t += dt;
-                    if (_holder) transform.position = _holder.TransformPoint(_holdLocal);
+                    if (_holder) transform.position = _holder.TransformPoint(Vector3.Lerp(_holdFrom, _holdLocal, Mathf.SmoothStep(0f, 1f, _t / 0.08f)));
                     if (_t > 0.7f) Shrink(dt);
                     break;
             }
