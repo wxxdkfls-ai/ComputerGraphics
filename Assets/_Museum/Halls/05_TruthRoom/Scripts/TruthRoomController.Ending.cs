@@ -88,7 +88,33 @@ namespace MuseumOfLies.TruthRoom
             MuseumSession.SetRecord("Final.at_mark", (Time.time - _start).ToString("F1"));
             var subtitles = DialogueManager.Instance ? DialogueManager.Instance.subtitle : null;
             if (subtitles) { subtitles.distance = .55f; subtitles.drop = .21f; subtitles.transform.localScale *= .4f; }
-            // 거울이 켜진다 — 그 안의 모습은 처음부터 마네킹이다
+
+            // ── SCENE 03-1. 관람 패스 등록 — 입장할 때 받은 패스를 리더에 올려 둔다 (그대로 놓여 있다)
+            if (passScanner) passScanner.Arm(true); else _tagged = true;
+            if (PassDock.Instance) PassDock.Instance.Attention(true);   // 홀더 표시등
+            DialogueManager.Play("pass_place");
+            float again = Time.time + 14f;
+            while (!_tagged)
+            {
+                if (Time.time > again && !Talking) { DialogueManager.Play("pass_place"); again = Time.time + 16f; }
+                yield return null;
+            }
+            if (PassDock.Instance) PassDock.Instance.Attention(false);
+            DialogueManager.StopAll();
+            float tagAt = Time.time;
+            MuseumSession.SetRecord("Final.pass_placed", (tagAt - _start).ToString("F1"));
+            var card = PassDock.Instance ? PassDock.Instance.Pass : null;
+            if (card && passSlot)
+            {
+                // 손을 놓으면 홀더가 아니라 리더 위로 돌아가 놓이고, 거기서 더는 집을 수 없다
+                System.Action<bool> lockOnReader = null;
+                lockOnReader = _ => { card.Locked = true; card.Seated -= lockOnReader; };
+                card.Seated += lockOnReader;
+                card.SetHome(passSlot, false);
+            }
+            yield return SayAndWait("pass_ok", 6f);
+
+            // ── SCENE 03-2. 거울이 켜진다 — 그 안의 모습은 처음부터 마네킹이다
             if (mirrorGlow) mirrorGlow.SetActive(true);
             if (mannequinLight) mannequinLight.enabled = true;
             sound.PlayOneShot(ProceduralSfx.Rise(0.8f), 0.5f);
@@ -112,9 +138,8 @@ namespace MuseumOfLies.TruthRoom
             DialogueManager.StopAll();
             yield return SayAndWait("sync_done", 6f);
 
-            // 원하는 자세 → 셋을 세면 그 자세 그대로 전시 자세로 기록된다
+            // 원하는 자세 → 셋을 세면 그 자세 그대로 굳는다
             yield return SayAndWait("pose_free", 12f);
-            string before = monitor ? monitor.text : "";
             for (int n = Mathf.RoundToInt(poseCountdown); n > 0; n--)
             {
                 if (monitor) monitor.text = $"<size=60%>EXHIBIT POSE</size>\n<size=160%>{n}</size>";
@@ -124,36 +149,20 @@ namespace MuseumOfLies.TruthRoom
             if (sync) sync.Freeze();
             sound.PlayOneShot(ProceduralSfx.Knock(), 0.8f);   // 찰칵 — 거울 속 마네킹이 더 이상 따라 하지 않는다
             if (rig.leftHand) rig.Haptic(rig.leftHand, .5f, .1f); if (rig.rightHand) rig.Haptic(rig.rightHand, .5f, .1f);
-            if (monitor) monitor.text = "<size=60%>EXHIBIT POSE</size>\n등록됨";
             MuseumSession.SetRecord("Final.pose_captured", (Time.time - t0).ToString("F1"));
-            yield return SayAndWait("pose_saved", 6f);
-            if (monitor) monitor.text = before;
 
-            // ── SCENE 04. 마지막 관람 패스
-            if (passScanner) passScanner.Arm(true); else _tagged = true;
-            DialogueManager.Play("final_ready");
-            if (PassDock.Instance) PassDock.Instance.Attention(true);   // 마지막 태그: 홀더 표시등
-            while (!_tagged) yield return null;   // 처음과 같은 인식음 (PassScanner)
-            if (PassDock.Instance) PassDock.Instance.Attention(false);
-            DialogueManager.StopAll();
-            float tagAt = Time.time;
-            if (sync) sync.Freeze();
+            // ── SCENE 04. 예고 없이 — 유리관이 닫히고, 리더 위의 패스가 VISITOR → EXHIBIT
             rig.SetLocomotionActive(false);   // 가상 이동만 멈춘다 — 머리 추적 · 안전 메뉴는 그대로
-            yield return new WaitForSeconds(0.9f);   // 이번에는 문이 열리지 않는다
-            sound.PlayOneShot(ProceduralSfx.DoorWhoosh(2.0f));   // 등 뒤의 기계 작동음
-            for (float t = 0; t < 2.0f; t += Time.deltaTime) { SetClosure(Mathf.SmoothStep(0, 1, t / 2.0f)); yield return null; }
+            sound.PlayOneShot(ProceduralSfx.DoorWhoosh(1.6f));   // 등 뒤의 기계 작동음
+            for (float t = 0; t < 1.6f; t += Time.deltaTime) { SetClosure(Mathf.SmoothStep(0, 1, t / 1.6f)); yield return null; }
             SetClosure(1);
             sound.PlayOneShot(ProceduralSfx.Knock());   // 철컥
             if (mannequinLight) mannequinLight.enabled = false;
             spotlight.intensity = 4;
-            yield return new WaitForSeconds(0.8f);
-            yield return SayAndWait("lock_a", 10f);
             MuseumSession.MarkPassExhibit();
-            sound.PlayOneShot(ProceduralSfx.Ding(), 0.4f);
             if (nameplate) nameplate.text = "HUMAN REPLICA\n<size=55%>인간 모사 개체</size>";
             if (monitor) monitor.text = $"<size=60%>VISITOR  →  EXHIBIT</size>\nNO. {MuseumSession.PassNumber}\n<size=70%>HUMAN REPLICA</size>";
             // 같은 카드의 VISITOR → EXHIBIT 변환을 눈앞에서 보여 주고 끝날 때까지 기다린다 (VisitorPass.ExhibitTransition)
-            var card = PassDock.Instance ? PassDock.Instance.Pass : null;
             DialogueManager.Play("pass_changed");
             for (float w = 0f; w < 10f && (w < 1.5f || (card && card.Transforming)); w += Time.deltaTime) yield return null;
             yield return SayAndWait("lock_b", 20f);

@@ -6,7 +6,7 @@ namespace MuseumOfLies.TruthRoom
 {
     /// <summary>
     /// 마지막 전시실 (THE FINAL EXHIBIT). 세 결과 패널은 들어오자마자 켜져 있고 읽는 것은 선택 사항이다.
-    /// 표지판 앞 발판 세 곳에서 해설 → 표시된 위치(유리관 안) → 거울 속 마네킹 동기화 → 손 올리기 → 전시 자세 기록 → 관람 패스 최종 태그 → 유리관 봉쇄 · VISITOR→EXHIBIT → 외부 시점 → 엔딩.
+    /// 표지판 앞 발판 세 곳에서 해설 → 표시된 위치(유리관 안) → 관람 패스를 리더에 올려 둠 → 거울 속 마네킹 동기화 → 손 올리기 → 전시 자세 → 예고 없이 봉쇄 · 리더 위 패스 VISITOR→EXHIBIT → 유리관 봉쇄 · VISITOR→EXHIBIT → 외부 시점 → 엔딩.
     /// 실제로 수집하지 않은 데이터는 만들지 않는다 (없으면 "측정되지 않음").
     /// </summary>
     public partial class TruthRoomController : MonoBehaviour
@@ -43,6 +43,7 @@ namespace MuseumOfLies.TruthRoom
         public Material padOff, padOn, padDone;
         [Header("SCENE 03 · 거울 속 마네킹 · 손 올리기 · 전시 자세")]
         public GameObject mirrorGlow;                         // 거울 테두리 조명 (켜지면 마네킹이 비친다)
+        [Tooltip("등록한 관람 패스가 놓이는 리더 위 자리")] public Transform passSlot;
         public float handsUpTimeout = 14f, poseCountdown = 3f;
         [Header("SCENE 03 · 인간을 닮은 전시물")]
         public Light mannequinLight;

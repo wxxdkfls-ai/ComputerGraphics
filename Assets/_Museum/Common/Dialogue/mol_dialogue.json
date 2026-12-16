@@ -1528,6 +1528,36 @@
       "voiceFiles": [
         "ue_pose_saved_0.wav"
       ]
+    },
+    {
+      "id": "pass_place",
+      "kind": "Instruction",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "G",
+      "lines": [
+        "입장할 때 받으신 관람 패스를 앞의 리더에 올려 주십시오."
+      ],
+      "voiceFiles": [
+        "ue_pass_place_0.wav"
+      ]
+    },
+    {
+      "id": "pass_ok",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "profile": "S",
+      "lines": [
+        "관람 패스가 등록되었습니다. [0.6]"
+      ],
+      "voiceFiles": [
+        "ue_pass_ok_0.wav"
+      ]
     }
   ]
 }

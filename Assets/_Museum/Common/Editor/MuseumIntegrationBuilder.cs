@@ -229,6 +229,9 @@ namespace MuseumOfLies.EditorTools
             ps.zone = readerZone; ps.lamp = readerLamp.GetComponent<Renderer>(); ps.lampIdle = steel; ps.lampReady = glow; ps.lampDone = MuseumDeviceKit.Unlit("Quest_Success", MuseumPalette.Success);
             ps.source = controller.sound;
             controller.passScanner = ps;
+            // 등록한 패스가 놓이는 자리 — 리더 위에 앞면(로컬 -Z)이 위를 보게 눕힌다
+            var slot = new GameObject("PassSlot").transform; slot.SetParent(reader,false); slot.localPosition = new Vector3(0,.012f,0); slot.localRotation = Quaternion.Euler(90,0,0);
+            controller.passSlot = slot;
             var rl = MuseumUIBuilder.WorldCanvas("PassLabel",420,90,false); rl.SetParent(reader,false); rl.localPosition = new Vector3(0,.004f,0); rl.localRotation = Quaternion.Euler(90,0,0); rl.localScale = Vector3.one*.0004f;
             var rlt = MuseumUIBuilder.Text("T",rl,MuseumUIBuilder.KrBold,40,MuseumPalette.Ivory,TextAlignmentOptions.Center,"PASS  ·  패스"); MuseumUIBuilder.Stretch(rlt.rectTransform);
             controller.passPrefab = MuseumQuestKit.PassPrefab;

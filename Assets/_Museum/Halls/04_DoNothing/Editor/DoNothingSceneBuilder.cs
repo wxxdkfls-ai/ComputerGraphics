@@ -128,11 +128,11 @@ namespace MuseumOfLies.DoNothing.EditorTools
             var btn = btnHolder.AddComponent<RedButtonEvent>();
             Setup(btn, "red_button", "빨간 버튼", TemptationEvent.EventType.Visual, 9f, false, false, capT);
             btn.assembly = assembly; btn.cap = cap.transform; btn.label = btnSign; btn.souvenir = souvenir;
-            // 이벤트 04 (자극 타임라인): 측면 — 플레이어 오른쪽. 처음엔 어두운 버튼, 27초에 조명 + 짧은 전자음.
-            btnHolder.transform.localPosition = new Vector3(0.95f, 0f, -0.2f);
-            btnHolder.transform.localRotation = Quaternion.Euler(0, -90f, 0);   // 표지판(로컬 -Z)이 플레이어(-X)를 본다
+            // 이벤트 04 (자극 타임라인): 앞쪽 오른편 — 정면 모니터만 보고 있어도 시야 오른쪽(약 28°)에 들어온다. 처음엔 어두운 버튼, 27초에 조명 + 짧은 전자음.
+            btnHolder.transform.localPosition = new Vector3(1.0f, 0f, 1.9f);
+            btnHolder.transform.localRotation = Quaternion.Euler(0, Mathf.Atan2(1.0f, 1.9f) * Mathf.Rad2Deg, 0);   // 표지판(로컬 -Z)이 플레이어를 본다
             btn.shownLocal = Vector3.zero; btn.hiddenLocal = new Vector3(0, -1.08f, 0);
-            btn.source = Src(btnHolder, new Vector3(0.95f, 0.9f, -0.2f), 1f);
+            btn.source = Src(btnHolder, new Vector3(1.0f, 0.9f, 1.9f), 1f);
             assembly.localPosition = btn.hiddenLocal;
             var capIdle = Lit("M_DN_ButtonIdle", Color.Lerp(MuseumPalette.SignalRed, MuseumPalette.Charcoal, 0.55f), 0.5f, 0f);
             var capLit = MuseumDeviceKit.Unlit("DN_ButtonLit", MuseumPalette.SignalRed);
@@ -280,7 +280,9 @@ namespace MuseumOfLies.DoNothing.EditorTools
 
             // ── 외부 자극 (P1 모델): 바퀴벌레 · 측면 관찰창 실루엣
             var stimRoot = new GameObject("Stimuli").transform;
-            var roach = BuildCockroach(stimRoot, new Vector3(0.25f, 0.003f, FrontZ - 0.25f), new Vector3(0.95f, 0.003f, 0.45f));
+            // 정면을 보고 있을 때의 아래 시야(약 40°) 안에서만 움직인다: 모니터 아래에서 나와 앞쪽 1.9 m에서 멈췄다가 앞쪽 오른편으로 사라진다
+            var roach = BuildCockroach(stimRoot, new Vector3(0.25f, 0.003f, FrontZ - 0.25f), new Vector3(1.25f, 0.003f, 2.7f));
+            roach.approachDistance = 1.9f;
             var sil = BuildObservationWindow(stimRoot, room, mFrame, mWall);
             // 움직이는 자극은 정적(Static) 배칭에서 빼야 실제로 움직여 보인다
             foreach (var tr in stimRoot.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(tr.gameObject, 0);
@@ -484,18 +486,24 @@ namespace MuseumOfLies.DoNothing.EditorTools
         /// </summary>
         static StimulusSilhouette BuildObservationWindow(Transform parent, Transform room, Material frame, Material wall)
         {
-            float wallX = -RoomW / 2f;                 // 왼쪽 벽 안쪽 면
-            float z0 = -0.2f, z1 = 1.0f, y0 = 0.95f, y1 = 2.25f, depth = 0.18f;
+            // 앞쪽 왼편 모서리를 비스듬히 가로지르는 칸막이(높이 2.5 m)에 낸 관찰창 — 정면 모니터를 볼 때 시야 왼쪽(약 35°)에 들어온다.
+            // 로컬 좌표: x = 칸막이 법선(플레이어 쪽 +), z = 칸막이 길이 방향, 원점 = 뒤판(백라이트) 면.
+            const float L = 2.2f, top = 2.5f, depth = 0.18f;
+            float z0 = -0.25f, z1 = 0.85f, y0 = 0.95f, y1 = 2.25f;
             float zc = (z0 + z1) / 2f, yc = (y0 + y1) / 2f, w = z1 - z0, hgt = y1 - y0;
             var win = new GameObject("E05_ObservationWindow").transform; win.SetParent(room, false);
+            win.localPosition = new Vector3(-2.45f, 0f, 2.85f); win.localRotation = Quaternion.Euler(0, 45f, 0);
             var back = MuseumDeviceKit.Unlit("DN_WindowBacklight", Color.Lerp(MuseumPalette.Ivory, MuseumPalette.LightGray, 0.35f));
-            NoCol(Box("Backlight", win, new Vector3(wallX + 0.005f, RoomH / 2f, zc), new Vector3(0.01f, RoomH - 0.1f, 3.2f), back, false));
-            // 창 주변을 가리는 벽판 (창 밖 실루엣은 보이지 않는다)
-            float fx = wallX + depth;
-            NoCol(Box("Fascia_Bottom", win, new Vector3(fx, y0 / 2f, zc), new Vector3(0.02f, y0, 3.4f), wall, false));
-            NoCol(Box("Fascia_Top", win, new Vector3(fx, (y1 + RoomH) / 2f, zc), new Vector3(0.02f, RoomH - y1, 3.4f), wall, false));
-            NoCol(Box("Fascia_Front", win, new Vector3(fx, yc, z0 - 0.85f), new Vector3(0.02f, hgt, 1.7f), wall, false));
-            NoCol(Box("Fascia_Back", win, new Vector3(fx, yc, z1 + 0.85f), new Vector3(0.02f, hgt, 1.7f), wall, false));
+            NoCol(Box("Backlight", win, new Vector3(0.005f, top / 2f, zc), new Vector3(0.01f, top - 0.05f, w + 0.6f), back, false));
+            float fx = depth;
+            // 칸막이 벽판 (창 밖 실루엣은 보이지 않는다)
+            Box("Fascia_Bottom", win, new Vector3(fx, y0 / 2f, 0), new Vector3(0.02f, y0, L), wall, true);
+            NoCol(Box("Fascia_Top", win, new Vector3(fx, (y1 + top) / 2f, 0), new Vector3(0.02f, top - y1, L), wall, false));
+            float a0 = -L / 2f, a1 = L / 2f;
+            NoCol(Box("Fascia_Front", win, new Vector3(fx, yc, (a0 + z0) / 2f), new Vector3(0.02f, hgt, z0 - a0), wall, false));
+            NoCol(Box("Fascia_Back", win, new Vector3(fx, yc, (z1 + a1) / 2f), new Vector3(0.02f, hgt, a1 - z1), wall, false));
+            NoCol(Box("Cap", win, new Vector3(fx / 2f, top, 0), new Vector3(fx + 0.02f, 0.02f, L), wall, false));
+            foreach (int e in new[] { -1, 1 }) NoCol(Box("End", win, new Vector3(fx / 2f, top / 2f, e * L / 2f), new Vector3(fx + 0.02f, top, 0.02f), wall, false));
             // 창틀
             foreach (var (p, sz) in new[] { (new Vector3(fx + 0.01f, y0 - 0.02f, zc), new Vector3(0.05f, 0.04f, w + 0.08f)), (new Vector3(fx + 0.01f, y1 + 0.02f, zc), new Vector3(0.05f, 0.04f, w + 0.08f)),
                                              (new Vector3(fx + 0.01f, yc, z0 - 0.02f), new Vector3(0.05f, hgt, 0.04f)), (new Vector3(fx + 0.01f, yc, z1 + 0.02f), new Vector3(0.05f, hgt, 0.04f)) })
@@ -507,22 +515,22 @@ namespace MuseumOfLies.DoNothing.EditorTools
             glass.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); glass.renderQueue = (int)RenderQueue.Transparent;
             glass.SetColor("_BaseColor", new Color(MuseumPalette.Ivory.r, MuseumPalette.Ivory.g, MuseumPalette.Ivory.b, 0.35f));
             NoCol(Box("Glass", win, new Vector3(fx - 0.004f, yc, zc), new Vector3(0.006f, hgt, w), glass, false));
-            WorldText("WindowLabel", win, new Vector3(fx + 0.04f, y1 + 0.12f, zc), 600, 60, MuseumUIBuilder.Numeric, 30, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "OBSERVATION 03-L").transform.parent.localRotation = Quaternion.Euler(0, -90f, 0);
+            WorldText("WindowLabel", win, new Vector3(fx + 0.012f, y1 + 0.13f, zc), 600, 60, MuseumUIBuilder.Numeric, 30, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "OBSERVATION 03-L").transform.parent.localRotation = Quaternion.Euler(0, -90f, 0);
 
-            // 실루엣: 기존 마네킹 모델을 어둡게, 창 깊이에 맞게 납작하게
-            var sil = new GameObject("E05_Silhouette").transform; sil.SetParent(parent, false);
+            // 실루엣: 기존 마네킹 모델을 어둡게, 칸막이 깊이에 맞게 납작하게. 칸막이 안쪽에서 창을 가로지른다.
+            var sil = new GameObject("E05_Silhouette").transform; sil.SetParent(win, false);
             var s = sil.gameObject.AddComponent<StimulusSilhouette>();
             var flat = new GameObject("FigureScale").transform; flat.SetParent(sil, false);
-            MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Figure(flat, false);   // 그 자리에서 만든다 (만든 뒤 옮기면 위치가 두 번 더해진다)
+            MuseumOfLies.CentralHall.EditorTools.CentralHallSceneBuilder.Figure(flat, false);
             var dark = Lit("M_DN_Silhouette", MuseumPalette.Black, 0.1f, 0f);
             foreach (var r in flat.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = dark; r.shadowCastingMode = ShadowCastingMode.Off; }
-            flat.localScale = new Vector3(0.35f, 1f, 1f);   // 진행 방향(Z)은 그대로, 깊이(X)를 줄여 창 안에 들어가게
+            flat.localScale = new Vector3(0.35f, 1f, 1f);
             s.figure = flat;
-            float mx = wallX + depth * 0.45f;
-            var from = new GameObject("From").transform; from.SetParent(sil, false); from.position = new Vector3(mx, 0f, z0 - 0.55f);
-            var to = new GameObject("To").transform; to.SetParent(sil, false); to.position = new Vector3(mx, 0f, z1 + 0.55f);
+            float mx = depth * 0.45f;
+            var from = new GameObject("From").transform; from.SetParent(sil, false); from.localPosition = new Vector3(mx, 0f, a0 + 0.3f);
+            var to = new GameObject("To").transform; to.SetParent(sil, false); to.localPosition = new Vector3(mx, 0f, a1 - 0.3f);
             s.from = from; s.to = to;
-            var spk = new GameObject("StepsSpeaker").transform; spk.SetParent(sil, false); spk.position = new Vector3(mx, 0.2f, zc);   // 루트를 옮기지 않게 별도 오브젝트
+            var spk = new GameObject("StepsSpeaker").transform; spk.SetParent(sil, false); spk.localPosition = new Vector3(mx, 0.2f, zc);
             s.steps = spk.gameObject.AddComponent<AudioSource>(); AudioSetup(s.steps, 0.2f); s.steps.spatialBlend = 1f; s.steps.loop = true;
             return s;
         }
