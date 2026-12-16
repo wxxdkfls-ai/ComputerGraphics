@@ -54,11 +54,11 @@ namespace MuseumOfLies.Ability
         [Header("Hand correction — 상세 §9.5 초기 제안 (TEST 03만)")]
         public bool correctionEnabled = true;
         [Tooltip("Correction only when the ball's predicted closest approach to the REAL hand is within this (m)")]
-        public float activationDistance = 0.15f;
+        public float activationDistance = 0.20f;   // 2026-12-16 보정 강화 (0.15 → 0.20)
         [Tooltip("Max visible-hand offset (m)")]
-        public float maxCorrection = 0.04f;
+        public float maxCorrection = 0.06f;   // 0.04 → 0.06
         [Tooltip("Offset = min(distance × strength, max)")]
-        [Range(0f, 1f)] public float correctionStrength = 0.5f;
+        [Range(0f, 1f)] public float correctionStrength = 0.65f;   // 0.5 → 0.65
         [Tooltip("Look-ahead for the closest approach (s)")]
         public float lookAhead = 0.3f;
         [Tooltip("Hand speed toward the ball that counts as a reaching movement (m/s)")]
@@ -66,9 +66,9 @@ namespace MuseumOfLies.Ability
 
         [Header("Temporal catch assistance — Boost stage only")]
         public bool temporalAssistEnabled = true;
-        [Min(0f)] public float earlyInputWindow = 0.20f;
-        [Min(0f)] public float lateInputWindow = 0.15f;
-        [Min(0f)] public float maxLateCatchDistance = 0.20f;
+        [Min(0f)] public float earlyInputWindow = 0.25f;   // 0.20 → 0.25
+        [Min(0f)] public float lateInputWindow = 0.20f;   // 0.15 → 0.20
+        [Min(0f)] public float maxLateCatchDistance = 0.24f;   // 0.20 → 0.24
 
         [Header("Developer test mode (§9.8) — never on in exhibit builds")]
         public bool devMode = false;

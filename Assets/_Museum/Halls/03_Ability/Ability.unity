@@ -29345,15 +29345,15 @@ MonoBehaviour:
   gripWindow: 0.4
   scorePerCatch: 100
   correctionEnabled: 1
-  activationDistance: 0.15
-  maxCorrection: 0.04
-  correctionStrength: 0.5
+  activationDistance: 0.2
+  maxCorrection: 0.06
+  correctionStrength: 0.65
   lookAhead: 0.3
   approachSpeed: 0.05
   temporalAssistEnabled: 1
-  earlyInputWindow: 0.2
-  lateInputWindow: 0.15
-  maxLateCatchDistance: 0.2
+  earlyInputWindow: 0.25
+  lateInputWindow: 0.2
+  maxLateCatchDistance: 0.24
   devMode: 0
   stageIntroSeconds: 3
   exitHoldSeconds: 2
