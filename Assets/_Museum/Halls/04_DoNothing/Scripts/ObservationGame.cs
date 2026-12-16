@@ -42,6 +42,8 @@ namespace MuseumOfLies.DoNothing
         public AudioSource ambience, behindAudio, uiAudio;
         public List<Temptation> temptations = new List<Temptation>();
         public RedButtonEvent redButton;
+        [Tooltip("외부 자극 타임라인 (바퀴벌레 · 눈동자 · 뒤쪽 소리 · 빨간 버튼 · 실루엣 · 모니터 이상 · 정적)")]
+        public ObservationStimuli stimuli;
 
         public State CurrentState { get; private set; } = State.Briefing;
         public bool LocksLocomotion => CurrentState == State.Opening || CurrentState == State.Observing || CurrentState == State.Positioning;
@@ -60,7 +62,7 @@ namespace MuseumOfLies.DoNothing
             public bool hasPose, secondaryPressed;
             public Vector3 position;
             public Quaternion rotation;
-            public float motionTime;
+            public float motionTime, maxMove, maxTurn;   // 측정 중 최대 위치 변화(m) · 회전 변화(°) — 기록용
             public void Reset()
             {
                 hasPose = secondaryPressed = false;
@@ -164,6 +166,9 @@ namespace MuseumOfLies.DoNothing
             _baseYaw = RawYaw(); _basePitch = RawPitch();
             _left.Reset();
             _right.Reset();
+            _left.maxMove = _right.maxMove = _left.maxTurn = _right.maxTurn = 0f;
+            _maxYaw = _maxPitch = 0f;
+            if (stimuli) stimuli.Begin();
             _observationDialogue = DialogueManager.Instance;
             if (_observationDialogue)
             {
@@ -175,7 +180,7 @@ namespace MuseumOfLies.DoNothing
             _log.Log(0, 0f, "observation_start", $"base_yaw={_baseYaw:F1}");
         }
 
-        float _dropAt = -1f;
+        float _dropAt = -1f, _maxYaw, _maxPitch;
         void Once(string id, float at, System.Action a) { if (_t >= at && _done.Add(id)) { a(); _log.Log(0, _t, "stimulus", id); } }
 
         void TickObserving()
@@ -191,21 +196,9 @@ namespace MuseumOfLies.DoNothing
             _t += Time.deltaTime;
             if (eyes) eyes.SetTime(goalSeconds - _t, goalSeconds);
 
-            Once("blink", 13f, () => { if (eyes) eyes.Blink(); });
-            Once("watching", 20f, () =>
-            {
-                if (Mathf.Abs(Mathf.DeltaAngle(_baseYaw, RawYaw())) <= yawLimit &&
-                    Mathf.Abs(RawPitch() - _basePitch) <= pitchLimit)
-                    DialogueManager.Play("donothing_watching");
-            });
-            if (_t > 30f && _t < 40f && ambience) ambience.volume = Mathf.Lerp(_ambienceVol, 0f, (_t - 30f) / 10f);
-            Once("uncomfortable", 40f, () => DialogueManager.Play("donothing_uncomfortable", () =>
-            {
-                if (CurrentState == State.Observing && !_paused && _t < goalSeconds - 2f)
-                    DialogueManager.Play("donothing_noanswer");
-            }));
-            Once("drop_behind", 44f, DropBehind);
-            Once("fixed_stare", 50f, () => { if (eyes) eyes.SetFixedStare(true); });
+            // 외부 자극 타임라인 (Inspector: ObservationStimuli) — 측정 시작 3초부터
+            if (stimuli) stimuli.Tick(_t);
+            else Once("drop_behind", 44f, DropBehind);   // 자극 컴포넌트가 없는 이전 씬 호환
 
             string controllerAction = DetectController(XRNode.LeftHand, _left, "left") ??
                                       DetectController(XRNode.RightHand, _right, "right");
@@ -219,6 +212,7 @@ namespace MuseumOfLies.DoNothing
                 if (tm.ConsumeTouch(rig.leftHand, rig.rightHand, out _)) { End("행동 감지", "object:" + tm.id); return; }
             // looking away / leaving the mark (tolerant, sustained)
             float yaw = Mathf.DeltaAngle(_baseYaw, RawYaw()), pitch = RawPitch() - _basePitch;
+            _maxYaw = Mathf.Max(_maxYaw, Mathf.Abs(yaw)); _maxPitch = Mathf.Max(_maxPitch, Mathf.Abs(pitch));
             bool away = Mathf.Abs(yaw) > yawLimit || Mathf.Abs(pitch) > pitchLimit;
             _out = away ? _out + Time.deltaTime : 0f;
             _outSpot = OnSpot() ? 0f : _outSpot + Time.deltaTime;
@@ -267,6 +261,8 @@ namespace MuseumOfLies.DoNothing
                 sample.hasPose = true;
             }
 
+            sample.maxMove = Mathf.Max(sample.maxMove, (position - sample.position).magnitude);
+            sample.maxTurn = Mathf.Max(sample.maxTurn, Quaternion.Angle(rotation, sample.rotation));
             bool moved = (position - sample.position).sqrMagnitude >= handPositionTolerance * handPositionTolerance ||
                          Quaternion.Angle(rotation, sample.rotation) >= handRotationTolerance;
             sample.motionTime = moved ? sample.motionTime + Time.deltaTime : 0f;
@@ -291,7 +287,10 @@ namespace MuseumOfLies.DoNothing
             if (CurrentState != State.Observing && CurrentState != State.Opening && CurrentState != State.Positioning) return;
             float seconds = CurrentState == State.Observing ? Mathf.Min(_t, goalSeconds) : 0f;
             _endReason = reason; _endDetail = detail;
+            bool wasObserving = CurrentState == State.Observing;
             CurrentState = State.Ending;
+            // 타이머는 위에서 확정됨 → 진행 중 자극 종료 · 남은 자극 취소 · 바퀴벌레/실루엣 정리 · 버튼 끄기
+            if (stimuli) stimuli.StopAll();
             if (_observationDialogue) _restoreSkipFrame = Time.frameCount + 1;
             if (ambience) ambience.volume = _ambienceVol;
             if (eyes)
@@ -309,9 +308,33 @@ namespace MuseumOfLies.DoNothing
             MuseumSession.SetRecord("DoNothing.duration", seconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
             MuseumSession.SetRecord("DoNothing.goal", goalSeconds);
             MuseumSession.SetRecord("DoNothing.end_detail", detail);
-            MuseumSession.SetRecord("DoNothing.stimuli_heard", string.Join("|", _done));
-            // 외부 자극(뒤쪽 소리) 이후 행동이 실제로 감지되었는지 — 자극 후 8초 이내의 행동 감지만 "변화"로 기록
-            bool afterStimulus = reason == "행동 감지" && _dropAt >= 0f && seconds >= _dropAt && seconds - _dropAt <= 8f;
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            bool action = reason == "행동 감지";
+            MuseumSession.SetRecord("DoNothing.completed", reason == "관찰 완료" ? "yes" : "no");
+            if (action) MuseumSession.SetRecord("DoNothing.action_type", ActionType(detail));
+            if (stimuli && wasObserving)
+            {
+                MuseumSession.SetRecord("DoNothing.stimuli", string.Join("|", stimuli.Occurred.Select(o => $"{o.id}@{o.at.ToString("F1", inv)}")));
+                MuseumSession.SetRecord("DoNothing.stimuli_heard", string.Join("|", stimuli.Occurred.Select(o => o.id)));
+                // 시간적으로 가장 가까운 직전 자극 — 원인이라고 단정하지 않는다
+                if (action && stimuli.Prior(seconds, out var priorId, out var priorAt))
+                {
+                    MuseumSession.SetRecord("DoNothing.prior_stimulus", priorId);
+                    MuseumSession.SetRecord("DoNothing.prior_latency", (seconds - priorAt).ToString("F1", inv));
+                    _dropAt = priorAt;
+                }
+                else _dropAt = -1f;
+            }
+            else MuseumSession.SetRecord("DoNothing.stimuli_heard", string.Join("|", _done));
+            if (wasObserving)
+            {
+                MuseumSession.SetRecord("DoNothing.head_max_yaw", _maxYaw.ToString("F0", inv));
+                MuseumSession.SetRecord("DoNothing.head_max_pitch", _maxPitch.ToString("F0", inv));
+                if (_left.hasPose || _left.maxMove > 0f) MuseumSession.SetRecord("DoNothing.hand_max_left_cm", (_left.maxMove * 100f).ToString("F1", inv));
+                if (_right.hasPose || _right.maxMove > 0f) MuseumSession.SetRecord("DoNothing.hand_max_right_cm", (_right.maxMove * 100f).ToString("F1", inv));
+            }
+            // 직전 자극 후 8초 이내의 행동 감지만 "자극 후 변화"로 기록
+            bool afterStimulus = action && _dropAt >= 0f && seconds >= _dropAt && seconds - _dropAt <= 8f;
             MuseumSession.SetRecord("DoNothing.after_stimulus", afterStimulus ? "yes" : "no");
             MuseumSession.SetRecord("DoNothing.action_at", reason == "행동 감지" ? seconds.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) : "");
             string line = reason == "관찰 완료" ? "donothing_observed" :
@@ -326,6 +349,14 @@ namespace MuseumOfLies.DoNothing
             DialogueManager.StopAll();
             DialogueManager.Play(line, () => AfterEnd(seconds));
         }
+
+        static string ActionType(string detail) =>
+            detail.StartsWith("look_away") ? "시선 이탈" :
+            detail.StartsWith("controller_input") || detail == "button:keyboard" ? "버튼 입력" :
+            detail.StartsWith("controller_motion") ? "손 움직임" :
+            detail == "object:red_button" ? "빨간 버튼" :
+            detail.StartsWith("object:") ? "물체 접촉" :
+            detail == "left_spot" ? "위치 이탈" : detail;
 
         void AfterEnd(float seconds)
         {

@@ -43,6 +43,21 @@ namespace MuseumOfLies.DoNothing
         public static AudioClip Chime() => Make("dn_chime", 1.4f, t =>
             (Mathf.Sin(2f * Mathf.PI * 1046f * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * 1568f * t) * 0.3f) * Mathf.Exp(-t * 3.5f) * 0.35f);
 
+        /// <summary>Tiny dry clicks of insect legs on a hard floor (loopable, quiet).</summary>
+        public static AudioClip Scuttle() => Make("dn_scuttle", 1.2f, t =>
+        {
+            float tick = Mathf.Repeat(t * 23f, 1f);
+            float env = Mathf.Exp(-tick * 40f) * (0.6f + 0.4f * Mathf.Sin(t * 13f));
+            return Noise() * 0.12f * env;
+        });
+
+        /// <summary>Soft distant footsteps beyond a wall (loopable).</summary>
+        public static AudioClip Steps() => Make("dn_steps", 1.1f, t =>
+        {
+            float local = Mathf.Repeat(t, 0.55f);
+            return (Mathf.Sin(2f * Mathf.PI * 70f * local) * 0.6f + Noise() * 0.25f) * Mathf.Exp(-local * 28f) * 0.35f;
+        });
+
         /// <summary>Facility PA attention tone before an announcement.</summary>
         public static AudioClip PaTone() => Make("dn_pa", 0.9f, t =>
         {
