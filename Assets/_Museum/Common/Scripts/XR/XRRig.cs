@@ -37,6 +37,8 @@ namespace MuseumOfLies.Common
         public bool TutorialActive { get; set; }
         [Tooltip("Pointer ray length (m)")]
         public float rayLength = 4f;
+        [Tooltip("오른쪽 스틱 스냅 회전 각도 (°) — 모든 공간 공통")]
+        [Range(5f, 90f)] public float snapTurnDegrees = 15f;
 
         void Awake()
         {
@@ -135,6 +137,8 @@ namespace MuseumOfLies.Common
                 move.moveSpeed = SpeedFor(MuseumSettings.MoveLevel);
                 move.gameObject.SetActive(true);
             }
+            var snap = loco ? loco.GetComponentInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning.SnapTurnProvider>(true) : null;
+            if (snap) snap.turnAmount = snapTurnDegrees;   // 한 번에 15°씩 (기본 45°는 너무 크다)
             var teleport = loco ? loco.Find("Teleportation") : null;
             if (teleport) teleport.gameObject.SetActive(hybrid);
             if (leftHand && leftHand.TryGetComponent<ControllerInputActionManager>(out var leftController))
