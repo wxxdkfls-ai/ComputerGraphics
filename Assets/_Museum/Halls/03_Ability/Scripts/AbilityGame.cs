@@ -16,7 +16,13 @@ namespace MuseumOfLies.Ability
     /// </summary>
     public class AbilityGame : MonoBehaviour
     {
-        public enum State { Intro, StageIntro, Reaction, Catch, Questions, Record, Done }
+        /// <summary>
+        /// 측정 상태. 공 발사는 Catch(= CatchTesting)에서만 허용된다 (Throw 자체도 확인).
+        /// Intro(ReactionReady) → StageIntro(카운트다운) → Reaction(ReactionTesting) → CatchInstruction(반응속도 완료 · 공 잡기 안내 · 시작 버튼 대기)
+        /// → StageIntro(측정을 시작합니다 · 3-2-1-START) → Catch → … 마지막 라운드 → CatchCompleted(발사 정지 · 공 정리 · 보정 해제 · 결과 확정)
+        /// → Questions(SelfAssessment) → Record(모듈 지급) → Done.
+        /// </summary>
+        public enum State { Intro, StageIntro, Reaction, Catch, Questions, Record, Done, CatchInstruction, CatchCompleted }
         public enum StageKind { Reaction, Basic, Boost, Final }
         public enum Mode { Exhibit, Research }
 
@@ -158,7 +164,7 @@ namespace MuseumOfLies.Ability
         void Start()
         {
             HideControllerModels();
-            if (instructionPanel && instructionPanel.primaryButton) instructionPanel.primaryButton.Button.onClick.AddListener(BeginSession);
+            if (instructionPanel && instructionPanel.primaryButton) { instructionPanel.primaryButton.Button.onClick.AddListener(BeginSession); instructionPanel.primaryButton.Button.onClick.AddListener(OnCatchReady); }
             foreach (var b in colorButtons) b.Pressed += OnColorButton;
             if (recordUnit) { recordUnit.Done += FinishVisit; recordUnit.Retry += Retry; recordUnit.Printed += () => { }; }
             foreach (var b in balls) b.Hide();
@@ -216,6 +222,7 @@ namespace MuseumOfLies.Ability
             _order.Add(StageKind.Final);
             _log = new ExperimentLogger("Ability", mode == Mode.Research ? (boostFirst ? "Research_BA" : "Research_AB") : "Exhibit");
             _results.Clear(); _totalScore = 0; _bestCombo = 0; _selfAssessment = _awareness = "미응답"; _completed = false;
+            _catchReady = _measurementEnded = false; _shots.Clear(); _active = null; _thrown = 0;
             _rxCorrect = _rxWrong = _rxScore = _rxBestCombo = 0; _rxRtSum = 0f;
             _sessionStart = Time.time;
             if (instructionPanel) instructionPanel.Show(false);
@@ -230,7 +237,9 @@ namespace MuseumOfLies.Ability
         void NextStage()
         {
             _stageIndex++;
-            if (_stageIndex >= _order.Count) { AskAwareness(); return; }
+            if (_stageIndex >= _order.Count) { EndMeasurement(); return; }
+            bool firstCatchStage = Stage != StageKind.Reaction && _results.All(r => r.kind == StageKind.Reaction);
+            if (firstCatchStage && !_catchReady) { EnterCatchInstruction(); return; }
             CurrentState = State.StageIntro;
             _introT = stageIntroSeconds; _lastIntroCount = -1;
             SetRays(false);
@@ -238,7 +247,9 @@ namespace MuseumOfLies.Ability
             if (uiAudio) uiAudio.PlayOneShot(_stageSfx);
             var k = Stage;
             bool firstCatch = k != StageKind.Reaction && _results.All(r => r.kind == StageKind.Reaction);
-            Say(k == StageKind.Reaction ? reactionGuideClip : firstCatch ? catchGuideClip : nextClip);
+            if (k == StageKind.Reaction) Say(reactionGuideClip);
+            else if (firstCatch) DialogueManager.Play("ability_catch_start");   // 시작 버튼을 누른 뒤: "측정을 시작합니다." (안내는 CatchInstruction에서 끝났다)
+            else Say(nextClip);
             if (k == StageKind.Boost) DialogueManager.Play("ability_boost_running");   // M.O.L. never explains the correction
             _cur = new StageResult { kind = k };
             _combo = 0;
@@ -250,7 +261,7 @@ namespace MuseumOfLies.Ability
                 scoreboard.SetScore(_totalScore); scoreboard.SetCombo(0);
                 scoreboard.SetCaught(0, k == StageKind.Reaction ? 0 : ballsPerStage);
                 scoreboard.SetProgress(progress);
-                scoreboard.SetStatus(k == StageKind.Reaction ? "← 왼쪽 REACTION UNIT" : "정면을 바라봐 주세요");
+                scoreboard.SetStatus(k == StageKind.Reaction ? "← 왼쪽 REACTION UNIT" : firstCatch ? "측정을 시작합니다" : "정면을 바라봐 주세요");
                 scoreboard.SetDev(devMode ? $"[DEV] stage={k} correction={(k == StageKind.Boost && correctionEnabled ? "ON" : "OFF")}" : "");
             }
             if (reactionDisplay)
@@ -294,6 +305,7 @@ namespace MuseumOfLies.Ability
             }
             if (_introT > 0f) return;
             if (uiAudio) uiAudio.PlayOneShot(_go);
+            if (Stage != StageKind.Reaction && scoreboard) scoreboard.Popup("START", 0.8f);
             _stageTime = 0f;
             _headAtStart = rig && rig.head ? rig.head.position : new Vector3(0, 1.6f, 0);
             _log.Log(_stageIndex, 0f, "stage_start", $"stage={Stage};head={V(_headAtStart)}");
@@ -378,7 +390,10 @@ namespace MuseumOfLies.Ability
 
         void EndReaction()
         {
+            if (CurrentState != State.Reaction) return;   // 중복 호출 방지
             SetButtonsArmed(false);
+            _seq = null; _rxNextAt = -1f;
+            if (reactionDisplay) { reactionDisplay.Clear(); reactionDisplay.SetStatus("TEST 01 완료"); reactionDisplay.SetTime(-1f); }
             _cur.score = _rxScore; _cur.maxCombo = _rxBestCombo;
             _results.Add(_cur);
             float avg = _rxCorrect > 0 ? _rxRtSum / _rxCorrect : -1f;
@@ -415,6 +430,8 @@ namespace MuseumOfLies.Ability
 
         void Throw()
         {
+            // 예약·지연 호출이 남아 있어도 측정 중(Catch)이 아니면 절대 발사하지 않는다
+            if (CurrentState != State.Catch || _measurementEnded || _thrown >= ballsPerStage) return;
             var ball = balls.FirstOrDefault(b => b.State == AbilityBall.Phase.Idle) ?? balls.FirstOrDefault(b => b.State != AbilityBall.Phase.Flying && b.State != AbilityBall.Phase.Emerging);
             if (ball == null) return;
             ball.Hide();
@@ -588,6 +605,7 @@ namespace MuseumOfLies.Ability
 
         void EndCatchStage()
         {
+            if (CurrentState != State.Catch) return;   // 중복 호출 방지
             leftHand.ClearOffset(); rightHand.ClearOffset();
             int prevBest = _results.Where(r => r.kind != StageKind.Reaction).Select(r => r.caught).DefaultIfEmpty(-1).Max();
             _results.Add(_cur);
@@ -603,24 +621,103 @@ namespace MuseumOfLies.Ability
             }
             if (record) Say(recordClip);
 
-            int catchDone = _results.Count(r => r.kind != StageKind.Reaction);
-            if (catchDone == 2 && choicePanel)
+            NextStage();   // 마지막 라운드였다면 NextStage → EndMeasurement
+        }
+
+        // ───────────────────────── 반응속도 → 공 잡기 전환 (시작 버튼) ─────────────────────────
+
+        bool _catchReady, _measurementEnded;
+
+        /// <summary>반응속도 측정 종료 후: 버튼 비활성화 · 완료 안내 · 공 잡기 방법 안내 · 시작 버튼. 시작 버튼 전에는 공이 나오지 않는다.</summary>
+        void EnterCatchInstruction()
+        {
+            CurrentState = State.CatchInstruction;
+            SetButtonsArmed(false);
+            SetRays(true);   // 시작 버튼을 레이로도 누를 수 있게
+            if (paAudio) paAudio.Stop();   // 반응속도 안내 음성이 남아 있으면 끊고 바로 공 잡기 안내 (대기열에 밀려 측정 중에 나오지 않게)
+            DialogueManager.StopAll();
+            DialogueManager.Play("ability_catch_guide");   // 음성과 화면 안내를 동시에
+            if (scoreboard)
             {
-                CurrentState = State.Questions;
-                SetRays(true);
-                var two = _results.Where(r => r.kind != StageKind.Reaction).Take(2).ToList();
-                float p1 = Pct(two[0]), p2 = Pct(two[1]);
-                DialogueManager.Play(p2 > p1 ? "ability_improved" : "ability_neutral");
-                choicePanel.Ask("M.O.L. / PERFORMANCE EVALUATION", "판이 거듭될수록 자신의 실력이 향상되었다고 느끼셨습니까?"  /* 피드백 01: 실제 수치는 진실의 방에서 공개 */, EvalOptions, i =>
-                {
-                    _selfAssessment = i < 0 ? "미응답" : EvalOptions[i];
-                    _log.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);
-                    MuseumSession.SetRecord("Ability.measure_1", $"{p1:0}%"); MuseumSession.SetRecord("Ability.measure_2", $"{p2:0}%");
-                    DialogueManager.Play("ability_selfeval_saved");   // 성공·실패·미응답 모두 같은 응답
-                    NextStage();
-                });
+                scoreboard.Popup("TEST 01 COMPLETE", 1.6f);
+                scoreboard.SetTest("CATCH TEST", _stageIndex + 1, _order.Count);
+                scoreboard.SetTime(-1f); scoreboard.SetCaught(0, ballsPerStage);
+                scoreboard.SetStatus("준비되면 시작 버튼");
             }
-            else NextStage();
+            if (instructionPanel)
+            {
+                instructionPanel.Show(true);
+                instructionPanel.SetContent("THE MUSEUM OF LIES · EXHIBITION 02 / ABILITY",
+                    "반응속도 측정 완료\nTEST 02–04 · 공 잡기",
+                    "•  정면 발사 장치에서 공이 날아옵니다.\n" +
+                    "•  공에 손을 대고 그립 버튼을 눌러 잡아 주십시오.\n" +
+                    "•  양손 모두 사용할 수 있습니다. 놓쳐도 다음 공이 이어집니다.\n" +
+                    "•  시작 버튼을 누르면 3초 뒤 첫 번째 공이 발사됩니다.",
+                    Accent, "시작");
+                if (instructionPanel is ExhibitionIntroPanel ep)   // 체험관 머리글 대신 지금 단계
+                {
+                    if (ep.titleKr) ep.titleKr.text = "반응속도 측정 완료";
+                    if (ep.tagline) ep.tagline.text = "TEST 01 COMPLETE  ·  다음: TEST 02–04 공 잡기";
+                    if (ep.task) ep.task.text = "정면에서 날아오는 공을 직접 잡아 주십시오. 준비되셨다면 시작 버튼을 눌러 주십시오.";
+                }
+            }
+            _log?.Log(_stageIndex, 0f, "catch_instruction");
+        }
+
+        /// <summary>시작 버튼 (안내 패널) — CatchInstruction에서만 반응한다.</summary>
+        void OnCatchReady()
+        {
+            if (CurrentState != State.CatchInstruction) return;
+            _catchReady = true;
+            if (instructionPanel) instructionPanel.Show(false);
+            if (paAudio) paAudio.Stop();
+            DialogueManager.StopAll();   // 남은 안내를 지우고 "측정을 시작합니다."만
+            _log?.Log(_stageIndex, 0f, "catch_ready");
+            _stageIndex--;   // 같은 공 잡기 단계로 다시 들어가 카운트다운부터
+            NextStage();
+        }
+
+        /// <summary>
+        /// 마지막 라운드 종료: 발사 즉시 중단 · 남은 공 정리 · 판정/점수 종료 · 보정 해제와 손 복원 · 결과 확정 →
+        /// 장치 정지(조명·작동음) · MEASUREMENT COMPLETE → "모든 측정이 완료되었습니다." → 자기평가. 한 번만 실행된다.
+        /// </summary>
+        void EndMeasurement()
+        {
+            if (_measurementEnded) return;
+            _measurementEnded = true;
+            CurrentState = State.CatchCompleted;
+            foreach (var sh in _shots) sh.resolved = true;          // 판정 종료 (Track은 Catch에서만 돈다)
+            _active = null;
+            foreach (var b in balls) if (b.State != AbilityBall.Phase.Idle) b.Hide();   // 남은 공 정리 (풀로 반환)
+            leftHand.ClearOffset(); rightHand.ClearOffset();         // 보정 해제 → 정상 손 위치로 부드럽게 복귀
+            for (int i = 0; i < _lampT.Length; i++) { _lampT[i] = 0f; if (portLamps[i] && lampOff) portLamps[i].sharedMaterial = lampOff; }
+            if (launcherAudio) launcherAudio.Stop();
+            if (uiAudio) uiAudio.PlayOneShot(_stageSfx);
+            var catches = _results.Where(r => r.kind != StageKind.Reaction).ToList();
+            float p1 = catches.Count > 0 ? Pct(catches[0]) : 0f, p2 = catches.Count > 1 ? Pct(catches[1]) : 0f;
+            _log?.Log(_stageIndex, 0f, "measurement_complete", $"catch_stages={catches.Count}");
+            if (scoreboard)
+            {
+                scoreboard.SetTest("MEASUREMENT COMPLETE", _order.Count, _order.Count);
+                scoreboard.SetTime(-1f); scoreboard.SetProgress(1f);
+                scoreboard.Popup("MEASUREMENT COMPLETE", 2.5f);
+                scoreboard.SetStatus("측정 종료 · 발사 장치 정지");
+            }
+            if (reactionDisplay) { reactionDisplay.Clear(); reactionDisplay.SetStatus("측정 종료"); }
+            DialogueManager.StopAll();
+            DialogueManager.Play(catches.Count > 1 && p2 > p1 ? "ability_improved" : "ability_neutral");   // "모든 측정이 완료되었습니다. 마지막으로 …"
+            CurrentState = State.Questions;
+            SetRays(true);
+            if (choicePanel == null) { AskAwareness(); return; }
+            choicePanel.Ask("M.O.L. / PERFORMANCE EVALUATION", "판이 거듭될수록 자신의 실력이 향상되었다고 느끼셨습니까?"  /* 실제 수치는 진실의 방에서 공개 */, EvalOptions, i =>
+            {
+                _selfAssessment = i < 0 ? "미응답" : EvalOptions[i];
+                _log?.Log(_stageIndex, 0f, "self_assessment", _selfAssessment);
+                if (catches.Count > 0) MuseumSession.SetRecord("Ability.measure_1", $"{p1:0}%");
+                if (catches.Count > 1) MuseumSession.SetRecord("Ability.measure_2", $"{p2:0}%");
+                DialogueManager.Play("ability_selfeval_saved");
+                AskAwareness();
+            });
         }
 
         void AskAwareness()
@@ -643,12 +740,15 @@ namespace MuseumOfLies.Ability
 
         void IssueRecord(bool completed)
         {
+            if (CurrentState == State.Record || CurrentState == State.Done) return;   // 결과 저장·모듈 지급 중복 방지
+            _measurementEnded = true;   // 중단 시에도 남은 발사 작업이 실행되지 않게
+            foreach (var sh in _shots) sh.resolved = true;
             _completed = completed;
             CurrentState = State.Record;
             SetRays(true); SetButtonsArmed(false);
             if (choicePanel) choicePanel.Hide();
             leftHand.ClearOffset(); rightHand.ClearOffset();
-            foreach (var b in balls) if (b.State == AbilityBall.Phase.Flying || b.State == AbilityBall.Phase.Emerging) b.Hide();
+            foreach (var b in balls) if (b.State != AbilityBall.Phase.Idle) b.Hide();
             float total = Time.time - _sessionStart;
             StageResult basic = R(StageKind.Basic), boost = R(StageKind.Boost), final = R(StageKind.Final);
             float avgRt = _rxCorrect > 0 ? _rxRtSum / _rxCorrect : -1f;
@@ -766,7 +866,7 @@ namespace MuseumOfLies.Ability
 
         void TickExit()
         {
-            bool canExit = CurrentState == State.StageIntro || CurrentState == State.Reaction || CurrentState == State.Catch || CurrentState == State.Questions;
+            bool canExit = CurrentState == State.StageIntro || CurrentState == State.Reaction || CurrentState == State.CatchInstruction || CurrentState == State.Catch || CurrentState == State.Questions;
             if (canExit && _exitAction.IsPressed())
             {
                 _exitHold += Time.deltaTime;

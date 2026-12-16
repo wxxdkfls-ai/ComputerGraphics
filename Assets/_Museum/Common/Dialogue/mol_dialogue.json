@@ -255,13 +255,10 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "모든 측정이 종료되었습니다.",
-        "한 가지 질문에 응답해 주십시오."
+        "모든 측정이 완료되었습니다.",
+        "마지막으로 귀하의 수행에 대한 평가를 진행하겠습니다."
       ],
-      "profile": "R",
-      "skipLines": [
-        1
-      ],
+      "profile": "S",
       "voiceFiles": [
         "ue_ability_improved_0.wav",
         "ue_ability_improved_1.wav"
@@ -275,13 +272,10 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "모든 측정이 종료되었습니다.",
-        "한 가지 질문에 응답해 주십시오."
+        "모든 측정이 완료되었습니다.",
+        "마지막으로 귀하의 수행에 대한 평가를 진행하겠습니다."
       ],
-      "profile": "N",
-      "skipLines": [
-        0
-      ],
+      "profile": "S",
       "voiceFiles": [
         "ue_ability_improved_0.wav",
         "ue_ability_improved_1.wav"
@@ -1383,6 +1377,42 @@
       "profile": "S",
       "voiceFiles": [
         "ue_weight_end_0.wav"
+      ]
+    },
+    {
+      "id": "ability_catch_guide",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "반응속도 측정이 완료되었습니다.",
+        "이어서 움직임에 대한 검증을 진행하겠습니다.",
+        "정면에서 날아오는 공을 직접 잡아 주십시오.",
+        "준비되셨다면 시작 버튼을 눌러 주십시오."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_ability_catch_guide_0.wav",
+        "ue_ability_catch_guide_1.wav",
+        "ue_ability_catch_guide_2.wav",
+        "ue_ability_catch_guide_3.wav"
+      ]
+    },
+    {
+      "id": "ability_catch_start",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "측정을 시작합니다."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_ability_catch_start_0.wav"
       ]
     }
   ]
