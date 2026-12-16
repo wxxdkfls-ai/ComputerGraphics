@@ -15,7 +15,8 @@ namespace MuseumOfLies.EditorTools
     public static class MuseumQuestKit
     {
         public const string PrefabDir = "Assets/_Museum/Common/Prefabs/Quest/";
-        public static string PassPath => PrefabDir + "PF_VisitorPass.prefab";
+        public static string PassPath => "Assets/_Museum/Common/Resources/XR/PF_VisitorPass.prefab";   // Resources: 모든 공간에서 PassDock이 같은 카드를 만든다
+        public static string HolderPath => "Assets/_Museum/Common/Resources/XR/PF_PassHolder.prefab";
 
         static AudioClip Click => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Museum/Halls/01_Weight/Audio/sfx_click.wav");
         static AudioClip Deny => AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Museum/Halls/01_Weight/Audio/sfx_deny.wav");
@@ -33,6 +34,7 @@ namespace MuseumOfLies.EditorTools
         public static VisitorPass BuildPassPrefab()
         {
             if (!AssetDatabase.IsValidFolder(PrefabDir.TrimEnd('/'))) AssetDatabase.CreateFolder("Assets/_Museum/Common/Prefabs", "Quest");
+            EnsureResourcesXR();
             const float W = 0.12f, H = 0.076f, T = 0.005f;
             var root = new GameObject("PF_VisitorPass");
             var face = new GameObject("Card"); face.transform.SetParent(root.transform, false);
@@ -75,6 +77,77 @@ namespace MuseumOfLies.EditorTools
         }
 
         public static VisitorPass PassPrefab => AssetDatabase.LoadAssetAtPath<GameObject>(PassPath)?.GetComponent<VisitorPass>() ?? BuildPassPrefab();
+
+        static void EnsureResourcesXR()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/_Museum/Common/Resources")) AssetDatabase.CreateFolder("Assets/_Museum/Common", "Resources");
+            if (!AssetDatabase.IsValidFolder("Assets/_Museum/Common/Resources/XR")) AssetDatabase.CreateFolder("Assets/_Museum/Common/Resources", "XR");
+        }
+
+        // ───────────────────────── 관람 패스 홀더 (오른쪽 허리) ─────────────────────────
+        /// <summary>
+        /// 산업용 직사각형 카드 홀더: 차콜 무광 본체(작은 베벨) + 아이보리 얇은 외곽선 + VISITOR PASS 라벨 + 상태 LED.
+        /// 카드 아래쪽 절반만 감싸 VISITOR · ID가 보이고 윗부분을 잡아 꺼낸다. 모든 재질은 프로젝트 URP 에셋(런타임 기본 재질 없음).
+        /// 로컬 -Z = 카드 앞면(플레이어 쪽). Menu: Museum ▸ Build Pass Holder.
+        /// </summary>
+        [MenuItem("Museum/Build Pass Holder")]
+        public static PassDock BuildPassHolder()
+        {
+            EnsureResourcesXR();
+            var root = new GameObject("PF_PassHolder");
+            var dock = root.AddComponent<PassDock>();
+            var anchor = new GameObject("Anchor").transform; anchor.SetParent(root.transform, false);
+            dock.anchor = anchor;
+            const float W = 0.136f, CardH = 0.076f;
+            float bottom = -CardH / 2f - 0.006f, lip = -0.016f;          // 카드 아래 약 0.03 m만 감싼다 → VISITOR · ID 가 보인다
+            float sleeveH = lip - bottom;
+            var body = new GameObject("Body").transform; body.SetParent(root.transform, false);
+            Piece("Back", body, new Vector3(0, (bottom + 0.03f) / 2f, 0.0055f), new Vector3(W, 0.03f - bottom, 0.005f), Charcoal);
+            Piece("Front", body, new Vector3(0, bottom + sleeveH / 2f, -0.0055f), new Vector3(W, sleeveH, 0.005f), Charcoal);
+            Piece("Base", body, new Vector3(0, bottom - 0.003f, 0), new Vector3(W, 0.006f, 0.016f), Charcoal);
+            foreach (float x in new[] { -1f, 1f }) Piece("Rail", body, new Vector3(x * (W / 2f - 0.003f), bottom + sleeveH / 2f, 0), new Vector3(0.006f, sleeveH, 0.016f), Charcoal);
+            // 얇은 아이보리 외곽선 (슬리브 입구 + 양옆)
+            Cube("Edge_Top", body, new Vector3(0, lip - 0.0008f, -0.0083f), new Vector3(W, 0.0016f, 0.0008f), Ivory);
+            foreach (float x in new[] { -1f, 1f }) Cube("Edge_Side", body, new Vector3(x * (W / 2f - 0.0008f), bottom + sleeveH / 2f, -0.0083f), new Vector3(0.0016f, sleeveH, 0.0008f), Ivory);
+            // 라벨
+            var label = new GameObject("Label").AddComponent<TextMeshPro>();
+            label.transform.SetParent(body, false);
+            label.transform.localPosition = new Vector3(-0.012f, bottom + sleeveH * 0.42f, -0.0085f);
+            label.rectTransform.sizeDelta = new Vector2(0.1f, 0.02f);
+            label.font = MuseumUIBuilder.EnBold; label.fontSize = 0.09f; label.characterSpacing = 8f;
+            label.alignment = TextAlignmentOptions.MidlineLeft; label.color = MuseumPalette.Ivory; label.text = "VISITOR PASS";
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            // 상태 LED
+            var ledGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder); ledGo.name = "LED";
+            Object.DestroyImmediate(ledGo.GetComponent<Collider>());
+            ledGo.transform.SetParent(body, false);
+            ledGo.transform.localPosition = new Vector3(W / 2f - 0.014f, bottom + sleeveH * 0.42f, -0.0085f);
+            ledGo.transform.localRotation = Quaternion.Euler(90f, 0, 0); ledGo.transform.localScale = new Vector3(0.007f, 0.0012f, 0.007f);
+            dock.led = ledGo.GetComponent<Renderer>(); dock.led.shadowCastingMode = ShadowCastingMode.Off;
+            dock.ledOff = LampOffMat; dock.ledStored = SuccessLamp; dock.ledAttention = Lamp;
+            dock.led.sharedMaterial = LampOffMat;
+            // 찾지 못할 때만: 얇은 노란 안내 테두리 (점멸 없음)
+            var guide = new GameObject("AttentionGuide").transform; guide.SetParent(root.transform, false);
+            var y0 = bottom - 0.01f; var y1 = CardH / 2f + 0.01f; float gw = W + 0.016f;
+            var sig = MuseumInteractionKit.Interaction(MuseumPalette.Signal.Yellow);
+            Cube("G_T", guide, new Vector3(0, y1, -0.002f), new Vector3(gw, 0.002f, 0.001f), sig);
+            Cube("G_B", guide, new Vector3(0, y0, -0.002f), new Vector3(gw, 0.002f, 0.001f), sig);
+            foreach (float x in new[] { -1f, 1f }) Cube("G_S", guide, new Vector3(x * gw / 2f, (y0 + y1) / 2f, -0.002f), new Vector3(0.002f, y1 - y0, 0.001f), sig);
+            guide.gameObject.SetActive(false);
+            dock.attentionGuide = guide.gameObject;
+            dock.source = root.AddComponent<AudioSource>(); dock.source.playOnAwake = false; dock.source.spatialBlend = 1f; dock.source.minDistance = 0.3f;
+            dock.seatClip = Click;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, HolderPath);
+            Object.DestroyImmediate(root);
+            return prefab.GetComponent<PassDock>();
+        }
+
+        static void Piece(string name, Transform parent, Vector3 pos, Vector3 size, Material m)
+        {
+            var go = MuseumEnvironmentKit.MachineBox(name, parent, pos, size, m, false);   // 작은 베벨
+            var c = go.GetComponent<Collider>(); if (c) Object.DestroyImmediate(c);
+        }
 
         // ───────────────────────── 관람 패스 발급기 ─────────────────────────
         public static PassDispenser BuildDispenser(Transform parent, Vector3 pos, float yaw)

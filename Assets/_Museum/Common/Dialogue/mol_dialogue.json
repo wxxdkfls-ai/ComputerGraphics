@@ -1414,6 +1414,23 @@
       "voiceFiles": [
         "ue_ability_catch_start_0.wav"
       ]
+    },
+    {
+      "id": "pass_take",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "오른쪽 허리의 관람 패스를 꺼내 주십시오.",
+        "관람 패스를 스캐너에 태그해 주십시오."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_pass_take_0.wav",
+        "ue_pass_take_1.wav"
+      ]
     }
   ]
 }

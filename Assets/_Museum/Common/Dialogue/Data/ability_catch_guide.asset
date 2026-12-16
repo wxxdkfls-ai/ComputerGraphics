@@ -12,14 +12,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: ability_catch_guide
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
-  voiceProfile: 0
-  dialogueId: 
+  voiceProfile: 1
+  dialogueId: ability_catch_guide
   speaker: M.O.L.
   kind: 0
-  priority: 2
+  priority: 3
   maxPlayCount: 0
   cooldown: 0
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  lines: []
+  lines:
+  - text: "\uBC18\uC751\uC18D\uB3C4 \uCE21\uC815\uC774 \uC644\uB8CC\uB418\uC5C8\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: d7440e5a95b684dcca0fc8958582015d, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC774\uC5B4\uC11C \uC6C0\uC9C1\uC784\uC5D0 \uB300\uD55C \uAC80\uC99D\uC744
+      \uC9C4\uD589\uD558\uACA0\uC2B5\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: 630eae0d2447e470cbe3e27b14f033e0, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC815\uBA74\uC5D0\uC11C \uB0A0\uC544\uC624\uB294 \uACF5\uC744 \uC9C1\uC811
+      \uC7A1\uC544 \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 45f77e26570a74be18f3eaae3737a0a1, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0
+  - text: "\uC900\uBE44\uB418\uC168\uB2E4\uBA74 \uC2DC\uC791 \uBC84\uD2BC\uC744 \uB20C\uB7EC
+      \uC8FC\uC2ED\uC2DC\uC624."
+    clip: {fileID: 8300000, guid: 41a03e55988974b7293535cfb204d84b, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

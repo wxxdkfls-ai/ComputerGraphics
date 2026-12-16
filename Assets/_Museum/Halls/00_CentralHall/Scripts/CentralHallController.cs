@@ -144,7 +144,9 @@ namespace MuseumOfLies.CentralHall
                     while (!MuseumSession.PassIssued) yield return null;   // dispenser.Issued → "pass_tag"
                 }
                 else { if (scanner) scanner.Arm(true); Say("pass_tag"); }
+                if (PassDock.Instance) PassDock.Instance.Attention(true);   // 태그가 필요한 순간에만 홀더 표시등
                 while (!MuseumSession.PassTagged) yield return null;
+                if (PassDock.Instance) PassDock.Instance.Attention(false);
                 yield break;   // OnTagged continues the story
             }
             yield return new WaitForSeconds(0.8f);

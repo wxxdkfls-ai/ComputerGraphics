@@ -34,6 +34,7 @@ namespace MuseumOfLies.Common
                 hand.transform.SetPositionAndRotation(controller.position, controller.rotation);
             }
             HideControllerModels(rig);
+            if (MuseumSession.PassIssued) PassDock.Ensure();   // 모든 공간에서 같은 관람 패스 홀더 (한 개)
         }
 
         static bool HasHand(Transform controller)

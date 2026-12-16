@@ -12,14 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842af8a4ce9fc4ba6a91c876c1cd3e06, type: 3}
   m_Name: ability_catch_start
   m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Common.DialogueData
-  voiceProfile: 0
-  dialogueId: 
+  voiceProfile: 1
+  dialogueId: ability_catch_start
   speaker: M.O.L.
   kind: 0
-  priority: 2
+  priority: 3
   maxPlayCount: 0
   cooldown: 0
   canSkip: 1
   requiredExhibitionId: 
   requiredCompletedCount: -1
-  lines: []
+  lines:
+  - text: "\uCE21\uC815\uC744 \uC2DC\uC791\uD569\uB2C8\uB2E4."
+    clip: {fileID: 8300000, guid: defc30333982c413fb8f2bd1410eb854, type: 3}
+    pauseAfter: 0
+    skipPlayback: 0

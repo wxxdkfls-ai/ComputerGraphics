@@ -14,8 +14,15 @@ namespace MuseumOfLies.Common
         public TMP_Text role, number, kind, footer;
         public Renderer face, stripe;
         public Material visitorFace, exhibitFace, visitorStripe, exhibitStripe;
-        [Tooltip("놓은 뒤 보관대로 돌아가기까지 기다리는 시간 (s)")]
-        public float returnDelay = 1.0f;
+        [Tooltip("홀더에서 떨어진 곳에 놓았을 때 홀더로 돌아가기까지 기다리는 시간 (s) — 분실 복구")]
+        public float returnDelay = 1.5f;
+        [Tooltip("홀더에서 이 거리 안에서 손을 놓으면 바로 꽂힌다 (m)")]
+        public float seatRadius = 0.14f;
+        /// <summary>홀더에 꽂혔을 때 (true = 손으로 꽂음, false = 분실 복구).</summary>
+        public event System.Action<bool> Seated;
+        bool _locked;
+        /// <summary>잡기 잠금 (DO NOTHING — 카드 조작이 측정 규칙과 충돌하지 않게).</summary>
+        public bool Locked { get => _locked; set { _locked = value; if (_grab) _grab.enabled = !value; } }
 
         XRGrabInteractable _grab;
         Transform _home;          // dock anchor or dispenser slot
@@ -34,7 +41,7 @@ namespace MuseumOfLies.Common
             {
                 _grab.retainTransformParent = false;
                 _grab.selectEntered.AddListener(_ => { _returning = false; transform.SetParent(null, true); });
-                _grab.selectExited.AddListener(_ => _idle = 0f);
+                _grab.selectExited.AddListener(_ => { _idle = 0f; TrySeat(); });
             }
             Apply();
         }
@@ -44,6 +51,22 @@ namespace MuseumOfLies.Common
             // 패스가 플레이어 이동(CharacterController)을 막지 않게 한다
             var cc = XRRig.Instance && XRRig.Instance.origin ? XRRig.Instance.origin.GetComponentInChildren<CharacterController>() : null;
             if (cc) foreach (var c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(c, cc);
+        }
+
+        /// <summary>홀더 가까이에서 놓으면 위치·회전을 맞춰 바로 꽂는다 (손에 들고 있는 동안에는 절대 돌아가지 않는다).</summary>
+        void TrySeat()
+        {
+            if (!_home || Held) return;
+            if ((transform.position - _home.position).sqrMagnitude > seatRadius * seatRadius) return;
+            Seat(true);
+        }
+
+        void Seat(bool byHand)
+        {
+            transform.SetParent(_home, false);
+            transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
+            _returning = false;
+            Seated?.Invoke(byHand);
         }
 
         public void SetHome(Transform home, bool snap)
@@ -82,12 +105,7 @@ namespace MuseumOfLies.Common
             // 부드럽게 보관대로 (순간이동 없이)
             transform.position = Vector3.MoveTowards(transform.position, _home.position, 2.5f * Time.deltaTime);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, _home.rotation, 540f * Time.deltaTime);
-            if ((transform.position - _home.position).sqrMagnitude < 0.0004f)
-            {
-                transform.SetParent(_home, false);
-                transform.localPosition = Vector3.zero; transform.localRotation = Quaternion.identity;
-                _returning = false;
-            }
+            if ((transform.position - _home.position).sqrMagnitude < 0.0004f) Seat(false);
         }
     }
 }

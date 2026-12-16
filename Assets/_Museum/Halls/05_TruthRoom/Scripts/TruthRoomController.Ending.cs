@@ -96,7 +96,9 @@ namespace MuseumOfLies.TruthRoom
             // ── SCENE 04. 마지막 관람 패스
             if (passScanner) passScanner.Arm(true); else _tagged = true;
             DialogueManager.Play("final_ready");
+            if (PassDock.Instance) PassDock.Instance.Attention(true);   // 마지막 태그: 홀더 표시등
             while (!_tagged) yield return null;   // 처음과 같은 인식음 (PassScanner)
+            if (PassDock.Instance) PassDock.Instance.Attention(false);
             DialogueManager.StopAll();
             float tagAt = Time.time;
             if (sync) sync.Freeze();
