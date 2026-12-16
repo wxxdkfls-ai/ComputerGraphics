@@ -23,7 +23,7 @@
 ## 무게 체감 (기존 시스템 재사용)
 - 상품은 `XRGrabInteractable`이 아니라 `XRSimpleInteractable` 기반 `WeightCube`가 위치를 직접 계산한다(Movement Type 해당 없음). Rigidbody 질량·중력은 잡는 동안 영향이 없으므로 **바꾸지 않았다.**
 - 무게 = 상품별 `WeightProfile` 에셋(Data/Profiles/WP_R*): 이동 비율, 들기 저항, 최대 속도, 가속/감속, 방향 전환 저항, 손 차이 상한, 양손 배율, 햅틱, 소리. **시각 재질과 완전히 독립** — 주문 에셋(R01–R03)의 상품마다 프로필을 바꾸거나 프로필 값을 Inspector에서 조절한다. 빌더는 있는 에셋을 덮어쓰지 않는다.
-- 초기값(“오류처럼 느껴지지 않게” 이전보다 완화): LIGHT 1.0 / 0 cm / 4 m/s · MEDIUM 0.70 / 2.5 cm / 2.4 m/s · HEAVY 0.45 / 5 cm / 1.4 m/s, 손 차이 상한 3 / 6 / 10 cm.
+- 현재값(2026-12-16, 차이를 크게): LIGHT 1.0 / 0 cm / 5 m/s · MEDIUM 0.58 / 4.5 cm / 1.5 m/s · HEAVY 0.28 / 10 cm / 0.65 m/s, 손 차이 상한 2 / 10 / 18 cm, 햅틱 0.05 / 0.35 / 0.75, 무거운 상품은 들고 움직이는 동안 약한 진동.
 - 상품 `maxTravel` 2.5 m(작업대 끝 → 포장 상자로 팔을 뻗어도 추적 이상으로 취소되지 않게).
 - 에디터 측정: `Museum ▸ Validate ▸ 01 Weight Profiles (Play mode)` → `Docs/Validation/WEIGHT_PROFILE_EDITOR_RESULTS.txt` (같은 손 경로를 재생해 가상 물체 이동량만 잰다 — 체감 결과가 아님).
 

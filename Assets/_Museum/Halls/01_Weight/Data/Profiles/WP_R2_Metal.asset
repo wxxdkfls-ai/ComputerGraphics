@@ -19,20 +19,20 @@ MonoBehaviour:
   useInertia: 1
   movementGain: 1
   liftResistanceDistance: 0
-  maxFollowSpeed: 4
-  acceleration: 40
-  deceleration: 40
+  maxFollowSpeed: 5
+  acceleration: 60
+  deceleration: 60
   inertiaStrength: 0
-  rotationFollow: 30
-  maxHandOffset: 0.03
+  rotationFollow: 40
+  maxHandOffset: 0.02
   twoHandMultiplier: 1
   oneHandDragOnly: 0
   dragResistance: 0
-  hapticAmplitude: 0.1
-  hapticDuration: 0.02
+  hapticAmplitude: 0.05
+  hapticDuration: 0.015
   impactAudioClip: {fileID: 8300000, guid: c84b8e92ad05743a69075603a9300e8b, type: 3}
   grabAudioClip: {fileID: 8300000, guid: 2132df77b2a5a4e29a73ffe73b396aae, type: 3}
-  impactPitch: 1.1
-  impactVolume: 0.35
-  platformSink: 0.002
+  impactPitch: 1.25
+  impactVolume: 0.25
+  platformSink: 0.001
   benchImpact: 0

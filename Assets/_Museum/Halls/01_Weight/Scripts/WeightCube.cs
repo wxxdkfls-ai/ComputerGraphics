@@ -46,7 +46,7 @@ namespace MuseumOfLies.Weight
         Transform originSpace;
         Vector3 refHand, refObject, pLocal, vLocal, lastHand, startObject;
         Quaternion gripRotation, rotLocal;
-        float releasedAt, heldAt, strainBudget, nextStrain, nextDrag;
+        float releasedAt, heldAt, strainBudget, nextStrain, nextDrag, nextCarry;
         bool countedLift, countedObjectLift, docking, loose, observedTrackedControl, limitedThisGrab, liftConsumed, wasFree;
         Transform lastHandReleased;
 
@@ -385,6 +385,12 @@ namespace MuseumOfLies.Weight
                 Play(P.grabAudioClip ? P.grabAudioClip : grabClip, P.impactPitch, 0.5f);
             }
             wasFree = free;
+            // 들고 움직이는 동안 무게에 비례한 아주 약한 진동 (무거울수록 묵직하게, 가벼운 상품은 사실상 없음)
+            if (free && P.hapticAmplitude >= 0.2f && vLocal.magnitude > 0.08f && Time.unscaledTime >= nextCarry)
+            {
+                nextCarry = Time.unscaledTime + 0.18f;
+                foreach (var h in hands) if (h) MuseumHaptics.Weight(h, P.hapticAmplitude * 0.22f * Mathf.Clamp01(vLocal.magnitude / 0.5f + 0.4f), 0.03f);
+            }
             if (drag && vLocal.magnitude > 0.05f && Time.unscaledTime >= nextDrag)
             {
                 nextDrag = Time.unscaledTime + 0.15f;

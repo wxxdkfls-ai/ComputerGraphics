@@ -76,9 +76,9 @@ namespace MuseumOfLies.EditorTools
             // ── 체감 무게 프로필 (상품별 에셋 — Inspector에서 상품마다 조절, 이미 있으면 유지 = 실기 튜닝 보존)
             Folder("Data/Profiles");
             var research = Profile("WP_ResearchBase", WeightClass.Medium, 1.00f, 0.00f, 6.0f, 40f, 40f, 0.0f, 30f, 0.16f, 1.0f, false, 0.0f, 0.20f, 0.03f, "neutral", 1.00f, 0.55f, 0.000f, 0.000f);
-            WeightProfile Light(string n) => Profile(n, WeightClass.Light, 1.00f, 0.000f, 4.0f, 40f, 40f, 0.00f, 30f, 0.03f, 1.0f, false, 0f, 0.10f, 0.02f, "light", 1.10f, 0.35f, 0.002f, 0.000f);
-            WeightProfile Medium(string n) => Profile(n, WeightClass.Medium, 0.70f, 0.025f, 2.4f, 14f, 16f, 0.15f, 16f, 0.06f, 1.3f, false, 0f, 0.22f, 0.035f, "neutral", 1.00f, 0.55f, 0.007f, 0.002f);
-            WeightProfile Heavy(string n) => Profile(n, WeightClass.Heavy, 0.45f, 0.050f, 1.4f, 6f, 7f, 0.35f, 9f, 0.10f, 1.6f, false, 0f, 0.45f, 0.06f, "heavy", 0.85f, 0.85f, 0.016f, 0.005f);
+            WeightProfile Light(string n) => Profile(n, WeightClass.Light, 1.00f, 0.000f, 5.0f, 60f, 60f, 0.00f, 40f, 0.02f, 1.0f, false, 0f, 0.05f, 0.015f, "light", 1.25f, 0.25f, 0.001f, 0.000f);   // 2026-12-16 차이 강화
+            WeightProfile Medium(string n) => Profile(n, WeightClass.Medium, 0.58f, 0.045f, 1.5f, 8f, 9f, 0.30f, 11f, 0.10f, 1.6f, false, 0f, 0.35f, 0.05f, "neutral", 1.00f, 0.60f, 0.009f, 0.003f);
+            WeightProfile Heavy(string n) => Profile(n, WeightClass.Heavy, 0.28f, 0.100f, 0.65f, 2.5f, 3f, 0.60f, 5f, 0.18f, 2.5f, false, 0f, 0.75f, 0.09f, "heavy", 0.75f, 1.00f, 0.022f, 0.007f);
             var orders = new[]
             {
                 Round("R01_Size", 1, "SIZE CHECK", "두 나무 상자 중 가장 무거운 상품을 포장해 주십시오.",
