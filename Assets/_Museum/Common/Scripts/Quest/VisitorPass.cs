@@ -91,9 +91,105 @@ namespace MuseumOfLies.Common
             foreach (var t in new[] { role, number, kind, footer }) if (t) t.color = exhibit ? MuseumPalette.Ivory : MuseumPalette.Charcoal;
         }
 
+        // ───────────── VISITOR 강조 (발급) · VISITOR → EXHIBIT 변환 (엔딩) ─────────────
+        Coroutine _fx;
+        AudioSource _audio;
+        AudioSource Audio { get { if (!_audio) { _audio = gameObject.AddComponent<AudioSource>(); _audio.playOnAwake = false; _audio.spatialBlend = 0.6f; _audio.minDistance = 0.3f; } return _audio; } }
+        public bool Transforming { get; private set; }
+
+        /// <summary>발급 직후: VISITOR 글자가 천천히 두 번 커졌다 돌아오며 파란색으로 강조된다 (점멸 없음). 처음에 "관람객"이라는 표시를 기억하게.</summary>
+        public void HighlightVisitor(float seconds = 3f)
+        {
+            if (MuseumSession.PassIsExhibit || !role) return;
+            if (_fx != null) StopCoroutine(_fx);
+            _fx = StartCoroutine(Highlight(seconds));
+        }
+
+        System.Collections.IEnumerator Highlight(float seconds)
+        {
+            var baseScale = role.transform.localScale; var baseColor = role.color;
+            for (float t = 0; t < seconds; t += Time.deltaTime)
+            {
+                float u = t / seconds;
+                float pulse = Mathf.Sin(Mathf.Repeat(u * 2f, 1f) * Mathf.PI);   // 두 번 부드럽게 (0→1→0)
+                role.transform.localScale = baseScale * (1f + 0.14f * pulse);
+                role.color = Color.Lerp(baseColor, MuseumPalette.SignalBlue, pulse);
+                yield return null;
+            }
+            role.transform.localScale = baseScale; role.color = baseColor; _fx = null;
+        }
+
+        /// <summary>
+        /// 엔딩: 같은 카드의 정보가 바뀌는 순간을 눈앞에서 보여 준다.
+        /// 손에 없으면 카드가 눈앞(0.42 m 앞, 약간 아래)으로 천천히 떠오른다 → VISITOR에 취소선 · 붉은색 → 한 글자씩 EXHIBIT로 다시 찍힘 →
+        /// ID. → NO., ACCESS PASS → HUMAN REPLICA, 카드 바탕이 검게 → 짧은 확인음 · 햅틱 → 잠시 뒤 홀더로. 화면 섬광 · 카메라 이동 없음.
+        /// </summary>
+        System.Collections.IEnumerator ExhibitTransition()
+        {
+            Transforming = true;
+            var rig = XRRig.Instance;
+            bool present = !Held && rig && rig.head;
+            if (present)
+            {
+                if (_grab) _grab.enabled = false;
+                transform.SetParent(null, true); _returning = false;
+                var head = rig.head;
+                var fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+                var goal = head.position + fwd * 0.42f + Vector3.down * 0.12f;
+                var goalRot = Quaternion.LookRotation(fwd, Vector3.up);   // 앞면(-Z)이 플레이어를 본다
+                var p0 = transform.position; var r0 = transform.rotation;
+                for (float t = 0; t < 1.2f; t += Time.deltaTime) { float k = Mathf.SmoothStep(0, 1, t / 1.2f); transform.SetPositionAndRotation(Vector3.Lerp(p0, goal, k), Quaternion.Slerp(r0, goalRot, k)); yield return null; }
+            }
+            yield return new WaitForSeconds(0.4f);
+            string n = MuseumSession.PassNumber;
+            // 1) VISITOR에 취소선
+            if (role) { role.text = "<s>VISITOR</s>"; role.color = MuseumPalette.Error; }
+            Audio.PlayOneShot(ProceduralSfx.Knock(), 0.35f);
+            yield return new WaitForSeconds(0.9f);
+            // 2) 한 글자씩 다시 찍힘
+            yield return Retype(role, "EXHIBIT", MuseumPalette.Error);
+            if (number) number.text = $"NO. {n}";
+            Audio.PlayOneShot(ProceduralSfx.Clink(), 0.3f);
+            yield return Retype(kind, "HUMAN REPLICA", MuseumPalette.Error);
+            if (footer) footer.text = "";
+            yield return new WaitForSeconds(0.3f);
+            // 3) 바탕이 바뀐다 (EXHIBIT 카드)
+            _shownExhibit = true;
+            Apply();
+            Audio.PlayOneShot(ProceduralSfx.Ding(), 0.5f);
+            var hand = HoldingHand; if (hand && rig) rig.Haptic(hand, 0.45f, 0.12f); else if (rig) rig.HapticBoth(0.3f, 0.08f);
+            yield return new WaitForSeconds(3.2f);
+            if (present) { if (_grab) _grab.enabled = !_locked; if (_home) { _returning = true; _idle = 0f; } }
+            Transforming = false; _fx = null;
+        }
+
+        System.Collections.IEnumerator Retype(TMP_Text t, string target, Color color)
+        {
+            if (!t) yield break;
+            const string glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            t.color = color;
+            for (int i = 1; i <= target.Length; i++)
+            {
+                for (int k = 0; k < 2; k++)
+                {
+                    string scramble = target.Substring(0, i - 1) + (target[i - 1] == ' ' ? ' ' : glyphs[Random.Range(0, glyphs.Length)]);
+                    t.text = scramble; yield return new WaitForSeconds(0.035f);
+                }
+                t.text = target.Substring(0, i);
+                Audio.PlayOneShot(ProceduralSfx.Clink(), 0.12f);
+                yield return new WaitForSeconds(0.05f);
+            }
+        }
+
         void Update()
         {
-            if (_shownExhibit != MuseumSession.PassIsExhibit) Apply();
+            if (_shownExhibit != MuseumSession.PassIsExhibit && !Transforming)
+            {
+                // 엔딩 중 처음 바뀌는 순간에는 눈앞에서 변환 연출, 이미 바뀐 상태로 시작하면 즉시 적용
+                if (MuseumSession.PassIsExhibit && Time.timeSinceLevelLoad > 1f) { if (_fx != null) StopCoroutine(_fx); _fx = StartCoroutine(ExhibitTransition()); }
+                else Apply();
+            }
+            if (Transforming) return;
             if (Held || !_home) { _idle = 0f; return; }
             if (transform.parent == _home && !_returning) return;
             if (!_returning)

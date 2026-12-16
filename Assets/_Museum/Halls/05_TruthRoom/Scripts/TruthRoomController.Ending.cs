@@ -116,6 +116,10 @@ namespace MuseumOfLies.TruthRoom
             sound.PlayOneShot(ProceduralSfx.Ding(), 0.4f);
             if (nameplate) nameplate.text = "HUMAN REPLICA\n<size=55%>인간 모사 개체</size>";
             if (monitor) monitor.text = $"<size=60%>VISITOR  →  EXHIBIT</size>\nNO. {MuseumSession.PassNumber}\n<size=70%>HUMAN REPLICA</size>";
+            // 같은 카드의 VISITOR → EXHIBIT 변환을 눈앞에서 보여 주고 끝날 때까지 기다린다 (VisitorPass.ExhibitTransition)
+            var card = PassDock.Instance ? PassDock.Instance.Pass : null;
+            DialogueManager.Play("pass_changed");
+            for (float w = 0f; w < 10f && (w < 1.5f || (card && card.Transforming)); w += Time.deltaTime) yield return null;
             yield return SayAndWait("lock_b", 20f);
             yield return SayAndWait("misunderstanding", 14f);
 

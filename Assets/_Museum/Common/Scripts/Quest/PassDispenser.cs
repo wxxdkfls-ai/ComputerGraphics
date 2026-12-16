@@ -50,6 +50,7 @@ namespace MuseumOfLies.Common
             pass.transform.localPosition = Vector3.zero;
             if (source) source.PlayOneShot(ProceduralSfx.Clink(), 0.8f);
             Highlight(false);
+            pass.HighlightVisitor(3.5f);   // 처음부터 "VISITOR(관람객)" 표시를 눈에 남긴다 — 엔딩의 EXHIBIT 변환과 짝
             Issued?.Invoke();
             // 처음 집을 때까지 발급구에 머문다 → 집은 뒤 놓으면 보관대로
             while (pass && !pass.Held) yield return null;

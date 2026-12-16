@@ -50,7 +50,7 @@ namespace MuseumOfLies.Common
         public static readonly ExhibitionInfo DoNothing = new ExhibitionInfo
         {
             id = "DoNothing", number = 3, code = "DO NOTHING", titleKr = "잠시만 기다려 주십시오", titleEn = "PLEASE WAIT", tagline = "기록 안정화  ·  60초 대기  ·  전시 모듈 03", themeKr = "의지", themeEn = "VOLITION", deptEn = "WAITING MANAGEMENT DEPARTMENT", deptKr = "대기 관리 부서",
-            role = "기록 안정화 절차", task = "전시 기록을 안정화하기 위해 지정된 위치에서 60초 동안 정면의 화면을 바라보십시오.",
+            role = "기록 안정화 절차", task = "이 방에서는 아무것도 하지 마시고, 앞의 모니터 속 제 눈만 바라봐 주시면 됩니다.",
             module = "DO NOTHING MODULE", moduleKr = "대기 모듈", exhibition = MuseumPalette.Exhibition.DoNothing
         };
 

@@ -86,21 +86,11 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "대기 체험관에 오신 것을 환영합니다.",
-        "마지막 전시에 사용될 기록을 안정화하는 절차입니다.",
-        "이번에는 아무런 작업도 수행하실 필요가 없습니다.",
-        "지정된 위치에서 육십 초 동안 정면의 화면을 바라봐 주십시오.",
-        "정면에서 벗어나거나 다른 행동을 하시면 절차는 즉시 종료됩니다.",
-        "어렵지 않은 일입니다."
+        "이 방에서는 아무것도 하지 마시고, 앞의 모니터 속 제 눈만 바라봐 주시면 됩니다."
       ],
-      "profile": "G",
+      "profile": "N",
       "voiceFiles": [
-        "ue_donothing_intro_0.wav",
-        "ue_donothing_intro_1.wav",
-        "ue_donothing_intro_2.wav",
-        "ue_donothing_intro_3.wav",
-        "ue_donothing_intro_4.wav",
-        "ue_donothing_intro_5.wav"
+        "ue_donothing_intro_0.wav"
       ]
     },
     {
@@ -920,20 +910,22 @@
     {
       "id": "pass_issued",
       "kind": "Instruction",
-      "priority": 3,
+      "priority": 2,
       "maxPlay": 0,
       "canSkip": true,
       "cooldown": 0,
-      "profile": "G",
+      "profile": "N",
       "lines": [
         "귀하만을 위해 준비된 관람 패스입니다.",
+        "카드에 적힌 VISITOR는 귀하가 관람객이라는 표시입니다.",
         "관람이 끝날 때까지 소중히 보관해 주십시오. 마지막 전시에도 필요한 물건이니까요.",
         "관람 패스를 중앙 장치에 태그해 주십시오."
       ],
       "voiceFiles": [
         "ue_pass_issued_0.wav",
         "ue_pass_issued_1.wav",
-        "ue_pass_issued_2.wav"
+        "ue_pass_issued_2.wav",
+        "ue_pass_issued_3.wav"
       ]
     },
     {
@@ -1430,6 +1422,23 @@
       "voiceFiles": [
         "ue_pass_take_0.wav",
         "ue_pass_take_1.wav"
+      ]
+    },
+    {
+      "id": "pass_changed",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "관람 패스를 확인해 주십시오.",
+        "귀하의 등록 정보가 변경되었습니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "ue_pass_changed_0.wav",
+        "ue_pass_changed_1.wav"
       ]
     }
   ]
