@@ -39,23 +39,22 @@ namespace MuseumOfLies.Weight.EditorTools
             game = UnityEngine.Object.FindFirstObjectByType<WeightGame>();
             if (!game) return "WeightGame not found";
             string P(string n) => "Assets/_Museum/Halls/01_Weight/Data/Profiles/" + n + ".asset";
-            var light = AssetDatabase.LoadAssetAtPath<WeightProfile>(P("WP_Light"));
-            var medium = AssetDatabase.LoadAssetAtPath<WeightProfile>(P("WP_Medium"));
-            var heavy = AssetDatabase.LoadAssetAtPath<WeightProfile>(P("WP_Heavy"));
-            var extreme = AssetDatabase.LoadAssetAtPath<WeightProfile>(P("WP_Extreme"));
-            var up = new Vector3(0, 0.30f, 0); var small = new Vector3(0, 0.10f, 0); var side = new Vector3(0.30f, 0.0f, 0);
+            WeightProfile L(string n) => AssetDatabase.LoadAssetAtPath<WeightProfile>(P(n));
+            var light = L("WP_R3_Metal"); var medium = L("WP_R3_Wood"); var heavy = L("WP_R3_Foam");
+            var up = new Vector3(0, 0.30f, 0); var small = new Vector3(0, 0.10f, 0);
             cases = new List<Case>
             {
-                new Case { name = "LIGHT   one hand, lift 30 cm", profile = light, motion = up },
-                new Case { name = "MEDIUM  one hand, lift 30 cm", profile = medium, motion = up },
-                new Case { name = "HEAVY   one hand, lift 30 cm", profile = heavy, motion = up },
-                new Case { name = "EXTREME one hand, lift 30 cm", profile = extreme, motion = up },
-                new Case { name = "LIGHT   one hand, lift 10 cm", profile = light, motion = small },
-                new Case { name = "MEDIUM  one hand, lift 10 cm", profile = medium, motion = small },
-                new Case { name = "HEAVY   one hand, lift 10 cm", profile = heavy, motion = small },
-                new Case { name = "HEAVY   two hands, lift 30 cm", profile = heavy, motion = up, twoHands = true },
-                new Case { name = "EXTREME two hands, lift 30 cm", profile = extreme, motion = up, twoHands = true },
-                new Case { name = "EXTREME one hand, drag 30 cm sideways", profile = extreme, motion = side },
+                new Case { name = "R3 금속(LIGHT)  lift 30 cm", profile = light, motion = up },
+                new Case { name = "R3 나무(MEDIUM) lift 30 cm", profile = medium, motion = up },
+                new Case { name = "R3 스티로폼(HEAVY) lift 30 cm", profile = heavy, motion = up },
+                new Case { name = "R3 금속(LIGHT)  lift 10 cm", profile = light, motion = small },
+                new Case { name = "R3 나무(MEDIUM) lift 10 cm", profile = medium, motion = small },
+                new Case { name = "R3 스티로폼(HEAVY) lift 10 cm", profile = heavy, motion = small },
+                new Case { name = "R3 스티로폼(HEAVY) two hands 30 cm", profile = heavy, motion = up, twoHands = true },
+                new Case { name = "R1 큰 나무 lift 30 cm", profile = L("WP_R1_WoodLarge"), motion = up },
+                new Case { name = "R1 작은 나무 lift 30 cm", profile = L("WP_R1_WoodSmall"), motion = up },
+                new Case { name = "R2 금속 lift 30 cm", profile = L("WP_R2_Metal"), motion = up },
+                new Case { name = "R2 나무 lift 30 cm", profile = L("WP_R2_Wood"), motion = up },
             };
             foreach (var d in game.rig.origin.GetComponentsInChildren<UnityEngine.InputSystem.XR.TrackedPoseDriver>()) d.enabled = false;
             left = game.rig.leftHand.GetComponentsInChildren<XRBaseInputInteractor>().First(x => x is NearFarInteractor);
@@ -67,6 +66,7 @@ namespace MuseumOfLies.Weight.EditorTools
             index = -1; phase = 0;
             deadline = EditorApplication.timeSinceStartup + 180;
             if (game.CurrentState == WeightGame.State.Introduction) game.StartShift();
+            if (game.CurrentState == WeightGame.State.Predicting) game.SubmitPrediction(0);
             EditorApplication.update -= Tick; EditorApplication.update += Tick;
             return "Weight profile validation running…";
         }
@@ -81,7 +81,7 @@ namespace MuseumOfLies.Weight.EditorTools
                 if (phase == 0)
                 {
                     cube = UnityEngine.Object.FindObjectsByType<WeightCube>(FindObjectsSortMode.None).FirstOrDefault();
-                    if (!cube || !cube.Settled || game.CurrentState != WeightGame.State.Tutorial) return;
+                    if (!cube || !cube.Settled || game.CurrentState != WeightGame.State.Comparing) return;
                     index++;
                     if (index >= cases.Count) { Finish(Summary()); return; }
                     var c = cases[index];
@@ -162,18 +162,17 @@ namespace MuseumOfLies.Weight.EditorTools
             log.Add("case                                   | obj Δy @0.25s | @0.50s | end Δy | end Δxz | max hand–grip gap | back at rest | note");
             foreach (var c in cases)
                 log.Add($"{c.name,-38} | {c.lift25 * 100,6:0.0} cm | {c.lift50 * 100,5:0.0} cm | {c.endLift * 100,5:0.0} cm | {c.endHoriz * 100,5:0.0} cm | {c.maxGap * 100,5:0.0} cm | {(c.settledAfter ? "yes" : "NO")} | {c.note}");
-            float L = cases[0].endLift, M = cases[1].endLift, H = cases[2].endLift, X = cases[3].endLift;
+            float L = cases[0].endLift, M = cases[1].endLift, H = cases[2].endLift;
             log.Add("");
-            Check(L > M && M > H && H > X, $"same 30 cm lift → object rise LIGHT {L * 100:0.0} > MEDIUM {M * 100:0.0} > HEAVY {H * 100:0.0} > EXTREME {X * 100:0.0} cm");
-            Check(cases[4].endLift > cases[5].endLift && cases[5].endLift > cases[6].endLift, "same 10 cm lift → LIGHT > MEDIUM > HEAVY");
-            Check(cases[6].endLift < 0.02f, $"HEAVY lift resistance: 10 cm hand lift raises it only {cases[6].endLift * 100:0.0} cm");
-            Check(cases[2].lift25 < cases[0].lift25 * 0.5f, "HEAVY starts to rise later than LIGHT (first 0.25 s)");
-            Check(cases[7].endLift > cases[2].endLift, $"HEAVY two hands {cases[7].endLift * 100:0.0} cm > one hand {cases[2].endLift * 100:0.0} cm");
-            Check(cases[8].endLift > 0.05f && Mathf.Abs(cases[3].endLift) < 0.005f, $"EXTREME cannot be lifted with one hand ({cases[3].endLift * 100:0.0} cm) but can with two ({cases[8].endLift * 100:0.0} cm)");
-            Check(cases[9].endHoriz > 0.05f && Mathf.Abs(cases[9].endLift) < 0.005f, $"EXTREME one hand drags along the bench {cases[9].endHoriz * 100:0.0} cm, stays on the surface");
-            Check(cases.All(c => c.maxGap <= c.profile.maxHandOffset + 0.02f || c.note.Contains("released by safety")), "hand–grip gap stays within maxHandOffset (+2 cm grip tolerance) or the product is safely let go");
-            Check(cases[3].note.Contains("released by safety"), "EXTREME pulled up with one hand slips out safely (stays on the bench) instead of stretching the virtual hand");
-            Check(cases.All(c => c.settledAfter), "after release (mid-air or slipped) every product comes back to rest on its slot");
+            Check(L > M && M > H, $"same 30 cm lift → object rise LIGHT {L * 100:0.0} > MEDIUM {M * 100:0.0} > HEAVY {H * 100:0.0} cm");
+            Check(cases[3].endLift > cases[4].endLift && cases[4].endLift > cases[5].endLift, "same 10 cm lift → LIGHT > MEDIUM > HEAVY");
+            Check(cases[2].lift25 < cases[0].lift25 * 0.6f, "HEAVY starts to rise later than LIGHT (first 0.25 s)");
+            Check(H > 0.08f, $"HEAVY still follows the hand (30 cm hand lift → {H * 100:0.0} cm) — slower, not stuck like a fault");
+            Check(cases[6].endLift > cases[2].endLift, $"HEAVY two hands {cases[6].endLift * 100:0.0} cm > one hand {H * 100:0.0} cm");
+            Check(cases[7].endLift > cases[8].endLift, $"ROUND 01: large wood {cases[7].endLift * 100:0.0} cm > small wood {cases[8].endLift * 100:0.0} cm (small is set heavier)");
+            Check(cases[9].endLift > cases[10].endLift, $"ROUND 02: metal {cases[9].endLift * 100:0.0} cm > wood {cases[10].endLift * 100:0.0} cm (wood is set heavier)");
+            Check(cases.All(c => c.maxGap <= c.profile.maxHandOffset + 0.02f || c.note.Contains("released by safety")), "hand–grip gap stays within maxHandOffset (+2 cm grip tolerance)");
+            Check(cases.All(c => c.settledAfter), "after release every product comes back to rest on its slot");
             Check(cases.All(c => !c.note.Contains("grab failed")), "all grabs (incl. second hand) succeeded through the real interactors");
             return "done";
         }

@@ -31,7 +31,7 @@ namespace MuseumOfLies.EditorTools
         static readonly float[] HomeX = { -0.55f, -0.15f, 0.25f };
         const float HomeZ = 0.73f;
         static readonly Vector3 InspectPos = new Vector3(-0.15f, Top, 0.96f);
-        static readonly Vector3 BoxPos = new Vector3(1.0f, Top, 0.72f);
+        static readonly Vector3 BoxPos = new Vector3(0.78f, Top, 0.72f);   // C 자리 바로 오른쪽 — 어느 상품에서든 한 걸음 안
         const float ButtonZ = 0.53f;
 
         static Material CM(string n) => AssetDatabase.LoadAssetAtPath<Material>("Assets/_Museum/Common/Materials/M_" + n + ".mat");
@@ -63,34 +63,33 @@ namespace MuseumOfLies.EditorTools
             var lampOff = MuseumDeviceKit.Plastic("WT_LampOff", Color.Lerp(MuseumPalette.Charcoal, MuseumPalette.LightGray, 0.3f), 0.6f);
             var lampOn = MuseumDeviceKit.Unlit("WT_LampOn", MuseumPalette.SignalGreen);
 
-            // ── products & orders (kept if they already exist → tuned values survive rebuilds)
-            var pPractice = Product("P_Practice", WeightProductType.Practice, 0.12f, Sig(MuseumPalette.Signal.Yellow), "neutral", true);
-            var pMetal = Product("P_MetalSmall", WeightProductType.Metal, 0.10f, CM("Env_Door"), "heavy", false);
-            var pPlastic = Product("P_PlasticLarge", WeightProductType.Plastic, 0.15f, Sig(MuseumPalette.Signal.Red), "light", false);
-            var pYellow = Product("P_YellowSmall", WeightProductType.Plastic, 0.11f, Sig(MuseumPalette.Signal.Yellow), "light", false);
-            var pGreen = Product("P_GreenLarge", WeightProductType.Plastic, 0.15f, Sig(MuseumPalette.Signal.Green), "heavy", false);
-            var pRed = Product("P_RedSmall", WeightProductType.Plastic, 0.12f, Sig(MuseumPalette.Signal.Red), "heavy", false);
-            var pGreen2 = Product("P_GreenMedium", WeightProductType.Plastic, 0.14f, Sig(MuseumPalette.Signal.Green), "light", false);
-            // special comparison cubes: ONE identical look (same Signal Blue, same bevel, same sound) — only the ratio differs
-            var pSpecial = Product("P_Special", WeightProductType.Special, 0.13f, Sig(MuseumPalette.Signal.Blue), "neutral", false);
-            // ── weight profiles (체감 무게 — 과장된 초기 프로토타입 값, 이미 있으면 유지 = 실기 튜닝 보존)
+            // ── 상품 재질 (시각) — 무게 설정과 독립. 이미 있으면 유지 (팀원이 보내 준 재질로 교체 가능)
+            var wood = WeightMaterialKit.Wood(); var metal = WeightMaterialKit.Metal(); var foam = WeightMaterialKit.Foam();
+            // ── 상품: 라운드 1은 같은 나무 · 크기만 다름, 라운드 2·3은 같은 크기·형태 · 재질만 다름
+            const float Same = 0.15f;
+            var pWoodLarge = Crate("P_WoodLarge", WeightProductType.Wood, 0.22f, wood, "neutral");
+            var pWoodSmall = Crate("P_WoodSmall", WeightProductType.Wood, 0.11f, wood, "neutral");
+            var pMetal = Crate("P_MetalBox", WeightProductType.Metal, Same, metal, "neutral");
+            var pWood = Crate("P_WoodBox", WeightProductType.Wood, Same, wood, "neutral");
+            var pFoam = Crate("P_FoamBox", WeightProductType.Special, Same, foam, "neutral");
+            // ── 체감 무게 프로필 (상품별 에셋 — Inspector에서 상품마다 조절, 이미 있으면 유지 = 실기 튜닝 보존)
             Folder("Data/Profiles");
-            var light = Profile("WP_Light", WeightClass.Light, 1.00f, 0.00f, 4.0f, 40f, 40f, 0.0f, 30f, 0.03f, 1.0f, false, 0.0f, 0.10f, 0.02f, "light", 1.10f, 0.35f, 0.002f, 0.000f);
-            var medium = Profile("WP_Medium", WeightClass.Medium, 0.60f, 0.03f, 2.0f, 12f, 14f, 0.2f, 14f, 0.09f, 1.4f, false, 0.3f, 0.25f, 0.04f, "neutral", 1.00f, 0.55f, 0.007f, 0.002f);
-            var heavy = Profile("WP_Heavy", WeightClass.Heavy, 0.25f, 0.08f, 0.8f, 3.5f, 4f, 0.5f, 6f, 0.16f, 2.2f, false, 0.5f, 0.50f, 0.07f, "heavy", 0.85f, 0.85f, 0.016f, 0.005f);
-            var extreme = Profile("WP_Extreme", WeightClass.Extreme, 0.12f, 0.12f, 0.4f, 1.6f, 2f, 0.7f, 3f, 0.22f, 3.5f, true, 0.6f, 0.70f, 0.10f, "heavy", 0.70f, 1.00f, 0.028f, 0.009f);
-            // RESEARCH MODE baseline: identical cues for every product (one variable is swapped in at runtime)
             var research = Profile("WP_ResearchBase", WeightClass.Medium, 1.00f, 0.00f, 6.0f, 40f, 40f, 0.0f, 30f, 0.16f, 1.0f, false, 0.0f, 0.20f, 0.03f, "neutral", 1.00f, 0.55f, 0.000f, 0.000f);
-
-            // ── orders: 기존 5단계 흐름 유지 + 특수 주문 4종 통합 (ORDER 02 크기 / 03 취급 주의 / 01 쌍둥이 / 04 무게 없는 무게)
+            WeightProfile Light(string n) => Profile(n, WeightClass.Light, 1.00f, 0.000f, 4.0f, 40f, 40f, 0.00f, 30f, 0.03f, 1.0f, false, 0f, 0.10f, 0.02f, "light", 1.10f, 0.35f, 0.002f, 0.000f);
+            WeightProfile Medium(string n) => Profile(n, WeightClass.Medium, 0.70f, 0.025f, 2.4f, 14f, 16f, 0.15f, 16f, 0.06f, 1.3f, false, 0f, 0.22f, 0.035f, "neutral", 1.00f, 0.55f, 0.007f, 0.002f);
+            WeightProfile Heavy(string n) => Profile(n, WeightClass.Heavy, 0.45f, 0.050f, 1.4f, 6f, 7f, 0.35f, 9f, 0.10f, 1.6f, false, 0f, 0.45f, 0.06f, "heavy", 0.85f, 0.85f, 0.016f, 0.005f);
             var orders = new[]
             {
-                Order("T00_Tutorial", WeightStage.Tutorial, "TRAINING", "TRAINING", "연습 상품을 들어 올린 뒤 표시된 위치에 놓고 노란 버튼을 누르세요.", 1, false, false, Item("PRACTICE", pPractice, medium)),
-                Order("B00_Basic", WeightStage.Basic, "000", "BASIC INSPECTION", "두 상품 중 더 무겁게 느껴지는 상품을 감별 슬롯에 놓아 주십시오.", 1, false, false, Item("METAL_SMALL", pMetal, heavy), Item("PLASTIC_LARGE", pPlastic, light)),
-                Order("S01_Order001", WeightStage.Standard, "001", "DON'T JUDGE BY SIZE", "크기에 속지 마십시오.\n가볍게 느껴지는 상품 하나를 보내 주세요.", 1, true, false, Item("SMALL_HEAVY", pYellow, heavy), Item("LARGE_LIGHT", pGreen, light)),
-                Order("S02_Order002", WeightStage.Standard, "002", "HANDLE WITH CARE", "더 무겁게 느껴지는 상품을 보내 주세요.\n취급 주의 — 한 손으로 들리지 않으면 양손으로 들거나 작업대 위에서 밀어 옮기십시오.", 1, true, false, Item("CAREFUL_EXTREME", pRed, extreme), Item("CAREFUL_MEDIUM", pGreen2, medium)),
-                Order("X03_Special", WeightStage.Special, "003", "TWIN PRODUCTS", "외형이 완전히 같은 두 상품입니다.\n더 무겁게 느껴지는 상품을 보내 주세요.", 1, true, true, Item("TWIN_LIGHT", pSpecial, light), Item("TWIN_HEAVY", pSpecial, heavy)),
-                Order("F04_Final", WeightStage.Final, "004", "WEIGHTLESS WEIGHT", "외형이 같은 세 상품을 느낀 무게대로\n가벼운 것부터 무거운 것까지 정렬해 배송해 주십시오.", 3, true, true, Item("WEIGHTLESS_LIGHT", pSpecial, light), Item("WEIGHTLESS_MEDIUM", pSpecial, medium), Item("WEIGHTLESS_HEAVY", pSpecial, heavy)),
+                Round("R01_Size", 1, "SIZE CHECK", "두 나무 상자 중 가장 무거운 상품을 포장해 주십시오.",
+                    Item("WOOD_LARGE", "큰 나무 상자", "wood", pWoodLarge, Light("WP_R1_WoodLarge")),
+                    Item("WOOD_SMALL", "작은 나무 상자", "wood", pWoodSmall, Heavy("WP_R1_WoodSmall"))),
+                Round("R02_Material", 2, "MATERIAL CHECK", "두 상자 중 가장 무거운 상품을 포장해 주십시오.",
+                    Item("METAL", "금속 상자", "metal", pMetal, Light("WP_R2_Metal")),
+                    Item("WOOD", "나무 상자", "wood", pWood, Heavy("WP_R2_Wood"))),
+                Round("R03_Mixed", 3, "FINAL ORDER", "세 상자 중 가장 무거운 상품을 포장해 주십시오.",
+                    Item("METAL", "금속 상자", "metal", pMetal, Light("WP_R3_Metal")),
+                    Item("WOOD", "나무 상자", "wood", pWood, Medium("WP_R3_Wood")),
+                    Item("FOAM", "스티로폼 상자", "foam", pFoam, Heavy("WP_R3_Foam"))),
             };
 
             // ── lighting & room (bright, tidy institution; main color on the front wall + floor graphics)
@@ -128,7 +127,7 @@ namespace MuseumOfLies.EditorTools
             FloorLabel(room, "A · REGISTRATION", new Vector3(0, 0.006f, -0.55f));
             FloorLabel(room, "B · INBOUND", new Vector3(-1.25f, 0.006f, 0.15f));
             FloorLabel(room, "C · INSPECTION", new Vector3(-0.15f, 0.006f, 0.15f));
-            FloorLabel(room, "D · ORDER & SHIPPING", new Vector3(1.1f, 0.006f, 0.15f));
+            FloorLabel(room, "D · PACKING", new Vector3(1.1f, 0.006f, 0.15f));
             FloorLabel(room, "E · RECORD", new Vector3(2.1f, 0.006f, -0.75f));
             NoCol(Box("WorkLine", room, new Vector3(0, 0.004f, 0.3f), new Vector3(3.4f, 0.004f, 0.04f), gold));
 
@@ -165,12 +164,6 @@ namespace MuseumOfLies.EditorTools
                 homes[i] = Pad(table, $"Home_{"ABC"[i]}", new Vector3(HomeX[i], Top, HomeZ), gray, supports, WeightStation.Incoming, 0.22f);
                 ui.homeLabels[i] = FlatText(table, $"HomeLabel_{"ABC"[i]}", new Vector3(HomeX[i] - 0.15f, Top + 0.002f, HomeZ), 120, 60, MuseumUIBuilder.EnBold, 44, MuseumPalette.Charcoal, "");
             }
-            var inspectSlot = Pad(table, "InspectSlot", InspectPos, gray, supports, WeightStation.Inspect, 0.22f);
-            var marker = Group("InspectMarker", table);
-            foreach (var (p, s) in new[] { (new Vector3(0, 0, 0.115f), new Vector3(0.24f, 0.004f, 0.012f)), (new Vector3(0, 0, -0.115f), new Vector3(0.24f, 0.004f, 0.012f)), (new Vector3(0.115f, 0, 0), new Vector3(0.012f, 0.004f, 0.24f)), (new Vector3(-0.115f, 0, 0), new Vector3(0.012f, 0.004f, 0.24f)) })
-                NoCol(Box("Edge", marker, InspectPos + new Vector3(0, 0.003f, 0) + p, s, Sig(MuseumPalette.Signal.Yellow)));
-            ui.inspectSlotMarker = marker.gameObject;
-            ui.inspectSlotLabel = FlatText(table, "InspectLabel", InspectPos + new Vector3(0.25f, 0.002f, 0), 300, 50, MuseumUIBuilder.EnBold, 26, MuseumPalette.Charcoal, "");
             Text(table, "UnitLabel", new Vector3(-0.15f, Top - 0.2f, BenchZ0 - 0.002f), 700, 50, MuseumUIBuilder.EnBold, 32, MuseumPalette.Ivory, TextAlignmentOptions.Center, "WEIGHT / UNIT 02 · INSPECTION");
 
             // ── UNIT 03 ORDER TERMINAL (receipt) — behind the bench, eye height
@@ -201,37 +194,31 @@ namespace MuseumOfLies.EditorTools
             ui.shipDisplay = Text(ship, "ShipDisplay", new Vector3(2.0f, 1.25f, 0.34f), 350, 170, MuseumUIBuilder.Numeric, 40, MuseumPalette.Ivory, TextAlignmentOptions.Center, "SHIP\nWAITING");
             ui.shipLamp = Lamp(ship, new Vector3(2.22f, 1.42f, 0.34f), lampOff);
             Text(ship, "UnitLabel", new Vector3(2.0f, 1.42f, 0.344f), 400, 44, MuseumUIBuilder.EnBold, 26, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "WEIGHT / UNIT 04 · SHIP");
-            var box = new GameObject("ShippingBox").transform; box.SetParent(ship, false); box.localPosition = BoxPos;
+            // 포장 상자 = 최종 판단 제출. 한 칸, 큰 상자도 들어가는 안쪽 0.30 m. 상자 안에서 손을 놓아야 제출된다.
+            var box = new GameObject("PackingBox").transform; box.SetParent(ship, false); box.localPosition = BoxPos;
             var boxMat = MuseumDeviceKit.Plastic("WT_Cardboard", Color.Lerp(MuseumPalette.Weight, MuseumPalette.Ivory, 0.45f), 0.1f);
-            Box("Bottom", box, new Vector3(0, 0.006f, 0), new Vector3(0.66f, 0.012f, 0.26f), boxMat);
-            NoCol(Box("Wall_F", box, new Vector3(0, 0.035f, -0.128f), new Vector3(0.66f, 0.07f, 0.006f), boxMat));
-            NoCol(Box("Wall_B", box, new Vector3(0, 0.035f, 0.128f), new Vector3(0.66f, 0.07f, 0.006f), boxMat));
-            foreach (float x in new[] { -0.33f, -0.11f, 0.11f, 0.33f }) NoCol(Box("Divider", box, new Vector3(x, 0.035f, 0), new Vector3(0.006f, 0.07f, 0.26f), boxMat));
-            var lid = new GameObject("LidHinge").transform; lid.SetParent(box, false); lid.localPosition = new Vector3(0, 0.07f, 0.13f);
-            NoCol(Box("Lid", lid, new Vector3(0, 0.003f, -0.13f), new Vector3(0.66f, 0.006f, 0.26f), boxMat));
+            const float BW = 0.33f, BH = 0.10f;
+            Box("Bottom", box, new Vector3(0, 0.006f, 0), new Vector3(BW, 0.012f, BW), boxMat);
+            NoCol(Box("Wall_F", box, new Vector3(0, BH / 2, -BW / 2), new Vector3(BW, BH, 0.006f), boxMat));
+            NoCol(Box("Wall_B", box, new Vector3(0, BH / 2, BW / 2), new Vector3(BW, BH, 0.006f), boxMat));
+            NoCol(Box("Wall_L", box, new Vector3(-BW / 2, BH / 2, 0), new Vector3(0.006f, BH, BW), boxMat));
+            NoCol(Box("Wall_R", box, new Vector3(BW / 2, BH / 2, 0), new Vector3(0.006f, BH, BW), boxMat));
+            var lid = new GameObject("LidHinge").transform; lid.SetParent(box, false); lid.localPosition = new Vector3(0, BH, BW / 2);
+            NoCol(Box("Lid", lid, new Vector3(0, 0.003f, -BW / 2), new Vector3(BW, 0.006f, BW), boxMat));
             lid.localRotation = Quaternion.Euler(-115f, 0, 0);   // open
-            var rankSlots = new WeightSlot[3];
-            string[] ranks = { "01 LIGHT", "02 MEDIUM", "03 HEAVY" }; string[] icons = { "■", "■■", "■■■" };
-            for (int i = 0; i < 3; i++)
-            {
-                rankSlots[i] = Socket(box, $"Rank_{i + 1}", new Vector3(-0.22f + i * 0.22f, 0.012f, 0), WeightStation.Sort, 0.1f);
-                var lbl = FlatText(box, $"RankLabel{i}", new Vector3(-0.22f + i * 0.22f, -0.0f, -0.18f), 220, 80, MuseumUIBuilder.KrBold, 26, MuseumPalette.Charcoal, $"{ranks[i]}\n<size=80%>{icons[i]}</size>");
-                lbl.transform.parent.localPosition = new Vector3(-0.22f + i * 0.22f, -Top + Top + 0.0f, -0.18f);
-                ui.rankLabels[i] = lbl.transform.parent.gameObject;
-            }
-            var shipSlot = Socket(box, "ShipSlot", new Vector3(0, 0.012f, 0), WeightStation.Ship, 0.1f);
-            var single = Group("ShipMarker", box);
-            NoCol(Box("Mark", single, new Vector3(0, 0.013f, 0), new Vector3(0.2f, 0.002f, 0.2f), Sig(MuseumPalette.Signal.Green)));
+            Text(box, "PackLabel", new Vector3(0, BH * 0.5f, -BW / 2 - 0.004f), 330, 90, MuseumUIBuilder.KrBold, 22, MuseumPalette.Charcoal, TextAlignmentOptions.Center, "PACK\n<size=70%>가장 무거운 상품</size>");
+            var packSlot = Socket(box, "PackSlot", new Vector3(0, 0.012f, 0), WeightStation.Pack, 0.15f);
+            packSlot.releaseHeight = 0.2f;
+            var single = Group("PackMarker", box);
+            NoCol(Box("Mark", single, new Vector3(0, 0.013f, 0), new Vector3(0.24f, 0.002f, 0.24f), Sig(MuseumPalette.Signal.Green)));
             ui.shipSingleMarker = single.gameObject;
             supports.Add(box.Find("Bottom").GetComponent<Collider>());
 
             // ── physical buttons on the bench front (blue INBOUND, red RESET, yellow INSPECT, green SHIP)
             var click = Clip("sfx_click"); var deny = Clip("sfx_deny");
             var btnRoot = Group("Buttons", room);
-            var bIn = MuseumDeviceKit.RoundButton(btnRoot, "INBOUND", new Vector3(-1.15f, Top, ButtonZ), Quaternion.identity, MuseumPalette.SignalBlue, "Blue", "INBOUND", "↓", click, deny);
             var bReset = MuseumDeviceKit.RoundButton(btnRoot, "RESET", new Vector3(-0.85f, Top, ButtonZ), Quaternion.identity, MuseumPalette.SignalRed, "Red", "RESET", "↺", click, deny, 0.07f);
-            var bInspect = MuseumDeviceKit.RoundButton(btnRoot, "INSPECT", new Vector3(0.45f, Top, ButtonZ), Quaternion.identity, MuseumPalette.SignalYellow, "Yellow", "INSPECT", "✓", click, deny);
-            var bShip = MuseumDeviceKit.RoundButton(btnRoot, "SHIP", new Vector3(1.0f, Top, ButtonZ), Quaternion.identity, MuseumPalette.SignalGreen, "Green", "SHIP", "→", click, deny);
+            var bInspector = MuseumDeviceKit.RoundButton(btnRoot, "INSPECTOR", new Vector3(0.45f, Top, ButtonZ), Quaternion.identity, MuseumPalette.SignalYellow, "Yellow", "INSPECTOR", "▶", click, deny);
 
             // ── UNIT 05 RECORD UNIT (ZONE E, right side, faces the aisle)
             var kiosk = new GameObject("UNIT05_Record").transform; kiosk.SetParent(room, false);
@@ -279,10 +266,10 @@ namespace MuseumOfLies.EditorTools
             // ── game
             var game = systems.gameObject.AddComponent<WeightGame>();
             game.orders = orders;
-            game.homes = homes; game.inspectSlot = inspectSlot; game.shipSlot = shipSlot; game.rankSlots = rankSlots;
-            game.inboundOutlet = outlet; game.shippingBox = box; game.boxLid = lid; game.shipTravel = new Vector3(0.75f, 0, 0);
+            game.homes = homes; game.packSlot = packSlot;
+            game.shippingBox = box; game.boxLid = lid; game.shipTravel = new Vector3(1.0f, 0, 0);
             game.supportSurfaces = supports.ToArray(); game.stock = stock;
-            game.inboundButton = bIn; game.inspectButton = bInspect; game.shipButton = bShip; game.resetButton = bReset;
+            game.inspectorButton = bInspector; game.resetButton = bReset;
             game.ui = ui; ui.transform.SetParent(systems, false);
             game.intro = instr; game.choice = choice; game.recordUnit = rec;
             game.exitProgress = exitHold.GetComponentInChildren<MuseumProgressBar>();
@@ -292,12 +279,7 @@ namespace MuseumOfLies.EditorTools
             game.benchParts = new[] { top.transform, table };
             BuildHandVisuals(game);
             game.sfx = systems.gameObject.AddComponent<AudioSource>(); game.sfx.playOnAwake = false; game.sfx.spatialBlend = 0f; game.sfx.volume = 0.7f;
-            var paGo = new GameObject("PA_Speaker"); paGo.transform.position = new Vector3(0, 2.9f, 1.5f);
-            game.pa = paGo.AddComponent<AudioSource>(); game.pa.playOnAwake = false; game.pa.spatialBlend = 0.4f; game.pa.minDistance = 3f;
-            game.voWelcome = Clip("vo_welcome"); game.voTutorial = Clip("vo_tutorial"); game.voBasic = Clip("vo_basic"); game.voBasicDone = Clip("vo_basic_done");
-            game.voOrder = Clip("vo_order"); game.voSpecial = Clip("vo_special"); game.voFinal = Clip("vo_final"); game.voEnd = Clip("vo_end"); game.voCheck = Clip("vo_check");
-            game.arrivalClip = Clip("arrival"); game.scanClip = Clip("sfx_scan"); game.shipClip = Clip("ship"); game.conveyorClip = Clip("sfx_conveyor");
-            game.completeClip = Clip("complete"); game.denyClip = deny;
+            game.arrivalClip = Clip("arrival"); game.scanClip = Clip("sfx_scan"); game.packClip = Clip("pack"); game.shipClip = Clip("ship"); game.conveyorClip = Clip("sfx_conveyor");
 
             MuseumNarrativeKit.AddDialogueSystem();
             var bridge = systems.gameObject.AddComponent<ExhibitionFlow>();
@@ -312,17 +294,19 @@ namespace MuseumOfLies.EditorTools
 
         // ───────────── products / orders ─────────────
 
-        static WeightCube Product(string key, WeightProductType type, float size, Material mat, string sound, bool band)
+        static WeightOrderData.Product Item(string id, string display, string material, WeightCube prefab, WeightProfile profile) =>
+            new WeightOrderData.Product { objectId = id, displayName = display, materialName = material, prefab = prefab, profile = profile, movementRatio = profile.movementGain, units = 0 };
+
+        /// <summary>상품 상자: 기본 큐브(면마다 0–1 UV → 재질 텍스처가 한 면에 한 장). 이미 있으면 크기·재질만 갱신 (GUID 유지).</summary>
+        static WeightCube Crate(string key, WeightProductType type, float size, Material mat, string sound)
         {
             string path = Hall + "Prefabs/Spec/" + key + ".prefab";
-            var existing = AssetDatabase.LoadAssetAtPath<WeightCube>(path);
-            if (existing)
+            if (AssetDatabase.LoadAssetAtPath<WeightCube>(path))
             {
                 var contents = PrefabUtility.LoadPrefabContents(path);
-                var bodyT = contents.transform.Find("Body");
-                if (bodyT) { bodyT.GetComponent<MeshFilter>().sharedMesh = MuseumInteractionKit.BevelCubeMesh(); bodyT.GetComponent<Renderer>().sharedMaterial = mat; }
-                var bandT = contents.transform.Find("Band");
-                if (bandT) bandT.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.Base("Charcoal");
+                var b = contents.transform.Find("Body");
+                if (b) { b.localScale = Vector3.one * size; b.GetComponent<Renderer>().sharedMaterial = mat; }
+                var c = contents.GetComponent<WeightCube>(); c.halfSize = Vector3.one * (size / 2f); c.productType = type; c.maxTravel = 2.5f;
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
                 PrefabUtility.UnloadPrefabContents(contents);
                 return AssetDatabase.LoadAssetAtPath<WeightCube>(path);
@@ -332,24 +316,32 @@ namespace MuseumOfLies.EditorTools
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube); body.name = "Body";
             body.transform.SetParent(root.transform, false); body.transform.localScale = Vector3.one * size;
             body.GetComponent<Renderer>().sharedMaterial = mat;
-            body.GetComponent<MeshFilter>().sharedMesh = MuseumInteractionKit.BevelCubeMesh();   // small bevel (기획서 §5.4)
-            if (band)
-            {
-                var b = GameObject.CreatePrimitive(PrimitiveType.Cube); b.name = "Band"; Object.DestroyImmediate(b.GetComponent<Collider>());
-                b.transform.SetParent(root.transform, false); b.transform.localScale = new Vector3(size * 1.01f, size * 0.18f, size * 1.01f);
-                b.GetComponent<Renderer>().sharedMaterial = MuseumInteractionKit.Base("Charcoal");   // no exhibition color on game objects
-            }
             var cube = root.AddComponent<WeightCube>();
             cube.productType = type; cube.objectName = key; cube.halfSize = Vector3.one * (size / 2f);
+            cube.maxTravel = 2.5f;   // 작업대 끝에서 포장 상자까지 팔을 뻗어도 추적 이상으로 취소되지 않게 (스틱 이동은 원래 제외)
             var a = root.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.minDistance = 0.3f; a.maxDistance = 6f; a.volume = 0.6f;
             cube.feedback = a;
-            cube.grabClip = Clip("sfx_grab_" + sound); cube.placeClip = Clip("sfx_place_" + sound);   // special items: one identical sound
+            cube.grabClip = Clip("sfx_grab_" + sound); cube.placeClip = Clip("sfx_place_" + sound);   // 같은 소리 — 무게는 프로필이 결정
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path).GetComponent<WeightCube>();
             Object.DestroyImmediate(root);
             return prefab;
         }
 
-        static WeightOrderData.Product Item(string id, WeightCube prefab, WeightProfile profile) => new WeightOrderData.Product { objectId = id, prefab = prefab, profile = profile, movementRatio = profile.movementGain, units = 0 };
+        const int RoundSpecVersion = 3;   // 3 = 3라운드 (크기 · 재질 · 복합)
+
+        static WeightOrderData Round(string file, int round, string title, string request, params WeightOrderData.Product[] products)
+        {
+            string path = Hall + "Data/Spec/" + file + ".asset";
+            var existing = AssetDatabase.LoadAssetAtPath<WeightOrderData>(path);
+            if (existing && existing.specVersion >= RoundSpecVersion) return existing;   // keep tuned data
+            var o = existing ? existing : ScriptableObject.CreateInstance<WeightOrderData>();
+            o.specVersion = RoundSpecVersion;
+            o.stage = WeightStage.Round; o.round = round; o.orderId = $"R{round:00}"; o.title = title; o.request = request; o.goal = "";
+            o.shipCount = 1; o.shuffle = true; o.identical = false; o.rule = WeightRule.Any;
+            o.minimumItems = o.maximumItems = 1; o.products = products;
+            if (existing) EditorUtility.SetDirty(o); else AssetDatabase.CreateAsset(o, path);
+            return o;
+        }
 
         static WeightProfile Profile(string name, WeightClass c, float gain, float lift, float speed, float accel, float decel, float inertia, float rot, float maxOffset,
             float twoHand, bool dragOnly, float drag, float hapticAmp, float hapticDur, string sound, float pitch, float volume, float sink, float bench)
@@ -364,22 +356,6 @@ namespace MuseumOfLies.EditorTools
             p.impactPitch = pitch; p.impactVolume = volume; p.platformSink = sink; p.benchImpact = bench;
             AssetDatabase.CreateAsset(p, path);
             return p;
-        }
-
-        const int OrderSpecVersion = 2;   // 2 = weight profiles + special orders
-
-        static WeightOrderData Order(string file, WeightStage stage, string id, string title, string request, int shipCount, bool shuffle, bool identical, params WeightOrderData.Product[] products)
-        {
-            string path = Hall + "Data/Spec/" + file + ".asset";
-            var existing = AssetDatabase.LoadAssetAtPath<WeightOrderData>(path);
-            if (existing && existing.specVersion >= OrderSpecVersion) return existing;   // keep tuned data
-            var o = existing ? existing : ScriptableObject.CreateInstance<WeightOrderData>();   // older data → upgraded in place (GUID kept)
-            o.specVersion = OrderSpecVersion;
-            o.stage = stage; o.orderId = id; o.title = title; o.request = request; o.goal = "";
-            o.shipCount = shipCount; o.shuffle = shuffle; o.identical = identical; o.rule = stage == WeightStage.Final ? WeightRule.Sort : WeightRule.Any;
-            o.minimumItems = o.maximumItems = shipCount; o.products = products;
-            if (existing) EditorUtility.SetDirty(o); else AssetDatabase.CreateAsset(o, path);
-            return o;
         }
 
         // ───────────── geometry / UI helpers ─────────────

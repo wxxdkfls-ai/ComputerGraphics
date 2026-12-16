@@ -287,13 +287,23 @@ namespace MuseumOfLies.TruthRoom
             if (resultPanels == null || resultPanels.Length < 3) return;
             string V(string key, string unit = "") { var v = Value(key); return v.StartsWith("측정되지") ? "측정되지 않음" : v + unit; }
             string dim = Dim;
-            // 01 WEIGHT — 상품별 중력값(움직임 비율) · 판단 · 사실
-            var w = $"<color=#{dim}>상품별 설정 (가상 상품 ÷ 실제 손의 움직임)</color>\n";
-            if (MuseumSession.Records.TryGetValue("Weight.special_products", out var sp) && !string.IsNullOrEmpty(sp))
-                foreach (var f in sp.Split('|').Select(p => p.Split(':')).Where(f => f.Length >= 3))
-                    w += $"{f[0]}   {f[2].Replace("gain", "×")}" + (f.Length >= 5 ? $"   <size=80%>손 {f[3].Replace("hand", "")} · 상품 {f[4].Replace("obj", "")}</size>" : "") + "\n";
-            else w += "측정되지 않음\n";
-            w += $"\n<color=#{dim}>귀하의 무게 판단 (가벼움 → 무거움)</color>\n{V("Weight.final_order_light_to_heavy")}\n\n";
+            // 01 WEIGHT — 처음 예상 → 직접 들어 본 뒤 최종 선택 (실제 기록만) · 판단 기준 응답
+            string Item(string key) { var v = Value(key); if (v.StartsWith("측정되지")) return null; int k = v.IndexOf(" · "); return k >= 0 ? v.Substring(k + 3) : v; }
+            var w = $"<color=#{dim}>들어 보기 전 예상  →  직접 들어 본 뒤 포장</color>\n";
+            string[] names = { "크기", "재질", "복합" };
+            int shown = 0;
+            for (int r = 1; r <= 3; r++)
+            {
+                string fin = Item($"Weight.r{r}_final");
+                if (fin == null) { w += $"{r:00} {names[r - 1]}   측정되지 않음\n"; continue; }
+                shown++;
+                string ini = Item($"Weight.r{r}_initial") ?? "응답 없음";
+                string ch = Value($"Weight.r{r}_changed");
+                string mark = ch == "변경" ? "   <b>판단 변경</b>" : ch == "유지" ? "   <size=80%>유지</size>" : "";
+                w += $"{r:00} {names[r - 1]}   {ini}  →  <b>{fin}</b>{mark}\n";
+            }
+            if (shown > 0 && !Value("Weight.changed_count").StartsWith("측정되지")) w += $"<size=85%>직접 느낀 뒤 판단을 바꾼 주문  {Value("Weight.changed_count")} / {shown}</size>\n";
+            w += $"\n<color=#{dim}>무엇을 가장 신뢰하셨습니까?</color>\n{V("Weight.trust")}\n\n";
             w += "현실의 컨트롤러 무게   <b>변화 없음</b>";
             resultPanels[0].text = w;
             // 02 ABILITY — 성공 · 실제 보정 · 자기평가

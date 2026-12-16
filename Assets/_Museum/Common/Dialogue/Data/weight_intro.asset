@@ -27,25 +27,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 59793394b80c34641bed71c203f0a568, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uC804\uC2DC\uBB3C\uC744 \uC548\uC804\uD558\uAC8C \uC6B4\uC1A1\uD558\uAE30
-      \uC704\uD574\uC11C\uB294 \uC815\uD655\uD55C \uBB34\uAC8C \uC815\uBCF4\uAC00
-      \uD544\uC694\uD569\uB2C8\uB2E4."
+  - text: "\uADC0\uD558\uAED8\uC11C\uB294 \uC0C1\uD488\uC758 \uBB34\uAC8C\uB97C \uAC10\uBCC4\uD558\uACE0
+      \uD3EC\uC7A5\uD558\uB294 \uC791\uC5C5\uC744 \uB2F4\uB2F9\uD558\uC2DC\uAC8C
+      \uB429\uB2C8\uB2E4."
     clip: {fileID: 8300000, guid: d30c56298e2374743a8886d7fec66966, type: 3}
     pauseAfter: 0
     skipPlayback: 0
-  - text: "\uADC0\uD558\uAED8\uC11C \uC9C1\uC811 \uC0C1\uD488\uC758 \uBB34\uAC8C\uB97C
-      \uAC10\uBCC4\uD574 \uC8FC\uC2DC\uACA0\uC2B5\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 1e26cf7fa0b7a4cd89c381a9c683c1bb, type: 3}
-    pauseAfter: 0
-    skipPlayback: 0
-  - text: "\uC0C1\uD488\uC744 \uB4E4\uC5B4 \uC62C\uB824 \uBB34\uAC8C\uB97C \uBE44\uAD50\uD558\uACE0,
-      \uC8FC\uBB38\uC11C\uC5D0 \uC54C\uB9DE\uC740 \uC0C1\uD488\uC744 \uC120\uD0DD\uD574
+  - text: "INSPECTOR \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC791\uC5C5\uC744 \uC2DC\uC791\uD574
       \uC8FC\uC2ED\uC2DC\uC624."
-    clip: {fileID: 8300000, guid: d4ec5f8eaae4c45049612c624f679681, type: 3}
-    pauseAfter: 0
-    skipPlayback: 0
-  - text: "\uBAA8\uB4E0 \uC8FC\uBB38\uC744 \uCC98\uB9AC\uD558\uC2DC\uBA74 \uC804\uC2DC
-      \uBAA8\uB4C8\uC774 \uC9C0\uAE09\uB429\uB2C8\uB2E4."
-    clip: {fileID: 8300000, guid: 1b08c8631a5ab4f4c8c8c1d2454e1a72, type: 3}
+    clip: {fileID: 8300000, guid: 1e26cf7fa0b7a4cd89c381a9c683c1bb, type: 3}
     pauseAfter: 0
     skipPlayback: 0

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: R01_Size
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 3
+  stage: 5
+  shipCount: 1
+  identical: 0
+  round: 1
+  orderId: R01
+  title: SIZE CHECK
+  request: "\uB450 \uB098\uBB34 \uC0C1\uC790 \uC911 \uAC00\uC7A5 \uBB34\uAC70\uC6B4
+    \uC0C1\uD488\uC744 \uD3EC\uC7A5\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: 
+  rule: 2
+  minimumItems: 1
+  maximumItems: 1
+  targetUnits: 0
+  shuffle: 1
+  showEmptyGraphic: 0
+  products:
+  - objectId: WOOD_LARGE
+    prefab: {fileID: 5189523944078562166, guid: 38e2b6cd46f74439283ca5c4dbe5ccae, type: 3}
+    units: 0
+    profile: {fileID: 11400000, guid: 214bef5395ded4bc793ddb7cda54b506, type: 2}
+    movementRatio: 1
+    displayName: "\uD070 \uB098\uBB34 \uC0C1\uC790"
+    materialName: wood
+  - objectId: WOOD_SMALL
+    prefab: {fileID: 1117685486032715026, guid: 3880f9f5a507a40dfa2b7f26244d48f6, type: 3}
+    units: 0
+    profile: {fileID: 11400000, guid: 50b729c2af65344e2978ea0d07edfb11, type: 2}
+    movementRatio: 0.45
+    displayName: "\uC791\uC740 \uB098\uBB34 \uC0C1\uC790"
+    materialName: wood

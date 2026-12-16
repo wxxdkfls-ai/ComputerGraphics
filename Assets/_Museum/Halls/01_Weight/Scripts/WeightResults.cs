@@ -43,6 +43,14 @@ namespace MuseumOfLies.Weight
         public string firstConfirmedProduct;
         public bool hasActiveDecisionTime;
         public float activeDecisionSeconds;
+        // ROUND 방식 (알고 있는 것 vs 직접 느낀 것)
+        public int round;
+        public string title;
+        public string[] productSpecs;          // "A|큰 나무 상자|wood|0.22m|WP_R1_LargeWood|gain0.95"
+        public bool hasInitialChoice;
+        public string initialChoice, initialLabel, finalChoice, finalLabel;
+        public bool changedChoice;
+        public float initialSeconds = -1f, compareSeconds = -1f;
     }
 
     [Serializable]
@@ -53,7 +61,7 @@ namespace MuseumOfLies.Weight
         public float workingSeconds, activeWorkSeconds;
         public bool hasActiveWorkTime;
         public bool completed;
-        public string completionStatus = "in_progress", experienceDifference = "미응답", experienceFeeling = "미응답", experienceMagnitude = "미응답", experienceNatural = "미응답", experienceBugLike = "미응답";
+        public string completionStatus = "in_progress", experienceDifference = "미응답", experienceFeeling = "미응답", experienceMagnitude = "미응답", experienceNatural = "미응답", experienceBugLike = "미응답", trustBasis = "미응답";
         public int productsInspected, totalLifts, resets;
         public List<WeightOrderResult> orders = new();
     }

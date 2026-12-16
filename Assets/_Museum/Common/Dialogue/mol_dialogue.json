@@ -9,18 +9,14 @@
       "cooldown": 0,
       "lines": [
         "무게 체험관에 오신 것을 환영합니다.",
-        "전시물을 안전하게 운송하기 위해서는 정확한 무게 정보가 필요합니다.",
-        "귀하께서 직접 상품의 무게를 감별해 주시겠습니다.",
-        "상품을 들어 올려 무게를 비교하고, 주문서에 알맞은 상품을 선택해 주십시오.",
-        "모든 주문을 처리하시면 전시 모듈이 지급됩니다."
+        "귀하께서는 상품의 무게를 감별하고 포장하는 작업을 담당하시게 됩니다.",
+        "INSPECTOR 버튼을 눌러 작업을 시작해 주십시오."
       ],
       "profile": "N",
       "voiceFiles": [
         "ue_weight_intro_0.wav",
         "ue_weight_intro_1.wav",
-        "ue_weight_intro_2.wav",
-        "ue_weight_intro_3.wav",
-        "ue_weight_intro_4.wav"
+        "ue_weight_intro_2.wav"
       ]
     },
     {
@@ -31,15 +27,13 @@
       "canSkip": true,
       "cooldown": 0,
       "lines": [
-        "모든 감별 작업이 완료되었습니다.",
-        "필요한 기록이 정상적으로 수집되었습니다.",
+        "귀하의 판단이 저장되었습니다.",
         "전시 모듈을 수령해 주십시오."
       ],
       "profile": "S",
       "voiceFiles": [
         "ue_weight_complete_0.wav",
-        "ue_weight_complete_1.wav",
-        "ue_weight_complete_2.wav"
+        "ue_weight_complete_1.wav"
       ]
     },
     {
@@ -991,18 +985,22 @@
       "cooldown": 0,
       "profile": "S",
       "lines": [
-        "상품의 무게를 비교하셨던 것을 기억하십니까?",
-        "사실 저희는 각 상품에 서로 다른 중력값을 적용했습니다.",
+        "상품의 무게를 감별하셨던 것을 기억하십니까?",
+        "저희는 상품의 크기와 재질에 관계없이 무게를 설정했습니다.",
+        "금속보다 나무를, 나무보다 스티로폼을 무겁게 설정할 수도 있었지요.",
         "하지만 현실에서 귀하가 쥐고 있던 컨트롤러의 무게는 변하지 않았습니다.",
-        "저희에게 필요했던 것은 상품의 무게가 아니었습니다.",
-        "그 무게를 판단하는 귀하의 감각이었습니다. [0.8]"
+        "사실 저희는 모든 상품의 무게를 이미 알고 있었습니다.",
+        "귀하에게 감별을 요청할 필요는 없었습니다.",
+        "저희가 알고 싶었던 것은 귀하가 무엇을 믿는가였습니다. [0.8]"
       ],
       "voiceFiles": [
         "ue_truth_weight_0.wav",
         "ue_truth_weight_1.wav",
         "ue_truth_weight_2.wav",
         "ue_truth_weight_3.wav",
-        "ue_truth_weight_4.wav"
+        "ue_truth_weight_4.wav",
+        "ue_truth_weight_5.wav",
+        "ue_truth_weight_6.wav"
       ]
     },
     {
@@ -1244,6 +1242,147 @@
       "voiceFiles": [
         "ue_misunderstanding_0.wav",
         "ue_misunderstanding_1.wav"
+      ]
+    },
+    {
+      "id": "weight_r1_ask",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "들어 보기 전에 어떤 상품이 가장 무거울 것 같습니까?"
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r1_ask_0.wav"
+      ]
+    },
+    {
+      "id": "weight_r1_go",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "이제 상품을 직접 들어 올려 무게를 감별해 주십시오.",
+        "가장 무겁다고 판단되는 상품을 포장 상자에 넣어 주십시오."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r1_go_0.wav",
+        "ue_weight_r1_go_1.wav"
+      ]
+    },
+    {
+      "id": "weight_r1_done",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "감별 결과가 등록되었습니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "ue_weight_r1_done_0.wav"
+      ]
+    },
+    {
+      "id": "weight_r2_ask",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "다음 상품입니다.",
+        "어떤 상품이 가장 무거울 것 같습니까?"
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r2_ask_0.wav",
+        "ue_weight_r2_ask_1.wav"
+      ]
+    },
+    {
+      "id": "weight_r2_go",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "직접 비교한 후 가장 무거운 상품을 포장해 주십시오."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r2_go_0.wav"
+      ]
+    },
+    {
+      "id": "weight_r2_done",
+      "kind": "Instruction",
+      "priority": 2,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "기록되었습니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "ue_weight_r2_done_0.wav"
+      ]
+    },
+    {
+      "id": "weight_r3_ask",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "마지막 주문입니다.",
+        "어떤 상품이 가장 무거울 것 같습니까?"
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r3_ask_0.wav",
+        "ue_weight_r3_ask_1.wav"
+      ]
+    },
+    {
+      "id": "weight_r3_go",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "세 상품을 직접 비교하고 가장 무겁다고 판단되는 상품을 포장해 주십시오."
+      ],
+      "profile": "G",
+      "voiceFiles": [
+        "ue_weight_r3_go_0.wav"
+      ]
+    },
+    {
+      "id": "weight_end",
+      "kind": "Main",
+      "priority": 3,
+      "maxPlay": 0,
+      "canSkip": true,
+      "cooldown": 0,
+      "lines": [
+        "모든 감별 작업이 완료되었습니다."
+      ],
+      "profile": "S",
+      "voiceFiles": [
+        "ue_weight_end_0.wav"
       ]
     }
   ]

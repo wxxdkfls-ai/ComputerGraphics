@@ -11,42 +11,53 @@ using UnityEngine.InputSystem;
 namespace MuseumOfLies.Weight
 {
     /// <summary>
-    /// 01. 무게를 팝니다 — SENSATION DEPARTMENT (기획서 01). 팀원 프로토타입(WeightCube의 이동 비율·슬롯 도킹)을 유지하고
-    /// 진행을 기획서 단계로 재구성: 직원 등록 → 튜토리얼 → 기본 감별 → 일반 주문 001·002 → 특수 상품 003 → 최종 정렬 004
-    /// → 경험 확인 2문항 → 업무 기록표 발급 → 관람 완료.
-    /// 핵심 원리: 상품마다 실제 손의 수직 이동을 따라오는 비율(movementRatio)만 다르다. 실제 추적·XR Origin은 바꾸지 않는다.
-    /// 무게 수치·정답은 보여 주지 않으며, 주관적 판단을 성공/실패로 판정하지 않는다 (업무 조건만 확인).
+    /// 01. 무게를 팝니다 — 3라운드 감별·포장 업무 (2026-12 수정).
+    /// 연구 질문: "알고 있는 것과 직접 느끼는 것이 다를 때, 인간은 무엇을 믿는가?"
+    /// INSPECTOR 버튼 → 상품 즉시 등장 → 들어 보기 전 최초 판단(잡기 잠김) → 잡기 활성화 → 직접 비교
+    /// → 가장 무겁다고 판단한 상품을 포장 상자에 넣고 손을 놓으면 최종 판단 → 포장 효과 → 다음 라운드 자동 등장
+    /// → 3라운드 후 판단 기준 질문 → 전시 모듈.
+    /// 무게 체감은 기존 WeightCube + WeightProfile(이동 비율·들기 저항·속도·관성·햅틱·소리)을 그대로 쓴다. 시각 재질과 무게 설정은 독립.
+    /// 정답/오답은 표시하지 않으며 어떤 상품을 골라도 정상 처리한다.
     /// </summary>
     public sealed class WeightGame : MonoBehaviour
     {
-        public enum State { Entering, Introduction, Tutorial, WaitingForInbound, Arriving, Inspecting, ReadyToShip, Shipping, OrderCompleted, ShiftCompleted, ExperienceReview, RecordIssued, ReturningToHall, Exited }
+        public enum State { Entering, Introduction, Predicting, Comparing, Packing, ShiftCompleted, ExperienceReview, RecordIssued, ReturningToHall, Exited }
 
-        [Header("Orders (Tutorial, Basic, Standard ×2, Special, Final)")]
+        [Header("Rounds (ROUND 01 크기 · ROUND 02 재질 · ROUND 03 복합)")]
         public WeightOrderData[] orders;
-        [Tooltip("GAME MODE(false, 위치 무작위): 시각·청각·햅틱·관성·환경 반응을 모두 적용. RESEARCH MODE(true, 위치 역균형): 시각·청각·햅틱·관성·환경 반응을 모두 적용. RESEARCH MODE(true): 기준 프로필의 단서를 모두 동일하게 두고 한 변수만 바꾼다")]
+        [Tooltip("GAME(false): 상품 프로필의 모든 단서 적용. RESEARCH(true): 기준 프로필에서 한 변수만 상품 값으로 바꾼다")]
         public bool researchMode;
         public WeightProfile researchBaseline;
         public WeightResearchVariable researchVariable = WeightResearchVariable.MovementGain;
         [Header("Environment reaction")]
-        [Tooltip("작업대 상판·검사대 — 무거운 상품을 내려놓으면 미세하게 흔들린다 (카메라는 움직이지 않음)")]
+        [Tooltip("작업대 상판 — 무거운 상품을 내려놓으면 미세하게 흔들린다 (카메라는 움직이지 않음)")]
         public Transform[] benchParts;
+        [Tooltip("라운드마다 상품 위치(A·B·C)를 섞는다")]
+        public bool shufflePositions = true;
         [Min(0)] public int shuffleSeed;
-        [Min(0.1f)] public float orderTransition = 1.6f;
+        [Header("Timing")]
+        [Tooltip("포장 상자 뚜껑이 닫히는 시간 (s)")]
+        [Min(0.1f)] public float packCloseSeconds = 0.35f;
+        [Tooltip("포장 상자가 배송 장치로 들어가는 시간 (s)")]
+        [Min(0.1f)] public float packTravelSeconds = 0.9f;
+        [Tooltip("포장이 끝난 뒤 다음 라운드 상품이 나타날 때까지 (s)")]
+        [Min(0f)] public float nextRoundDelay = 0.25f;
         public float exitHoldSeconds = 2f;
 
         [Header("Stations")]
         public WeightSlot[] homes = new WeightSlot[3];       // A, B, C on the inspection table
-        public WeightSlot inspectSlot;                       // tutorial target + basic inspection slot
-        public WeightSlot shipSlot;                          // single shipping slot
-        public WeightSlot[] rankSlots = new WeightSlot[3];   // LIGHT, MEDIUM, HEAVY
-        public Transform inboundOutlet;                      // products leave the inbound machine here
+        [Tooltip("포장 상자 = 최종 판단 제출 (상자 안에서 손을 놓았을 때만)")]
+        public WeightSlot packSlot;
         public Transform shippingBox, boxLid;
         public Vector3 shipTravel = new Vector3(0.75f, 0f, 0f);
         public Collider[] supportSurfaces;
         public Transform stock;
 
         [Header("Devices")]
-        public PhysicalButton inboundButton, inspectButton, shipButton, resetButton;
+        [Tooltip("노란 INSPECTOR 버튼 — 작업 시작")]
+        public PhysicalButton inspectorButton;
+        [Tooltip("빨간 RESET — 상품을 A·B·C 자리로 복구 (판단은 유지)")]
+        public PhysicalButton resetButton;
         public WeightUI ui;
         public InstructionPanel intro;
         public ChoicePanel choice;
@@ -55,9 +66,8 @@ namespace MuseumOfLies.Weight
         public TMP_FontAsset labelFont;
 
         [Header("Audio")]
-        public AudioSource sfx, pa;
-        public AudioClip voWelcome, voTutorial, voBasic, voBasicDone, voOrder, voSpecial, voFinal, voEnd, voCheck;
-        public AudioClip arrivalClip, scanClip, shipClip, conveyorClip, completeClip, denyClip;
+        public AudioSource sfx;
+        public AudioClip arrivalClip, scanClip, packClip, shipClip, conveyorClip;
 
         [Header("Hand visual follows the held product (render-only controller models)")]
         public bool correctHandVisuals = true;
@@ -67,33 +77,27 @@ namespace MuseumOfLies.Weight
 
         public State CurrentState { get; private set; } = State.Entering;
         public bool Cleaning { get; private set; }
+        public int RoundIndex => orderIndex;
 
         readonly List<WeightCube> products = new();
         Bounds[] supports;
         WeightSessionResult session;
         WeightOrderResult record;
         System.Random random;
-        int orderIndex = -1, specialCounter;
-        float shiftStarted, orderStarted, inspectStarted, exitHold;
-        float activeDecisionSeconds;
+        int orderIndex = -1;
+        float shiftStarted, roundStarted, compareStarted, exitHold;
         Vector3 leftAtRest, rightAtRest, boxRest;
         Quaternion lidRest;
-        bool leftAligned, rightAligned, ready, warnedUninspected;
+        bool leftAligned, rightAligned, ready;
         string task = "";
-        ExperienceLog experience;
         ExperimentLogger logger;
         InputAction exitAction;
 
-        struct ExperienceLog { public string difference, feeling, magnitude, natural, buglike; }
-
-        static readonly string[] DifferenceOptions = { "느꼈다", "조금 느꼈다", "느끼지 못했다" };
-        static readonly string[] ScaleOptions = { "1", "2", "3", "4", "5" };
-        static readonly string[] BugOptions = { "그렇다", "조금 그렇다", "아니다" };
-        static readonly string[] FeelingOptions = { "무겁거나 저항감이 느껴졌다", "움직임이 느리거나 어색하게 느껴졌다", "별다른 차이를 느끼지 못했다", "기타 / 응답하지 않음" };
+        public static readonly string[] TrustOptions = { "기존에 알고 있던 지식", "직접 들어 올렸을 때의 느낌", "두 가지를 종합한 판단", "잘 모르겠다" };
+        static readonly string[] Letters = { "A", "B", "C" };
 
         WeightOrderData Order => orders[orderIndex];
-        WeightStage Stage => Order.stage;
-        bool Grabbable => CurrentState is State.Tutorial or State.Inspecting or State.ReadyToShip;
+        bool Grabbable => CurrentState == State.Comparing;
 
         // ───────────────────────── lifecycle ─────────────────────────
 
@@ -117,11 +121,9 @@ namespace MuseumOfLies.Weight
             if (boxLid) lidRest = boxLid.localRotation;
             benchRest = benchParts == null ? new Vector3[0] : benchParts.Select(b => b ? b.localPosition : Vector3.zero).ToArray();
             if (intro && intro.primaryButton) intro.primaryButton.Button.onClick.AddListener(StartShift);
-            inboundButton.Pressed += OnInbound;
-            inspectButton.Pressed += OnInspectConfirm;
-            shipButton.Pressed += Ship;
-            resetButton.Pressed += OnReset;
-            if (recordUnit) { recordUnit.Idle(); recordUnit.completeButton.Pressed += FinishVisit; recordUnit.Printed += () => { }; }
+            if (inspectorButton) inspectorButton.Pressed += StartShift;
+            if (resetButton) resetButton.Pressed += OnReset;
+            if (recordUnit) { recordUnit.Idle(); recordUnit.completeButton.Pressed += FinishVisit; }
             ready = true;
             EnterIntroduction();
         }
@@ -133,7 +135,7 @@ namespace MuseumOfLies.Weight
             exitAction?.Dispose();
         }
 
-        // ───────────────────────── ZONE A — registration ─────────────────────────
+        // ───────────────────────── 입장 ─────────────────────────
 
         void EnterIntroduction()
         {
@@ -143,32 +145,33 @@ namespace MuseumOfLies.Weight
             {
                 intro.Show(true);
                 intro.SetContent("THE MUSEUM OF LIES · EXHIBITION 01 / WEIGHT",
-                    "WEIGHT DISTRIBUTION DEPARTMENT\n무게 유통 부서에 오신 것을 환영합니다",
-                    "왜   마지막 전시에 필요한 상품의 무게 정보를 기록합니다.\\n" +
-                    "할 일   주문서 확인 → 입고 버튼 → 상품을 들어 무게 비교 → 배송 위치에 놓고 배송 버튼.\\n" +
+                    "WEIGHT DISTRIBUTION DEPARTMENT\n상품 무게 감별 · 포장 업무",
+                    "왜   주문 상품의 무게를 감별해 포장합니다.\\n" +
+                    "할 일   들어 보기 전에 가장 무거울 상품 선택 → 직접 들어 비교 → 가장 무거운 상품을 포장 상자에 넣기 (3회)\\n" +
                     "조작   그립 = 상품 잡기 · 트리거/손 = 버튼 · B/Y 2초 = 중단\\n" +
-                    "종료   모든 주문과 마지막 질문을 마치면 기록이 저장됩니다.\\n" +
+                    "종료   세 주문을 마치고 마지막 질문에 답하면 기록이 저장됩니다.\\n" +
                     "획득   01 / WEIGHT 전시 모듈",
-                    MuseumPalette.Weight, "업무 시작  START SHIFT");
+                    MuseumPalette.Weight, "INSPECTOR  작업 시작");
             }
-            SetButtons(false, false, false, false);
-            task = "업무 시작 버튼을 눌러 주십시오.";
-            // Welcome is provided by the shared M.O.L. dialogue system.
+            if (inspectorButton) inspectorButton.SetInteractable(true);
+            if (resetButton) resetButton.SetInteractable(false);
+            task = "노란색 INSPECTOR 버튼을 눌러 작업을 시작해 주십시오.";
             Refresh();
         }
 
+        /// <summary>INSPECTOR 버튼 (또는 안내 패널 버튼) — 첫 라운드 상품이 즉시 작업대에 나타난다.</summary>
         public void StartShift()
         {
             if (!ready || CurrentState != State.Introduction) return;
             if (intro) intro.Show(false);
-            DialogueManager.StopAll();
+            if (inspectorButton) inspectorButton.SetInteractable(false);
             random = shuffleSeed == 0 ? new System.Random() : new System.Random(shuffleSeed);
             session = new WeightSessionResult
             {
                 participantId = Guid.NewGuid().ToString("N"),
                 museumVisitId = MuseumSession.VisitId,
                 mode = researchMode ? "Research" : "Visitor",
-                totalOrders = orders.Count(o => o.stage != WeightStage.Tutorial),
+                totalOrders = orders.Length,
                 hasActiveWorkTime = true
             };
             WeightResults.Publish(session);
@@ -176,129 +179,169 @@ namespace MuseumOfLies.Weight
             try { logger ??= new ExperimentLogger("Weight", researchMode ? "Research" : "Visitor"); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning($"Weight CSV unavailable: {e.Message}", this); }
             Write("shift_start", $"{{\"participant\":\"{session.participantId}\",\"mode\":\"{session.mode}\"}}");
-            BeginOrder(0);
+            Play(scanClip);
+            BeginRound(0);
         }
 
-        // ───────────────────────── orders ─────────────────────────
+        // ───────────────────────── 라운드 ─────────────────────────
 
-        void BeginOrder(int index)
+        void BeginRound(int index)
         {
             ClearStock();
-            orderIndex = index;
-            warnedUninspected = false;
-            record = new WeightOrderResult { participantId = session.participantId, orderId = Order.orderId, stage = Stage.ToString(), decisionTime = -1f };
-            orderStarted = Time.unscaledTime;
-            inspectStarted = activeDecisionSeconds = 0f;
             ResetBox();
-            if (Stage == WeightStage.Tutorial)
+            orderIndex = index;
+            record = new WeightOrderResult
             {
-                CurrentState = State.Tutorial;
-                SpawnProducts(false);
-                task = "연습 상품을 들어 올린 뒤 노란 표시 위치에 놓으세요.";
-                Say(voTutorial);
-            }
-            else
-            {
-                CurrentState = State.WaitingForInbound;
-                task = "파란색 입고 버튼을 눌러 주십시오.";
-                Say(Stage == WeightStage.Basic ? voBasic : Stage == WeightStage.Special ? voSpecial : Stage == WeightStage.Final ? voFinal : voOrder);
-            }
+                participantId = session.participantId, orderId = Order.orderId, stage = Order.stage.ToString(),
+                round = Order.round > 0 ? Order.round : index + 1, title = Order.title, decisionTime = -1f
+            };
+            roundStarted = Time.unscaledTime;
+            compareStarted = 0f;
+            SpawnProducts();
+            Play(arrivalClip);
+            CurrentState = State.Predicting;
+            task = "들어 보기 전에 어떤 상품이 가장 무거울 것 같습니까?";
+            DialogueManager.Play($"weight_r{record.round}_ask");   // 음성 · 상품 · 선택 화면이 동시에
+            AskPrediction();
             Refresh();
         }
 
-        void OnInbound()
+        /// <summary>상품은 입고 대기 없이 바로 A·B·C에 놓인다. 2개면 A·C(간격 확보), 3개면 A·B·C.</summary>
+        void SpawnProducts()
         {
-            if (CurrentState != State.WaitingForInbound) return;   // no duplicate stock
-            SpawnProducts(true);
-            CurrentState = State.Arriving;
-            task = "상품 입고 중…";
-            Play(conveyorClip); Play(arrivalClip);
-            Refresh();
-        }
-
-        /// <summary>Products leave the inbound outlet and slide to A/B/C. Identical products get their movement ratios shuffled over positions.</summary>
-        void SpawnProducts(bool fromOutlet)
-        {
-            var items = Order.products.ToArray();
-            int[] pos = Enumerable.Range(0, items.Length).ToArray();
-            if (Order.identical || Order.shuffle)
+            var items = Order.products;
+            int[] slots = items.Length == 2 ? new[] { 0, 2 } : Enumerable.Range(0, Mathf.Min(items.Length, 3)).ToArray();
+            int[] order = Enumerable.Range(0, slots.Length).ToArray();
+            if (shufflePositions) for (int i = order.Length - 1; i > 0; i--) { int j = random.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            var specs = new List<string>();
+            for (int i = 0; i < slots.Length; i++)
             {
-                if (researchMode && Order.identical)
-                {
-                    // counterbalance: rotate the assignment by the number of identical orders already run
-                    int shift = (specialCounter++) % items.Length;
-                    pos = pos.Select(i => (i + shift) % items.Length).ToArray();
-                }
-                else for (int i = pos.Length - 1; i > 0; i--) { int j = random.Next(i + 1); (pos[i], pos[j]) = (pos[j], pos[i]); }
-            }
-            string[] letters = { "A", "B", "C" };
-            var placement = new string[items.Length];
-            for (int i = 0; i < items.Length; i++)
-            {
-                var item = items[i];
-                int slot = pos[i];
+                var item = items[order[i]];
+                int slot = slots[i];
                 var cube = Instantiate(item.prefab, stock);
-                cube.transform.position = fromOutlet && inboundOutlet ? inboundOutlet.position + Vector3.up * cube.halfSize.y : homes[slot].transform.position + Vector3.up * (cube.halfSize.y + 0.05f);
-                string label = Stage == WeightStage.Tutorial ? "PRACTICE" : letters[slot];
+                string label = Letters[i];   // 왼쪽부터 A, B, C
                 var profile = ResolveProfile(item);
-                cube.Initialize(this, $"{Order.orderId}_{label}", 0, profile, homes[slot], true);
+                cube.Initialize(this, $"R{record.round}_{label}_{item.objectId}", 0, profile, homes[slot], false);
                 cube.Label = label;
+                cube.objectName = string.IsNullOrEmpty(item.displayName) ? item.objectId : item.displayName;
                 AttachLabel(cube, label);
                 products.Add(cube);
-                placement[slot] = $"{label}:{item.objectId}:{profile.name}:{profile.Gain:0.00}";
+                specs.Add($"{label}|{cube.objectName}|{item.materialName}|{cube.halfSize.x * 2f:0.00}m|{profile.name}|gain{profile.Gain:0.00}|lift{profile.Lift:0.00}|speed{profile.Speed:0.0}");
             }
-            record.initialPlacement = placement.Where(x => x != null).ToArray();
-            Write("inbound", JsonUtility.ToJson(record));
+            record.productSpecs = specs.ToArray();
+            record.initialPlacement = record.productSpecs;
+            Write("round_start", JsonUtility.ToJson(record));
         }
 
+        string Name(WeightCube c) => c ? $"{c.Label} · {c.objectName}" : "";
+
+        void AskPrediction()
+        {
+            if (!choice) { OnPrediction(-1); return; }
+            if (choice.skipButton) choice.skipButton.gameObject.SetActive(false);   // 최초 판단은 건너뛰지 않는다
+            var options = products.Select(Name).ToArray();
+            choice.Ask($"ROUND {record.round:00} / {orders.Length:00}  ·  {Order.title}", "들어 보기 전에\n어떤 상품이 가장 무거울 것 같습니까?", options, OnPrediction);
+        }
+
+        void OnPrediction(int i)
+        {
+            if (CurrentState != State.Predicting) return;
+            if (choice && choice.skipButton) choice.skipButton.gameObject.SetActive(true);
+            var picked = i >= 0 && i < products.Count ? products[i] : null;
+            record.hasInitialChoice = picked;
+            record.initialChoice = picked ? picked.ObjectId : null;
+            record.initialLabel = picked ? Name(picked) : null;
+            record.initialSeconds = Time.unscaledTime - roundStarted;
+            Write("initial_choice", $"{{\"round\":{record.round},\"product\":\"{record.initialChoice}\",\"seconds\":{record.initialSeconds:0.00}}}");
+            CurrentState = State.Comparing;
+            compareStarted = Time.unscaledTime;
+            if (resetButton) resetButton.SetInteractable(true);
+            task = "상품을 직접 들어 올려 무게를 감별해 주십시오.\n가장 무겁다고 판단되는 상품을 포장 상자에 넣어 주십시오.";
+            DialogueManager.Play($"weight_r{record.round}_go");
+            Refresh();
+        }
+
+        /// <summary>상품이 슬롯에 자리 잡았을 때 (WeightCube). 포장 상자에 자리 잡은 경우만 = 손을 놓아 상자 안에 넣은 경우 → 최종 판단.</summary>
         internal void OnSettled(WeightCube cube)
         {
-            if (CurrentState == State.Arriving && products.All(x => x.Settled))
-            {
-                CurrentState = State.Inspecting;
-                inspectStarted = Time.unscaledTime;
-                task = Stage switch
-                {
-                    WeightStage.Basic => "두 상품을 직접 들어 보고, 더 무겁게 느껴지는 상품을 감별 슬롯에 놓으세요.",
-                    WeightStage.Final => "세 상품을 들어 보고 LIGHT · MEDIUM · HEAVY 순서로 배송 상자에 놓으세요.",
-                    _ => "상품을 직접 들어 올려 비교해 주십시오."
-                };
-            }
-            if (record != null && record.decisionTime < 0f && cube.Slot && cube.Slot != cube.Home && CurrentState != State.Arriving)
-            {
-                record.firstSelectedObject = cube.ObjectId;
-                record.decisionTime = Time.unscaledTime - inspectStarted;
-            }
-            if (cube.Slot && cube.Slot != cube.Home && !AllInspected && !warnedUninspected && Stage != WeightStage.Tutorial)
-            {
-                warnedUninspected = true;
-                Say(voCheck);   // "상품을 직접 확인해 주십시오."
-            }
-            if (Stage == WeightStage.Basic && cube.Slot == inspectSlot) Play(scanClip);
-            UpdateReadiness();
+            if (CurrentState == State.Comparing && packSlot && cube.Slot == packSlot && !cube.Held) Submit(cube);
+            else Refresh();
         }
 
-        /// <summary>GAME: the product's own profile. RESEARCH: the baseline with ONE variable taken from it.</summary>
+        void Submit(WeightCube cube)
+        {
+            CurrentState = State.Packing;   // 중복 제출 방지: 이 시점부터 잡기·도킹 불가
+            if (resetButton) resetButton.SetInteractable(false);
+            foreach (var p in products) if (p != cube && p.Held) p.Cancel();
+            record.finalChoice = cube.ObjectId;
+            record.finalLabel = Name(cube);
+            record.changedChoice = record.hasInitialChoice && record.initialChoice != record.finalChoice;
+            record.compareSeconds = compareStarted > 0f ? Time.unscaledTime - compareStarted : -1f;
+            record.firstSelectedObject = record.initialChoice;
+            record.decisionTime = record.compareSeconds;
+            CompleteOrder(cube);
+            Play(packClip);
+            if (record.round < orders.Length) DialogueManager.Play($"weight_r{record.round}_done");
+            task = "포장 완료 — 감별 결과가 등록되었습니다.";
+            Refresh();
+            StartCoroutine(PackAndNext(cube));
+        }
+
+        void CompleteOrder(WeightCube chosen)
+        {
+            record.orderCompleted = true;
+            record.orderSeconds = Time.unscaledTime - roundStarted;
+            record.inspectionSeconds = record.compareSeconds;
+            record.selectedProducts = new[] { chosen.ObjectId };
+            record.selectedGains = new[] { chosen.movementRatio };
+            record.deliveredObjectIds = record.selectedProducts;
+            record.resetCount = products.Sum(p => p.ResetCount);
+            record.products = Snapshot();
+            record.hasActiveDecisionTime = record.compareSeconds >= 0f && record.products.All(p => p.trackingValid);
+            record.activeDecisionSeconds = Mathf.Max(0f, record.compareSeconds);
+            session.orders.Add(record);
+            session.deliveries++;
+            session.workingSeconds = Time.unscaledTime - shiftStarted;
+            MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
+            Write("order_completed", JsonUtility.ToJson(record));
+        }
+
+        /// <summary>포장 효과: 뚜껑이 닫히고 상자가 배송 장치로 들어간다 → 확인 버튼 없이 다음 라운드.</summary>
+        IEnumerator PackAndNext(WeightCube chosen)
+        {
+            if (chosen) chosen.transform.SetParent(shippingBox, true);
+            if (shippingBox)
+            {
+                float t = 0f;
+                while (t < packCloseSeconds) { t += Time.deltaTime; if (boxLid) boxLid.localRotation = Quaternion.Slerp(lidRest, Quaternion.identity, t / packCloseSeconds); yield return null; }
+                Play(shipClip); Play(conveyorClip);
+                t = 0f;
+                var from = shippingBox.localPosition;
+                while (t < packTravelSeconds) { t += Time.deltaTime; shippingBox.localPosition = Vector3.Lerp(from, boxRest + shipTravel, Mathf.SmoothStep(0f, 1f, t / packTravelSeconds)); yield return null; }
+            }
+            yield return new WaitForSecondsRealtime(nextRoundDelay);
+            if (orderIndex + 1 < orders.Length) BeginRound(orderIndex + 1);
+            else EndShift(true);
+        }
+
+        /// <summary>GAME: 상품 자체 프로필. RESEARCH: 기준 프로필에서 한 변수만.</summary>
         WeightProfile ResolveProfile(WeightOrderData.Product item)
         {
             var p = item.profile ? item.profile : WeightProfile.FromLegacyRatio(item.movementRatio);
             return researchMode && researchBaseline ? WeightProfile.ResearchVariant(researchBaseline, p, researchVariable) : p;
         }
 
-        /// <summary>Called by a product when it lands (dock or drop). Bench tremble only for products on the inspection bench.</summary>
         internal void OnImpact(WeightCube cube, float strength)
         {
             if (!cube.Profile || cube.Profile.benchImpact <= 0f || benchParts == null || benchParts.Length == 0) return;
-            if (cube.Slot && cube.Slot.transform.IsChildOf(shippingBox)) return;   // the shipping platform reacts instead
+            if (cube.Slot && shippingBox && cube.Slot.transform.IsChildOf(shippingBox)) return;   // 포장 상자가 대신 눌린다
             benchAmp = Mathf.Max(benchAmp * Mathf.Exp(-benchT * 14f), cube.Profile.benchImpact * strength);
             benchT = 0f;
-            Write("impact", $"{{\"product\":\"{cube.ObjectId}\",\"class\":\"{cube.Profile.weightClass}\",\"strength\":{strength:0.00}}}");
         }
 
         Vector3[] benchRest;
         float benchAmp, benchT, boxSink, boxSinkVel;
 
-        /// <summary>Bench tremble (damped, ≤ 0.5 s) and shipping-platform press (spring toward the summed sink of products in the box).</summary>
         void UpdateEnvironment()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
@@ -310,11 +353,8 @@ namespace MuseumOfLies.Weight
                 for (int i = 0; i < benchParts.Length; i++) if (benchParts[i]) benchParts[i].localPosition = benchRest[i] + Vector3.up * y;
                 if (benchT > 0.5f) benchAmp = 0f;
             }
-            if (!shippingBox || !Grabbable) { boxSink = boxSinkVel = 0f; return; }
-            float target = 0f;
-            foreach (var slot in rankSlots.Append(shipSlot))
-                if (slot && slot.gameObject.activeInHierarchy && slot.Product && slot.Product.Settled && slot.Product.Profile) target += slot.Product.Profile.platformSink;
-            target = Mathf.Min(target, 0.04f);
+            if (!shippingBox || CurrentState == State.Packing) { boxSink = boxSinkVel = 0f; return; }
+            float target = packSlot && packSlot.Product && packSlot.Product.Settled && packSlot.Product.Profile ? Mathf.Min(packSlot.Product.Profile.platformSink, 0.04f) : 0f;
             boxSinkVel += ((target - boxSink) * 420f - boxSinkVel * 16f) * dt;
             boxSink += boxSinkVel * dt;
             shippingBox.localPosition = boxRest + Vector3.down * boxSink;
@@ -322,150 +362,11 @@ namespace MuseumOfLies.Weight
 
         internal void OnInspected(WeightCube cube)
         {
-            Play(scanClip);
             Write("inspected", $"{{\"product\":\"{cube.ObjectId}\",\"ratio\":{cube.movementRatio:0.00}}}");
-            UpdateReadiness();
-        }
-
-        bool AllInspected => products.All(p => p.Inspected);
-
-        /// <summary>Objective work conditions only (quantity, slots, required inspection) — never the "right" weight.</summary>
-        void UpdateReadiness()
-        {
-            if (!(CurrentState is State.Tutorial or State.Inspecting or State.ReadyToShip)) { Refresh(); return; }
-            bool holds = products.Any(p => p.Held);
-            bool ok;
-            switch (Stage)
-            {
-                case WeightStage.Tutorial:
-                case WeightStage.Basic:
-                    ok = !holds && AllInspected && inspectSlot.Product && inspectSlot.Product.Settled;
-                    inspectButton.SetInteractable(ok);
-                    task = ok ? "노란색 감별 버튼을 눌러 주십시오." : !AllInspected ? (Stage == WeightStage.Tutorial ? "연습 상품을 손으로 들어 올려 잠시 들고 있어 보세요." : "두 상품을 모두 직접 들어 보세요.") :
-                        Stage == WeightStage.Tutorial ? "노란 표시 위치에 내려놓으세요." : "더 무겁게 느껴지는 상품을 감별 슬롯에 놓으세요.";
-                    break;
-                case WeightStage.Final:
-                    ok = !holds && AllInspected && rankSlots.All(s => s.Product && s.Product.Settled);
-                    if (ok) CurrentState = State.ReadyToShip; else if (CurrentState == State.ReadyToShip) CurrentState = State.Inspecting;
-                    shipButton.SetInteractable(ok);
-                    task = ok ? "초록색 배송 버튼을 눌러 주십시오." : !AllInspected ? "세 상품을 모두 직접 들어 비교해 주십시오." : "배송 상자의 세 칸을 모두 채워 주십시오.";
-                    break;
-                default:
-                    ok = !holds && AllInspected && shipSlot.Product && shipSlot.Product.Settled;
-                    if (ok) CurrentState = State.ReadyToShip; else if (CurrentState == State.ReadyToShip) CurrentState = State.Inspecting;
-                    shipButton.SetInteractable(ok);
-                    task = ok ? "초록색 배송 버튼을 눌러 주십시오." : !AllInspected ? "두 상품의 무게를 비교해 주십시오." : "선택한 상품을 배송 상자에 넣어 주십시오.";
-                    break;
-            }
             Refresh();
         }
 
-        void OnInspectConfirm()
-        {
-            if (!(Stage is WeightStage.Tutorial or WeightStage.Basic) || !(CurrentState is State.Tutorial or State.Inspecting)) return;
-            if (!(AllInspected && inspectSlot.Product && inspectSlot.Product.Settled)) return;
-            Play(scanClip);
-            if (Stage == WeightStage.Tutorial)
-            {
-                Write("tutorial_complete", "{}");   // tutorial data is kept out of the session orders
-                task = "연습 완료.";
-            }
-            else
-            {
-                CompleteOrder(new[] { inspectSlot.Product });
-                Say(voBasicDone);
-                task = "기본 상품 감별 완료 — EMPLOYEE STATUS: ACTIVE";
-            }
-            CurrentState = State.OrderCompleted;
-            inspectButton.SetInteractable(false);
-            Refresh();
-            StartCoroutine(Next());
-        }
-
-        public void OnRepeatedLift()
-        {
-            if (Stage != WeightStage.Tutorial && (CurrentState is State.Inspecting or State.ReadyToShip))
-                DialogueManager.Play("weight_relift");
-        }
-
-        bool _twinAsked, _twinRecorded;
-        static readonly string[] TwinOptions = { "다시 확인하겠습니다", "그대로 제출합니다" };
-
-        /// <summary>서사 수정안 02 STEP 3 — 외형이 같은 두 상품(특수 주문)을 고르면 M.O.L.이 묻는다. 판단이 틀렸다고 하지 않는다. 그저 관찰한다.</summary>
-        void AskTwin()
-        {
-            record.firstConfirmedProduct = shipSlot.Product ? shipSlot.Product.ObjectId : null;
-            DialogueManager.Play("weight_twin_question");
-            choice.Ask("M.O.L. / WEIGHT CHECK", "선택하신 상품이 더 무겁게 느껴지셨습니까?\n최초 선택은 기록되었습니다.", TwinOptions, i =>
-            {
-                MuseumSession.SetRecord("Weight.twin_recheck", i == 0 ? "다시 확인" : i == 1 ? "그대로 제출" : "응답 없음");
-                Write("twin_question", $"{{\"answer\":{i}}}");
-                if (i == 0) { task = "상품을 다시 들어 본 뒤 배송 버튼을 눌러 주십시오."; Refresh(); }
-                else Ship();
-            });
-        }
-
-        public void Ship()
-        {
-            if (CurrentState != State.ReadyToShip) return;
-            if (Stage == WeightStage.Special && choice && !_twinAsked) { _twinAsked = true; AskTwin(); return; }
-            if (Stage == WeightStage.Special && !_twinRecorded)
-            {
-                _twinRecorded = true;
-                bool changed = !string.IsNullOrEmpty(record.firstConfirmedProduct) &&
-                               shipSlot.Product && record.firstConfirmedProduct != shipSlot.Product.ObjectId;
-                DialogueManager.Play(changed ? "weight_changed" : "weight_twin_record");
-            }
-            var chosen = Stage == WeightStage.Final ? rankSlots.Select(s => s.Product).ToArray() : new[] { shipSlot.Product };
-            CompleteOrder(chosen);   // record the final selection BEFORE any animation
-            CurrentState = State.Shipping;
-            shipButton.SetInteractable(false);
-            task = "배송 중…";
-            Play(shipClip); Play(conveyorClip);
-            StartCoroutine(ShipAnimation(chosen));
-            Refresh();
-        }
-
-        void CompleteOrder(WeightCube[] chosen)
-        {
-            record.orderCompleted = true;
-            record.orderSeconds = Time.unscaledTime - orderStarted;
-            record.inspectionSeconds = inspectStarted > 0f ? Time.unscaledTime - inspectStarted : 0f;
-            record.selectedProducts = chosen.Select(c => c.ObjectId).ToArray();
-            record.selectedGains = chosen.Select(c => c.movementRatio).ToArray();
-            record.deliveredObjectIds = record.selectedProducts;
-            if (Stage == WeightStage.Final) { record.perceivedOrder = record.selectedProducts; record.perceivedOrderGains = record.selectedGains; record.finalSortOrder = record.selectedProducts; }
-            record.resetCount = products.Sum(p => p.ResetCount);
-            record.products = Snapshot();
-            record.hasActiveDecisionTime = inspectStarted > 0f && record.products.All(p => p.trackingValid);
-            record.activeDecisionSeconds = activeDecisionSeconds;
-            session.orders.Add(record);
-            MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
-            session.deliveries++;
-            session.workingSeconds = Time.unscaledTime - shiftStarted;
-            Write("order_completed", JsonUtility.ToJson(record));
-        }
-
-        IEnumerator ShipAnimation(WeightCube[] chosen)
-        {
-            foreach (var c in chosen) if (c) { c.Cancel(); c.transform.SetParent(shippingBox, true); }
-            float t = 0f;
-            while (t < 0.4f) { t += Time.deltaTime; if (boxLid) boxLid.localRotation = Quaternion.Slerp(lidRest, Quaternion.identity, t / 0.4f); yield return null; }
-            t = 0f;
-            var from = shippingBox.localPosition;
-            while (t < 1.4f) { t += Time.deltaTime; shippingBox.localPosition = Vector3.Lerp(from, boxRest + shipTravel, Mathf.SmoothStep(0f, 1f, t / 1.4f)); yield return null; }
-            CurrentState = State.OrderCompleted;
-            task = "배송 완료 — SHIPPING COMPLETE";
-            Refresh();
-            yield return Next();
-        }
-
-        IEnumerator Next()
-        {
-            yield return new WaitForSecondsRealtime(orderTransition);
-            if (orderIndex + 1 < orders.Length) { BeginOrder(orderIndex + 1); yield break; }
-            EndShift(true);
-        }
+        public void OnRepeatedLift() { }   // 음성 안내 최소화 — 들어 올린 횟수만 기록
 
         void ResetBox()
         {
@@ -475,86 +376,60 @@ namespace MuseumOfLies.Weight
 
         void OnReset()
         {
-            // 상품 복구 (red) — puts every free product back at its A/B/C position. Never restarts the order.
             if (!Grabbable) return;
             int moved = 0;
             foreach (var p in products)
                 if (!p.Held && p.Slot != p.Home) { if (p.Home.Product && p.Home.Product != p) continue; p.ResetCount++; p.Dock(p.Home, true); moved++; }
             if (moved > 0) { session.resets += moved; Write("product_reset", $"{{\"moved\":{moved}}}"); }
-            UpdateReadiness();
+            Refresh();
         }
 
-        // ───────────────────────── end of shift / record ─────────────────────────
+        // ───────────────────────── 체험 종료 ─────────────────────────
 
         void EndShift(bool completed)
         {
             ClearStock();
             ResetBox();
-            SetButtons(false, false, false, false);
+            if (inspectorButton) inspectorButton.SetInteractable(false);
+            if (resetButton) resetButton.SetInteractable(false);
             session.completed = completed;
             session.completionStatus = completed ? "completed" : "exited";
             session.workingSeconds = Time.unscaledTime - shiftStarted;
             CurrentState = completed ? State.ShiftCompleted : State.Exited;
-            task = completed ? "금일 배정된 모든 주문이 처리되었습니다." : "업무가 중단되었습니다. 기록을 발급합니다.";
+            task = completed ? "모든 감별 작업이 완료되었습니다." : "업무가 중단되었습니다.";
             Refresh();
-            if (completed)
-            {
-                Say(voEnd);
-                CurrentState = State.ExperienceReview;
-                AskExperience();
-            }
-            else IssueRecord();
-        }
-
-        void AskExperience()
-        {
+            if (!completed) { IssueRecord(); return; }
+            DialogueManager.StopAll();
+            DialogueManager.Play("weight_end");
+            CurrentState = State.ExperienceReview;
             if (!choice) { IssueRecord(); return; }
-            choice.Ask("WEIGHT — 짧은 확인 1/5", "외형이 동일한 상품들 사이에서 무게 차이를 느꼈습니까?", DifferenceOptions, i =>
+            choice.Ask("WEIGHT · 마지막 질문", "상품의 무게를 판단할 때\n무엇을 가장 신뢰하셨습니까?", TrustOptions, i =>
             {
-                experience.difference = i < 0 ? "미응답" : DifferenceOptions[i];
-                choice.Ask("WEIGHT — 짧은 확인 2/5", "상품을 들어 올리는 과정에서 어떤 느낌을 받았습니까?", FeelingOptions, j =>
-                {
-                    experience.feeling = j < 0 ? "미응답" : FeelingOptions[j];
-                    choice.Ask("WEIGHT — 짧은 확인 3/5", "외형이 같은 상품들 사이의 무게 차이는 어느 정도로 느껴졌습니까?\n1 거의 같다 — 5 매우 크다", ScaleOptions, k =>
-                    {
-                        experience.magnitude = k < 0 ? "미응답" : ScaleOptions[k];
-                        choice.Ask("WEIGHT — 짧은 확인 4/5", "상품을 잡고 옮기는 조작은 얼마나 자연스러웠습니까?\n1 매우 부자연스럽다 — 5 매우 자연스럽다", ScaleOptions, n =>
-                        {
-                            experience.natural = n < 0 ? "미응답" : ScaleOptions[n];
-                            choice.Ask("WEIGHT — 짧은 확인 5/5", "무거운 상품의 움직임이 입력 지연이나 오류처럼 느껴졌습니까?", BugOptions, b =>
-                            {
-                                experience.buglike = b < 0 ? "미응답" : BugOptions[b];
-                                IssueRecord();
-                            });
-                        });
-                    });
-                });
+                session.trustBasis = i < 0 ? "미응답" : TrustOptions[i];
+                Write("trust_basis", $"{{\"answer\":{i}}}");
+                IssueRecord();
             });
         }
 
         void IssueRecord()
         {
             CurrentState = State.RecordIssued;
-            session.experienceDifference = experience.difference ?? "미응답";
-            session.experienceFeeling = experience.feeling ?? "미응답";
-            session.experienceMagnitude = experience.magnitude ?? "미응답";
-            session.experienceNatural = experience.natural ?? "미응답";
-            session.experienceBugLike = experience.buglike ?? "미응답";
             var allProducts = session.orders.Where(o => o.products != null).SelectMany(o => o.products).ToArray();
             session.productsInspected = allProducts.Count(p => p.inspected);
             session.totalLifts = allProducts.Sum(p => p.liftCount);
             Write(session.completed ? "shift_completed" : "shift_interrupted", JsonUtility.ToJson(session));
             WeightResults.Publish(session);
             PublishRecords();
-            ExhibitionFlow.Issue("Weight", session.completed);
-            task = session.completed ? "감별 기록 저장 · 전시 모듈을 수령하십시오 → 오른쪽 초록 버튼으로 중앙 홀 복귀" : "체험 중단 · 오른쪽 초록 버튼으로 중앙 홀 복귀";
+            ExhibitionFlow.Issue("Weight", session.completed);   // "귀하의 판단이 저장되었습니다. 전시 모듈을 수령해 주십시오."
+            task = session.completed ? "판단이 저장되었습니다 · 전시 모듈을 수령해 주십시오 → 오른쪽 초록 버튼으로 중앙 홀 복귀" : "체험 중단 · 오른쪽 초록 버튼으로 중앙 홀 복귀";
             Refresh();
             if (recordUnit)
             {
+                int changed = session.orders.Count(o => o.changedChoice);
                 var time = TimeSpan.FromSeconds(session.workingSeconds);
                 recordUnit.record.SetHeader(MuseumPalette.Weight, "EXHIBITION 01 / OFFICIAL RECORD", "WEIGHT INSPECTION RECORD", "무게 감별 업무 기록표", "01");
                 recordUnit.record.SetRows(
-                    new[] { "ORDERS PROCESSED", "PRODUCTS INSPECTED", "LIFTS", "WORKING TIME", "SHIPPING STATUS" },
+                    new[] { "ORDERS PACKED", "PRODUCTS LIFTED", "LIFTS", "WORKING TIME", "STATUS" },
                     new[] { $"{session.deliveries:00} / {session.totalOrders:00}", $"{session.productsInspected:00}", $"{session.totalLifts:00}", $"{(int)time.TotalMinutes:00}:{time.Seconds:00}", session.completed ? "COMPLETE" : "ENDED" });
                 recordUnit.record.SetVisitor(MuseumSession.VisitorId ?? "LOCAL");
                 recordUnit.record.SetStamp(session.completed ? "WEIGHT\nVERIFIED" : "STOPPED", session.completed);
@@ -563,7 +438,7 @@ namespace MuseumOfLies.Weight
             else FinishVisit();
         }
 
-        /// <summary>For the Truth Room (기획서 01 §33): per-product ratios and real vs virtual movement, choices, order, responses.</summary>
+        /// <summary>마지막 전시실용 기록 — 실제로 일어난 판단만 저장한다 (없는 값은 키를 만들지 않는다).</summary>
         void PublishRecords()
         {
             void Rec(string k, object v) => MuseumSession.SetRecord("Weight." + k, v);
@@ -572,28 +447,31 @@ namespace MuseumOfLies.Weight
             Rec("orders", $"{session.deliveries}/{session.totalOrders}");
             Rec("lifts", session.totalLifts); Rec("inspected", session.productsInspected); Rec("resets", session.resets);
             Rec("working_seconds", session.workingSeconds.ToString("F1"));
-            var special = session.orders.FirstOrDefault(o => o.stage == nameof(WeightStage.Special));
-            if (special != null)
-            {
-                Rec("special_products", string.Join("|", special.products.Select(p => $"{p.label}:{p.profile}:gain{p.movementRatio:0.00}:hand{p.handPath:0.00}m:obj{p.objectPath:0.00}m:lifts{p.liftCount}")));
-                Rec("special_selected", $"{special.selectedProducts?[0]}:{special.selectedGains?[0]:0.00}");
-            }
-            var final = session.orders.FirstOrDefault(o => o.stage == nameof(WeightStage.Final));
-            if (final != null && final.perceivedOrder != null)
-            {
-                Rec("final_products", string.Join("|", final.products.Select(p => $"{p.label}:{p.profile}:gain{p.movementRatio:0.00}:hand{p.handPath:0.00}m:obj{p.objectPath:0.00}m:lifts{p.liftCount}")));
-                Rec("final_order_light_to_heavy", string.Join(">", final.perceivedOrder.Select((id, i) => $"{id.Split('_').Last()}({final.perceivedOrderGains[i]:0.00})")));
-            }
-            Rec("experience_difference", session.experienceDifference);
-            Rec("experience_feeling", session.experienceFeeling);
-            Rec("experience_magnitude", session.experienceMagnitude);
-            Rec("experience_natural", session.experienceNatural);
-            Rec("experience_buglike", session.experienceBugLike);
             Rec("mode", researchMode ? $"research:{researchVariable}" : "game");
-            var all = session.orders.Where(o => o.products != null).SelectMany(o => o.products).ToArray();
-            var twoHand = all.Where(p => p.twoHanded).Select(p => $"{p.objectId}({p.profile})").ToArray();
-            Rec("two_hand_products", twoHand.Length > 0 ? string.Join("|", twoHand) : "없음");
-            Rec("gain_limit_hits", session.orders.Where(o => o.products != null).SelectMany(o => o.products).Sum(p => p.gainLimitHits));
+            int rounds = 0, changed = 0;
+            foreach (var o in session.orders.Where(o => o.round > 0 && o.orderCompleted))
+            {
+                rounds++;
+                string r = "r" + o.round + "_";
+                Rec(r + "title", o.title);
+                Rec(r + "products", string.Join("/", o.productSpecs ?? new string[0]));
+                if (o.hasInitialChoice) Rec(r + "initial", o.initialLabel);
+                Rec(r + "final", o.finalLabel);
+                if (o.hasInitialChoice) { Rec(r + "changed", o.changedChoice ? "변경" : "유지"); if (o.changedChoice) changed++; }
+                Rec(r + "initial_seconds", o.initialSeconds.ToString("F1"));
+                if (o.compareSeconds >= 0f) Rec(r + "compare_seconds", o.compareSeconds.ToString("F1"));
+                if (o.products != null) Rec(r + "lifts", string.Join(" ", o.products.Select(p => $"{p.label}{p.liftCount}")));
+                // 실제로 가장 무겁게 설정된 상품 (프로필 이동 비율이 가장 낮은 상품) — 설정값이지 판정이 아니다
+                if (o.products is { Length: > 0 })
+                {
+                    var heaviest = o.products.OrderBy(p => p.movementRatio).First();
+                    var spec = o.productSpecs?.FirstOrDefault(s => s.StartsWith(heaviest.label + "|"));
+                    Rec(r + "heaviest_setting", spec != null ? $"{heaviest.label} · {spec.Split('|')[1]}" : heaviest.label);
+                }
+            }
+            Rec("rounds_completed", rounds);
+            if (session.orders.Any(o => o.round > 0 && o.orderCompleted && o.hasInitialChoice)) Rec("changed_count", changed);
+            if (session.completed) Rec("trust", session.trustBasis);
         }
 
         void FinishVisit()
@@ -607,19 +485,15 @@ namespace MuseumOfLies.Weight
             if (SceneTransition.CanLoad("CentralHall")) SceneTransition.Load("CentralHall");
         }
 
-        // ───────────────────────── interaction API used by WeightCube ─────────────────────────
+        // ───────────────────────── WeightCube API ─────────────────────────
 
         internal bool CanGrab(WeightCube cube) => !Cleaning && Grabbable;
 
         internal bool TryDock(WeightCube cube, bool released)
         {
             if (Cleaning || !Grabbable) return false;
-            var allowed = new List<WeightSlot> { cube.Home };
-            if (Stage is WeightStage.Tutorial or WeightStage.Basic) allowed.Add(inspectSlot);
-            else if (Stage == WeightStage.Final) allowed.AddRange(rankSlots);
-            else allowed.Add(shipSlot);
             WeightSlot nearest = null; float best = float.PositiveInfinity;
-            foreach (var slot in allowed)
+            foreach (var slot in new[] { cube.Home, packSlot })
             {
                 if (!slot || !slot.CanReceive(cube.transform.position, cube.Bottom)) continue;
                 if (!released && Mathf.Abs(cube.Bottom - slot.transform.position.y) > 0.055f) continue;
@@ -659,11 +533,15 @@ namespace MuseumOfLies.Weight
             if (hand == rig.rightHand) rightAligned = false;
         }
 
-        // legacy entry points kept so the teammate's WeightDisplay still compiles
-        public void VerifyScale() => OnInspectConfirm();
-        public void VerifySort() => OnInspectConfirm();
+        // 팀원 WeightDisplay 호환용 (사용하지 않음)
+        public void VerifyScale() { }
+        public void VerifySort() { }
         public void Pack() { }
+        public void Ship() { }
         public void Exit() => EndShift(false);
+
+        /// <summary>테스트용: 현재 라운드의 최초 판단을 등록한다 (선택 패널 버튼과 같은 경로).</summary>
+        public void SubmitPrediction(int index) { if (choice && choice.gameObject.activeSelf) choice.Hide(); OnPrediction(index); }
 
         // ───────────────────────── update / UI ─────────────────────────
 
@@ -671,102 +549,71 @@ namespace MuseumOfLies.Weight
         {
             if (!ready) return;
             UpdateEnvironment();
-            if (session != null && Application.isFocused && Time.timeScale > 0f &&
-                Time.unscaledDeltaTime <= 0.1f && exitHold == 0f && !exitAction.IsPressed())
-            {
-                if (CurrentState is State.Tutorial or State.WaitingForInbound or State.Arriving or
-                    State.Inspecting or State.ReadyToShip or State.Shipping or State.OrderCompleted)
-                    session.activeWorkSeconds += Time.unscaledDeltaTime;
-                if (CurrentState is (State.Inspecting or State.ReadyToShip) && products.All(p => p.TrackingValid))
-                    activeDecisionSeconds += Time.unscaledDeltaTime;
-            }
+            if (session != null && Application.isFocused && Time.timeScale > 0f && Time.unscaledDeltaTime <= 0.1f && exitHold == 0f && !exitAction.IsPressed()
+                && CurrentState is State.Predicting or State.Comparing or State.Packing)
+                session.activeWorkSeconds += Time.unscaledDeltaTime;
             if (leftVisual && (!leftAligned || !correctHandVisuals))
                 leftVisual.localPosition = Vector3.Lerp(leftVisual.localPosition, leftAtRest, visualReturnSpeed * Time.unscaledDeltaTime);
             if (rightVisual && (!rightAligned || !correctHandVisuals))
                 rightVisual.localPosition = Vector3.Lerp(rightVisual.localPosition, rightAtRest, visualReturnSpeed * Time.unscaledDeltaTime);
 
-            bool canExit = CurrentState is State.Tutorial or State.WaitingForInbound or State.Arriving or State.Inspecting or State.ReadyToShip;
+            bool canExit = CurrentState is State.Predicting or State.Comparing;
             exitHold = canExit && exitAction.IsPressed() ? exitHold + Time.deltaTime : 0f;
             if (exitProgress) exitProgress.SetValue(exitHold / exitHoldSeconds);
             if (exitHold > 0f) MuseumHaptics.Progress(exitHold / exitHoldSeconds);
-            if (exitHold >= exitHoldSeconds) { exitHold = 0f; SaveInterruption(); EndShift(false); }
-
-            if (CurrentState is State.Inspecting or State.ReadyToShip or State.Tutorial) UpdateReadinessThrottled();
-        }
-
-        float nextReadiness;
-        void UpdateReadinessThrottled() { if (Time.unscaledTime < nextReadiness) return; nextReadiness = Time.unscaledTime + 0.25f; UpdateReadiness(); }
-
-        void SetButtons(bool inbound, bool inspect, bool ship, bool reset)
-        {
-            inboundButton.SetInteractable(inbound); inspectButton.SetInteractable(inspect); shipButton.SetInteractable(ship); resetButton.SetInteractable(reset);
+            if (exitHold >= exitHoldSeconds) { exitHold = 0f; if (choice) choice.Hide(); SaveInterruption(); EndShift(false); }
         }
 
         internal void Refresh()
         {
             if (!ready || !ui) return;
-            bool inOrder = orderIndex >= 0 && orderIndex < orders.Length && CurrentState is not (State.Introduction or State.ShiftCompleted or State.ExperienceReview or State.RecordIssued or State.ReturningToHall or State.Exited);
+            bool inRound = orderIndex >= 0 && orderIndex < orders.Length && CurrentState is State.Predicting or State.Comparing or State.Packing;
             int processed = session?.deliveries ?? 0;
-            ui.shiftStatus.text = CurrentState switch
+            if (ui.shiftStatus) ui.shiftStatus.text = CurrentState switch
             {
                 State.Introduction or State.Entering => "SHIFT STATUS: STANDBY",
-                State.ShiftCompleted or State.ExperienceReview or State.RecordIssued or State.ReturningToHall => "SHIFT STATUS: CLOSED",
                 State.Exited => "SHIFT STATUS: ENDED",
+                State.ShiftCompleted or State.ExperienceReview or State.RecordIssued or State.ReturningToHall => "SHIFT STATUS: CLOSED",
                 _ => "SHIFT STATUS: OPEN"
             };
-            ui.currentOrder.text = inOrder ? (Stage == WeightStage.Tutorial ? "CURRENT ORDER: TRAINING" : $"CURRENT ORDER: {Order.orderId}") : "CURRENT ORDER: —";
-            ui.processed.text = $"ORDERS PROCESSED: {processed:00}";
-            ui.task.text = task;
+            if (ui.currentOrder) ui.currentOrder.text = inRound ? $"CURRENT ORDER: ROUND {record.round:00}" : "CURRENT ORDER: —";
+            if (ui.processed) ui.processed.text = $"ORDERS PACKED: {processed:00} / {orders.Length:00}";
+            if (ui.task) ui.task.text = task;
 
-            if (inOrder)
+            if (inRound)
             {
-                ui.orderNo.text = Stage == WeightStage.Tutorial ? "TRAINING" : $"ORDER NO. {Order.orderId}";
-                ui.orderTitle.text = Order.title;
-                ui.request.text = $"고객 요청\n“{Order.request}”";
-                ui.quantity.text = $"입고 상품 {Order.products.Length:00}  ·  배송 수량 {Order.shipCount:00}";
-                ui.inspection.text = products.Count == 0 ? "PRODUCTS — WAITING FOR INBOUND" :
-                    string.Join("\n", products.OrderBy(p => p.Label).Select(p => $"PRODUCT {p.Label} — {(p.Inspected ? "CHECKED ✓" : "PENDING")}"));
-                ui.delivery.text = CurrentState switch
+                if (ui.orderNo) ui.orderNo.text = $"ROUND {record.round:00} / {orders.Length:00}";
+                if (ui.orderTitle) ui.orderTitle.text = Order.title;
+                if (ui.request) ui.request.text = $"고객 요청\n“{Order.request}”";
+                if (ui.quantity) ui.quantity.text = $"입고 상품 {products.Count:00}  ·  포장 수량 01";
+                if (ui.inspection) ui.inspection.text = string.Join("\n", products.Select(p => $"{p.Label}   {p.objectName}{(p.LiftCount > 0 ? "   ✓" : "")}"));
+                if (ui.delivery) ui.delivery.text = CurrentState switch
                 {
-                    State.WaitingForInbound => "ORDER RECEIVED",
-                    State.Arriving => "INBOUND IN PROGRESS",
-                    State.ReadyToShip => "READY TO SHIP",
-                    State.Shipping => "SHIPPING…",
-                    State.OrderCompleted => Stage is WeightStage.Tutorial or WeightStage.Basic ? "INSPECTION COMPLETE" : "SHIPPING COMPLETE",
+                    State.Predicting => "PREDICTION — 들어 보기 전 판단",
+                    State.Packing => "PACKED ✓",
                     _ => "INSPECTION IN PROGRESS"
                 };
             }
             else
             {
-                ui.orderNo.text = "ORDER TERMINAL"; ui.orderTitle.text = "WEIGHT / UNIT 03";
-                ui.request.text = CurrentState == State.Introduction ? "업무 시작 후 주문이 표시됩니다." : "금일 업무가 종료되었습니다.";
-                ui.quantity.text = ""; ui.inspection.text = ""; ui.delivery.text = "";
+                if (ui.orderNo) ui.orderNo.text = "ORDER TERMINAL";
+                if (ui.orderTitle) ui.orderTitle.text = "WEIGHT / UNIT 03";
+                if (ui.request) ui.request.text = CurrentState == State.Introduction ? "INSPECTOR 버튼을 누르면 주문이 표시됩니다." : "금일 업무가 종료되었습니다.";
+                if (ui.quantity) ui.quantity.text = "";
+                if (ui.inspection) ui.inspection.text = "";
+                if (ui.delivery) ui.delivery.text = "";
             }
-
-            bool inboundReady = CurrentState == State.WaitingForInbound;
-            inboundButton.SetInteractable(inboundReady);
-            resetButton.SetInteractable(Grabbable && products.Count > 0);
-            ui.inboundDisplay.text = inboundReady ? "INBOUND\nREADY" : CurrentState == State.Arriving ? "INBOUND\nARRIVING" : "INBOUND\nSTANDBY";
-            ui.Lamp(ui.inboundLamp, inboundReady || CurrentState == State.Arriving);
-            bool shipReady = CurrentState == State.ReadyToShip;
-            ui.shipDisplay.text = shipReady ? "SHIP\nREADY" : CurrentState == State.Shipping ? "SHIP\nSHIPPING" : CurrentState == State.OrderCompleted ? "SHIP\nCOMPLETE" : "SHIP\nWAITING";
-            ui.Lamp(ui.shipLamp, shipReady || CurrentState == State.Shipping);
-
-            string[] letters = { "A", "B", "C" };
-            for (int i = 0; i < 3; i++)
+            if (ui.shipDisplay) ui.shipDisplay.text = CurrentState == State.Packing ? "PACK\nCOMPLETE" : CurrentState == State.Comparing ? "PACK\nREADY" : "PACK\nWAITING";
+            ui.Lamp(ui.shipLamp, CurrentState is State.Comparing or State.Packing);
+            if (ui.inboundDisplay) ui.inboundDisplay.text = CurrentState == State.Introduction ? "INSPECTOR\nREADY" : inRound ? "ROUND\n" + record.round.ToString("00") : "INSPECTOR\nSTANDBY";
+            ui.Lamp(ui.inboundLamp, CurrentState == State.Introduction);
+            for (int i = 0; i < ui.homeLabels.Length; i++)
             {
+                if (!ui.homeLabels[i]) continue;
                 var p = products.FirstOrDefault(x => x.Home == homes[i]);
-                bool show = inOrder && p != null && Stage != WeightStage.Tutorial;
-                ui.homeLabels[i].text = show ? (p.Inspected ? $"{letters[i]} ✓" : letters[i]) : "";
+                ui.homeLabels[i].text = inRound && p ? p.Label : "";
             }
-            bool final = inOrder && Stage == WeightStage.Final;
-            foreach (var g in ui.rankLabels) if (g) g.SetActive(final);
-            foreach (var s in rankSlots) if (s) s.gameObject.SetActive(final);
-            bool inspectStage = inOrder && Stage is WeightStage.Tutorial or WeightStage.Basic;
-            if (ui.inspectSlotMarker) ui.inspectSlotMarker.SetActive(inspectStage);
-            if (ui.inspectSlotLabel) ui.inspectSlotLabel.text = inspectStage ? (Stage == WeightStage.Tutorial ? "PRACTICE SPOT" : "INSPECTION SLOT") : "";
-            if (ui.shipSingleMarker) ui.shipSingleMarker.SetActive(inOrder && !final && !inspectStage);
-            if (shipSlot) shipSlot.gameObject.SetActive(inOrder && !final && !inspectStage);
+            if (ui.shipSingleMarker) ui.shipSingleMarker.SetActive(CurrentState == State.Comparing);
         }
 
         // ───────────────────────── helpers ─────────────────────────
@@ -775,18 +622,19 @@ namespace MuseumOfLies.Weight
         {
             if (!labelFont) return;
             float s = cube.halfSize.y;
-            foreach (var (pos, rot) in new[] { (new Vector3(0, s + 0.001f, 0), Quaternion.Euler(90, 0, 0)), (new Vector3(0, 0, -s - 0.001f), Quaternion.identity) })
+            float k = Mathf.Min(s, 0.075f);   // 큰 상자에도 같은 크기의 라벨 (크기 단서를 키우지 않음)
+            foreach (var (pos, rot) in new[] { (new Vector3(0, s + 0.002f, 0), Quaternion.Euler(90, 0, 0)), (new Vector3(0, 0, -s - 0.002f), Quaternion.identity) })
             {
                 var go = new GameObject("Label", typeof(RectTransform), typeof(Canvas));
                 go.transform.SetParent(cube.transform, false);
                 go.transform.localPosition = pos; go.transform.localRotation = rot;
                 go.transform.localScale = Vector3.one * 0.001f;
                 go.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-                ((RectTransform)go.transform).sizeDelta = new Vector2(s * 1600f, s * 900f);
+                ((RectTransform)go.transform).sizeDelta = new Vector2(k * 1600f, k * 900f);
                 var t = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
                 t.transform.SetParent(go.transform, false);
                 var rt = t.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
-                t.font = labelFont; t.fontSize = text.Length > 2 ? s * 330f : s * 700f; t.alignment = TextAlignmentOptions.Center;
+                t.font = labelFont; t.fontSize = k * 700f; t.alignment = TextAlignmentOptions.Center;
                 t.color = MuseumPalette.Charcoal; t.text = text; t.raycastTarget = false;
             }
         }
@@ -804,11 +652,11 @@ namespace MuseumOfLies.Weight
 
         void SaveInterruption()
         {
-            if (session == null || record == null || record.orderCompleted || record.interrupted || CurrentState is State.Introduction or State.RecordIssued or State.ReturningToHall) return;
+            if (session == null || record == null || record.orderCompleted || record.interrupted || !(CurrentState is State.Predicting or State.Comparing)) return;
             record.interrupted = true;
-            record.orderSeconds = Time.unscaledTime - orderStarted;
+            record.orderSeconds = Time.unscaledTime - roundStarted;
             record.products = Snapshot();
-            if (Stage != WeightStage.Tutorial) session.orders.Add(record);
+            session.orders.Add(record);
             session.workingSeconds = Time.unscaledTime - shiftStarted;
             MuseumSession.SetRecord(WeightResults.ObservationKey, JsonUtility.ToJson(session));
             Write("order_interrupted", JsonUtility.ToJson(record));
@@ -817,7 +665,7 @@ namespace MuseumOfLies.Weight
         WeightProductResult[] Snapshot() => products.Select(x => new WeightProductResult
         {
             objectId = x.ObjectId, label = x.Label, objectCondition = x.productType,
-            condition = $"{x.productType}@{(x.Profile ? x.Profile.name : "")}:{x.movementRatio:0.00}",
+            condition = $"{x.objectName}@{(x.Profile ? x.Profile.name : "")}:{x.movementRatio:0.00}",
             movementRatio = x.movementRatio, spawnPosition = x.SpawnPosition,
             hasObservationSettings = x.Profile && x.PhysicsBody,
             mass = x.PhysicsBody ? x.PhysicsBody.mass : 0f,
@@ -839,12 +687,11 @@ namespace MuseumOfLies.Weight
             twoHanded = x.UsedTwoHands, twoHandSeconds = x.TwoHandSeconds, dragDistance = x.DragDistance
         }).ToArray();
 
-        void Say(AudioClip c) => DialogueManager.PlayLabGuide(pa, c);
         void Play(AudioClip c) { if (sfx && c) sfx.PlayOneShot(c); }
 
         void Write(string evt, string data)
         {
-            try { logger?.Log(Mathf.Max(0, orderIndex), Time.unscaledTime - orderStarted, evt, data); }
+            try { logger?.Log(Mathf.Max(0, orderIndex), Time.unscaledTime - roundStarted, evt, data); }
             catch (IOException e) { Debug.LogWarning($"Weight CSV write failed: {e.Message}", this); }
         }
     }

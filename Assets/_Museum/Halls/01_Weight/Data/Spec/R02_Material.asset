@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 266cdbbb8db7643a486024c75e3563fb, type: 3}
+  m_Name: R02_Material
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumOfLies.Weight.WeightOrderData
+  specVersion: 3
+  stage: 5
+  shipCount: 1
+  identical: 0
+  round: 2
+  orderId: R02
+  title: MATERIAL CHECK
+  request: "\uB450 \uC0C1\uC790 \uC911 \uAC00\uC7A5 \uBB34\uAC70\uC6B4 \uC0C1\uD488\uC744
+    \uD3EC\uC7A5\uD574 \uC8FC\uC2ED\uC2DC\uC624."
+  goal: 
+  rule: 2
+  minimumItems: 1
+  maximumItems: 1
+  targetUnits: 0
+  shuffle: 1
+  showEmptyGraphic: 0
+  products:
+  - objectId: METAL
+    prefab: {fileID: 2354072374354402473, guid: 82d71f0d976924deb8af4280ae273a84, type: 3}
+    units: 0
+    profile: {fileID: 11400000, guid: 2579a0ca9e2cb404182c441c7d3ba9b9, type: 2}
+    movementRatio: 1
+    displayName: "\uAE08\uC18D \uC0C1\uC790"
+    materialName: metal
+  - objectId: WOOD
+    prefab: {fileID: 2472259586911811761, guid: ced2b72cd9a264940adfb7c2a5bb035e, type: 3}
+    units: 0
+    profile: {fileID: 11400000, guid: 59a8f787a55e64e1087e589b1e9e51c1, type: 2}
+    movementRatio: 0.45
+    displayName: "\uB098\uBB34 \uC0C1\uC790"
+    materialName: wood
