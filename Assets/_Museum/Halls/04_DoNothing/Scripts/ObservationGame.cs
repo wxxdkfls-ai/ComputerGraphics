@@ -125,7 +125,7 @@ namespace MuseumOfLies.DoNothing
             _log.Log(0, 0f, "session_start", $"goal={goalSeconds};yaw={yawLimit};pitch={pitchLimit};spot={spotRadius}");
             CurrentState = State.Positioning; _hold = 0f;
             if (eyes) eyes.SetCaption("지정된 위치에 서 주십시오.");
-            if (redButton && redButton.assembly) redButton.assembly.localPosition = redButton.shownLocal;   // the only other object in the room
+            if (redButton && redButton.assembly) { redButton.assembly.gameObject.SetActive(true); redButton.assembly.localPosition = redButton.shownLocal; }   // 측면 버튼: 보이지만 어두운 상태 (27초에 켜짐). ResetEvent가 꺼 두므로 다시 켠다
         }
 
         void Update()
