@@ -298,6 +298,9 @@ namespace MuseumOfLies.DoNothing.EditorTools
             stim.buttonCap = cap.GetComponent<Renderer>(); stim.buttonRing = ring.GetComponent<Renderer>();
             stim.capIdle = capIdle; stim.capLit = capLit; stim.ringIdle = ringIdle; stim.ringLit = ringLit; stim.buttonAudio = btn.source;
             game.stimuli = stim;
+            stim.whisperClip = Clip("vo_whisper_behind");
+            // 노크: 관찰창 유리 가운데 (플레이어 쪽 면)
+            if (sil) { var kp = new GameObject("KnockPoint").transform; kp.SetParent(sil.transform.parent, false); kp.localPosition = new Vector3(0.2f, 1.6f, 0.3f); stim.knockPoint = kp; }
             result.gameObject.SetActive(false);
 
             MuseumNarrativeKit.AddDialogueSystem();
