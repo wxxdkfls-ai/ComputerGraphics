@@ -72,9 +72,8 @@ namespace MuseumOfLies.Ability
                 case Phase.Flying:
                 case Phase.Dropped:
                     FlightTime += dt;
-                    // 등가속도 정확 적분 (프레임 간격과 무관하게 같은 궤적 — 모든 단계 동일, 보정 아님)
-                    var p = transform.position + _vel * dt + 0.5f * G * dt * dt;
                     _vel += G * dt;
+                    var p = transform.position + _vel * dt;
                     if (p.y < radius) { p.y = radius; _vel.y = -_vel.y * 0.45f; _vel.x *= 0.8f; _vel.z *= 0.8f; }
                     transform.position = p;
                     if (State == Phase.Dropped) { _t += dt; if (_t > 1.6f) Shrink(dt); }

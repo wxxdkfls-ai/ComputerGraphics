@@ -54,21 +54,21 @@ namespace MuseumOfLies.Ability
         [Header("Hand correction — 상세 §9.5 초기 제안 (TEST 03만)")]
         public bool correctionEnabled = true;
         [Tooltip("Correction only when the ball's predicted closest approach to the REAL hand is within this (m)")]
-        public float activationDistance = 0.45f;   // 2026-12-17 대폭 강화 (0.20 → 0.45): 손을 대충 뻗어도 보정
+        public float activationDistance = 0.20f;   // 2026-12-16 보정 강화 (0.15 → 0.20)
         [Tooltip("Max visible-hand offset (m)")]
-        public float maxCorrection = 0.24f;   // 0.06 → 0.24: 보이는 손이 공 쪽으로 최대 24 cm
+        public float maxCorrection = 0.06f;   // 0.04 → 0.06
         [Tooltip("Offset = min(distance × strength, max)")]
-        [Range(0f, 1f)] public float correctionStrength = 1f;   // 0.65 → 1: 남은 거리를 (최대치 안에서) 전부 메운다
+        [Range(0f, 1f)] public float correctionStrength = 0.65f;   // 0.5 → 0.65
         [Tooltip("Look-ahead for the closest approach (s)")]
-        public float lookAhead = 0.5f;   // 0.3 → 0.5: 더 일찍 공 경로를 예측
+        public float lookAhead = 0.3f;
         [Tooltip("Hand speed toward the ball that counts as a reaching movement (m/s)")]
-        public float approachSpeed = 0.02f;   // 0.05 → 0.02: 조금만 뻗어도 잡으려는 동작으로 본다
+        public float approachSpeed = 0.05f;
 
         [Header("Temporal catch assistance — Boost stage only")]
         public bool temporalAssistEnabled = true;
-        [Tooltip("(2026-12-17부터 미사용: 날아오는 동안 그립을 한 번이라도 누르면 인정)")] [Min(0f)] public float earlyInputWindow = 0.6f;
-        [Min(0f)] public float lateInputWindow = 0.5f;   // 0.20 → 0.5
-        [Min(0f)] public float maxLateCatchDistance = 0.4f;   // 0.24 → 0.4
+        [Min(0f)] public float earlyInputWindow = 0.25f;   // 0.20 → 0.25
+        [Min(0f)] public float lateInputWindow = 0.20f;   // 0.15 → 0.20
+        [Min(0f)] public float maxLateCatchDistance = 0.24f;   // 0.20 → 0.24
 
         [Header("Developer test mode (§9.8) — never on in exhibit builds")]
         public bool devMode = false;
@@ -486,9 +486,9 @@ namespace MuseumOfLies.Ability
                     if (h.isLeft) s.earlyGripLeft = earlyAt; else s.earlyGripRight = earlyAt;
                 }
                 string assist = "none";
-                bool normalCatch = dv <= catchRadius && (recentGrip || (boostAssist && h.GripHeld));   // TEST 03: 그립을 누른 채 손을 대고만 있어도 잡힘
-                // TEST 03: 이 공이 날아오는 동안 그립을 한 번이라도 눌렀다면(지금 누르고 있든 이미 뗐든) 보이는 손에 닿는 순간 잡힌다
-                bool earlyCatch = boostAssist && dv <= catchRadius && earlyAt >= s.spawnUnityTime && !normalCatch;
+                bool normalCatch = dv <= catchRadius && recentGrip;
+                bool earlyCatch = boostAssist && dv <= catchRadius && earlyAt >= s.spawnUnityTime &&
+                                  Time.time - earlyAt <= earlyInputWindow && !h.GripHeld;
                 bool lateCatch = boostAssist && closeAt >= s.spawnUnityTime &&
                                  Time.time - closeAt <= lateInputWindow &&
                                  h.LastGripDownTime > closeAt && Time.time - h.LastGripDownTime <= lateInputWindow &&
@@ -562,10 +562,8 @@ namespace MuseumOfLies.Ability
         void ApplyCorrection(Shot s)
         {
             if (s == null || Stage != StageKind.Boost || !correctionEnabled) return;
-            VirtualHand chosen = null; Vector3 offset = Vector3.zero; bool chosenGripping = false;
-            // 한 손에 고정하되, 고정된 손이 그립을 안 누르고 있으면 다시 고른다 (그립을 누른 손으로 넘어갈 수 있게)
-            bool lockedGrip = s.locked != null && (s.locked.GripHeld || Time.time - s.locked.LastGripDownTime <= 0.5f);
-            foreach (var h in lockedGrip ? new[] { s.locked } : new[] { leftHand, rightHand })
+            VirtualHand chosen = null; Vector3 offset = Vector3.zero;
+            foreach (var h in s.locked != null ? new[] { s.locked } : new[] { leftHand, rightHand })
             {
                 var real = h.RealCatchPoint;
                 float dmin = float.MaxValue; Vector3 pmin = s.ball.transform.position;
@@ -580,13 +578,10 @@ namespace MuseumOfLies.Ability
                 if (dmin > activationDistance) continue;
                 var prev = h.isLeft ? _prevL : _prevR;
                 float toward = Time.deltaTime > 0f ? Vector3.Dot((real - prev) / Time.deltaTime, (pmin - real).normalized) : 0f;
-                bool gripping = h.GripHeld || Time.time - h.LastGripDownTime <= 0.5f;
-                bool intent = toward >= approachSpeed || gripping;
+                bool intent = toward >= approachSpeed || h.GripHeld || Time.time - h.LastGripDownTime <= 0.5f;
                 if (!intent) continue;
-                // 그립을 누른 손이 우선 (잡으려는 손이 아닌 쪽으로 보정이 가지 않게), 같으면 더 가까운 손
-                if (chosen != null && chosenGripping && !gripping) continue;
-                if (chosen != null && chosenGripping == gripping && Vector3.Distance(pmin, real) >= Vector3.Distance(s.predicted, chosen.RealCatchPoint)) continue;
-                chosen = h; chosenGripping = gripping; s.predicted = pmin;
+                if (chosen != null && Vector3.Distance(pmin, real) >= Vector3.Distance(s.predicted, chosen.RealCatchPoint)) continue;
+                chosen = h; s.predicted = pmin;
                 offset = (pmin - real).normalized * Mathf.Min(dmin * correctionStrength, maxCorrection);
             }
             if (chosen != null) s.locked = chosen;
